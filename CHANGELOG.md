@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 - Discover filter sheet on phones
+- Below 768 px, Discover shows the keyword box and a Filters button. The other filters, sorting and follower fit open in a bottom sheet with "Clear filters" and "Show N campaigns". Esc and a tap outside close it. Wider screens are unchanged.
+- No migration. New browser tests in e2e/journeys.spec.mjs and e2e/a11y.spec.mjs (phone only). Not yet run, built or seen on a real phone.
+- Correction to the entry below: the dark mode link fix has since passed (browser tests 133 passed, 5 skipped).
+
 ## 2026-12-29 - Dark mode link contrast
 - Browser tests: 131 passed, 5 skipped, 2 failed. Plain links on /profile/preview were too faint in dark mode. Fixed in kit.css, not yet rerun.
 - API tests 24 passed, lint and typecheck clean.

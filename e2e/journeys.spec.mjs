@@ -48,6 +48,24 @@ for (const path of ["/home", "/discover", "/campaigns/salon-makeover", "/communi
   });
 }
 
+test("discover filters open as a sheet on phones", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone");
+  await page.goto("/discover");
+  const open = page.getByRole("button", { name: /^Filters/ });
+  const sheet = page.getByRole("dialog", { name: "Filters" });
+  await expect(page.getByLabel("Category")).toBeHidden();
+  await open.click();
+  await sheet.getByLabel("Pays at least (₹)").fill("99999999");
+  await sheet.getByRole("button", { name: "Show 0 campaigns" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(open).toHaveText("Filters (1)");
+  await open.click();
+  await sheet.getByRole("button", { name: "Clear filters" }).click();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(open).toHaveText("Filters");
+});
+
 test("new screens: save, notifications and deliverables", async ({ page }) => {
   await page.goto("/home");
   await page.getByRole("button", { name: "Save", exact: true }).first().click();

@@ -3,8 +3,11 @@
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (29 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app), every push to main deploys.
-Migrations up to 0031 confirmed applied; pushed 69b3a5e. Owner replied "tested" for photo reports, covers, logos, Discover, creator profile and engagement; results not listed.
-Owner replied done to retry protection (0032); results not listed. Owner replied done to error alerts; results not listed. Built, not run: Admin numbers. Tested backups: owner chose to skip for now (29 December 2026); no restore has ever been tried. Owner ran the checks: lint and typecheck clean, database 31, UI 2, web 5 and API 24 passed. Browser tests 131 passed, 5 skipped, 2 failed (dark link contrast on /profile/preview, fixed, not yet rerun). CI results not seen. Ask before any new service or cost.
+Last push reported: c93544c. Migrations up to 0031 confirmed applied; owner said done for 0032 (column check not confirmed). pnpm test passed before that push; pnpm e2e 133 passed, 5 skipped (includes the dark mode link fix). Lint and typecheck were clean before the last CSS and test fixes.
+Built since, not run: Discover filter sheet on phones (no migration).
+Not confirmed: ci and alerts runs on GitHub, Admin numbers on the live app, 0032 column check. Tested backups: owner chose to skip for now; no restore has ever been tried. Ask before any new service or cost.
+Next options (ask which): tests for applicant filters and comparison; tighten the Content-Security-Policy (inline scripts still allowed).
+Before real users: lawyer check of privacy, terms and the public payment record; custom email for sign-up; Supabase Pro or tested backups; Vercel Pro.
 To confirm: creator profiles open to any verified agency. The GitHub repo may still be public.
 Skip for now: OpenAPI, Resend, a domain, running scripts/backup.ps1.
 Just edit files, do not run tests (I run them). ZIP of only new or edited files. SQL in packages/db/supabase/, run before pushing.
@@ -81,6 +84,7 @@ Built, untested (migration 0019): shared write limit, server error list in Admin
 - Supabase settings: Data API off, public sign-ups off, GitHub integration disconnected.
 
 ## Test later (owner, on the live app)
+- On a phone, Discover: open Filters, scroll the sheet, type a pay amount with the keyboard up, close by button and by tapping outside.
 - Admin shows Numbers, and they match what you know.
 - After the push, GitHub > Actions > alerts > Run workflow. It should pass. Turn on email for failed workflows in GitHub notification settings.
 - Run 0032.sql before pushing. Create a campaign, post and reply once each and check there is one of each. With the network off, press Post, turn it on and press again.

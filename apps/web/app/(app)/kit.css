@@ -638,6 +638,12 @@ dialog.modal{margin:auto;border:0;color:var(--ch-text);max-width:min(420px,92vw)
 dialog.modal::backdrop{background:var(--ch-overlay)}
 ol.step-flow{list-style:none;margin:8px 0 0;padding:0}
 a.notif{color:var(--ch-text)}
+/* Bottom sheet as a native dialog. The padding sits on .sheet-body, so only taps outside it reach the dialog. */
+dialog.sheet{margin:auto auto 0;border:0;padding:0;max-width:640px;color:var(--ch-text);overscroll-behavior:contain}
+dialog.sheet::backdrop{background:var(--ch-overlay)}
+.sheet-body{display:flex;flex-direction:column;gap:10px;padding:12px 22px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.sheet-actions{display:grid;grid-template-columns:auto 1fr;gap:10px;position:sticky;bottom:0;background:var(--ch-surface);padding:10px 0}
+body:has(dialog.sheet[open]){overflow:hidden}
 @media(max-width:600px){ol.step-flow{display:grid;gap:8px}.step-flow .st{display:flex;align-items:center;gap:10px;text-align:left;font-size:13px}.step-flow .st:before{display:none}.step-flow .bubble{margin:0;flex:none}}
 [data-theme="dark"] .chip.sel{background:#6C3CE9;border-color:#6C3CE9}
 [data-theme="dark"] .step-flow .st.now{color:#A78BFA}

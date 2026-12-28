@@ -32,6 +32,16 @@ for (const theme of ["light", "dark"]) {
     expect(violations.map((v) => v.id)).toEqual([]);
   });
 
+  test(`accessible: open filter sheet (${theme})`, async ({ page }, info) => {
+    test.skip(info.project.name !== "phone");
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    await page.goto("/discover");
+    await page.getByRole("button", { name: /^Filters/ }).click();
+    await expect(page.getByRole("dialog", { name: "Filters" })).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).include("dialog[open]").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+  });
+
   test(`accessible: status tracker and empty state (${theme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
     const check = async () => expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations.map((v) => v.id)).toEqual([]);
