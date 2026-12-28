@@ -53,3 +53,7 @@ Use the session pooler: the direct database host is IPv6 only on the Free plan. 
 The deployed API takes the CA certificate from `DATABASE_CA` and connects through the transaction pooler. The owner's work laptop cannot reach the database, so SQL is run in the SQL Editor. SSL is enforced.
 
 Still to confirm in the dashboard: GitHub integration disconnected, public sign-ups off, Data API off, two-factor authentication on each account.
+
+## Sign-up and password reset
+In Supabase, Authentication > URL Configuration: set Site URL to the web app's address, and add `<address>/onboarding` and `<address>/reset` to Redirect URLs.
+Supabase's built-in email sender is for trials: it is tightly limited and, without custom SMTP, delivers only to the project team's addresses. Set up Resend with a verified domain before opening sign-up. Keep "Allow new users to sign up" off until then and until the privacy notice is published.

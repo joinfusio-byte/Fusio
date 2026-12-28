@@ -213,7 +213,7 @@ This replaces the dated status notes above. "Built" means code exists, not that 
 | Epic | Built | Missing |
 |---|---|---|
 | Foundation and UI kit | Shared shell, themes, components in use, `/ui-kit` | Complete component set, `packages/config` |
-| Sign-in and profiles | Email sign-in, creator profile, agency registration and verification | Sign-up, password reset, Google sign-in, social accounts, portfolio, rate card, team invites, creator verification |
+| Sign-in and profiles | Email sign-up, sign-in and password reset (not yet tried live), creator profile, agency registration and verification | Google sign-in, social accounts, portfolio, rate card, team invites, creator verification |
 | Campaigns | Draft, edit, publish, pause, close, save, search and filters | Server-side filters, share previews and SEO, preview before publishing to be re-checked |
 | Applications | Apply, withdraw, track, shortlist, select, reject, in-app notifications | Agency compare and filters |
 | Community | Join, posts, replies, announcements, votes, accepted answer, report, block | Removing or reporting replies, private selected area to be re-checked |

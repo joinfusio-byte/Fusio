@@ -12,10 +12,11 @@ Supabase: migrations up to 0013 applied (20 tables).
 Confirmed by the owner on the live app: sign-in, save profile, platform admin, agency sign-up, verification, publish a campaign and see it on home.
 
 ## Left to build
-1. Domain, Resend (custom SMTP in Supabase), sign-up and password reset screens, shared rate limit.
+1. Domain, Resend (custom SMTP in Supabase), shared rate limit.
 2. docs/14: account deletion, privacy notice and terms (owner to supply business name and contact), backups, Content-Security-Policy. Also OpenAPI.
 
 ## Test later (owner)
+- Sign-up and password reset, after the URL settings in docs/13 and Resend.
 - Second user: apply, review as agency, deliverables, mark as paid.
 - Pause and resume a campaign; vote, accept an answer, block and unblock.
 - Communities as creator and agency, including report, pin and remove.

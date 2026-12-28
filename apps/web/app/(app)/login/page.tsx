@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { supabase } from "../../../lib/auth";
 
@@ -24,5 +25,6 @@ export default function Login() {
       {failed && <p role="alert" className="msg err">{failed}</p>}
       <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Signing in" : "Sign in"}</button>
     </form>
+    <div className="row"><Link className="btn btn-soft" href="/signup">Create account</Link><Link className="btn btn-soft" href="/forgot">Forgot password?</Link></div>
   </>);
 }
