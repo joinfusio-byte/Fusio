@@ -5,7 +5,7 @@ import { changeStatus } from "@fusio/db/applications";
 import * as service from "@fusio/db/campaigns";
 import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
-import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput } from "@fusio/types";
+import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput } from "@fusio/types";
 import type { Context } from "./context";
 import { ApiError } from "./errors";
 
@@ -203,5 +203,27 @@ export class CommunityController {
     const { db, userId } = signedIn(this.context, req);
     await community.moderate(db, userId, id(postId), parse(moderateInput, body));
     return { ok: true };
+  }
+}
+
+@Controller()
+export class AdminController {
+  constructor(@Inject(CONTEXT) private context: Context) {}
+
+  @Post("agencies") create(@Req() req: IncomingMessage, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.createAgency(db, userId, parse(agencyInput, body).name);
+  }
+  @Get("admin/queue") queue(@Req() req: IncomingMessage) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.adminQueue(db, userId);
+  }
+  @Post("admin/agencies/:id/verify") @HttpCode(200) verify(@Req() req: IncomingMessage, @Param("id") agencyId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.verifyAgency(db, userId, id(agencyId));
+  }
+  @Post("admin/reports/:id") @HttpCode(200) resolve(@Req() req: IncomingMessage, @Param("id") reportId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.resolveReport(db, userId, id(reportId), parse(resolveInput, body).remove);
   }
 }

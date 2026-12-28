@@ -22,7 +22,15 @@ export default function NewCampaign() {
   const [busy, setBusy] = useState(false);
   if (!data) return <Pending error={error} retry={reload} />;
   const { agency, own } = data;
-  if (!agency) return <EmptyState title="Your account is not part of an agency yet" />;
+  if (!agency) return (
+    <form className="card col" onSubmit={(e) => { e.preventDefault(); api("agency", "/agencies", "POST", { name: String(new FormData(e.currentTarget).get("name")) }).then(reload, (x: Error) => setResult({ ok: false, text: x.message })); }}>
+      <h1>Register your agency</h1>
+      <label>Agency name<input className="input" name="name" required maxLength={80} /></label>
+      <p className="muted">You can save drafts straight away. Publishing needs verification.</p>
+      {result && <p role="alert" className="msg err">{result.text}</p>}
+      <button className="btn btn-primary">Register</button>
+    </form>
+  );
   const canCreate = agency.role !== "viewer";
   const canPublish = agency.role === "owner" || agency.role === "admin";
   const badRange = Number(f.max) < Number(f.min);

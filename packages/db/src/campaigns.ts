@@ -1,6 +1,6 @@
 // Campaign and application reads and writes used by the API.
 // actorId must come from the verified login, never from the request body.
-import { and, asc, count, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { FILLED, notifyAgency, record, StatusError } from "./applications.ts";
 import type { AgencyRole } from "./rules.ts";
@@ -129,6 +129,8 @@ export function publishCampaign(db: Db, actorId: string, campaignId: string, tod
   return db.transaction(async (tx) => {
     const current = await lockOwnCampaign(tx, actorId, campaignId, MANAGERS);
     if (current.status !== "draft") throw new StatusError("INVALID_TRANSITION");
+    const [agency] = await tx.select({ verifiedAt: s.agencies.verifiedAt }).from(s.agencies).where(eq(s.agencies.id, current.agencyId));
+    if (!agency?.verifiedAt) throw new StatusError("AGENCY_NOT_VERIFIED");
     if (current.deadline < today) throw new StatusError("DEADLINE_PASSED");
     const [campaign] = await tx.update(s.campaigns).set({ status: "published" }).where(eq(s.campaigns.id, campaignId)).returning();
     await audit(tx, actorId, "campaign.published", campaignId);
@@ -262,4 +264,48 @@ export async function setSaved(db: Db, userId: string, campaignId: string, on: b
     await db.insert(s.savedCampaigns).values({ userId, campaignId }).onConflictDoNothing();
   }
   return { ok: true };
+}
+
+/** One agency per person for now. It starts unverified. */
+export function createAgency(db: Db, userId: string, name: string) {
+  return db.transaction(async (tx) => {
+    const [member] = await tx.select().from(s.agencyMembers).where(eq(s.agencyMembers.userId, userId));
+    if (member) throw new StatusError("FORBIDDEN");
+    const [agency] = await tx.insert(s.agencies).values({ name }).returning();
+    await tx.insert(s.agencyMembers).values({ agencyId: agency!.id, userId, role: "owner" });
+    await audit(tx, userId, "agency.created", agency!.id);
+    return { id: agency!.id };
+  });
+}
+
+// Platform admin. Admins are added by hand in the database, never through the API.
+async function requireAdmin(db: Db, userId: string) {
+  const [admin] = await db.select().from(s.platformAdmins).where(eq(s.platformAdmins.userId, userId));
+  if (!admin) throw new StatusError("FORBIDDEN");
+}
+export async function adminQueue(db: Db, userId: string) {
+  await requireAdmin(db, userId);
+  const agencies = await db.select({ id: s.agencies.id, name: s.agencies.name }).from(s.agencies).where(isNull(s.agencies.verifiedAt)).limit(50);
+  const reports = await db.select({ id: s.reports.id, reason: s.reports.reason, body: s.communityPosts.body }).from(s.reports)
+    .innerJoin(s.communityPosts, eq(s.communityPosts.id, s.reports.postId)).where(isNull(s.reports.resolvedAt)).orderBy(asc(s.reports.createdAt)).limit(50);
+  return { agencies, reports };
+}
+export function verifyAgency(db: Db, userId: string, agencyId: string) {
+  return db.transaction(async (tx) => {
+    await requireAdmin(tx, userId);
+    const [agency] = await tx.update(s.agencies).set({ verifiedAt: new Date() }).where(eq(s.agencies.id, agencyId)).returning();
+    if (!agency) throw new StatusError("NOT_FOUND");
+    await audit(tx, userId, "agency.verified", agencyId);
+    return { ok: true };
+  });
+}
+export function resolveReport(db: Db, userId: string, reportId: string, remove: boolean) {
+  return db.transaction(async (tx) => {
+    await requireAdmin(tx, userId);
+    const [report] = await tx.update(s.reports).set({ resolvedAt: new Date() }).where(eq(s.reports.id, reportId)).returning();
+    if (!report) throw new StatusError("NOT_FOUND");
+    if (remove) await tx.update(s.communityPosts).set({ removedAt: new Date() }).where(eq(s.communityPosts.id, report.postId));
+    await audit(tx, userId, remove ? "report.post_removed" : "report.dismissed", reportId);
+    return { ok: true };
+  });
 }

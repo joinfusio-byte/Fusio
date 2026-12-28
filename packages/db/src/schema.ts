@@ -12,7 +12,7 @@ export const users = pgTable("users", { id: id(), name: text().notNull(), create
 // Kept apart from users so that row rules can protect contact details.
 export const userContacts = pgTable("user_contacts", { userId: uuid("user_id").primaryKey().references(() => users.id), phone: text().notNull() });
 export const creatorProfiles = pgTable("creator_profiles", { userId: uuid("user_id").primaryKey().references(() => users.id), area: text().notNull(), niche: text().notNull(), followers: integer().notNull() });
-export const agencies = pgTable("agencies", { id: id(), name: text().notNull() });
+export const agencies = pgTable("agencies", { id: id(), name: text().notNull(), verifiedAt: timestamp("verified_at", { withTimezone: true }) });
 export const agencyMembers = pgTable("agency_members", {
   agencyId: uuid("agency_id").notNull().references(() => agencies.id),
   userId: uuid("user_id").notNull().references(() => users.id),
@@ -66,8 +66,9 @@ export const postType = pgEnum("post_type", ["discussion", "announcement", "ques
 export const campaignMembers = pgTable("campaign_members", { campaignId: campaignRef(), userId: userRef("user_id"), joinedAt: created() }, (t) => [primaryKey({ columns: [t.campaignId, t.userId] })]);
 export const communityPosts = pgTable("community_posts", { id: id(), campaignId: campaignRef(), authorId: userRef("author_id"), type: postType().notNull(), body: text().notNull(), pinned: boolean().notNull().default(false), removedAt: timestamp("removed_at", { withTimezone: true }), createdAt: created() }, (t) => [index("posts_campaign").on(t.campaignId, t.createdAt)]);
 export const communityComments = pgTable("community_comments", { id: id(), postId: uuid("post_id").notNull().references(() => communityPosts.id), authorId: userRef("author_id"), body: text().notNull(), createdAt: created() });
-export const reports = pgTable("reports", { id: id(), reporterId: userRef("reporter_id"), postId: uuid("post_id").notNull().references(() => communityPosts.id), reason: text().notNull(), createdAt: created() }, (t) => [uniqueIndex("one_report_each").on(t.reporterId, t.postId)]);
+export const reports = pgTable("reports", { id: id(), reporterId: userRef("reporter_id"), postId: uuid("post_id").notNull().references(() => communityPosts.id), reason: text().notNull(), resolvedAt: timestamp("resolved_at", { withTimezone: true }), createdAt: created() }, (t) => [uniqueIndex("one_report_each").on(t.reporterId, t.postId)]);
 export const deliverables = pgTable("deliverables", { id: id(), applicationId: applicationRef(), url: text().notNull(), status: text({ enum: ["submitted", "changes_requested", "approved"] }).notNull().default("submitted"), note: text(), createdAt: created() });
 export const payments = pgTable("payments", { applicationId: applicationRef().primaryKey(), amountPaise: integer("amount_paise").notNull(), markedBy: userRef("marked_by"), paidAt: created() });
 export const notifications = pgTable("notifications", { id: id(), userId: userRef("user_id"), kind: text().notNull(), entityId: uuid("entity_id").notNull(), readAt: timestamp({ withTimezone: true }), createdAt: created() }, (t) => [index("notifications_user").on(t.userId, t.createdAt)]);
 export const savedCampaigns = pgTable("saved_campaigns", { userId: userRef("user_id"), campaignId: campaignRef(), createdAt: created() }, (t) => [primaryKey({ columns: [t.userId, t.campaignId] })]);
+export const platformAdmins = pgTable("platform_admins", { userId: uuid("user_id").primaryKey().references(() => users.id) });

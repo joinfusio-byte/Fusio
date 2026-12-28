@@ -5,7 +5,7 @@ import { ArgumentsHost, Catch, Controller, ExceptionFilter, Get, HttpException, 
 import { NestFactory } from "@nestjs/core";
 import { type Context, noContext } from "./context";
 import { asApiError } from "./errors";
-import { AgencyCampaignsController, ApplicationsController, CampaignsController, CommunityController, CONTEXT, DeliverablesController, MeController } from "./routes";
+import { AdminController, AgencyCampaignsController, ApplicationsController, CampaignsController, CommunityController, CONTEXT, DeliverablesController, MeController } from "./routes";
 
 @Controller("health")
 class HealthController {
@@ -16,7 +16,7 @@ class AppModule {
   static with(context: Context) {
     return {
       module: AppModule,
-      controllers: [HealthController, MeController, CampaignsController, AgencyCampaignsController, ApplicationsController, DeliverablesController, CommunityController],
+      controllers: [AdminController, HealthController, MeController, CampaignsController, AgencyCampaignsController, ApplicationsController, DeliverablesController, CommunityController],
       providers: [{ provide: CONTEXT, useValue: context }],
     };
   }

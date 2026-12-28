@@ -1,17 +1,33 @@
 "use client";
 import { useState } from "react";
+import { EmptyState } from "@fusio/ui";
+import { api, useLoad } from "../../../lib/api";
+import { Pending } from "../load";
 
-const queue = [["Agency verification", "Loom Studio (sample)", "Verify"], ["Reported post", "Spam link (sample)", "Remove post"]] as const;
+type Queue = { agencies: { id: string; name: string }[]; reports: { id: string; reason: string; body: string }[] };
+const load = () => api<Queue>("admin", "/admin/queue");
 
 export default function Admin() {
-  const [done, setDone] = useState<Record<string, string>>({});
+  const { data, error, reload } = useLoad(load);
+  const [failed, setFailed] = useState("");
+  if (!data) return <><h1>Admin</h1><Pending error={error} retry={reload} /></>;
+  const act = (path: string, body?: object) => { setFailed(""); api("admin", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   return (<>
-    <h1>Admin queue</h1>
-    <p className="muted">Demo only: no admin sign-in, and nothing is changed.</p>
-    {queue.map(([kind, subject, act]) => <section key={kind} className="card col">
-      <h2>{kind}</h2><p>{subject}</p>
-      {done[kind] ? <p role="status">{done[kind]} (demo)</p>
-        : <div className="row">{[act, "Dismiss"].map((a) => <button key={a} type="button" className="btn btn-outline" onClick={() => setDone({ ...done, [kind]: a === "Dismiss" ? "Dismissed" : "Done" })}>{a}</button>)}</div>}
-    </section>)}
+    <h1>Admin</h1>
+    {failed && <p role="alert" className="msg err">{failed}</p>}
+    <h2>Agencies to verify</h2>
+    {!data.agencies.length && <EmptyState title="No agencies waiting" />}
+    {data.agencies.map((a) => <article key={a.id} className="card col"><h3>{a.name}</h3><button type="button" className="btn btn-primary" onClick={() => act(`/admin/agencies/${a.id}/verify`)}>Verify</button></article>)}
+    <h2>Reported posts</h2>
+    {!data.reports.length && <EmptyState title="No open reports" />}
+    {data.reports.map((r) => (
+      <article key={r.id} className="card col" style={{ overflowWrap: "anywhere" }}>
+        <p>{r.body}</p><p className="muted small">{r.reason}</p>
+        <div className="row">
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/admin/reports/${r.id}`, { remove: true })}>Remove post</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/reports/${r.id}`, { remove: false })}>Dismiss</button>
+        </div>
+      </article>
+    ))}
   </>);
 }

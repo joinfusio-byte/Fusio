@@ -10,7 +10,7 @@ import { ids, seed } from "./seed.ts";
 
 export const localUsers: Record<string, string> = {
   priya: ids.priya!, arun: ids.arun!, meena: "00000000-0000-4000-8000-000000000101",
-  owner: ids.owner!, viewer: ids.viewer!, outsider: ids.outsider!,
+  admin: "00000000-0000-4000-8000-000000000102", owner: ids.owner!, viewer: ids.viewer!, outsider: ids.outsider!,
 };
 export const localIds = { agency: ids.agency!, campaign: ids.campaign!, draft: ids.draft! };
 
@@ -31,6 +31,8 @@ export async function seedSample(db: Pick<PgDatabase<PgQueryResultHKT>, "insert"
   await db.insert(s.users).values({ id: localUsers.meena!, name: "Meena (sample)" });
   await db.insert(s.userContacts).values({ userId: localUsers.meena!, phone: "0000000003" });
   await db.insert(s.creatorProfiles).values({ userId: localUsers.meena!, area: "Saibaba Colony", niche: "Beauty", followers: 8300 });
+  await db.insert(s.users).values({ id: localUsers.admin!, name: "Sample Admin" });
+  await db.insert(s.platformAdmins).values({ userId: localUsers.admin! });
   // Keep sample deadlines in the future whenever this is run.
   const deadline = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
   for (const id of [localIds.campaign, localIds.draft]) await db.update(s.campaigns).set({ deadline }).where(eq(s.campaigns.id, id));

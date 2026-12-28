@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { campaigns as samples, type Campaign } from "../app/data";
 import { supabase } from "./auth";
 
-export const users = { creator: ["priya", "arun", "meena"], agency: ["owner", "viewer"] } as const;
+export const users = { creator: ["priya", "arun", "meena"], agency: ["owner", "viewer"], admin: ["admin"] } as const;
 export function devUser(side: keyof typeof users): string {
   const saved = localStorage.getItem(`dev-${side}`);
   return (users[side] as readonly string[]).includes(saved ?? "") ? saved! : users[side][0];

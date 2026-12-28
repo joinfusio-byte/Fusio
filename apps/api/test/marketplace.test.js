@@ -183,3 +183,15 @@ test("community: visitors see nothing, only the agency announces and removes", (
   await call("owner", "PATCH", `/posts/${post.id}`, { removed: true });
   assert.deepEqual((await room("meena")).posts, []);
 }));
+
+test("a new agency cannot publish until an admin verifies it", () => withApi(async (call, fails) => {
+  await fails(403, "FORBIDDEN", "owner", "POST", "/agencies", { name: "Second" });
+  await fails(403, "FORBIDDEN", "owner", "GET", "/admin/queue");
+  const { id } = (await call("meena", "POST", "/agencies", { name: "Meena Media" })).body;
+  const draftId = (await call("meena", "POST", `/agencies/${id}/campaigns`, newCampaign)).body.id;
+  await fails(403, "AGENCY_NOT_VERIFIED", "meena", "POST", `/campaigns/${draftId}/publish`);
+  await fails(403, "FORBIDDEN", "meena", "POST", `/admin/agencies/${id}/verify`);
+  assert.equal((await call("admin", "GET", "/admin/queue")).body.agencies[0].name, "Meena Media");
+  await call("admin", "POST", `/admin/agencies/${id}/verify`);
+  assert.equal((await call("meena", "POST", `/campaigns/${draftId}/publish`)).status, 200);
+}));
