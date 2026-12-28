@@ -50,6 +50,27 @@ test("the export holds only the person's own records", async () => {
   assert.equal(copy.replies.length, 0);
 });
 
+// These three need the agency to still have members, so they run before it is closed.
+test("agency campaigns carry dashboard counts", async () => {
+  const { items } = await listAgencyCampaigns(db, owner, agency);
+  assert.ok(items.length && items.every((c) => [c.waiting, c.filled, c.toReview, c.toPay].every(Number.isInteger)));
+});
+
+test("an owner sets the agency profile and others cannot", async () => {
+  await saveAgencyProfile(db, owner, agency, { about: "We run food campaigns", website: "" });
+  assert.equal((await getCampaign(db, priya, campaign)).agencyAbout, "We run food campaigns");
+  await assert.rejects(saveAgencyProfile(db, viewer, agency, { about: "", website: "" }), code("FORBIDDEN"));
+});
+
+test("a reported agency profile can be cleared", async () => {
+  await assert.rejects(reportAgency(db, owner, agency, "Spam"), code("FORBIDDEN"));
+  await reportAgency(db, priya, agency, "Spam");
+  const report = (await adminQueue(db, outsider)).reports.find((r) => r.kind === "agency profile");
+  await assert.rejects(suspendReported(db, outsider, report.id), code("FORBIDDEN"));
+  await resolveReport(db, outsider, report.id, true);
+  assert.equal((await getCampaign(db, priya, campaign)).agencyAbout, "");
+});
+
 test("closing an agency waits for payment, then ends open work", async () => {
   const status = (id) => db.select().from(s.applications).where(eq(s.applications.id, id)).then(([a]) => a.status);
   const set = (value) => db.update(s.applications).set({ status: value }).where(eq(s.applications.id, application));
@@ -104,24 +125,4 @@ test("admin sees recent activity", async () => {
   const { activity } = await adminQueue(db, outsider);
   assert.ok(activity.some((a) => a.action === "report.content_removed" && a.actorName));
   await assert.rejects(adminQueue(db, priya), code("FORBIDDEN"));
-});
-
-test("agency campaigns carry dashboard counts", async () => {
-  const { items } = await listAgencyCampaigns(db, owner, agency);
-  assert.ok(items.length && items.every((c) => [c.waiting, c.filled, c.toReview, c.toPay].every(Number.isInteger)));
-});
-
-test("an owner sets the agency profile and others cannot", async () => {
-  await saveAgencyProfile(db, owner, agency, { about: "We run food campaigns", website: "" });
-  assert.equal((await getCampaign(db, priya, campaign)).agencyAbout, "We run food campaigns");
-  await assert.rejects(saveAgencyProfile(db, viewer, agency, { about: "", website: "" }), code("FORBIDDEN"));
-});
-
-test("a reported agency profile can be cleared", async () => {
-  await assert.rejects(reportAgency(db, owner, agency, "Spam"), code("FORBIDDEN"));
-  await reportAgency(db, priya, agency, "Spam");
-  const report = (await adminQueue(db, outsider)).reports.find((r) => r.kind === "agency profile");
-  await assert.rejects(suspendReported(db, outsider, report.id), code("FORBIDDEN"));
-  await resolveReport(db, outsider, report.id, true);
-  assert.equal((await getCampaign(db, priya, campaign)).agencyAbout, "");
 });

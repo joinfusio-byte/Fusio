@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 - Test order fix and check results
+- Owner reported: browser tests 123 passed and 5 skipped, lint and typecheck clean, 0028 applied, API health ok.
+- Database tests: 22 passed, 3 failed. The agency dashboard, profile and report tests ran after the agency was closed. Moved them before it. Not yet rerun.
+- apps/api/test/marketplace.test.js was cancelled in the same run. Cause not known; needs a run on its own.
+
 ## 2026-12-29 - Creator photo (Cloudflare R2)
 - Creators can add, change and remove a photo. Agencies see it on applicants. The bucket is private and links are signed.
 - Photos are shrunk in the browser to 512 px JPEG, which drops location data. Off until the four R2 settings exist.

@@ -3,9 +3,9 @@
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (29 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app), every push to main deploys.
-Sign-up, reset, apply to review, moderation, suspension, invites and export were confirmed on the live app.
-Later work (paging, activity log, home order, bulk actions, dashboard, agency profile and reports, languages) is not confirmed tested.
-Check git log and that SQL up to 0026 is applied. Then continue docs/11 section 12. Photos need Cloudflare R2, so ask first.
+Migration 0028 is applied. Git was clean and equal to origin/main at 2f4ccce, so the photo code appears to be pushed already.
+Open: rerun database and API tests (see CHANGELOG), check the four R2_ settings and redeploy, try add, view as agency and remove a photo.
+Then: report a creator photo, campaign cover photo and agency logo, and docs/11 section 12.
 Just edit files, do not run tests (I run them). ZIP of only new or edited files. SQL in packages/db/supabase/, run before pushing.
 Update docs, CHANGELOG.md and HANDOFF.md. Say what is untested. Plain hyphens in code. Short replies, PowerShell 5.1 commands.
 Company laptop, proxy 127.0.0.1:3128, folder C:\Users\bxe1cob\Desktop\fusio. No direct database access:

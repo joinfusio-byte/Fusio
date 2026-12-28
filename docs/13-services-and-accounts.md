@@ -6,7 +6,7 @@ Never put passwords, keys, tokens or connection strings in this file, in Git or 
 | Service | Planned use (docs/05) | Status on 28 December 2026 | Connected in |
 |---|---|---|---|
 | GitHub | Source code and CI. Repo `joinfusio-byte/Fusio` (SHA-256), branch `main` | In use | Done |
-| Supabase | PostgreSQL, login, realtime. Project `fusio`, region Mumbai | In use. Migrations up to 0026 applied (checked 29 December 2026); owner replied done to 0027 (SQL Editor or `npx supabase@latest db query --remote -f <file>`) | Done |
+| Supabase | PostgreSQL, login, realtime. Project `fusio`, region Mumbai | In use. Migrations up to 0026 applied (checked 29 December 2026); 0028 confirmed applied 29 December 2026 (SQL Editor or `npx supabase@latest db query --remote -f <file>`) | Done |
 | Cloudflare | DNS, CDN and firewall; R2 for media | Account ready. Not configured for the app | R2 when uploads are built, DNS with the domain |
 | Vercel | Web app and API. Team `Fusio` (Hobby) | Projects `fusio` (API) and `fusio-web` deployed | Done |
 
