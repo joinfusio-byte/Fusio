@@ -15,3 +15,7 @@
 - No account deletion, data export, privacy notice or terms.
 - Admins are added by hand in the database; no second factor is enforced for them.
 - Backups and restore are not set up or tested.
+
+## Update after deployment (28 December 2026)
+- The app is public on vercel.app addresses. Database SSL is enforced.
+- Not confirmed: public sign-ups off, Data API off, two-factor authentication on the service accounts.

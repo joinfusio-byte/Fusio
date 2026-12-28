@@ -227,3 +227,6 @@ Recommendation: PWA first; Expo after repeat usage and notification needs are pr
 ## 12. Current build layout (27 December 2026)
 
 `packages/types` (Zod request contracts) and `packages/db` compile to `dist/`; Turborepo builds them before `api`. Controllers in `apps/api` call services in `packages/db`. Reads run as the restricted `app_user` role so row rules apply; writes use the service connection after permission checks. With Supabase, the connection role must be allowed to `set role app_user`.
+
+## Current state (28 December 2026)
+Deployed: Next.js web and NestJS API on Vercel, Supabase sign-in and PostgreSQL. Listed above but not in use: shadcn/ui and Radix, TanStack Query, Zustand, React Hook Form, Supabase Realtime, Redis, R2, Sentry, PostHog, OpenAPI.

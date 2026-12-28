@@ -216,3 +216,6 @@ Update (28 December 2026): 5b passed on Windows. 5c code done: sign-in, sign-out
 Update: tables created on Supabase through the SQL Editor (the app has not connected to them yet). 5d part 1 done: creator profile saving. Left in 5d: agency new campaign, saved, communities, admin.
 
 Update: 5d part 2 done: agencies create and publish campaigns from the screen. Left in 5d: saved, communities, admin. Still missing: creating an agency and adding its members; storing category, deliverables and follower range; editing and closing from the screen.
+
+Update (28 December 2026, deployment): web and API are live on Vercel with Supabase. The owner confirmed sign-in, profile save, admin, agency registration, verification and publishing. Not yet tried live: apply to paid, communities, pause, votes, blocking.
+Phase gates have not been closed: Phases 3 and 4 were built in part before earlier phases met their checklists. Release readiness (section 12) is not met.

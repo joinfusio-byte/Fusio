@@ -39,5 +39,5 @@ Never use this on a database that holds real people's data.
 
     pnpm web:supabase    # open http://localhost:3000/login
 
-Environment: see `.env.example`. Deployment: not set up.
+Environment: see `.env.example`. Deployment: Vercel, automatic from `main` (docs/13).
 Source-of-truth rules: `docs/README.md`.

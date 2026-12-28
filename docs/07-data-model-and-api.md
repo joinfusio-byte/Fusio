@@ -392,9 +392,9 @@ Add indexes based on real query plans as usage grows; do not index every column 
 
 users, user_contacts (new), creator_profiles, agencies, agency_members, campaigns, applications, application_status_history, audit_logs. Status changes go through changeStatus; Paid is set only by markPaid, together with its payment record. Campaigns have no slug or city yet. Campaign status is draft, published, paused or closed. Also campaign_members, community_posts, community_comments, reports, deliverables, payments and notifications, with simplified columns (accepted answer is a flag on community_comments; post_votes holds question votes; user_blocks holds blocks; no reactions yet). Everything else in this document is still planned. Row rules use `app.user_id` with the restricted role `app_user`.
 
-## Implemented endpoints (apps/api, 27 December 2026)
+## Implemented endpoints (apps/api)
 
-These run on an in-memory sample database with the stand-in login only. Without it, every endpoint except `/health` answers 503 `NOT_CONFIGURED`. Request contracts are in `packages/types`. Money is integer paise. Lists take `?cursor=&limit=` (default 20, max 50) and return `{ items, nextCursor }`.
+Deployed with Supabase sign-in and database. The stand-in login and in-memory sample data are for local development only. Request contracts are in `packages/types`. Money is integer paise. Lists take `?cursor=&limit=` (default 20, max 50) and return `{ items, nextCursor }`.
 
 | Endpoint | Who | Notes |
 | --- | --- | --- |
@@ -413,7 +413,7 @@ These run on an in-memory sample database with the stand-in login only. Without 
 
 Status codes: 400 invalid input (`details.fields`), 401 not signed in, 403 role or profile missing, 404 missing or not visible to you, 409 not allowed in the current state, 422 rule broken. `PATCH /applications/:id/status` answers 409 `INVALID_TRANSITION` for an agency role that may not make that move.
 
-Not built: `GET /campaigns/:slug`, category/city/paidOnly filters, pause, save, agency dashboard, idempotency keys, rate limits, OpenAPI.
+Not built: `GET /campaigns/:slug`, server-side category/city/paidOnly filters (the home screen filters the first 50 results), agency dashboard, idempotency keys, OpenAPI.
 
 Step 4d: /home, /campaigns/[slug], /my-campaigns and /agency/applicants call these endpoints. Missing for them: category, deliverables, follower range, engagement, availability, message and an agency campaign list.
 
@@ -428,7 +428,7 @@ Step 5d part 3: campaigns have category, deliverables, minFollowers and maxFollo
 Step 5d part 4: GET /me/communities; GET /campaigns/:id/community; POST /campaigns/:id/join and /posts; POST /posts/:id/comments and /report; PATCH /posts/:id (agency: pinned, removed). Migration 0011.
 Step 5d part 5: POST /agencies; GET /admin/queue; POST /admin/agencies/:id/verify and /admin/reports/:id (platform admins only). Publishing needs a verified agency. Migration 0012.
 
-Added 28 December 2026 (not yet run):
+Added 28 December 2026 (automated tests pass; not yet tried by hand on the live app):
 
 | Endpoint | Who | Notes |
 | --- | --- | --- |

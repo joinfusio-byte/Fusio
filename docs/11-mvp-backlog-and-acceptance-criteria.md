@@ -205,3 +205,18 @@ A feature is done only when:
 8. Lint, typecheck, tests and build pass.
 9. Documentation is updated.
 10. Known limitations are reported honestly.
+
+## 11. Status (28 December 2026)
+
+This replaces the dated status notes above. "Built" means code exists, not that every criterion is verified.
+
+| Epic | Built | Missing |
+|---|---|---|
+| Foundation and UI kit | Shared shell, themes, components in use, `/ui-kit` | Complete component set, `packages/config` |
+| Sign-in and profiles | Email sign-in, creator profile, agency registration and verification | Sign-up, password reset, Google sign-in, social accounts, portfolio, rate card, team invites, creator verification |
+| Campaigns | Draft, edit, publish, pause, close, save, search and filters | Server-side filters, share previews and SEO, preview before publishing to be re-checked |
+| Applications | Apply, withdraw, track, shortlist, select, reject, in-app notifications | Agency compare and filters |
+| Community | Join, posts, replies, announcements, votes, accepted answer, report, block | Removing or reporting replies, private selected area to be re-checked |
+| Deliverables and payment status | Submit, ask for changes, approve, mark paid | Mark content live, due dates, reviews |
+| Notifications | In-app list and read state | Email, preferences |
+| Admin | Verify agencies, handle reports | Suspend users, manage cities and categories, view audit logs |
