@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 - Browser tests for community and pause
+- New e2e/community.spec.mjs (desktop only): question votes, accepted answer, blocking and unblocking, pause and resume. No change to the app. Not yet run. No migration.
+
+## 2026-12-29 - Stricter security policy checked
+- The owner ran browser tests: 142 passed, 8 skipped. Pushed b4a79b0 (it was reverted once and brought back).
+- The live /home header has a script nonce. The owner's Console screenshot on Profile, after removing a photo, showed no errors. Sign out and in under the new policy was not confirmed.
+- Lint, typecheck and pnpm test results were not listed.
+
 ## 2026-12-29 - Stricter Content-Security-Policy
 - Scripts now run only with a per-page random value (nonce). script-src no longer allows inline scripts. The policy moved from next.config.mjs to apps/web/proxy.ts. Styles still allow inline ones.
 - Every page is now rendered on request, not built once. This uses more of the Vercel function allowance and can make first loads slower.

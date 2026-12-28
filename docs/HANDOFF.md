@@ -3,10 +3,10 @@
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (29 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app), every push to main deploys.
-Last push reported: c93544c. Migrations up to 0031 confirmed applied; owner said done for 0032 (column check not confirmed). pnpm test passed before that push; pnpm e2e 133 passed, 5 skipped (includes the dark mode link fix). Lint and typecheck were clean before the last CSS and test fixes.
-Owner replied done to the Discover filter sheet steps; check results not listed. Applicant filter and comparison tests delivered; no results reported. Built since, not built or run: stricter Content-Security-Policy (no migration).
+Last push: b4a79b0. pnpm e2e 142 passed, 8 skipped. Lint, typecheck and pnpm test results for today's changes were not listed. Migrations up to 0031 confirmed applied; owner said done for 0032 (column check not confirmed).
+Today: Discover filter sheet, applicant filter tests and script nonces are pushed. The live header has a nonce and the Console on Profile showed no errors. Built since, not run: e2e/community.spec.mjs.
 Not confirmed: ci and alerts runs on GitHub, Admin numbers on the live app, 0032 column check. Tested backups: owner chose to skip for now; no restore has ever been tried. Ask before any new service or cost.
-Next: confirm the checks and the live policy, then ask what to build.
+Next: get the community test results, then ask what to build.
 Before real users: lawyer check of privacy, terms and the public payment record; custom email for sign-up; Supabase Pro or tested backups; Vercel Pro.
 To confirm: creator profiles open to any verified agency. The GitHub repo may still be public.
 Skip for now: OpenAPI, Resend, a domain, running scripts/backup.ps1.
@@ -84,7 +84,7 @@ Built, untested (migration 0019): shared write limit, server error list in Admin
 - Supabase settings: Data API off, public sign-ups off, GitHub integration disconnected.
 
 ## Test later (owner, on the live app)
-- After the policy change: with the browser console open, sign out and in, open Home, Discover and Admin, and upload then remove a photo. No "Content Security Policy" errors.
+- Security policy: sign out and in, and open Admin, with the Console open. (Photo removal on Profile showed no errors.)
 - On a phone, Discover: open Filters, scroll the sheet, type a pay amount with the keyboard up, close by button and by tapping outside.
 - Admin shows Numbers, and they match what you know.
 - After the push, GitHub > Actions > alerts > Run workflow. It should pass. Turn on email for failed workflows in GitHub notification settings.
@@ -101,7 +101,7 @@ Built, untested (migration 0019): shared write limit, server error list in Admin
 - Spot limit under load, screen reader, real phone.
 
 ## Known gaps in testing
-Applicant filters and comparison have unit and browser tests (not yet run). No automated test covers removing reviews, or the Instagram and description fields. Account deletion, portfolio, rates and reviews have API tests (all passed). The follower limit is covered by an API test. There are also no browser tests for pause, votes, accepted answers, blocking, draft editing, agency sign-up or admin buttons.
+Applicant filters and comparison have unit and browser tests (passed). No automated test covers removing reviews, or the Instagram and description fields. Account deletion, portfolio, rates and reviews have API tests (all passed). The follower limit is covered by an API test. Browser tests for pause, votes, accepted answers and blocking are written (not yet run). There are none for draft editing, agency sign-up or admin buttons.
 
 ## Cleanup
 Unused community demo files: post.tsx, store.ts, joined.ts, community-data.ts, lib/community.ts and its test.

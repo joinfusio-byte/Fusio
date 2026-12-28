@@ -27,7 +27,7 @@
 - Still open: legal check, data export, backups, closing an agency.
 
 ## Check results
-On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed), build and browser tests (119 passed, 5 skipped). Browser tests use a production build with sample sign-in, so the policy has not been checked against the live Supabase sign-in. Since then, tests were added for account deletion, reviews, portfolio and rates, and applicant filters and comparison (the last not yet run). No automated test covers the Instagram and description fields. The follower limit is covered by an API test.
+On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed), build and browser tests (119 passed, 5 skipped). Browser tests use a production build with sample sign-in, so the policy has not been checked against the live Supabase sign-in. Since then, tests were added for account deletion, reviews, portfolio and rates, and applicant filters and comparison. No automated test covers the Instagram and description fields. The follower limit is covered by an API test.
 
 ## Update 29 December 2026 (untested)
 Write limits are shared through `rate_hits` (hashed keys); read limits are still per instance. Server errors are listed in Admin, without messages. `scripts/backup.ps1` takes a manual copy without password hashes; restore is not built or tested.
@@ -35,5 +35,5 @@ Write limits are shared through `rate_hits` (hashed keys); read limits are still
 ## Update: creator photos (29 December 2026, untested)
 Private R2 bucket, token limited to that bucket. Upload links fix the size and content type. Agencies can report a photo and admins remove it (untested). Covers and logos, which visitors see, can be reported and removed (untested). Verified agencies can open any creator profile by id; ids are random and there is no list. Open: no content check before a photo shows, and a failed removal at account deletion only appears in the Admin error list.
 
-## Update: script nonces (29 December 2026, not yet run)
-This replaces the inline-script note above. apps/web/proxy.ts gives each page a random nonce and script-src allows only those scripts and what they load. Inline styles are still allowed. Not yet checked against the live sign-in or photo uploads.
+## Update: script nonces (29 December 2026)
+This replaces the inline-script note above. apps/web/proxy.ts gives each page a random nonce and script-src allows only those scripts and what they load. Inline styles are still allowed. Browser tests passed (142, 8 skipped) and it is live. The Console showed no errors on Profile after a photo removal; sign-in under the new policy was not confirmed.
