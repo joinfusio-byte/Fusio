@@ -1,30 +1,74 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
+import { ConfirmDialog, EmptyState } from "@fusio/ui";
 import { CampaignCard } from "../../../card";
+import { api, toCard, useLoad, type Page } from "../../../../lib/api";
+import { Pending } from "../../load";
 
-const inr = (n: string) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
+type Agency = { agencyId: string; name: string; role: string };
+type Own = { id: string; title: string; status: string; spots: number };
+const load = async () => {
+  const agency = (await api<{ agencies: Agency[] }>("agency", "/me")).agencies[0];
+  const own = agency ? (await api<Page<Own>>("agency", `/agencies/${agency.agencyId}/campaigns`)).items : [];
+  return { agency, own };
+};
+const empty = { title: "", area: "", min: "3000", max: "5000", spots: "2", deadline: "" };
 
 export default function NewCampaign() {
-  const [f, setF] = useState({ title: "", category: "Food", area: "", min: "3000", max: "5000", work: "1 Reel + 2 Stories", followers: "5K–30K followers", deadline: "" });
-  const [done, setDone] = useState(false);
+  const { data, error, reload } = useLoad(load);
+  const [f, setF] = useState(empty);
+  const [result, setResult] = useState<{ ok: boolean; text: string }>();
+  const [busy, setBusy] = useState(false);
+  if (!data) return <Pending error={error} retry={reload} />;
+  const { agency, own } = data;
+  if (!agency) return <EmptyState title="Your account is not part of an agency yet" />;
+  const canCreate = agency.role !== "viewer";
+  const canPublish = agency.role === "owner" || agency.role === "admin";
   const badRange = Number(f.max) < Number(f.min);
-  const field = (key: keyof typeof f, label: string, type = "text") => (
-    <label>{label}<input className="input" type={type} min={type === "number" ? 1 : undefined} required value={f[key]} onChange={(e) => { setF({ ...f, [key]: e.target.value }); setDone(false); }} /></label>
+  const paise = (rupees: string) => Math.round(Number(rupees) * 100);
+  const failed = (e: Error & { fields?: Record<string, string> }) => setResult({ ok: false, text: e.fields ? Object.entries(e.fields).map(([field, message]) => `${field}: ${message}`).join(". ") : e.message });
+  const field = (key: keyof typeof f, label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => (
+    <label>{label}<input className="input" required {...props} value={f[key]} onChange={(e) => { setF({ ...f, [key]: e.target.value }); setResult(undefined); }} /></label>
   );
-  const date = f.deadline ? new Date(f.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }) : "-";
+
+  function save(event: React.FormEvent) {
+    event.preventDefault();
+    if (badRange) return;
+    setBusy(true);
+    setResult(undefined);
+    api("agency", `/agencies/${agency!.agencyId}/campaigns`, "POST", { title: f.title, area: f.area, minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline })
+      .then(() => { setF(empty); setResult({ ok: true, text: canPublish ? "Draft saved. Publish it below." : "Draft saved. An owner or admin can publish it." }); return reload(); }, failed)
+      .finally(() => setBusy(false));
+  }
+  const publish = (id: string) => { setResult(undefined); api("agency", `/campaigns/${id}/publish`, "POST").then(() => { setResult({ ok: true, text: "Campaign published." }); return reload(); }, failed); };
+  const preview = toCard({ id: "preview", agencyId: agency.agencyId, agencyName: agency.name, title: f.title || "Your campaign title", area: f.area || "Area", minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline || new Date().toISOString().slice(0, 10) });
+
   return (<>
     <h1>Create campaign</h1>
-    <div className="grid g2" style={{ alignItems: "start" }}>
-      <form className="card col" onSubmit={(e) => { e.preventDefault(); if (!badRange) setDone(true); }}>
-        {field("title", "Title")}
-        <label>Category<select className="input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}><option>Food</option><option>Beauty</option><option>Fashion</option></select></label>
-        {field("area", "Area in Coimbatore")}{field("min", "Minimum pay (₹)", "number")}{field("max", "Maximum pay (₹)", "number")}
-        {badRange && <p role="alert">Maximum pay must be at least the minimum.</p>}
-        {field("work", "Deliverables")}{field("followers", "Follower range")}{field("deadline", "Apply by", "date")}
-        <button className="btn btn-primary">Publish</button>
-        {done && <p role="status">Demo only: nothing was published or saved.</p>}
+    <p className="muted">{agency.name}</p>
+    {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? undefined : "msg err"}>{result.text}</p>}
+    {!canCreate && <EmptyState title="Viewers cannot create campaigns" />}
+    {canCreate && <div className="grid g2" style={{ alignItems: "start" }}>
+      <form className="card col" onSubmit={save}>
+        {field("title", "Title", { maxLength: 120 })}
+        {field("area", "Area in Coimbatore", { maxLength: 80 })}
+        {field("min", "Minimum pay (₹)", { type: "number", min: 1, max: 10_000_000 })}
+        {field("max", "Maximum pay (₹)", { type: "number", min: 1, max: 10_000_000 })}
+        {badRange && <p role="alert" className="msg err">Maximum pay must be at least the minimum.</p>}
+        {field("spots", "Creator spots", { type: "number", min: 1, max: 1000 })}
+        {field("deadline", "Apply by", { type: "date", min: new Date().toLocaleDateString("en-CA") })}
+        <button className="btn btn-primary" disabled={busy}>{busy ? "Saving" : "Save draft"}</button>
       </form>
-      <section aria-label="Creator preview"><CampaignCard action={false} c={{ slug: "preview", title: f.title || "Your campaign title", category: f.category, area: f.area || "Area", pay: `${inr(f.min)}–${inr(f.max)}`, work: f.work, followers: f.followers, deadline: date, agency: "Your agency", cover: f.category === "Fashion" ? "" : f.category.toLowerCase() }} /></section>
-    </div>
+      <section aria-label="Creator preview"><CampaignCard action={false} c={preview} /></section>
+    </div>}
+    {own.length > 0 && <h2>Your campaigns</h2>}
+    {own.map((c) => (
+      <article key={c.id} className="card col">
+        <div className="row" style={{ justifyContent: "space-between" }}><h3>{c.title}</h3><span className="badge b-applied">{c.status === "draft" ? "Draft" : c.status === "published" ? "Published" : "Closed"}</span></div>
+        {c.status === "draft" && canPublish && <ConfirmDialog trigger="Publish" title={`Publish ${c.title}?`} onConfirm={() => publish(c.id)}>Creators will be able to see it and apply. A published campaign cannot be edited.</ConfirmDialog>}
+        {c.status === "published" && <Link className="btn btn-outline" href={`/campaigns/${c.id}`}>View campaign</Link>}
+      </article>
+    ))}
   </>);
 }

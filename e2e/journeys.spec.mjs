@@ -119,3 +119,19 @@ test("creator profile is saved and loads again", async ({ page }, info) => {
   await page.reload();
   await expect(page.getByLabel("Area in Coimbatore")).toHaveValue("Gandhipuram");
 });
+
+// Changes API data: desktop only.
+test("agency saves a draft, publishes it, and creators see it", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  await page.goto("/agency/new");
+  await page.getByLabel("Title").fill("Bakery opening week");
+  await page.getByLabel("Area in Coimbatore").fill("Gandhipuram");
+  await page.getByLabel("Apply by").fill(new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10));
+  await page.getByRole("button", { name: "Save draft" }).click();
+  const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Bakery opening week" }) }).filter({ hasText: "Draft" });
+  await card.getByRole("button", { name: "Publish" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /confirm|publish/i }).click();
+  await expect(page.getByRole("status")).toHaveText("Campaign published.");
+  await page.goto("/home");
+  await expect(page.getByRole("heading", { name: "Bakery opening week" })).toBeVisible();
+});
