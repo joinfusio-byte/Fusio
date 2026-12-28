@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 - Browser tests for drafts, agency sign-up and admin
+- New e2e/agency-admin.spec.mjs (desktop only): editing a draft, registering an agency and verifying it, and dismiss, remove, suspend and lift in Admin. No change to the app. Not yet run. No migration.
+- It does not check that a suspended account is stopped, because the stand-in login does not apply suspension.
+- The owner ran the community tests: 3 passed, eslint clean on that file, pushed 4632ded.
+
 ## 2026-12-29 - Browser tests for community and pause
 - New e2e/community.spec.mjs (desktop only): question votes, accepted answer, blocking and unblocking, pause and resume. No change to the app. Not yet run. No migration.
 
