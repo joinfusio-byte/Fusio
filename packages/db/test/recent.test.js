@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { closeAgency, exportAccount } from "../src/account.ts";
-import { adminQueue, ensureUser, liftSuspension, myNotifications, suspendReported, resolveReport } from "../src/campaigns.ts";
+import { adminQueue, apply, ensureUser, liftSuspension, myNotifications, suspendReported, resolveReport } from "../src/campaigns.ts";
 import { addComment, addPost, join, removeComment, reportComment, room } from "../src/community.ts";
 import * as s from "../src/schema.ts";
 import { ids, seed } from "../src/seed.ts";
@@ -74,4 +74,12 @@ test("an admin can suspend the author of reported content and lift it", async ()
   assert.equal(await ensureUser(db, priya, "Priya"), "suspended");
   await liftSuspension(db, outsider, priya);
   assert.equal(await ensureUser(db, priya, "Priya"), true);
+});
+
+test("campaign terms must be accepted before applying", async () => {
+  const [open] = await db.insert(s.campaigns).values({ agencyId: ids.other, title: "Terms", area: "RS Puram", minPaise: 1, maxPaise: 2, spots: 1, deadline: "2099-01-01", status: "published", payWithinDays: 7 }).returning();
+  await assert.rejects(apply(db, priya, open.id, 100), code("TERMS_REQUIRED"));
+  const made = await apply(db, priya, open.id, 100, undefined, { deliveryDays: 5, acceptedTerms: true });
+  assert.ok(made.termsAcceptedAt);
+  assert.equal(made.deliveryDays, 5);
 });

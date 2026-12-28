@@ -23,6 +23,8 @@ const campaignFields = z.strictObject({
   city: z.string().trim().max(80).optional(),
   visitOn: z.iso.date().nullable().optional(),
   postBy: z.iso.date().nullable().optional(),
+  usageRights: z.string().trim().max(500).optional(),
+  payWithinDays: z.number().int().min(0).max(180).nullable().optional(),
 });
 const dateOrder = (c: { visitOn?: string | null; postBy?: string | null }) => !c.visitOn || !c.postBy || c.postBy >= c.visitOn;
 const dateError = { path: ["postBy"], message: "The posting date cannot be before the visit date" };
@@ -31,7 +33,7 @@ const rangeError = { path: ["maxFollowers"], message: "Maximum followers must be
 export const campaignInput = campaignFields.refine((c) => c.maxPaise >= c.minPaise, { path: ["maxPaise"], message: "maxPaise must be at least minPaise" }).refine(followerRange, rangeError).refine(dateOrder, dateError);
 export const campaignPatch = campaignFields.partial().refine((c) => Object.keys(c).length > 0, { message: "Send at least one field" }).refine(followerRange, rangeError).refine(dateOrder, dateError);
 
-export const applyInput = z.strictObject({ quotePaise: paise, availableOn: z.iso.date().optional(), message: z.string().trim().max(500).optional() });
+export const applyInput = z.strictObject({ quotePaise: paise, availableOn: z.iso.date().optional(), message: z.string().trim().max(500).optional(), deliveryDays: z.number().int().min(1).max(90).optional(), acceptedTerms: z.boolean().optional() });
 export const statusInput = z.strictObject({
   status: z.enum(["Shortlisted", "Selected", "Rejected", "Cancelled"]),
   reason: text(500).optional(),

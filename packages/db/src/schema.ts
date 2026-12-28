@@ -20,6 +20,8 @@ export const agencyMembers = pgTable("agency_members", {
 }, (t) => [primaryKey({ columns: [t.agencyId, t.userId] })]);
 export const campaigns = pgTable("campaigns", {
   city: text().notNull().default(""),
+  usageRights: text("usage_rights").notNull().default(""),
+  payWithinDays: integer("pay_within_days"),
   visitOn: date("visit_on"),
   postBy: date("post_by"),
   id: id(),
@@ -38,6 +40,8 @@ export const campaigns = pgTable("campaigns", {
   description: text().notNull().default(""),
 }, (t) => [check("pay_range", sql`${t.minPaise} > 0 and ${t.maxPaise} >= ${t.minPaise}`), check("spots_positive", sql`${t.spots} > 0`), index("campaigns_status_deadline").on(t.status, t.deadline)]);
 export const applications = pgTable("applications", {
+  deliveryDays: integer("delivery_days"),
+  termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
   id: id(),
   campaignId: uuid("campaign_id").notNull().references(() => campaigns.id),
   creatorId: uuid("creator_id").notNull().references(() => creatorProfiles.userId),

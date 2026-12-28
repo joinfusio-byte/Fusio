@@ -9,7 +9,7 @@ import * as s from "./schema.ts";
 
 type Db = PgDatabase<PgQueryResultHKT>;
 type Page = { cursor?: string; limit: number };
-type Fields = { title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string; city?: string; visitOn?: string | null; postBy?: string | null };
+type Fields = { title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string; city?: string; visitOn?: string | null; postBy?: string | null; usageRights?: string; payWithinDays?: number | null };
 
 const EDITORS: AgencyRole[] = ["owner", "admin", "member"];
 const MANAGERS: AgencyRole[] = ["owner", "admin"];
@@ -56,6 +56,7 @@ const campaignColumns = {
   minPaise: s.campaigns.minPaise, maxPaise: s.campaigns.maxPaise, spots: s.campaigns.spots, deadline: s.campaigns.deadline, status: s.campaigns.status,
   category: s.campaigns.category, deliverables: s.campaigns.deliverables, minFollowers: s.campaigns.minFollowers, maxFollowers: s.campaigns.maxFollowers, description: s.campaigns.description,
   city: s.campaigns.city, visitOn: s.campaigns.visitOn, postBy: s.campaigns.postBy,
+  usageRights: s.campaigns.usageRights, payWithinDays: s.campaigns.payWithinDays,
 };
 
 export function listCampaigns(db: Db, page: Page & { area?: string }, today = todayIn()) {
@@ -200,7 +201,8 @@ export function closeCampaign(db: Db, actorId: string, campaignId: string) {
   });
 }
 
-export function apply(db: Db, actorId: string, campaignId: string, quotePaise: number, today = todayIn(), extra: { availableOn?: string; message?: string } = {}) {
+export function apply(db: Db, actorId: string, campaignId: string, quotePaise: number, today = todayIn(), extra: { availableOn?: string; message?: string; deliveryDays?: number; acceptedTerms?: boolean } = {}) {
+  const { acceptedTerms, ...fields } = extra;
   return db.transaction(async (tx) => {
     const [profile] = await tx.select().from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, actorId));
     if (!profile) throw new StatusError("PROFILE_REQUIRED");
@@ -217,9 +219,11 @@ export function apply(db: Db, actorId: string, campaignId: string, quotePaise: n
     if (earlier.some((a) => !["Withdrawn", "Closed", "Cancelled"].includes(a.status))) throw new StatusError("APPLICATION_ALREADY_EXISTS");
     if (profile.followers < campaign.minFollowers || (campaign.maxFollowers !== null && profile.followers > campaign.maxFollowers)) throw new StatusError("NOT_ELIGIBLE");
     if (filled!.n >= campaign.spots) throw new StatusError("NO_SPOTS");
+    // Terms cannot change after publishing, so what was accepted is what the campaign still says.
+    if ((campaign.usageRights || campaign.payWithinDays !== null) && !acceptedTerms) throw new StatusError("TERMS_REQUIRED");
     // Insert as the restricted role so the database rule checks the row too.
     await becomeUser(tx, actorId);
-    const [created] = await tx.insert(s.applications).values({ campaignId, creatorId: actorId, quotePaise, ...extra }).returning();
+    const [created] = await tx.insert(s.applications).values({ campaignId, creatorId: actorId, quotePaise, ...fields, termsAcceptedAt: acceptedTerms ? new Date() : null }).returning();
     await tx.execute(sql`reset role`);
     await audit(tx, actorId, "application.Applied", created!.id);
     await notifyAgency(tx, campaignId, created!.id, "application.Applied");
@@ -251,7 +255,7 @@ export function listApplicants(db: Db, actorId: string, agencyId: string, campai
     if (!campaign) throw new StatusError("NOT_FOUND");
     const rows = await tx.select({
       id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, createdAt: s.applications.createdAt,
-      availableOn: s.applications.availableOn, message: s.applications.message,
+      availableOn: s.applications.availableOn, deliveryDays: s.applications.deliveryDays, message: s.applications.message,
       name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, ...portfolioColumns,
       phone: s.userContacts.phone,
       creatorRating: average(creatorReviews), creatorReviews: total(creatorReviews), ...reviewOf(true),

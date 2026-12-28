@@ -13,6 +13,8 @@ On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed
 Confirmed by the owner on the live app: sign-in, save profile, platform admin, agency sign-up, verification, publish a campaign and see it on home.
 
 ## Left to build
+Built, untested (migration 0023, run before pushing): usage rights, payment days, delivery days and terms acceptance. Payment days are shown, not tracked or enforced.
+
 Owner ran tests (all tasks passed), pushed 3ba67d6 and confirmed 0020 and 0021 are applied.
 Built, untested (migration 0022, run before pushing): suspend the author of reported content, and lift it, in Admin.
 
