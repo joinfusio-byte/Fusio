@@ -4,9 +4,9 @@
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (29 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app), every push to main deploys.
 Last push reported: c93544c. Migrations up to 0031 confirmed applied; owner said done for 0032 (column check not confirmed). pnpm test passed before that push; pnpm e2e 133 passed, 5 skipped (includes the dark mode link fix). Lint and typecheck were clean before the last CSS and test fixes.
-Owner replied done to the Discover filter sheet steps; check results not listed. Applicant filter and comparison tests delivered; no results reported. Built since, not built or run: stricter Content-Security-Policy (no migration).
+Owner replied done to the Discover filter sheet steps; check results not listed. Built since, not run: applicant filter and comparison tests (no migration).
 Not confirmed: ci and alerts runs on GitHub, Admin numbers on the live app, 0032 column check. Tested backups: owner chose to skip for now; no restore has ever been tried. Ask before any new service or cost.
-Next: confirm the checks and the live policy, then ask what to build.
+Next option (ask first): tighten the Content-Security-Policy (inline scripts still allowed).
 Before real users: lawyer check of privacy, terms and the public payment record; custom email for sign-up; Supabase Pro or tested backups; Vercel Pro.
 To confirm: creator profiles open to any verified agency. The GitHub repo may still be public.
 Skip for now: OpenAPI, Resend, a domain, running scripts/backup.ps1.
@@ -84,7 +84,6 @@ Built, untested (migration 0019): shared write limit, server error list in Admin
 - Supabase settings: Data API off, public sign-ups off, GitHub integration disconnected.
 
 ## Test later (owner, on the live app)
-- After the policy change: with the browser console open, sign out and in, open Home, Discover and Admin, and upload then remove a photo. No "Content Security Policy" errors.
 - On a phone, Discover: open Filters, scroll the sheet, type a pay amount with the keyboard up, close by button and by tapping outside.
 - Admin shows Numbers, and they match what you know.
 - After the push, GitHub > Actions > alerts > Run workflow. It should pass. Turn on email for failed workflows in GitHub notification settings.
