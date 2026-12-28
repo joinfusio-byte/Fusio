@@ -223,6 +223,38 @@ export async function reportCover(db: Db, userId: string, campaignId: string, re
   await db.insert(s.reports).values({ reporterId: userId, coverOf: campaignId, reason }).onConflictDoNothing();
 }
 
+/** Anyone can set up an agency, so only members of a verified one may open creator profiles. */
+async function requireVerifiedMember(db: Db, userId: string) {
+  const [found] = await db.select({ id: s.agencies.id }).from(s.agencyMembers)
+    .innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId))
+    .where(and(eq(s.agencyMembers.userId, userId), isNotNull(s.agencies.verifiedAt))).limit(1);
+  if (!found) throw new StatusError("NOT_FOUND");
+}
+
+/** For verified agencies, and for creators looking at their own. No phone, and only the lowest rate (decision D2). */
+export async function publicProfile(db: Db, viewerId: string, creatorId: string) {
+  const own = viewerId === creatorId;
+  if (!own) await requireVerifiedMember(db, viewerId);
+  const match = sql`r.creator_id = ${creatorId} and r.by_agency = true`;
+  const [row] = await db.select({
+    name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, ...portfolioColumns,
+    photoAt: s.creatorProfiles.photoAt, rating: average(match), reviews: total(match),
+  }).from(s.users).innerJoin(s.creatorProfiles, eq(s.creatorProfiles.userId, s.users.id))
+    .where(and(eq(s.users.id, creatorId), isNull(s.users.deletedAt), isNull(s.users.suspendedAt)));
+  if (!row) throw new StatusError("NOT_FOUND");
+  const { reelPaise, storyPaise, postPaise, photoAt, rating, reviews, ...profile } = row;
+  const rates = [reelPaise, storyPaise, postPaise].filter((n): n is number => n !== null);
+  // A creator sees ratings on their work only after writing their own review, so the preview leaves them out.
+  return { ...profile, fromPaise: rates.length ? Math.min(...rates) : null, photoKey: photoAt ? photoKey(creatorId) : null, ...(own ? {} : { rating, reviews }) };
+}
+
+export async function reportProfilePhoto(db: Db, userId: string, creatorId: string, reason: string) {
+  await requireVerifiedMember(db, userId);
+  const [profile] = await db.select({ photoAt: s.creatorProfiles.photoAt }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, creatorId));
+  if (!profile?.photoAt) throw new StatusError("NOT_FOUND");
+  await db.insert(s.reports).values({ reporterId: userId, photoOf: creatorId, reason }).onConflictDoNothing();
+}
+
 /** Non-members get the same answer as a missing record. */
 async function requireRole(tx: Db, actorId: string, agencyId: string, roles: AgencyRole[]) {
   const [member] = await tx.select({ role: s.agencyMembers.role }).from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, agencyId), eq(s.agencyMembers.userId, actorId)));
@@ -393,7 +425,7 @@ export function listApplicants(db: Db, actorId: string, agencyId: string, campai
       const rates = [reelPaise, storyPaise, postPaise].filter((n): n is number => n !== null);
       // Decision D2: the starting price shows at once, the full rate card from shortlisting.
       const full = row.status === "Shortlisted" || FILLED.includes(row.status);
-      return { ...row, photoKey: photoAt ? photoKey(creatorId) : null, fromPaise: rates.length ? Math.min(...rates) : null, ...(full ? { reelPaise, storyPaise, postPaise } : {}), ...(phone && FILLED.includes(row.status) ? { phone } : {}) };
+      return { ...row, creatorId, photoKey: photoAt ? photoKey(creatorId) : null, fromPaise: rates.length ? Math.min(...rates) : null, ...(full ? { reelPaise, storyPaise, postPaise } : {}), ...(phone && FILLED.includes(row.status) ? { phone } : {}) };
     }), page.limit);
   });
 }

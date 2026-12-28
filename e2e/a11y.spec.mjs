@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const paths = ["/home", "/discover", "/campaigns/salon-makeover", "/communities", "/communities/salon-makeover", "/my-campaigns", "/profile", "/saved", "/notifications", "/deliverables", "/onboarding", "/admin", "/agency", "/agency/new", "/agency/applicants", "/agency/community", "/agency/deliverables", "/agency/notifications", "/login", "/signup", "/forgot", "/reset"];
+const paths = ["/home", "/discover", "/campaigns/salon-makeover", "/communities", "/communities/salon-makeover", "/my-campaigns", "/profile", "/profile/preview", "/saved", "/notifications", "/deliverables", "/onboarding", "/admin", "/agency", "/agency/new", "/agency/applicants", "/agency/community", "/agency/deliverables", "/agency/notifications", "/login", "/signup", "/forgot", "/reset"];
 
 for (const theme of ["light", "dark"]) {
   for (const path of paths) {

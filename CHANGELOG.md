@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 - Creator profile for agencies
+- Members of verified agencies can open a creator's profile from applicants or by its link, and report its photo. No phone number, lowest rate only.
+- Creators can preview it and copy the link from Profile.
+- No migration. New database test and accessibility path. Not yet run.
+- Privacy notice updated. It still needs the lawyer check.
+
 ## 2026-12-29 - Discover page
 - Keyword, city, category, compensation, pay range, follower fit and sorting, with suggestions when nothing matches. Added to the main menu.
 - No migration. Added to the browser tests for accessibility and sideways scroll. Not yet run.

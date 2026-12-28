@@ -8,7 +8,7 @@ export default function Profile() {
   return (<>
     <ProfileForm title="Your profile" />
     <PhotoField />
-    <div className="row" style={{ flexWrap: "wrap" }}>{[["/notifications", "Notifications"], ["/saved", "Saved campaigns"], ["/deliverables", "Deliverables"]].map(([href, label]) => <Link key={href} className="btn btn-outline" href={href!}>{label}</Link>)}</div>
+    <div className="row" style={{ flexWrap: "wrap" }}>{[["/profile/preview", "View as agencies see it"], ["/notifications", "Notifications"], ["/saved", "Saved campaigns"], ["/deliverables", "Deliverables"]].map(([href, label]) => <Link key={href} className="btn btn-outline" href={href!}>{label}</Link>)}</div>
     <AccountData />
     <DeleteAccount />
   </>);

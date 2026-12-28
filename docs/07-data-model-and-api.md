@@ -474,3 +474,5 @@ Photos (migration 0028, `creator_profiles.photo_at`): `POST /me/photo/upload` `{
 Photo reports (migration 0029, `reports.photo_of`): `POST /applications/:id/photo/report` `{ reason }`, for members of the campaign's agency. `GET /admin/queue` returns kind `creator photo` with `photoUrl`; removing clears `photo_at` and deletes the object.
 
 Covers and logos (migration 0030: `campaigns.cover_at`, `agencies.logo_at`, `reports.cover_of`): `POST .../upload` `{ size }`, `PUT` and `DELETE` on `/campaigns/:id/cover` (owner, admin, member) and `/agencies/:id/logo` (owner, admin). `POST /campaigns/:id/cover/report`. Objects `campaigns/<id>.jpg` and `agencies/<id>.jpg`. Campaign reads return `coverUrl` and `logoUrl`.
+
+Creator profile: `GET /creators/:id` (`me` for your own), for members of a verified agency or the creator. `POST /creators/:id/photo/report`. Applicants carry `creatorId`.

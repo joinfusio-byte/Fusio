@@ -369,6 +369,17 @@ export class AdminController {
     await photoStorage(this.context).remove(await service.imageSlot(db, userId, "logo", id(target), false));
     return service.setImage(db, userId, "logo", id(target), false);
   }
+  @Get("creators/:id") async creator(@Req() req: IncomingMessage, @Param("id") creatorId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    const { photoKey, ...profile } = await service.publicProfile(db, userId, creatorId === "me" ? userId : id(creatorId));
+    const { photos } = this.context;
+    return { ...profile, photoUrl: photos && photoKey ? photos.viewUrl(photoKey) : null };
+  }
+  @Post("creators/:id/photo/report") @HttpCode(200) async reportProfilePhoto(@Req() req: IncomingMessage, @Param("id") creatorId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    await service.reportProfilePhoto(db, userId, id(creatorId), parse(reportInput, body).reason);
+    return { ok: true };
+  }
   @Post("campaigns/:id/cover/report") @HttpCode(200) async reportCover(@Req() req: IncomingMessage, @Param("id") campaignId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
     await service.reportCover(db, userId, id(campaignId), parse(reportInput, body).reason);

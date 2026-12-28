@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { closeAgency, exportAccount } from "../src/account.ts";
-import { adminQueue, apply, ensureUser, getCampaign, liftSuspension, listAgencyCampaigns, myNotifications, reportCover, setImage, reportAgency, reportPhoto, suspendReported, resolveReport, saveAgencyProfile } from "../src/campaigns.ts";
+import { adminQueue, apply, ensureUser, getCampaign, liftSuspension, listAgencyCampaigns, myNotifications, publicProfile, reportCover, setImage, reportAgency, reportPhoto, suspendReported, resolveReport, saveAgencyProfile } from "../src/campaigns.ts";
 import { addComment, addPost, join, removeComment, reportComment, room } from "../src/community.ts";
 import * as s from "../src/schema.ts";
 import { ids, seed } from "../src/seed.ts";
@@ -98,6 +98,15 @@ test("covers and logos are changed by the agency, reported by others and removed
   assert.ok(logo.imageKey);
   await resolveReport(db, outsider, logo.id, true);
   assert.equal((await getCampaign(db, priya, campaign)).logoAt, null);
+});
+
+test("creator profiles open to verified agencies and the creator, without contact details", async () => {
+  const seen = await publicProfile(db, viewer, priya);
+  assert.equal(seen.phone, undefined);
+  assert.equal(seen.reelPaise, undefined);
+  assert.equal(typeof seen.reviews, "number");
+  assert.equal((await publicProfile(db, priya, priya)).reviews, undefined);
+  await assert.rejects(publicProfile(db, arun, priya), code("NOT_FOUND"));
 });
 
 test("closing an agency waits for payment, then ends open work", async () => {

@@ -6,7 +6,7 @@ import { api, inr, quoteText, ratingText, useLoad, apiAll } from "../../../../li
 import { Pending } from "../../load";
 import { Review, type ReviewState } from "../../review";
 
-type Applicant = ReviewState & { photoUrl?: string | null; deliveryDays?: number | null; bio: string; languages?: string; portfolio: string; fromPaise: number | null; reelPaise?: number | null; storyPaise?: number | null; postPaise?: number | null; creatorRating?: number | null; creatorReviews?: number; id: string; status: string; quotePaise: number; name: string; area: string; niche: string; followers: number; instagram: string; phone?: string; availableOn: string | null; message: string | null };
+type Applicant = ReviewState & { creatorId: string; photoUrl?: string | null; deliveryDays?: number | null; bio: string; languages?: string; portfolio: string; fromPaise: number | null; reelPaise?: number | null; storyPaise?: number | null; postPaise?: number | null; creatorRating?: number | null; creatorReviews?: number; id: string; status: string; quotePaise: number; name: string; area: string; niche: string; followers: number; instagram: string; phone?: string; availableOn: string | null; message: string | null };
 type Own = { id: string; title: string; status: string; spots: number };
 const badge: Record<string, string> = { Applied: "b-applied", Shortlisted: "b-verified", Selected: "b-selected", Rejected: "b-rejected" };
 const FILLED = ["Selected", "Content Submitted", "Approved", "Paid"];
@@ -113,6 +113,7 @@ export default function Applicants() {
         <div className="row" style={{ justifyContent: "space-between" }}><h2>{a.name}</h2><span className={`badge ${badge[a.status] ?? "b-closed"}`}>{a.status}</span></div>
         <p>{a.followers.toLocaleString("en-IN")} followers · {a.niche} · {a.area} · Quote {quoteText(a.quotePaise)}</p>
         <p className="muted small">{ratingText(a.creatorRating, a.creatorReviews)}</p>
+        <Link className="btn btn-soft btn-sm" href={`/agency/creators/${a.creatorId}`}>View profile</Link>
         {a.instagram && <p><a href={`https://www.instagram.com/${a.instagram}/`} target="_blank" rel="noreferrer">@{a.instagram} on Instagram</a></p>}
         {a.languages && <p style={{ overflowWrap: "anywhere" }}>Languages: {a.languages}</p>}
         {a.bio && <p style={{ overflowWrap: "anywhere" }}>{a.bio}</p>}
