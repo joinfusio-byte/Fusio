@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Admin activity log
+- Admin shows the last 50 recorded actions. No migration. Not yet tested.
+
 ## 2026-12-29 - Paging for saved, notifications and deliverables
 - These lists now load every page, up to 500 items. No migration. Not yet tested.
 

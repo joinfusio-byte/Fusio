@@ -368,7 +368,10 @@ export async function adminQueue(db: Db, userId: string) {
     kind: r.post !== null ? "post" : r.reply !== null ? "reply" : "review",
     body: r.post ?? r.reply ?? `${r.rating} out of 5. ${r.review ?? ""}`,
   }));
-  return { agencies, reports, errors: await recentErrors(db),
+  const activity = await db.select({ id: s.auditLogs.id, action: s.auditLogs.action, actorName: s.users.name, entityId: s.auditLogs.entityId, createdAt: s.auditLogs.createdAt }).from(s.auditLogs)
+    .innerJoin(s.users, eq(s.users.id, s.auditLogs.actorId))
+    .orderBy(desc(s.auditLogs.createdAt), desc(s.auditLogs.id)).limit(50);
+  return { agencies, reports, activity, errors: await recentErrors(db),
     suspended: await db.select({ id: s.users.id, name: s.users.name }).from(s.users).where(and(isNotNull(s.users.suspendedAt), isNull(s.users.deletedAt))).limit(50) };
 }
 export function verifyAgency(db: Db, userId: string, agencyId: string) {

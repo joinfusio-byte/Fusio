@@ -99,3 +99,9 @@ test("notifications are read a page at a time", async () => {
   assert.equal(first.nextCursor, all[0].id);
   assert.equal((await myNotifications(db, priya, { limit: 1, cursor: first.nextCursor })).items[0].id, all[1].id);
 });
+
+test("admin sees recent activity", async () => {
+  const { activity } = await adminQueue(db, outsider);
+  assert.ok(activity.some((a) => a.action === "report.content_removed" && a.actorName));
+  await assert.rejects(adminQueue(db, priya), code("FORBIDDEN"));
+});

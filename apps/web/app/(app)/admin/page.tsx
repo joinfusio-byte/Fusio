@@ -4,7 +4,7 @@ import { ConfirmDialog, EmptyState } from "@fusio/ui";
 import { api, useLoad } from "../../../lib/api";
 import { Pending } from "../load";
 
-type Queue = { agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[] };
+type Queue = { agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
 const load = () => api<Queue>("admin", "/admin/queue");
 
 export default function Admin() {
@@ -33,6 +33,9 @@ export default function Admin() {
     <h2>Suspended accounts</h2>
     {!data.suspended.length && <EmptyState title="Nobody is suspended" />}
     {data.suspended.map((u) => <article key={u.id} className="card col"><h3>{u.name}</h3><button type="button" className="btn btn-outline" onClick={() => act(`/admin/users/${u.id}/unsuspend`)}>Lift suspension</button></article>)}
+    <h2>Recent activity</h2>
+    {!data.activity?.length && <EmptyState title="No activity yet" />}
+    {data.activity?.map((a) => <p key={a.id} className="small" style={{ overflowWrap: "anywhere" }}>{new Date(a.createdAt).toLocaleString()} - {a.actorName}: {a.action} ({a.entityId.slice(0, 8)})</p>)}
     <h2>Recent server errors</h2>
     {!data.errors.length && <EmptyState title="No errors recorded" />}
     {data.errors.map((e) => <p key={e.id} className="small" style={{ overflowWrap: "anywhere" }}>{new Date(e.createdAt).toLocaleString()} - {e.name} on {e.path} (request {e.requestId})</p>)}

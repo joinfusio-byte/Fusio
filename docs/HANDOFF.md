@@ -21,6 +21,8 @@ Confirmed by the owner on the live app: sign-in, save profile, platform admin, a
 ## Built after the live checks (untested)
 Saved, notifications and both deliverables lists use cursor paging and load up to 500 items. No migration.
 
+Admin activity log (last 50 actions, no filters or paging) built, untested. No migration. The owner replied "done" to the paging run and push steps.
+
 ## Left to build
 Built, untested: application count and agency paid count on the campaign page (self-marked payments, not verified). No migration.
 
