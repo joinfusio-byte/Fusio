@@ -4,9 +4,9 @@
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (29 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app), every push to main deploys.
 Last push reported: c93544c. Migrations up to 0031 confirmed applied; owner said done for 0032 (column check not confirmed). pnpm test passed before that push; pnpm e2e 133 passed, 5 skipped (includes the dark mode link fix). Lint and typecheck were clean before the last CSS and test fixes.
-Built since, not run: Discover filter sheet on phones (no migration).
+Owner replied done to the Discover filter sheet steps; check results not listed. Built since, not run: applicant filter and comparison tests (no migration).
 Not confirmed: ci and alerts runs on GitHub, Admin numbers on the live app, 0032 column check. Tested backups: owner chose to skip for now; no restore has ever been tried. Ask before any new service or cost.
-Next options (ask which): tests for applicant filters and comparison; tighten the Content-Security-Policy (inline scripts still allowed).
+Next option (ask first): tighten the Content-Security-Policy (inline scripts still allowed).
 Before real users: lawyer check of privacy, terms and the public payment record; custom email for sign-up; Supabase Pro or tested backups; Vercel Pro.
 To confirm: creator profiles open to any verified agency. The GitHub repo may still be public.
 Skip for now: OpenAPI, Resend, a domain, running scripts/backup.ps1.
@@ -100,7 +100,7 @@ Built, untested (migration 0019): shared write limit, server error list in Admin
 - Spot limit under load, screen reader, real phone.
 
 ## Known gaps in testing
-No automated test covers removing reviews, applicant filters and comparison, or the Instagram and description fields. Account deletion, portfolio, rates and reviews have API tests (all passed). The follower limit is covered by an API test. There are also no browser tests for pause, votes, accepted answers, blocking, draft editing, agency sign-up or admin buttons.
+Applicant filters and comparison have unit and browser tests (not yet run). No automated test covers removing reviews, or the Instagram and description fields. Account deletion, portfolio, rates and reviews have API tests (all passed). The follower limit is covered by an API test. There are also no browser tests for pause, votes, accepted answers, blocking, draft editing, agency sign-up or admin buttons.
 
 ## Cleanup
 Unused community demo files: post.tsx, store.ts, joined.ts, community-data.ts, lib/community.ts and its test.

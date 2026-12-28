@@ -48,6 +48,27 @@ for (const path of ["/home", "/discover", "/campaigns/salon-makeover", "/communi
   });
 }
 
+// Reads only. Other tests may add applicants or change a status, so it relies on the two sample creators' numbers.
+test("agency filters and compares applicants", async ({ page }) => {
+  await page.goto("/agency/applicants");
+  const card = (name) => page.getByRole("article").filter({ has: page.getByRole("heading", { name }) });
+  const priya = card("Priya (sample)");
+  const arun = card("Arun (sample)");
+  await priya.getByLabel("Compare").check();
+  await arun.getByLabel("Compare").check();
+  const comparison = page.getByRole("region", { name: "Comparison" });
+  await expect(comparison.getByRole("heading", { level: 3 })).toHaveText(["Priya (sample)", "Arun (sample)"]);
+  await page.getByLabel("Followers at least").fill("20000");
+  await expect(arun).toBeVisible();
+  await expect(priya).toBeHidden();
+  await expect(comparison.getByRole("heading", { level: 3 })).toHaveCount(2);
+  await page.getByLabel("Followers at least").fill("99999999");
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(priya).toBeVisible();
+  await comparison.getByRole("button", { name: "Clear comparison" }).click();
+  await expect(comparison).toBeHidden();
+});
+
 test("discover filters open as a sheet on phones", async ({ page }, info) => {
   test.skip(info.project.name !== "phone");
   await page.goto("/discover");

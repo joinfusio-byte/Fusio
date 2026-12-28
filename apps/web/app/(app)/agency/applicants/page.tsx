@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog, EmptyState } from "@fusio/ui";
 import { api, engagementText, inr, quoteText, ratingText, useLoad, apiAll } from "../../../../lib/api";
+import { BULK_MAX, canPick, comparedApplicants, isOpen, markedApplicants, noFilters, shownApplicants } from "../../../../lib/applicants";
 import { Pending } from "../../load";
 import { Review, type ReviewState } from "../../review";
 
@@ -10,10 +11,6 @@ type Applicant = ReviewState & { avgViews?: number | null; engagementRate?: numb
 type Own = { id: string; title: string; status: string; spots: number };
 const badge: Record<string, string> = { Applied: "b-applied", Shortlisted: "b-verified", Selected: "b-selected", Rejected: "b-rejected" };
 const FILLED = ["Selected", "Content Submitted", "Approved", "Paid"];
-// Kept under the API limit of 60 writes a minute.
-const BULK_MAX = 30;
-const open = (a: Applicant) => a.status === "Applied" || a.status === "Shortlisted";
-const noFilters = { status: "", niche: "", followers: "", engagement: "", quote: "", sort: "" };
 const load = async () => {
   const me = await api<{ agencies: { agencyId: string }[] }>("agency", "/me");
   const agencyId = me.agencies[0]?.agencyId;
@@ -37,14 +34,8 @@ export default function Applicants() {
   if (!campaign) return <EmptyState title="No published campaign" />;
   const set = (id: string, status: string) => { setFailed(""); api("agency", `/applications/${id}/status`, "PATCH", { status }).then(reload, (x: Error) => setFailed(x.message)); };
   const reportPhoto = (id: string) => { setFailed(""); api("agency", `/applications/${id}/photo/report`, "POST", { reason: "Reported from applicants" }).then(() => setReported((r) => [...r, id]), (x: Error) => setFailed(x.message)); };
-  const shown = list.filter((a) => (!f.status || a.status === f.status) && (!f.niche || a.niche === f.niche)
-    && (!f.followers || a.followers >= Number(f.followers)) && (!f.engagement || (a.engagementRate ?? -1) >= Number(f.engagement)) && (!f.quote || a.quotePaise <= Number(f.quote) * 100));
-  if (f.sort === "quote") shown.sort((a, b) => a.quotePaise - b.quotePaise);
-  if (f.sort === "views") shown.sort((a, b) => (b.avgViews ?? -1) - (a.avgViews ?? -1));
-  if (f.sort === "engagement") shown.sort((a, b) => (b.engagementRate ?? -1) - (a.engagementRate ?? -1));
-  if (f.sort === "followers") shown.sort((a, b) => b.followers - a.followers);
-  // Only ticked applicants that are on screen are changed, so a filter never hides part of an action.
-  const marked = shown.filter((a) => open(a) && ticked.includes(a.id));
+  const shown = shownApplicants(list, f);
+  const marked = markedApplicants(shown, ticked);
   const toShortlist = marked.filter((a) => a.status === "Applied");
   // One at a time, stopping at the first refusal.
   const bulk = async (targets: Applicant[], status: string) => {
@@ -59,7 +50,7 @@ export default function Applicants() {
     await reload();
     setBusy(false);
   };
-  const compared = picked.map((id) => list.find((a) => a.id === id)).filter((a): a is Applicant => !!a);
+  const compared = comparedApplicants(list, picked);
   const pick = (key: keyof typeof noFilters, label: string, values: string[]) => (
     <label>{label}<select className="input" value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })}><option value="">All</option>{values.map((v) => <option key={v}>{v}</option>)}</select></label>
   );
@@ -85,10 +76,10 @@ export default function Applicants() {
       </div>
       <p className="muted small">Showing {shown.length} of {list.length}. Tick two or three applicants to compare them.</p>
     </section>}
-    {shown.some(open) && <section className="card col" aria-label="Bulk actions">
+    {shown.some(isOpen) && <section className="card col" aria-label="Bulk actions">
       <p className="muted small">{marked.length} ticked for a bulk action, up to {BULK_MAX}.</p>
       <div className="row">
-        <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => setTicked(shown.filter(open).slice(0, BULK_MAX).map((a) => a.id))}>Tick all shown</button>
+        <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => setTicked(shown.filter(isOpen).slice(0, BULK_MAX).map((a) => a.id))}>Tick all shown</button>
         {marked.length > 0 && <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setTicked([])}>Untick all</button>}
         {toShortlist.length > 0 && <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => void bulk(toShortlist, "Shortlisted")}>Shortlist ticked ({toShortlist.length})</button>}
         {marked.length > 0 && !busy && <ConfirmDialog trigger={`Reject ticked (${marked.length})`} title={`Reject ${marked.length} applicants?`} onConfirm={() => void bulk(marked, "Rejected")}>They will see their applications as rejected.</ConfirmDialog>}
@@ -128,8 +119,8 @@ export default function Applicants() {
         {a.deliveryDays && <p>Delivers in {a.deliveryDays} days</p>}
         {a.message && <p style={{ overflowWrap: "anywhere" }}>{a.message}</p>}
         {(a.status === "Paid" || (a.status === "Approved" && !a.quotePaise)) && <Review side="agency" applicationId={a.id} about={a.name} review={a} onSaved={reload} />}
-        <label className="check"><input type="checkbox" checked={picked.includes(a.id)} disabled={!picked.includes(a.id) && picked.length >= 3} onChange={(e) => setPicked(e.target.checked ? [...picked, a.id] : picked.filter((id) => id !== a.id))} />Compare</label>
-        {open(a) && <label className="check"><input type="checkbox" checked={ticked.includes(a.id)} disabled={busy || (!ticked.includes(a.id) && ticked.length >= BULK_MAX)} onChange={(e) => setTicked(e.target.checked ? [...ticked, a.id] : ticked.filter((id) => id !== a.id))} />Bulk action</label>}
+        <label className="check"><input type="checkbox" checked={picked.includes(a.id)} disabled={!canPick(picked, a.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, a.id] : picked.filter((id) => id !== a.id))} />Compare</label>
+        {isOpen(a) && <label className="check"><input type="checkbox" checked={ticked.includes(a.id)} disabled={busy || (!ticked.includes(a.id) && ticked.length >= BULK_MAX)} onChange={(e) => setTicked(e.target.checked ? [...ticked, a.id] : ticked.filter((id) => id !== a.id))} />Bulk action</label>}
         <div className="row">
           {a.status === "Applied" && <button className="btn btn-primary" onClick={() => set(a.id, "Shortlisted")}>Shortlist</button>}
           {a.status === "Shortlisted" && <ConfirmDialog trigger="Select" title={`Select ${a.name}?`} onConfirm={() => set(a.id, "Selected")}>This unlocks their contact details. Filling the last spot closes all other waiting applications.</ConfirmDialog>}

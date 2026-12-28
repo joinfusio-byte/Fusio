@@ -27,7 +27,7 @@
 - Still open: legal check, data export, backups, closing an agency.
 
 ## Check results
-On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed), build and browser tests (119 passed, 5 skipped). Browser tests use a production build with sample sign-in, so the policy has not been checked against the live Supabase sign-in. No automated test covers account deletion, reviews, portfolio and rates, applicant filters and comparison, or the Instagram and description fields. The follower limit is covered by an API test.
+On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed), build and browser tests (119 passed, 5 skipped). Browser tests use a production build with sample sign-in, so the policy has not been checked against the live Supabase sign-in. Since then, tests were added for account deletion, reviews, portfolio and rates, and applicant filters and comparison (the last not yet run). No automated test covers the Instagram and description fields. The follower limit is covered by an API test.
 
 ## Update 29 December 2026 (untested)
 Write limits are shared through `rate_hits` (hashed keys); read limits are still per instance. Server errors are listed in Admin, without messages. `scripts/backup.ps1` takes a manual copy without password hashes; restore is not built or tested.

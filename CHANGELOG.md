@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 - Tests for applicant filters and comparison
+- The filter, sort, comparison and bulk-selection rules moved from the applicants page to apps/web/lib/applicants.ts. The page should behave as before.
+- New tests: apps/web/lib/applicants.test.mjs (7) and one browser test in e2e/journeys.spec.mjs (desktop and phone). Not yet run. No migration.
+- The owner replied done to the filter sheet steps; check results were not listed.
+
 ## 2026-12-29 - Discover filter sheet on phones
 - Below 768 px, Discover shows the keyword box and a Filters button. The other filters, sorting and follower fit open in a bottom sheet with "Clear filters" and "Show N campaigns". Esc and a tap outside close it. Wider screens are unchanged.
 - No migration. New browser tests in e2e/journeys.spec.mjs and e2e/a11y.spec.mjs (phone only). Not yet run, built or seen on a real phone.
