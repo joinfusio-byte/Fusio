@@ -4,7 +4,7 @@
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (29 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app), every push to main deploys.
 Migrations up to 0031 confirmed applied; pushed 69b3a5e. Owner replied "tested" for photo reports, covers, logos, Discover, creator profile and engagement; results not listed.
-Owner replied done to retry protection (0032); results not listed. Owner replied done to error alerts; results not listed. Built, not run: Admin numbers. Then: tested backups. Ask before any new service or cost.
+Owner replied done to retry protection (0032); results not listed. Owner replied done to error alerts; results not listed. Built, not run: Admin numbers. Tested backups: owner chose to skip for now (29 December 2026); no restore has ever been tried. Ask before any new service or cost.
 To confirm: creator profiles open to any verified agency. The GitHub repo may still be public.
 Skip for now: OpenAPI, Resend, a domain, running scripts/backup.ps1.
 Just edit files, do not run tests (I run them). ZIP of only new or edited files. SQL in packages/db/supabase/, run before pushing.
