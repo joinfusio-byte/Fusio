@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12-28
+- Step 5c: email and password sign-in with Supabase Auth (`/login`, sign out). The API checks each token against the project's public keys. Tested against a stand-in server, not yet on Supabase.
+- Step 5b confirmed on Windows by the owner.
 - Step 5b: the API can save to the database in `DATABASE_URL` (`pnpm db:setup`, `pnpm api:supabase`), still with the stand-in login. Tested on local PostgreSQL 16, not yet on Supabase.
 - Fixed (migration 0009): a non-superuser database owner could not switch to `app_user`.
 - Step 4f confirmed on Windows by the owner (104 browser tests, 2 skipped).

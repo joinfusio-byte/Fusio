@@ -49,6 +49,10 @@ export async function createApp(log = true, context: Context = noContext) {
     if (log) res.on("finish", () => console.log(JSON.stringify({ level: "info", requestId, method: req.method, path: req.originalUrl.split("?")[0], status: res.statusCode, ms: Date.now() - start })));
     next();
   });
+  app.use((req: IncomingMessage, _res: ServerResponse, next: (error?: unknown) => void) => {
+    if (!context.prepare) return next();
+    context.prepare(req.headers).then(() => next(), next);
+  });
   app.useGlobalFilters(new ErrorFilter());
   return app;
 }

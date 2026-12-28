@@ -1,7 +1,8 @@
 "use client";
-// Calls the API with the stand-in login. Step 5 replaces the x-dev-user header with real sign-in.
+// Calls the API with the Supabase sign-in when configured, and otherwise with the stand-in login.
 import { useCallback, useEffect, useState } from "react";
 import { campaigns as samples, type Campaign } from "../app/data";
+import { supabase } from "./auth";
 
 export const users = { creator: ["priya", "arun", "meena"], agency: ["owner", "viewer"] } as const;
 export function devUser(side: keyof typeof users): string {
@@ -9,8 +10,14 @@ export function devUser(side: keyof typeof users): string {
   return (users[side] as readonly string[]).includes(saved ?? "") ? saved! : users[side][0];
 }
 
+async function identity(side: keyof typeof users): Promise<Record<string, string>> {
+  if (!supabase) return { "x-dev-user": devUser(side) };
+  const { data } = await supabase.auth.getSession();
+  return data.session ? { authorization: `Bearer ${data.session.access_token}` } : {};
+}
+
 export async function api<T>(side: keyof typeof users, path: string, method = "GET", body?: unknown): Promise<T> {
-  const res = await fetch(`/api${path}`, { method, headers: { "x-dev-user": devUser(side), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const res = await fetch(`/api${path}`, { method, headers: { ...(await identity(side)), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new Error(data?.error?.message ?? "Cannot reach the API. Start it and try again.");
   return data as T;

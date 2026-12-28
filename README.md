@@ -31,5 +31,13 @@ Needs a computer that can reach port 5432. In `.env`: the Supabase values (docs/
 
 Never use this on a database that holds real people's data.
 
+### Sign in with Supabase (local)
+`.env`: `NODE_ENV=development`, `DEV_LOGIN=0`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`. Leave `DATABASE_URL` empty to keep data in memory. Add users in Supabase under Authentication > Users. Two PowerShell windows:
+
+    $env:NODE_USE_ENV_PROXY="1"; $env:HTTPS_PROXY="http://127.0.0.1:3128"; $env:NO_PROXY="localhost,127.0.0.1"   # only behind a proxy
+    pnpm api:supabase
+
+    pnpm web:supabase    # open http://localhost:3000/login
+
 Environment: see `.env.example`. Deployment: not set up.
 Source-of-truth rules: `docs/README.md`.

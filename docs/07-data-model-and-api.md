@@ -420,3 +420,5 @@ Step 4d: /home, /campaigns/[slug], /my-campaigns and /agency/applicants call the
 Step 4e: `applications.available_on` and `message`; GET `/me/notifications`; POST `/me/notifications/read`; GET `/agencies/:id/campaigns`. Deliverable and payment changes notify only through application status.
 
 Step 4f: GET /me/deliverables, GET /agencies/:agencyId/deliverables, POST /applications/:id/deliverables, PATCH /deliverables/:id/review, POST /applications/:id/paid. `deliverables.note` added.
+
+Step 5c: with `SUPABASE_URL` set and `DEV_LOGIN` off, the API takes `Authorization: Bearer <Supabase access token>` (ES256 or RS256, audience `authenticated`, anonymous users refused). The token's `sub` is `users.id`; the row is created on first sign-in. The name comes from `user_metadata.full_name`, otherwise "New user"; the email is not used. A new user has no creator profile or agency.

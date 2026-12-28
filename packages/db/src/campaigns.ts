@@ -59,6 +59,11 @@ export function getCampaign(db: Db, userId: string | null, campaignId: string) {
   });
 }
 
+/** A first sign-in gets a row. The id is the one in the verified token. */
+export async function ensureUser(db: Db, id: string, name: string) {
+  await db.insert(s.users).values({ id, name }).onConflictDoNothing();
+}
+
 export function me(db: Db, userId: string) {
   return asUser(db, userId, async (tx) => {
     const [user] = await tx.select({ id: s.users.id, name: s.users.name }).from(s.users).where(eq(s.users.id, userId));

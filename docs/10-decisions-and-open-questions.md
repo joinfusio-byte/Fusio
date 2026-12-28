@@ -136,3 +136,5 @@ D1–D12 approved as recommended. Alternatives, context and consequences: [PHASE
 | 28 Dec 2026 | Filling the last spot sets other waiting applications to Closed (not Rejected), so they can apply again if a spot opens. Owners, admins and members get agency notifications; viewers do not. |
 
 | 28 Dec 2026 | The stand-in login may use a hosted development database holding sample data only, still listening on 127.0.0.1. Database certificates are always checked for remote hosts. Alternative: encrypt without checking, which allows interception. Consequence: one certificate file to download. |
+
+| 28 Dec 2026 | Sign-in starts with email and password, users added in the Supabase dashboard. Context: built-in email sending is limited. Google sign-in (approved earlier) follows. The browser session is kept by supabase-js in local storage, so a script injection could read it; review in step 6. |

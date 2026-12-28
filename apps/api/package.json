@@ -6,16 +6,17 @@
     "start": "node dist/main.js",
     "start:supabase": "node --env-file-if-exists=../../.env dist/main.js",
     "typecheck": "tsc -p . --noEmit",
-    "test": "tsc -p . && node --test test/api.test.js test/marketplace.test.js"
+    "test": "tsc -p . && node --test test/api.test.js test/marketplace.test.js test/auth.test.js"
   },
   "dependencies": {
+    "@fusio/db": "workspace:*",
+    "@fusio/types": "workspace:*",
     "@nestjs/common": "^11",
     "@nestjs/core": "^11",
     "@nestjs/platform-express": "^11",
+    "jose": "^6.3.1",
     "reflect-metadata": "^0.2",
-    "rxjs": "^7",
-    "@fusio/db": "workspace:*",
-    "@fusio/types": "workspace:*"
+    "rxjs": "^7"
   },
   "devDependencies": {
     "@types/node": "^22"

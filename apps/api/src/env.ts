@@ -6,5 +6,8 @@ export function readEnv(source: Record<string, string | undefined>) {
   const DEV_LOGIN = source.DEV_LOGIN === "1";
   // Deliberately checks the raw value: an unset NODE_ENV must not switch the stand-in login on.
   if (DEV_LOGIN && source.NODE_ENV !== "development" && source.NODE_ENV !== "test") throw new Error("DEV_LOGIN needs NODE_ENV set to development or test");
-  return { NODE_ENV, PORT, DEV_LOGIN };
+  const SUPABASE_URL = source.SUPABASE_URL?.trim().replace(/\/+$/, "") || undefined;
+  // Login keys are fetched from this address, so only this computer may use plain http.
+  if (SUPABASE_URL && !/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:|$))/.test(SUPABASE_URL)) throw new Error("SUPABASE_URL must start with https://");
+  return { NODE_ENV, PORT, DEV_LOGIN, SUPABASE_URL };
 }

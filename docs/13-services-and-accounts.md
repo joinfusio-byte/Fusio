@@ -33,3 +33,5 @@ Local `.env` (repo root): `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_
 Use the session pooler: the direct database host is IPv6 only on the Free plan. Port 5432 must be reachable; an HTTP proxy does not carry database connections.
 
 The database connection also needs Supabase's CA certificate, saved as `supabase-ca.crt` in the project folder (not yet checked against a real project). On 28 December 2026 the owner's work laptop could not resolve the database host, so nothing has been connected to Supabase yet.
+
+Project created on 28 December 2026. The dashboard showed the GitHub integration connected to `joinfusio-byte/Fusio`; it should be disconnected (Project Settings > Integrations). Turn off public sign-ups while there is no sign-up screen.

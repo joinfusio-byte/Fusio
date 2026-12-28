@@ -1,5 +1,7 @@
 import type { IncomingHttpHeaders } from "node:http";
 import type { me } from "@fusio/db/campaigns";
+import { ensureUser } from "@fusio/db/campaigns";
+import { tokenVerifier } from "./auth";
 import { readEnv } from "./env";
 
 export interface Context {
@@ -8,6 +10,8 @@ export interface Context {
   /** The signed-in user, from a verified source only. */
   userFor(headers: IncomingHttpHeaders): string | null;
   close(): Promise<void>;
+  /** Checks the request's token before userFor is asked. */
+  prepare?(headers: IncomingHttpHeaders): Promise<void>;
 }
 
 /** What runs without the stand-in login: no database, nobody signed in. */
@@ -25,6 +29,29 @@ export async function devContext(source: Record<string, string | undefined>, dem
     userFor: (headers) => {
       const name = headers["x-dev-user"];
       return typeof name === "string" && Object.hasOwn(localUsers, name) ? localUsers[name]! : null;
+    },
+  };
+}
+
+/** Real sign-in with Supabase Auth. Without DATABASE_URL the data is in memory, which is for development only. */
+export async function authContext(source: Record<string, string | undefined>, demo = false): Promise<Context> {
+  const { SUPABASE_URL } = readEnv(source);
+  if (!SUPABASE_URL) throw new Error("authContext needs SUPABASE_URL");
+  const url = source.DATABASE_URL;
+  if (!url && source.NODE_ENV !== "development" && source.NODE_ENV !== "test") throw new Error("DATABASE_URL is required");
+  const { db, close } = url ? await (await import("@fusio/db/remote")).connect(url) : await (await import("@fusio/db/local")).createLocalDb(demo);
+  const verify = tokenVerifier(SUPABASE_URL);
+  const signedIn = new WeakMap<IncomingHttpHeaders, string>();
+  return {
+    db,
+    close,
+    userFor: (headers) => signedIn.get(headers) ?? null,
+    prepare: async (headers) => {
+      const token = /^Bearer (\S+)$/.exec(headers.authorization ?? "")?.[1];
+      const user = token ? await verify(token) : null;
+      if (!user) return;
+      await ensureUser(db, user.id, user.name);
+      signedIn.set(headers, user.id);
     },
   };
 }
