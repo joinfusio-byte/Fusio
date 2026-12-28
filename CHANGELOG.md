@@ -1,5 +1,10 @@
 # Changelog
 
+## 29 December 2026 - reviews (not run or tested)
+- After work is paid, the agency and creator can each rate the other once (1 to 5, optional comment).
+- Average rating shows on campaign and applicant cards. You see the other review only after sending yours.
+- Migration 0016 (`reviews`).
+
 ## 29 December 2026 - applicant filters and comparison (not run or tested)
 - Filter by status, niche, followers and quote, sort, and compare up to three applicants.
 - Fixed: the filled-spots count now includes selected creators who have moved on to later stages.

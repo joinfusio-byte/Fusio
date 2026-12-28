@@ -6,7 +6,8 @@ import { changeStatus } from "@fusio/db/applications";
 import * as service from "@fusio/db/campaigns";
 import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
-import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput } from "@fusio/types";
+import { addReview } from "@fusio/db/reviews";
+import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput } from "@fusio/types";
 import type { Context } from "./context.js";
 import { ApiError } from "./errors.js";
 
@@ -148,6 +149,11 @@ export class ApplicationsController {
     const { db, userId } = signedIn(this.context, req);
     await content.submitContent(db, userId, id(applicationId), parse(contentInput, body).url);
     return { ok: true };
+  }
+  @Post("review") review(@Req() req: IncomingMessage, @Param("id") applicationId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    const { rating, comment } = parse(ratingInput, body);
+    return addReview(db, userId, id(applicationId), rating, comment);
   }
   @Post("paid") @HttpCode(200) async paid(@Req() req: IncomingMessage, @Param("id") applicationId: string) {
     const { db, userId } = signedIn(this.context, req);

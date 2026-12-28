@@ -32,7 +32,20 @@ const paged = <T extends { id: string }>(rows: T[], limit: number) => ({
   nextCursor: rows.length > limit ? rows[limit - 1]!.id : null,
 });
 
+// Column names are written out so that each subquery refers to the outer row.
+const average = (match: ReturnType<typeof sql>) => sql<number | null>`(select round(avg(r.rating), 1)::float8 from reviews r where ${match})`;
+const total = (match: ReturnType<typeof sql>) => sql<number>`(select count(*)::int from reviews r where ${match})`;
+const agencyReviews = sql`r.agency_id = "campaigns"."agency_id" and r.by_agency = false`;
+const creatorReviews = sql`r.creator_id = "applications"."creator_id" and r.by_agency = true`;
+/** What one side wrote about an application. The other side's review shows only after your own, to discourage retaliation. */
+const reviewOf = (mine: boolean) => ({
+  reviewed: sql<boolean>`exists (select 1 from reviews r where r.application_id = "applications"."id" and r.by_agency = ${mine})`,
+  receivedRating: sql<number | null>`(select r.rating from reviews r where r.application_id = "applications"."id" and r.by_agency = ${!mine} and exists (select 1 from reviews m where m.application_id = r.application_id and m.by_agency = ${mine}))`,
+  receivedComment: sql<string | null>`(select r.comment from reviews r where r.application_id = "applications"."id" and r.by_agency = ${!mine} and exists (select 1 from reviews m where m.application_id = r.application_id and m.by_agency = ${mine}))`,
+});
+
 const campaignColumns = {
+  agencyRating: average(agencyReviews), agencyReviews: total(agencyReviews),
   id: s.campaigns.id, agencyId: s.campaigns.agencyId, agencyName: s.agencies.name, title: s.campaigns.title, area: s.campaigns.area,
   minPaise: s.campaigns.minPaise, maxPaise: s.campaigns.maxPaise, spots: s.campaigns.spots, deadline: s.campaigns.deadline, status: s.campaigns.status,
   category: s.campaigns.category, deliverables: s.campaigns.deliverables, minFollowers: s.campaigns.minFollowers, maxFollowers: s.campaigns.maxFollowers, description: s.campaigns.description,
@@ -207,7 +220,7 @@ export function myApplications(db: Db, userId: string, page: Page) {
   return asUser(db, userId, async (tx) => {
     const rows = await tx.select({
       id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, createdAt: s.applications.createdAt,
-      campaignId: s.campaigns.id, campaignTitle: s.campaigns.title, agencyName: s.agencies.name,
+      campaignId: s.campaigns.id, campaignTitle: s.campaigns.title, agencyName: s.agencies.name, ...reviewOf(false),
     }).from(s.applications)
       .innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
       .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
@@ -230,6 +243,7 @@ export function listApplicants(db: Db, actorId: string, agencyId: string, campai
       availableOn: s.applications.availableOn, message: s.applications.message,
       name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram,
       phone: s.userContacts.phone,
+      creatorRating: average(creatorReviews), creatorReviews: total(creatorReviews), ...reviewOf(true),
     }).from(s.applications)
       .innerJoin(s.users, eq(s.users.id, s.applications.creatorId))
       .innerJoin(s.creatorProfiles, eq(s.creatorProfiles.userId, s.applications.creatorId))

@@ -23,6 +23,10 @@
       "types": "./dist/account.d.ts",
       "default": "./dist/account.js"
     },
+    "./reviews": {
+      "types": "./dist/reviews.d.ts",
+      "default": "./dist/reviews.js"
+    },
     "./community": {
       "types": "./dist/community.d.ts",
       "default": "./dist/community.js"

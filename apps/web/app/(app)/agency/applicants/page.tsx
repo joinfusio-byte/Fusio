@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog, EmptyState } from "@fusio/ui";
-import { api, inr, useLoad, type Page } from "../../../../lib/api";
+import { api, inr, ratingText, useLoad, type Page } from "../../../../lib/api";
 import { Pending } from "../../load";
+import { Review, type ReviewState } from "../../review";
 
-type Applicant = { id: string; status: string; quotePaise: number; name: string; area: string; niche: string; followers: number; instagram: string; phone?: string; availableOn: string | null; message: string | null };
+type Applicant = ReviewState & { creatorRating?: number | null; creatorReviews?: number; id: string; status: string; quotePaise: number; name: string; area: string; niche: string; followers: number; instagram: string; phone?: string; availableOn: string | null; message: string | null };
 type Own = { id: string; title: string; status: string; spots: number };
 const badge: Record<string, string> = { Applied: "b-applied", Shortlisted: "b-verified", Selected: "b-selected", Rejected: "b-rejected" };
 const FILLED = ["Selected", "Content Submitted", "Approved", "Paid"];
@@ -64,7 +65,7 @@ export default function Applicants() {
         <div key={a.id} className="col">
           <h3>{a.name}</h3>
           <dl className="col">
-          {([["Quote", inr(a.quotePaise)], ["Followers (self-reported)", a.followers.toLocaleString("en-IN")], ["Niche", a.niche], ["Area", a.area], ["Available from", a.availableOn ?? "Not given"], ["Instagram", a.instagram ? `@${a.instagram}` : "Not given"], ["Status", a.status]] as const).map(([label, value]) => (
+          {([["Quote", inr(a.quotePaise)], ["Followers (self-reported)", a.followers.toLocaleString("en-IN")], ["Rating", ratingText(a.creatorRating, a.creatorReviews)], ["Niche", a.niche], ["Area", a.area], ["Available from", a.availableOn ?? "Not given"], ["Instagram", a.instagram ? `@${a.instagram}` : "Not given"], ["Status", a.status]] as const).map(([label, value]) => (
             <div key={label}><dt className="muted small">{label}</dt><dd>{value}</dd></div>
           ))}
         </dl>
@@ -77,10 +78,12 @@ export default function Applicants() {
       <article key={a.id} className="card col">
         <div className="row" style={{ justifyContent: "space-between" }}><h2>{a.name}</h2><span className={`badge ${badge[a.status] ?? "b-closed"}`}>{a.status}</span></div>
         <p>{a.followers.toLocaleString("en-IN")} followers · {a.niche} · {a.area} · Quote {inr(a.quotePaise)}</p>
+        <p className="muted small">{ratingText(a.creatorRating, a.creatorReviews)}</p>
         {a.instagram && <p><a href={`https://www.instagram.com/${a.instagram}/`} target="_blank" rel="noreferrer">@{a.instagram} on Instagram</a></p>}
         <p className="muted">{a.phone ? `Phone: ${a.phone}` : "Contact hidden"}</p>
         {a.availableOn && <p>Available from {a.availableOn}</p>}
         {a.message && <p style={{ overflowWrap: "anywhere" }}>{a.message}</p>}
+        {a.status === "Paid" && <Review side="agency" applicationId={a.id} about={a.name} review={a} onSaved={reload} />}
         <label className="check"><input type="checkbox" checked={picked.includes(a.id)} disabled={!picked.includes(a.id) && picked.length >= 3} onChange={(e) => setPicked(e.target.checked ? [...picked, a.id] : picked.filter((id) => id !== a.id))} />Compare</label>
         <div className="row">
           {a.status === "Applied" && <button className="btn btn-primary" onClick={() => set(a.id, "Shortlisted")}>Shortlist</button>}

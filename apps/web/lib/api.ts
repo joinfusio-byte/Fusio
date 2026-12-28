@@ -32,15 +32,18 @@ export function useLoad<T>(load: () => Promise<T>) {
 }
 
 export type Me = { name: string; phone: string | null; creatorProfile: { area: string; niche: string; followers: number; instagram: string } | null };
-export type ApiCampaign = { id: string; agencyId: string; agencyName: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string };
-export type Application = { id: string; status: string; quotePaise: number; campaignId: string; campaignTitle: string; agencyName: string };
+export type ApiCampaign = { id: string; agencyId: string; agencyName: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string; agencyRating?: number | null; agencyReviews?: number };
+export type Application = { id: string; status: string; quotePaise: number; campaignId: string; campaignTitle: string; agencyName: string; reviewed?: boolean; receivedRating?: number | null; receivedComment?: string | null };
+/** "4.5 out of 5 (2 reviews)", or a note that there are none. */
+export const ratingText = (rating?: number | null, count?: number) => (count ? `${rating} out of 5 (${count} ${count === 1 ? "review" : "reviews"})` : "No reviews yet");
 export type Page<T> = { items: T[] };
 export const inr = (paise: number) => `\u20b9${(paise / 100).toLocaleString("en-IN")}`;
 
 /** The API has no category, deliverables or follower range yet, so those come from the matching sample. */
-export function toCard(c: ApiCampaign): Campaign & { id: string } {
+export function toCard(c: ApiCampaign): Campaign & { id: string; rating: string } {
   const s = samples.find((x) => x.title === c.title);
   return {
+    rating: ratingText(c.agencyRating, c.agencyReviews),
     id: c.id, slug: s?.slug ?? c.id, title: c.title, area: c.area, agency: c.agencyName, pay: `${inr(c.minPaise)}-${inr(c.maxPaise)}`,
     deadline: new Date(c.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }),
     category: c.category && c.category !== "Other" ? c.category : s?.category ?? "Other", work: c.deliverables || s?.work || "Deliverables not listed",

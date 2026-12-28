@@ -28,4 +28,5 @@ Confirmed by the owner on the live app: sign-in, save profile, platform admin, a
 - Supabase settings: Data API off, public sign-ups off, GitHub integration disconnected.
 
 - Untested: applicant filters and comparison.
+- Run 0016.sql before pushing. Untested: reviews.
 - Run 0015.sql before pushing. Untested: Instagram username, campaign description, follower limit. Existing creators must save their profile again to add a username.

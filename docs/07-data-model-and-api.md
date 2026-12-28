@@ -443,3 +443,6 @@ Added 28 December 2026 (automated tests pass; not yet tried by hand on the live 
 
 ## Instagram, description, follower limit
 `creator_profiles.instagram` (self-reported, not verified) and `campaigns.description`. Applying outside `min_followers`..`max_followers` returns `NOT_ELIGIBLE`.
+
+## Reviews
+`POST /applications/:id/review` `{ rating, comment? }`, only when Paid, once per side. Table `reviews`. Comments are returned only to the reviewed side, after it has reviewed.

@@ -233,5 +233,5 @@ Read, not run. Adds to section 11. Account deletion, draft privacy notice and te
 | Applications | No delivery time or terms acknowledgement. No bulk actions. Filters and comparison work on the first 50 applicants |
 | Agency | No team invites, agency profile or dashboard |
 | Community | Replies cannot be reported or removed. No announcement or reply notifications |
-| Trust and admin | No reviews, payment reputation, suspension, catalogue or audit views |
+| Trust and admin | No review reporting or removal, no payment reputation, suspension, catalogue or audit views |
 | Platform | No OpenAPI, idempotency keys, file uploads, error monitoring, analytics, `packages/config`, or tested backups. Rate limit is per instance |

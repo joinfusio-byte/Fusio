@@ -12,7 +12,7 @@ export default function Privacy() {
       <h2>What we collect</h2>
       <p>Account: your name, email address and password. The password is handled by our sign-in provider and Fusio never sees it stored.</p>
       <p>Creator profile: area, niche, Instagram username, follower count and phone number.</p>
-      <p>Activity: applications, quotes, messages, content links, community posts and replies, votes, reports, blocks and saved campaigns.</p>
+      <p>Activity: applications, quotes, messages, content links, community posts and replies, votes, reports, blocks, saved campaigns and reviews.</p>
       <p>Technical: request logs and your IP address, used for security and rate limits. Your browser keeps your sign-in and theme choice.</p>
     </section>
     <section className="card col">
@@ -21,7 +21,7 @@ export default function Privacy() {
     </section>
     <section className="card col">
       <h2>Who can see it</h2>
-      <p>An agency sees your name, profile, quote and message when you apply to its campaign. It sees your phone number only if it selects you.</p>
+      <p>An agency sees your name, profile, quote and message when you apply to its campaign. It sees your phone number only if it selects you. Average ratings are visible to other users.</p>
       <p>Members of a campaign community can see what you post there. Fusio administrators can see reported posts.</p>
       <p>Vercel hosts the service and Supabase stores the database and sign-ins. They process data for us, which may include processing outside India.</p>
     </section>

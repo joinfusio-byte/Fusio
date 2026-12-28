@@ -4,6 +4,7 @@ import { useState } from "react";
 import { APPLICATION_STEPS, ConfirmDialog, EmptyState, StatusTracker } from "@fusio/ui";
 import { api, inr, toCard, useLoad, type ApiCampaign, type Application, type Page } from "../../../lib/api";
 import { Pending } from "../load";
+import { Review } from "../review";
 
 const PAST = ["Paid", "Rejected", "Withdrawn", "Closed", "Cancelled"];
 const load = async () => {
@@ -31,6 +32,7 @@ export default function MyCampaigns() {
           <div className="row" style={{ justifyContent: "space-between" }}><h2>{a.campaignTitle}</h2><span className="badge b-applied">{a.status}</span></div>
           <p className="muted">{a.agencyName} · Your quote {inr(a.quotePaise)}</p>
           {step && <details><summary>Status history</summary><StatusTracker current={step} /></details>}
+          {a.status === "Paid" && <Review side="creator" applicationId={a.id} about={a.agencyName} review={a} onSaved={reload} />}
           {["Selected", "Content Submitted", "Approved"].includes(a.status) && <Link className="btn btn-primary" href="/deliverables">Deliverables</Link>}
           {slug && <Link className="btn btn-outline" href={`/campaigns/${slug}`}>View campaign</Link>}
           {(a.status === "Applied" || a.status === "Shortlisted") && <ConfirmDialog trigger="Withdraw" title="Withdraw this application?" onConfirm={() => withdraw(a.id)}>You can apply again while the campaign is open.</ConfirmDialog>}

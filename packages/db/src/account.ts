@@ -31,6 +31,8 @@ export function deleteAccount(db: Db, userId: string) {
 
     await tx.update(s.communityPosts).set({ body: "Deleted", pinned: false, removedAt: new Date() }).where(eq(s.communityPosts.authorId, userId));
     await tx.update(s.communityComments).set({ body: "Deleted", accepted: false }).where(eq(s.communityComments.authorId, userId));
+    // Ratings stay; anything written by or about this person is cleared.
+    await tx.update(s.reviews).set({ comment: "" }).where(or(eq(s.reviews.authorId, userId), eq(s.reviews.creatorId, userId)));
     await tx.delete(s.postVotes).where(eq(s.postVotes.userId, userId));
     await tx.delete(s.userBlocks).where(or(eq(s.userBlocks.blockerId, userId), eq(s.userBlocks.blockedId, userId)));
     await tx.delete(s.campaignMembers).where(eq(s.campaignMembers.userId, userId));
