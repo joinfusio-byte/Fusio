@@ -23,7 +23,7 @@ export default function Privacy() {
       <h2>Who can see it</h2>
       <p>An agency sees your name, profile, quote and message when you apply to its campaign. It sees your phone number only if it selects you. Average ratings are visible to other users.</p>
       <p>Members of a campaign community can see what you post there. Fusio administrators can see reported posts.</p>
-      <p>Vercel hosts the service and Supabase stores the database and sign-ins. Cloudflare stores profile photos. They process data for us, which may include processing outside India.</p>
+      <p>Vercel hosts the service and Supabase stores the database and sign-ins. Cloudflare stores profile photos, agency logos and campaign cover photos. They process data for us, which may include processing outside India.</p>
     </section>
     <section className="card col">
       <h2>How long we keep it</h2>

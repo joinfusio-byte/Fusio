@@ -1,21 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api, useLoad, type Me } from "../../../lib/api";
+import { shrink } from "../../../lib/image";
 
 const load = () => api<Me>("creator", "/me");
-
-/** Cuts the middle square and saves a small JPEG. Redrawing also drops the camera's location and other details. */
-async function shrink(file: File) {
-  const image = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const side = Math.min(image.width, image.height);
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 512;
-  const context = canvas.getContext("2d")!;
-  context.fillStyle = "#fff";
-  context.fillRect(0, 0, 512, 512);
-  context.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 512, 512);
-  return new Promise<Blob>((done, fail) => canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error())), "image/jpeg", 0.85));
-}
 
 export function PhotoField() {
   const { data, reload } = useLoad(load);
@@ -42,7 +30,7 @@ export function PhotoField() {
     setBusy(false);
   }
   const upload = (file: File) => run(async () => {
-    const photo = await shrink(file).catch(() => { throw new Error("That file could not be read as a photo."); });
+    const photo = await shrink(file, 512, 512).catch(() => { throw new Error("That file could not be read as a photo."); });
     const { url } = await api<{ url: string }>("creator", "/me/photo/upload", "POST", { size: photo.size });
     const sent = await fetch(url, { method: "PUT", headers: { "content-type": "image/jpeg" }, body: photo }).catch(() => null);
     if (!sent?.ok) throw new Error("The upload failed. Try again.");

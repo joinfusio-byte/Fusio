@@ -4,7 +4,7 @@ import { ConfirmDialog, EmptyState } from "@fusio/ui";
 import { api, useLoad } from "../../../lib/api";
 import { Pending } from "../load";
 
-type Queue = { agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string; photoUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
+type Queue = { agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string; imageUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
 const load = () => api<Queue>("admin", "/admin/queue");
 
 export default function Admin() {
@@ -23,12 +23,12 @@ export default function Admin() {
     {data.reports.map((r) => (
       <article key={r.id} className="card col" style={{ overflowWrap: "anywhere" }}>
         <p className="muted small">Reported {r.kind}</p><p>{r.body}</p>
-        {r.photoUrl && <img className="avatar xl" src={r.photoUrl} alt="Reported photo" style={{ objectFit: "cover" }} />}
+        {r.imageUrl && <img src={r.imageUrl} alt="Reported image" style={{ maxWidth: 240, borderRadius: 12 }} />}
        <p className="muted small">{r.reason}</p>
         <div className="row">
           <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/admin/reports/${r.id}`, { remove: true })}>Remove {r.kind}</button>
           <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/reports/${r.id}`, { remove: false })}>Dismiss</button>
-          {r.kind !== "agency profile" && <ConfirmDialog trigger="Suspend author" title="Suspend this person?" onConfirm={() => act(`/admin/reports/${r.id}/suspend`)}>The content is removed and they can no longer change anything.</ConfirmDialog>}
+          {r.kind !== "agency profile" && r.kind !== "campaign cover" && <ConfirmDialog trigger="Suspend author" title="Suspend this person?" onConfirm={() => act(`/admin/reports/${r.id}/suspend`)}>The content is removed and they can no longer change anything.</ConfirmDialog>}
         </div>
       </article>
     ))}

@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { closeAgency, exportAccount } from "../src/account.ts";
-import { adminQueue, apply, ensureUser, getCampaign, liftSuspension, listAgencyCampaigns, myNotifications, reportAgency, reportPhoto, suspendReported, resolveReport, saveAgencyProfile } from "../src/campaigns.ts";
+import { adminQueue, apply, ensureUser, getCampaign, liftSuspension, listAgencyCampaigns, myNotifications, reportCover, setImage, reportAgency, reportPhoto, suspendReported, resolveReport, saveAgencyProfile } from "../src/campaigns.ts";
 import { addComment, addPost, join, removeComment, reportComment, room } from "../src/community.ts";
 import * as s from "../src/schema.ts";
 import { ids, seed } from "../src/seed.ts";
@@ -76,10 +76,28 @@ test("an agency member reports a creator photo and an admin removes it", async (
   await assert.rejects(reportPhoto(db, outsider, application, "Spam"), code("NOT_FOUND"));
   await reportPhoto(db, viewer, application, "Spam");
   const report = (await adminQueue(db, outsider)).reports.find((r) => r.kind === "creator photo");
-  assert.ok(report.photoKey);
-  assert.equal((await resolveReport(db, outsider, report.id, true)).removedPhotoOf, priya);
+  assert.ok(report.imageKey);
+  assert.deepEqual((await resolveReport(db, outsider, report.id, true)).removedKeys, [`creators/${priya}.jpg`]);
   const [profile] = await db.select().from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, priya));
   assert.equal(profile.photoAt, null);
+});
+
+test("covers and logos are changed by the agency, reported by others and removed", async () => {
+  await assert.rejects(setImage(db, viewer, "cover", campaign, true), code("FORBIDDEN"));
+  await assert.rejects(setImage(db, outsider, "logo", agency, true), code("NOT_FOUND"));
+  await setImage(db, owner, "cover", campaign, true);
+  await assert.rejects(reportCover(db, owner, campaign, "Spam"), code("FORBIDDEN"));
+  await reportCover(db, priya, campaign, "Spam");
+  const cover = (await adminQueue(db, outsider)).reports.find((r) => r.kind === "campaign cover");
+  await assert.rejects(suspendReported(db, outsider, cover.id), code("FORBIDDEN"));
+  assert.deepEqual((await resolveReport(db, outsider, cover.id, true)).removedKeys, [`campaigns/${campaign}.jpg`]);
+  assert.equal((await getCampaign(db, priya, campaign)).coverAt, null);
+  await setImage(db, owner, "logo", agency, true);
+  await reportAgency(db, priya, agency, "Spam");
+  const logo = (await adminQueue(db, outsider)).reports.find((r) => r.kind === "agency profile");
+  assert.ok(logo.imageKey);
+  await resolveReport(db, outsider, logo.id, true);
+  assert.equal((await getCampaign(db, priya, campaign)).logoAt, null);
 });
 
 test("closing an agency waits for payment, then ends open work", async () => {

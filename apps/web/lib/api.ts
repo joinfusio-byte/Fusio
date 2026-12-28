@@ -32,7 +32,7 @@ export function useLoad<T>(load: () => Promise<T>) {
 }
 
 export type Me = { photos?: boolean; name: string; phone: string | null; creatorProfile: { photoUrl?: string | null; area: string; niche: string; followers: number; instagram: string; bio: string; languages?: string; portfolio: string; reelPaise: number | null; storyPaise: number | null; postPaise: number | null } | null };
-export type ApiCampaign = { payments?: { onTime: number; late: number; overdue: number } | null; payType?: "paid" | "barter" | "mixed"; barter?: string; id: string; agencyId: string; agencyName: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string; city?: string; visitOn?: string | null; postBy?: string | null; usageRights?: string; payWithinDays?: number | null; agencyRating?: number | null; agencyReviews?: number; applicants?: number; agencyPaid?: number; agencyAbout?: string; agencyWebsite?: string };
+export type ApiCampaign = { coverUrl?: string | null; logoUrl?: string | null; payments?: { onTime: number; late: number; overdue: number } | null; payType?: "paid" | "barter" | "mixed"; barter?: string; id: string; agencyId: string; agencyName: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string; city?: string; visitOn?: string | null; postBy?: string | null; usageRights?: string; payWithinDays?: number | null; agencyRating?: number | null; agencyReviews?: number; applicants?: number; agencyPaid?: number; agencyAbout?: string; agencyWebsite?: string };
 export type Application = { id: string; status: string; quotePaise: number; campaignId: string; campaignTitle: string; agencyName: string; reviewed?: boolean; receivedRating?: number | null; receivedComment?: string | null };
 /** "4.5 out of 5 (2 reviews)", or a note that there are none. */
 export const ratingText = (rating?: number | null, count?: number) => (count ? `${rating} out of 5 (${count} ${count === 1 ? "review" : "reviews"})` : "No reviews yet");
@@ -54,12 +54,12 @@ export const inr = (paise: number) => `\u20b9${(paise / 100).toLocaleString("en-
 export const quoteText = (paise: number) => (paise ? inr(paise) : "Barter, no cash");
 
 /** The API has no category, deliverables or follower range yet, so those come from the matching sample. */
-export function toCard(c: ApiCampaign): Campaign & { id: string; rating: string; payType?: ApiCampaign["payType"]; barter?: string } {
+export function toCard(c: ApiCampaign): Campaign & { id: string; rating: string; payType?: ApiCampaign["payType"]; barter?: string; coverUrl?: string | null; logoUrl?: string | null } {
   const s = samples.find((x) => x.title === c.title);
   return {
     rating: ratingText(c.agencyRating, c.agencyReviews),
     id: c.id, slug: s?.slug ?? c.id, title: c.title, area: c.area, agency: c.agencyName, pay: c.payType === "barter" ? "Barter" : `${inr(c.minPaise)}-${inr(c.maxPaise)}`,
-    payType: c.payType, barter: c.barter,
+    payType: c.payType, barter: c.barter, coverUrl: c.coverUrl, logoUrl: c.logoUrl,
     deadline: new Date(c.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }),
     category: c.category && c.category !== "Other" ? c.category : s?.category ?? "Other", work: c.deliverables || s?.work || "Deliverables not listed",
     followers: c.minFollowers || c.maxFollowers ? `${(c.minFollowers ?? 0).toLocaleString("en-IN")}${c.maxFollowers ? ` to ${c.maxFollowers.toLocaleString("en-IN")}` : "+"} followers` : s?.followers ?? "Any follower count", cover: s?.cover ?? "",

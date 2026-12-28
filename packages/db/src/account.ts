@@ -71,10 +71,13 @@ export function closeAgency(db: Db, userId: string, agencyId: string) {
       if (to) await record(tx, application, to, userId, "Agency closed");
     }
     await tx.update(s.campaigns).set({ status: "closed" }).where(and(eq(s.campaigns.agencyId, agencyId), inArray(s.campaigns.status, ["published", "paused"])));
-    await tx.update(s.agencies).set({ about: "", website: "" }).where(eq(s.agencies.id, agencyId));
+    await tx.update(s.agencies).set({ about: "", website: "", logoAt: null }).where(eq(s.agencies.id, agencyId));
+    await tx.update(s.campaigns).set({ coverAt: null }).where(eq(s.campaigns.agencyId, agencyId));
     await tx.delete(s.agencyMembers).where(eq(s.agencyMembers.agencyId, agencyId));
     await tx.insert(s.auditLogs).values({ actorId: userId, action: "agency.closed", entityId: agencyId });
-    return { ok: true };
+    // Stored files the caller should delete.
+    const removedKeys = [...campaigns.filter((c) => c.coverAt).map((c) => `campaigns/${c.id}.jpg`), `agencies/${agencyId}.jpg`];
+    return { ok: true, removedKeys };
   });
 }
 

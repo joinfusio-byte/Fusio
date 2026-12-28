@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 - Campaign cover photo and agency logo
+- Editors add a cover to a campaign that is not closed, including a published one. Owners and admins add a logo. Both on the agency dashboard.
+- Anyone outside the agency can report a cover. A logo is reported with the agency profile. Admins can remove either.
+- Closing an agency removes its logo and covers. Uses the same R2 bucket and settings.
+- Migration 0030 (run after 0029). New database test. Not yet run or tried.
+
 ## 2026-12-29 - Report a creator photo
 - Any member of an agency the creator applied to can report the photo. Admins see it, then remove it, dismiss the report or suspend the creator. Removal also deletes the file.
 - The "Your photo" section now appears after the first profile save without a refresh.

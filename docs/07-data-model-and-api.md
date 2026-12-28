@@ -472,3 +472,5 @@ Payment record (no migration): due day is the Approved day in India plus `campai
 Photos (migration 0028, `creator_profiles.photo_at`): `POST /me/photo/upload` `{ size }` (max 500000) returns a 5 minute signed PUT link for a JPEG; `PUT /me/photo` confirms; `DELETE /me/photo` removes. Object key `creators/<userId>.jpg`. `GET /me` returns `photos` (on or off) and `creatorProfile.photoUrl`; applicants carry `photoUrl`. View links last 1 hour.
 
 Photo reports (migration 0029, `reports.photo_of`): `POST /applications/:id/photo/report` `{ reason }`, for members of the campaign's agency. `GET /admin/queue` returns kind `creator photo` with `photoUrl`; removing clears `photo_at` and deletes the object.
+
+Covers and logos (migration 0030: `campaigns.cover_at`, `agencies.logo_at`, `reports.cover_of`): `POST .../upload` `{ size }`, `PUT` and `DELETE` on `/campaigns/:id/cover` (owner, admin, member) and `/agencies/:id/logo` (owner, admin). `POST /campaigns/:id/cover/report`. Objects `campaigns/<id>.jpg` and `agencies/<id>.jpg`. Campaign reads return `coverUrl` and `logoUrl`.

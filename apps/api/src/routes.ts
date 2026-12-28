@@ -43,10 +43,15 @@ function photoStorage(context: Context) {
   return context.photos;
 }
 
-/** Deletes the file after an admin removed a photo. A failure is listed in Admin. */
-async function dropPhoto(context: Context, { removedPhotoOf, ...result }: { ok: boolean; removedPhotoOf: string | null }) {
-  if (removedPhotoOf) await context.photos?.remove(service.photoKey(removedPhotoOf)).catch(() => context.report?.({ requestId: removedPhotoOf, name: "PhotoNotRemoved", path: "/admin/reports" }));
+/** Deletes files after their records are cleared. A failure is listed in Admin. */
+async function dropFiles(context: Context, { removedKeys, ...result }: { ok: boolean; removedKeys: string[] }) {
+  for (const key of removedKeys) await context.photos?.remove(key).catch(() => context.report?.({ requestId: key, name: "PhotoNotRemoved", path: "/images" }));
   return result;
+}
+
+/** Swaps the stored upload times for short-lived links. */
+function withImages<T extends { id: string; agencyId: string; coverAt: Date | null; logoAt: Date | null }>({ photos }: Context, { coverAt, logoAt, ...c }: T) {
+  return { ...c, coverUrl: photos && coverAt ? photos.viewUrl(service.coverKey(c.id)) : null, logoUrl: photos && logoAt ? photos.viewUrl(service.logoKey(c.agencyId)) : null };
 }
 
 @Controller("me")
@@ -55,8 +60,9 @@ export class MeController {
 
   @Get() async me(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
-    const me = await service.me(db, userId);
+    const found = await service.me(db, userId);
     const { photos } = this.context;
+    const me = { ...found, agencies: found.agencies.map(({ logoAt, ...a }) => ({ ...a, logoUrl: photos && logoAt ? photos.viewUrl(service.logoKey(a.agencyId)) : null })) };
     if (!me.creatorProfile) return { ...me, photos: !!photos };
     const { photoAt, ...profile } = me.creatorProfile;
     return { ...me, photos: !!photos, creatorProfile: { ...profile, photoUrl: photos && photoAt ? photos.viewUrl(service.photoKey(userId)) : null } };
@@ -97,9 +103,10 @@ export class MeController {
     const { db, userId } = signedIn(this.context, req);
     return community.myCommunities(db, userId);
   }
-  @Get("saved") saved(@Req() req: IncomingMessage, @Query() query: unknown) {
+  @Get("saved") async saved(@Req() req: IncomingMessage, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return service.savedList(db, userId, parse(pageQuery, query));
+    const page = await service.savedList(db, userId, parse(pageQuery, query));
+    return { ...page, items: page.items.map((c) => withImages(this.context, c)) };
   }
   @Put("saved/:campaignId") save(@Req() req: IncomingMessage, @Param("campaignId") campaignId: string) {
     const { db, userId } = signedIn(this.context, req);
@@ -131,11 +138,12 @@ export class MeController {
 export class CampaignsController {
   constructor(@Inject(CONTEXT) private context: Context) {}
 
-  @Get() list(@Query() query: unknown) {
-    return service.listCampaigns(database(this.context), parse(campaignQuery, query));
+  @Get() async list(@Query() query: unknown) {
+    const page = await service.listCampaigns(database(this.context), parse(campaignQuery, query));
+    return { ...page, items: page.items.map((c) => withImages(this.context, c)) };
   }
-  @Get(":id") get(@Req() req: IncomingMessage, @Param("id") campaignId: string) {
-    return service.getCampaign(database(this.context), this.context.userFor(req.headers), id(campaignId));
+  @Get(":id") async get(@Req() req: IncomingMessage, @Param("id") campaignId: string) {
+    return withImages(this.context, await service.getCampaign(database(this.context), this.context.userFor(req.headers), id(campaignId)));
   }
   @Patch(":id") update(@Req() req: IncomingMessage, @Param("id") campaignId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
@@ -168,9 +176,11 @@ export class CampaignsController {
 export class AgencyCampaignsController {
   constructor(@Inject(CONTEXT) private context: Context) {}
 
-  @Get() list(@Req() req: IncomingMessage, @Param("agencyId") agencyId: string) {
+  @Get() async list(@Req() req: IncomingMessage, @Param("agencyId") agencyId: string) {
     const { db, userId } = signedIn(this.context, req);
-    return service.listAgencyCampaigns(db, userId, id(agencyId));
+    const { items } = await service.listAgencyCampaigns(db, userId, id(agencyId));
+    const { photos } = this.context;
+    return { items: items.map(({ coverAt, ...c }) => ({ ...c, coverUrl: photos && coverAt ? photos.viewUrl(service.coverKey(c.id)) : null })) };
   }
   @Post() create(@Req() req: IncomingMessage, @Param("agencyId") agencyId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
@@ -321,9 +331,48 @@ export class CommunityController {
 export class AdminController {
   constructor(@Inject(CONTEXT) private context: Context) {}
 
-  @Delete("agencies/:id") close(@Req() req: IncomingMessage, @Param("id") agencyId: string) {
+  @Delete("agencies/:id") async close(@Req() req: IncomingMessage, @Param("id") agencyId: string) {
     const { db, userId } = signedIn(this.context, req);
-    return closeAgency(db, userId, id(agencyId));
+    return dropFiles(this.context, await closeAgency(db, userId, id(agencyId)));
+  }
+  @Post("campaigns/:id/cover/upload") @HttpCode(200) async uploadCover(@Req() req: IncomingMessage, @Param("id") target: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    const photos = photoStorage(this.context);
+    const { size } = parse(photoInput(PHOTO_MAX_BYTES), body);
+    return { url: photos.uploadUrl(await service.imageSlot(db, userId, "cover", id(target), true), size) };
+  }
+  @Put("campaigns/:id/cover") async savedCover(@Req() req: IncomingMessage, @Param("id") target: string) {
+    const { db, userId } = signedIn(this.context, req);
+    const key = await service.imageSlot(db, userId, "cover", id(target), true);
+    if (!(await photoStorage(this.context).exists(key))) throw new ApiError(422, "PHOTO_MISSING", "The upload did not finish. Try again.");
+    return service.setImage(db, userId, "cover", id(target), true);
+  }
+  @Delete("campaigns/:id/cover") async removeCover(@Req() req: IncomingMessage, @Param("id") target: string) {
+    const { db, userId } = signedIn(this.context, req);
+    await photoStorage(this.context).remove(await service.imageSlot(db, userId, "cover", id(target), false));
+    return service.setImage(db, userId, "cover", id(target), false);
+  }
+  @Post("agencies/:id/logo/upload") @HttpCode(200) async uploadLogo(@Req() req: IncomingMessage, @Param("id") target: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    const photos = photoStorage(this.context);
+    const { size } = parse(photoInput(PHOTO_MAX_BYTES), body);
+    return { url: photos.uploadUrl(await service.imageSlot(db, userId, "logo", id(target), true), size) };
+  }
+  @Put("agencies/:id/logo") async savedLogo(@Req() req: IncomingMessage, @Param("id") target: string) {
+    const { db, userId } = signedIn(this.context, req);
+    const key = await service.imageSlot(db, userId, "logo", id(target), true);
+    if (!(await photoStorage(this.context).exists(key))) throw new ApiError(422, "PHOTO_MISSING", "The upload did not finish. Try again.");
+    return service.setImage(db, userId, "logo", id(target), true);
+  }
+  @Delete("agencies/:id/logo") async removeLogo(@Req() req: IncomingMessage, @Param("id") target: string) {
+    const { db, userId } = signedIn(this.context, req);
+    await photoStorage(this.context).remove(await service.imageSlot(db, userId, "logo", id(target), false));
+    return service.setImage(db, userId, "logo", id(target), false);
+  }
+  @Post("campaigns/:id/cover/report") @HttpCode(200) async reportCover(@Req() req: IncomingMessage, @Param("id") campaignId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    await service.reportCover(db, userId, id(campaignId), parse(reportInput, body).reason);
+    return { ok: true };
   }
   @Get("agencies/:id/team") team(@Req() req: IncomingMessage, @Param("id") agencyId: string) {
     const { db, userId } = signedIn(this.context, req);
@@ -358,7 +407,7 @@ export class AdminController {
     const { db, userId } = signedIn(this.context, req);
     const queue = await service.adminQueue(db, userId);
     const { photos } = this.context;
-    return { ...queue, reports: queue.reports.map(({ photoKey, ...r }) => ({ ...r, photoUrl: photos && photoKey ? photos.viewUrl(photoKey) : null })) };
+    return { ...queue, reports: queue.reports.map(({ imageKey, ...r }) => ({ ...r, imageUrl: photos && imageKey ? photos.viewUrl(imageKey) : null })) };
   }
   @Post("admin/agencies/:id/verify") @HttpCode(200) verify(@Req() req: IncomingMessage, @Param("id") agencyId: string) {
     const { db, userId } = signedIn(this.context, req);
@@ -366,7 +415,7 @@ export class AdminController {
   }
   @Post("admin/reports/:id/suspend") @HttpCode(200) async suspend(@Req() req: IncomingMessage, @Param("id") reportId: string) {
     const { db, userId } = signedIn(this.context, req);
-    return dropPhoto(this.context, await service.suspendReported(db, userId, id(reportId)));
+    return dropFiles(this.context, await service.suspendReported(db, userId, id(reportId)));
   }
   @Post("admin/users/:id/unsuspend") @HttpCode(200) unsuspend(@Req() req: IncomingMessage, @Param("id") targetId: string) {
     const { db, userId } = signedIn(this.context, req);
@@ -374,6 +423,6 @@ export class AdminController {
   }
   @Post("admin/reports/:id") @HttpCode(200) async resolve(@Req() req: IncomingMessage, @Param("id") reportId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return dropPhoto(this.context, await service.resolveReport(db, userId, id(reportId), parse(resolveInput, body).remove));
+    return dropFiles(this.context, await service.resolveReport(db, userId, id(reportId), parse(resolveInput, body).remove));
   }
 }

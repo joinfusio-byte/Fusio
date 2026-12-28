@@ -53,6 +53,7 @@ const portfolioColumns = {
 const campaignColumns = {
   agencyRating: average(agencyReviews), agencyReviews: total(agencyReviews),
   id: s.campaigns.id, agencyId: s.campaigns.agencyId, agencyName: s.agencies.name, title: s.campaigns.title, area: s.campaigns.area,
+  coverAt: s.campaigns.coverAt, logoAt: s.agencies.logoAt,
   minPaise: s.campaigns.minPaise, maxPaise: s.campaigns.maxPaise, spots: s.campaigns.spots, deadline: s.campaigns.deadline, status: s.campaigns.status,
   category: s.campaigns.category, deliverables: s.campaigns.deliverables, minFollowers: s.campaigns.minFollowers, maxFollowers: s.campaigns.maxFollowers, description: s.campaigns.description,
   city: s.campaigns.city, visitOn: s.campaigns.visitOn, postBy: s.campaigns.postBy,
@@ -120,7 +121,7 @@ export function me(db: Db, userId: string) {
     const [user] = await tx.select({ id: s.users.id, name: s.users.name }).from(s.users).where(eq(s.users.id, userId));
     if (!user) throw new StatusError("NOT_FOUND");
     const [profile] = await tx.select({ area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, photoAt: s.creatorProfiles.photoAt, ...portfolioColumns }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
-    const agencies = await tx.select({ agencyId: s.agencies.id, name: s.agencies.name, role: s.agencyMembers.role, about: s.agencies.about, website: s.agencies.website }).from(s.agencyMembers)
+    const agencies = await tx.select({ agencyId: s.agencies.id, name: s.agencies.name, role: s.agencyMembers.role, about: s.agencies.about, website: s.agencies.website, logoAt: s.agencies.logoAt }).from(s.agencyMembers)
       .innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId)).where(eq(s.agencyMembers.userId, userId));
     const [contact] = await tx.select({ phone: s.userContacts.phone }).from(s.userContacts).where(eq(s.userContacts.userId, userId));
     return { ...user, phone: contact?.phone ?? null, creatorProfile: profile ?? null, agencies };
@@ -168,8 +169,8 @@ export function saveAgencyProfile(db: Db, actorId: string, agencyId: string, fie
 
 /** Members cannot report their own agency, and an empty profile has nothing to report. */
 export async function reportAgency(db: Db, userId: string, agencyId: string, reason: string) {
-  const [agency] = await db.select({ about: s.agencies.about, website: s.agencies.website }).from(s.agencies).where(eq(s.agencies.id, agencyId));
-  if (!agency || !(agency.about || agency.website)) throw new StatusError("NOT_FOUND");
+  const [agency] = await db.select({ about: s.agencies.about, website: s.agencies.website, logoAt: s.agencies.logoAt }).from(s.agencies).where(eq(s.agencies.id, agencyId));
+  if (!agency || !(agency.about || agency.website || agency.logoAt)) throw new StatusError("NOT_FOUND");
   const [member] = await db.select({ role: s.agencyMembers.role }).from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, agencyId), eq(s.agencyMembers.userId, userId)));
   if (member) throw new StatusError("FORBIDDEN");
   await db.insert(s.reports).values({ reporterId: userId, agencyId, reason }).onConflictDoNothing();
@@ -184,6 +185,42 @@ export async function reportPhoto(db: Db, userId: string, applicationId: string,
     .where(eq(s.applications.id, applicationId));
   if (!found?.photoAt) throw new StatusError("NOT_FOUND");
   await db.insert(s.reports).values({ reporterId: userId, photoOf: found.creatorId, reason }).onConflictDoNothing();
+}
+
+// One object each, so a new image replaces the old one.
+export const coverKey = (campaignId: string) => `campaigns/${campaignId}.jpg`;
+export const logoKey = (agencyId: string) => `agencies/${agencyId}.jpg`;
+export type ImageKind = "cover" | "logo";
+
+/** Checks that this person may change the image, and returns where it is stored. A closed campaign takes no new cover. */
+export async function imageSlot(db: Db, actorId: string, kind: ImageKind, id: string, adding: boolean) {
+  if (kind === "logo") {
+    await requireRole(db, actorId, id, MANAGERS);
+    return logoKey(id);
+  }
+  const [campaign] = await db.select({ agencyId: s.campaigns.agencyId, status: s.campaigns.status }).from(s.campaigns).where(eq(s.campaigns.id, id));
+  if (!campaign) throw new StatusError("NOT_FOUND");
+  await requireRole(db, actorId, campaign.agencyId, EDITORS);
+  if (adding && campaign.status === "closed") throw new StatusError("CAMPAIGN_CLOSED");
+  return coverKey(id);
+}
+
+export async function setImage(db: Db, actorId: string, kind: ImageKind, id: string, on: boolean) {
+  await imageSlot(db, actorId, kind, id, on);
+  const at = on ? new Date() : null;
+  if (kind === "logo") await db.update(s.agencies).set({ logoAt: at }).where(eq(s.agencies.id, id));
+  else await db.update(s.campaigns).set({ coverAt: at }).where(eq(s.campaigns.id, id));
+  await audit(db, actorId, `${kind}.${on ? "saved" : "removed"}`, id);
+  return { ok: true };
+}
+
+/** Members cannot report their own campaign. A draft is not visible to anyone else. */
+export async function reportCover(db: Db, userId: string, campaignId: string, reason: string) {
+  const [campaign] = await db.select({ agencyId: s.campaigns.agencyId, status: s.campaigns.status, coverAt: s.campaigns.coverAt }).from(s.campaigns).where(eq(s.campaigns.id, campaignId));
+  if (!campaign?.coverAt || campaign.status === "draft") throw new StatusError("NOT_FOUND");
+  const [member] = await db.select({ role: s.agencyMembers.role }).from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, campaign.agencyId), eq(s.agencyMembers.userId, userId)));
+  if (member) throw new StatusError("FORBIDDEN");
+  await db.insert(s.reports).values({ reporterId: userId, coverOf: campaignId, reason }).onConflictDoNothing();
 }
 
 /** Non-members get the same answer as a missing record. */
@@ -367,7 +404,7 @@ const inStatus = (statuses: ReturnType<typeof sql>) => sql<number>`(select count
 export function listAgencyCampaigns(db: Db, actorId: string, agencyId: string) {
   return db.transaction(async (tx) => {
     await requireRole(tx, actorId, agencyId, [...EDITORS, "viewer"]);
-    const items = await tx.select({ id: s.campaigns.id, title: s.campaigns.title, status: s.campaigns.status, spots: s.campaigns.spots,
+    const items = await tx.select({ id: s.campaigns.id, title: s.campaigns.title, status: s.campaigns.status, spots: s.campaigns.spots, coverAt: s.campaigns.coverAt,
       waiting: inStatus(sql`'Applied', 'Shortlisted'`), filled: inStatus(sql`'Selected', 'Content Submitted', 'Approved', 'Paid'`),
       toReview: inStatus(sql`'Content Submitted'`), toPay: sql<number>`(select count(*)::int from applications a where a.campaign_id = "campaigns"."id" and a.status = 'Approved' and a.quote_paise > 0)` }).from(s.campaigns)
       .where(eq(s.campaigns.agencyId, agencyId)).orderBy(asc(s.campaigns.deadline), asc(s.campaigns.id)).limit(50);
@@ -441,7 +478,8 @@ async function requireAdmin(db: Db, userId: string) {
 export async function adminQueue(db: Db, userId: string) {
   await requireAdmin(db, userId);
   const agencies = await db.select({ id: s.agencies.id, name: s.agencies.name }).from(s.agencies).where(and(isNull(s.agencies.verifiedAt), sql`exists (select 1 from agency_members m where m.agency_id = "agencies"."id")`)).limit(50);
-  const rows = await db.select({ id: s.reports.id, reason: s.reports.reason, post: s.communityPosts.body, reply: s.communityComments.body, rating: s.reviews.rating, review: s.reviews.comment, agencyName: s.agencies.name, about: s.agencies.about, website: s.agencies.website, photoOf: s.reports.photoOf, creatorName: s.users.name, photoAt: s.creatorProfiles.photoAt }).from(s.reports)
+  const rows = await db.select({ id: s.reports.id, reason: s.reports.reason, post: s.communityPosts.body, reply: s.communityComments.body, rating: s.reviews.rating, review: s.reviews.comment, agencyName: s.agencies.name, about: s.agencies.about, website: s.agencies.website, photoOf: s.reports.photoOf, creatorName: s.users.name, photoAt: s.creatorProfiles.photoAt, agencyId: s.reports.agencyId, logoAt: s.agencies.logoAt, coverOf: s.reports.coverOf, coverTitle: s.campaigns.title, coverAt: s.campaigns.coverAt }).from(s.reports)
+    .leftJoin(s.campaigns, eq(s.campaigns.id, s.reports.coverOf))
     .leftJoin(s.users, eq(s.users.id, s.reports.photoOf))
     .leftJoin(s.creatorProfiles, eq(s.creatorProfiles.userId, s.reports.photoOf))
     .leftJoin(s.agencies, eq(s.agencies.id, s.reports.agencyId))
@@ -451,9 +489,9 @@ export async function adminQueue(db: Db, userId: string) {
     .where(isNull(s.reports.resolvedAt)).orderBy(asc(s.reports.createdAt)).limit(50);
   const reports = rows.map((r) => ({
     id: r.id, reason: r.reason,
-    photoKey: r.photoOf && r.photoAt ? photoKey(r.photoOf) : null,
-    kind: r.photoOf !== null ? "creator photo" : r.agencyName !== null ? "agency profile" : r.post !== null ? "post" : r.reply !== null ? "reply" : "review",
-    body: r.photoOf !== null ? `${r.creatorName}${r.photoAt ? "" : " (photo already removed)"}` : r.agencyName !== null ? `${r.agencyName}: ${r.about} ${r.website}` : r.post ?? r.reply ?? `${r.rating} out of 5. ${r.review ?? ""}`,
+    imageKey: r.photoOf && r.photoAt ? photoKey(r.photoOf) : r.coverOf && r.coverAt ? coverKey(r.coverOf) : r.agencyId && r.logoAt ? logoKey(r.agencyId) : null,
+    kind: r.photoOf !== null ? "creator photo" : r.coverOf !== null ? "campaign cover" : r.agencyName !== null ? "agency profile" : r.post !== null ? "post" : r.reply !== null ? "reply" : "review",
+    body: r.photoOf !== null ? `${r.creatorName}${r.photoAt ? "" : " (photo already removed)"}` : r.coverOf !== null ? `${r.coverTitle}${r.coverAt ? "" : " (cover already removed)"}` : r.agencyName !== null ? `${r.agencyName}: ${r.about} ${r.website}` : r.post ?? r.reply ?? `${r.rating} out of 5. ${r.review ?? ""}`,
   }));
   const activity = await db.select({ id: s.auditLogs.id, action: s.auditLogs.action, actorName: s.users.name, entityId: s.auditLogs.entityId, createdAt: s.auditLogs.createdAt }).from(s.auditLogs)
     .innerJoin(s.users, eq(s.users.id, s.auditLogs.actorId))
@@ -478,14 +516,16 @@ export function resolveReport(db: Db, userId: string, reportId: string, remove: 
     if (remove) {
       const removedAt = new Date();
       if (report.photoOf) await tx.update(s.creatorProfiles).set({ photoAt: null }).where(eq(s.creatorProfiles.userId, report.photoOf));
-      else if (report.agencyId) await tx.update(s.agencies).set({ about: "", website: "" }).where(eq(s.agencies.id, report.agencyId));
+      else if (report.coverOf) await tx.update(s.campaigns).set({ coverAt: null }).where(eq(s.campaigns.id, report.coverOf));
+      else if (report.agencyId) await tx.update(s.agencies).set({ about: "", website: "", logoAt: null }).where(eq(s.agencies.id, report.agencyId));
       else if (report.postId) await tx.update(s.communityPosts).set({ removedAt }).where(eq(s.communityPosts.id, report.postId));
       else if (report.commentId) await tx.update(s.communityComments).set({ removedAt, accepted: false }).where(eq(s.communityComments.id, report.commentId));
       else await tx.update(s.reviews).set({ removedAt }).where(and(eq(s.reviews.applicationId, report.reviewApplicationId!), eq(s.reviews.byAgency, report.reviewByAgency!)));
     }
     await audit(tx, userId, remove ? "report.content_removed" : "report.dismissed", reportId);
     // The caller deletes the stored file, which the database cannot do.
-    return { ok: true, removedPhotoOf: remove ? report.photoOf : null };
+    const removedKeys = !remove ? [] : report.photoOf ? [photoKey(report.photoOf)] : report.coverOf ? [coverKey(report.coverOf)] : report.agencyId ? [logoKey(report.agencyId)] : [];
+    return { ok: true, removedKeys };
   });
 }
 
@@ -494,8 +534,8 @@ export async function suspendReported(db: Db, userId: string, reportId: string) 
   await requireAdmin(db, userId);
   const [report] = await db.select().from(s.reports).where(eq(s.reports.id, reportId));
   if (!report) throw new StatusError("NOT_FOUND");
-  // A profile belongs to the whole agency, so there is no single author to suspend.
-  if (report.agencyId) throw new StatusError("FORBIDDEN");
+  // A profile or cover belongs to the whole agency, so there is no single author to suspend.
+  if (report.agencyId || report.coverOf) throw new StatusError("FORBIDDEN");
   const [target] = report.photoOf ? [{ id: report.photoOf }]
     : report.postId ? await db.select({ id: s.communityPosts.authorId }).from(s.communityPosts).where(eq(s.communityPosts.id, report.postId))
     : report.commentId ? await db.select({ id: s.communityComments.authorId }).from(s.communityComments).where(eq(s.communityComments.id, report.commentId))

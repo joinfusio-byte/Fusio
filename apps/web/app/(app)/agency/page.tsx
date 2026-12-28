@@ -4,18 +4,19 @@ import { EmptyState } from "@fusio/ui";
 import { api, useLoad } from "../../../lib/api";
 import { Pending } from "../load";
 import { ProfileForm } from "./profile-form";
+import { ImageField } from "./image-field";
 
-type Row = { id: string; title: string; status: string; spots: number; waiting: number; filled: number; toReview: number; toPay: number };
+type Row = { id: string; title: string; status: string; spots: number; waiting: number; filled: number; toReview: number; toPay: number; coverUrl?: string | null };
 const load = async () => {
-  const me = await api<{ agencies: { agencyId: string; name: string; role: string; about: string; website: string }[] }>("agency", "/me");
+  const me = await api<{ photos?: boolean; agencies: { agencyId: string; name: string; role: string; about: string; website: string; logoUrl?: string | null }[] }>("agency", "/me");
   const agency = me.agencies[0];
-  return { agency, campaigns: agency ? (await api<{ items: Row[] }>("agency", `/agencies/${agency.agencyId}/campaigns`)).items : [] };
+  return { agency, photos: me.photos, campaigns: agency ? (await api<{ items: Row[] }>("agency", `/agencies/${agency.agencyId}/campaigns`)).items : [] };
 };
 
 export default function Dashboard() {
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;
-  const { agency, campaigns } = data;
+  const { agency, campaigns, photos } = data;
   if (!agency) return <EmptyState title="No agency yet"><Link className="btn btn-primary" href="/agency/new">Set up your agency</Link></EmptyState>;
   const total = (key: "waiting" | "toReview" | "toPay") => campaigns.reduce((sum, c) => sum + c[key], 0);
   return (<>
@@ -36,9 +37,11 @@ export default function Dashboard() {
         <h2>{c.title}</h2>
         <p className="muted small">{c.status}</p>
         <p>{c.filled} of {c.spots} spots filled · {c.waiting} waiting · {c.toReview} to review · {c.toPay} to pay</p>
+        {photos && agency.role !== "viewer" && c.status !== "closed" && <ImageField path={`/campaigns/${c.id}/cover`} url={c.coverUrl} name="cover photo" width={1200} height={675} onDone={reload} />}
         {c.status !== "draft" && <Link className="btn btn-soft" href="/agency/applicants" onClick={() => sessionStorage.setItem("agency-campaign", c.id)}>View applicants</Link>}
       </article>
     ))}</div>
+    {photos && (agency.role === "owner" || agency.role === "admin") && <section className="card col" aria-label="Agency logo"><h2>Agency logo</h2><p className="muted small">Creators see this on your campaigns.</p><ImageField path={`/agencies/${agency.agencyId}/logo`} url={agency.logoUrl} name="logo" width={512} height={512} onDone={reload} /></section>}
     {(agency.role === "owner" || agency.role === "admin") && <ProfileForm agencyId={agency.agencyId} about={agency.about} website={agency.website} />}
   </>);
 }
