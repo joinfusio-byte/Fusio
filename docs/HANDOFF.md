@@ -3,10 +3,11 @@
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (29 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app), every push to main deploys.
-Last push: 4632ded. Last full pnpm e2e: 142 passed, 8 skipped; the 3 community tests passed on their own afterwards. Lint, typecheck and pnpm test results for today's changes were not listed. Migrations up to 0031 confirmed applied; owner said done for 0032 (column check not confirmed).
-Today: Discover filter sheet, applicant filter tests, script nonces and community tests are pushed. The live header has a nonce and the Console on Profile showed no errors. Built since, not run: e2e/agency-admin.spec.mjs.
+Last push: 66ca909. Last full pnpm e2e: 142 passed, 8 skipped; the 3 community tests and the 3 agency-admin tests passed on their own afterwards. Lint, typecheck and pnpm test on work from 29 December 2026 are not confirmed. Migrations up to 0031 confirmed applied; owner said done for 0032 (column check not confirmed).
+Pushed on 29 December 2026: Discover filter sheet, applicant filter tests, script nonces (live), community tests and draft, agency and admin tests. The live header has a nonce and the Console on Profile showed no errors. Sign-in under the new security policy is not confirmed.
 Not confirmed: ci and alerts runs on GitHub, Admin numbers on the live app, 0032 column check. Tested backups: owner chose to skip for now; no restore has ever been tried. Ask before any new service or cost.
-Next: get the agency and admin test results, then ask what to build.
+Built since, not run: the stand-in login now applies suspension, and e2e/agency-admin.spec.mjs checks it. No migration.
+Next: get those test results, then ask what to build.
 Before real users: lawyer check of privacy, terms and the public payment record; custom email for sign-up; Supabase Pro or tested backups; Vercel Pro.
 To confirm: creator profiles open to any verified agency. The GitHub repo may still be public.
 Skip for now: OpenAPI, Resend, a domain, running scripts/backup.ps1.
@@ -101,7 +102,7 @@ Built, untested (migration 0019): shared write limit, server error list in Admin
 - Spot limit under load, screen reader, real phone.
 
 ## Known gaps in testing
-Applicant filters and comparison have unit and browser tests (passed). No automated test covers removing reviews, or the Instagram and description fields. Account deletion, portfolio, rates and reviews have API tests (all passed). The follower limit is covered by an API test. Browser tests for pause, votes, accepted answers and blocking pass. Tests for draft editing, agency sign-up and admin buttons are written (not yet run). No browser test checks that a suspended account is stopped.
+Applicant filters and comparison have unit and browser tests (passed). No automated test covers removing reviews, or the Instagram and description fields. Account deletion, portfolio, rates and reviews have API tests (all passed). The follower limit is covered by an API test. Browser tests for pause, votes, accepted answers and blocking pass. Browser tests for draft editing, agency sign-up and admin buttons pass. A browser test that a suspended account is stopped is written (not yet run); it uses the stand-in login, so suspension with real Supabase sign-in has no automated test.
 
 ## Cleanup
 Unused community demo files: post.tsx, store.ts, joined.ts, community-data.ts, lib/community.ts and its test.

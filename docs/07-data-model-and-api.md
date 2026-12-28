@@ -458,7 +458,7 @@ Migration 0020: `campaigns.city`, `visit_on` and `post_by`, all optional; the po
 
 Migration 0021 `agency_invites`: GET /agencies/:id/team; POST /agencies/:id/invites (owner: admin, member, viewer; admin: member, viewer); DELETE /agencies/:id/members/:userId; POST /invites/accept. Links are single use, last 7 days and store only a token hash.
 
-Migration 0022 `users.suspended_at`: POST /admin/reports/:id/suspend and /admin/users/:id/unsuspend. A suspended account can read, export and delete itself; other changes return 403 SUSPENDED.
+Migration 0022 `users.suspended_at`: POST /admin/reports/:id/suspend and /admin/users/:id/unsuspend. The stand-in login applies this too. A suspended account can read, export and delete itself; other changes return 403 SUSPENDED.
 
 Migration 0023: `campaigns.usage_rights`, `pay_within_days`; `applications.delivery_days`, `terms_accepted_at`. Applying to a campaign with terms needs `acceptedTerms`, else TERMS_REQUIRED.
 

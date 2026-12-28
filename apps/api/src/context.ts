@@ -33,13 +33,21 @@ export async function devContext(source: Record<string, string | undefined>, dem
   const { createLocalDb, localUsers } = await import("@fusio/db/local");
   const url = source.DATABASE_URL;
   const { db, close } = url ? await (await import("@fusio/db/remote")).connect(url) : await createLocalDb(demo);
+  const userFor: Context["userFor"] = (headers) => {
+    const name = headers["x-dev-user"];
+    return typeof name === "string" && Object.hasOwn(localUsers, name) ? localUsers[name]! : null;
+  };
+  const readOnly = new WeakSet<IncomingHttpHeaders>();
   return {
     db,
     close,
     photos: photoStore(source),
-    userFor: (headers) => {
-      const name = headers["x-dev-user"];
-      return typeof name === "string" && Object.hasOwn(localUsers, name) ? localUsers[name]! : null;
+    userFor,
+    // Suspension applies here as it does with real sign-in.
+    suspended: (headers) => readOnly.has(headers),
+    prepare: async (headers) => {
+      const id = userFor(headers);
+      if (id && (await ensureUser(db, id, String(headers["x-dev-user"]))) === "suspended") readOnly.add(headers);
     },
   };
 }

@@ -73,8 +73,8 @@ test("a new agency can publish only after an admin verifies it", async ({ page }
   await expect(page.getByRole("status")).toHaveText("Campaign published.");
 });
 
-// The stand-in login does not stop a suspended account from writing, so only the admin screen is checked here.
-test("an admin dismisses, removes and suspends from reports", async ({ page }) => {
+// The suspended account is "outsider", which no other test signs in as, so tests running alongside are not stopped.
+test("an admin dismisses, removes and suspends from reports, and a suspended account can only read", async ({ page }) => {
   const send = async (user, path, data) => {
     const res = await page.request.post(`/api${path}`, { headers: as(user), data });
     expect(res.ok(), `${path}: ${await res.text()}`).toBeTruthy();
@@ -85,8 +85,9 @@ test("an admin dismisses, removes and suspends from reports", async ({ page }) =
   await send("owner", `/campaigns/${id}/publish`);
   await send("arun", `/campaigns/${id}/join`);
   await send("meena", `/campaigns/${id}/join`);
+  await send("outsider", `/campaigns/${id}/join`);
   const bodies = ["Report to dismiss", "Report to remove", "Report to suspend"];
-  for (const body of bodies) await send("arun", `/campaigns/${id}/posts`, { type: "discussion", body });
+  for (const body of bodies) await send(body === "Report to suspend" ? "outsider" : "arun", `/campaigns/${id}/posts`, { type: "discussion", body });
   const inRoom = async () => (await (await page.request.get(`/api/campaigns/${id}/community`, { headers: as("owner") })).json()).posts;
   for (const post of await inRoom()) await send("meena", `/posts/${post.id}/report`, { reason: "E2E reason" });
 
@@ -102,7 +103,24 @@ test("an admin dismisses, removes and suspends from reports", async ({ page }) =
   // Only the dismissed post is still in the community.
   expect((await inRoom()).map((p) => p.body)).toEqual(["Report to dismiss"]);
 
-  const account = page.getByRole("article").filter({ hasText: "Arun (sample)" }).filter({ has: page.getByRole("button", { name: "Lift suspension" }) });
+  // The suspended account can still read, but nothing it sends is saved.
+  const write = () => page.request.post(`/api/campaigns/${id}/posts`, { headers: as("outsider"), data: { type: "discussion", body: "From the API" } });
+  const refused = await write();
+  expect(refused.status()).toBe(403);
+  expect((await refused.json()).error.code).toBe("SUSPENDED");
+  expect((await page.request.get(`/api/campaigns/${id}/community`, { headers: as("outsider") })).ok()).toBeTruthy();
+
+  const theirs = await page.context().newPage();
+  await theirs.route("**/api/**", (route) => route.continue({ headers: { ...route.request().headers(), ...as("outsider") } }));
+  await theirs.goto(`/communities/${id}`);
+  await expect(theirs.getByRole("article").filter({ hasText: "Report to dismiss" })).toBeVisible();
+  await theirs.getByLabel("Write a post").fill("While suspended");
+  await theirs.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(theirs.getByRole("status")).toHaveText("Your account is suspended. Contact Fusio support.");
+  expect((await inRoom()).map((p) => p.body)).toEqual(["Report to dismiss"]);
+
+  const account = page.getByRole("article").filter({ hasText: "Other Agency Owner" }).filter({ has: page.getByRole("button", { name: "Lift suspension" }) });
   await account.getByRole("button", { name: "Lift suspension" }).click();
   await expect(account).toHaveCount(0);
+  expect((await write()).ok()).toBeTruthy();
 });

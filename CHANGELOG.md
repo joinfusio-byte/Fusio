@@ -1,7 +1,11 @@
 # Changelog
 
+## 2026-12-29 - Test that a suspended account is stopped
+- The stand-in login (development and test only) now applies suspension, as real sign-in already did. No change to the live app's behaviour.
+- The admin test in e2e/agency-admin.spec.mjs now checks that a suspended account can read but not post, sees the message on screen, and can post again once lifted. Not yet run. No migration.
+
 ## 2026-12-29 - Browser tests for drafts, agency sign-up and admin
-- New e2e/agency-admin.spec.mjs (desktop only): editing a draft, registering an agency and verifying it, and dismiss, remove, suspend and lift in Admin. No change to the app. Not yet run. No migration.
+- New e2e/agency-admin.spec.mjs (desktop only): editing a draft, registering an agency and verifying it, and dismiss, remove, suspend and lift in Admin. No change to the app. The owner ran them on their own: 3 passed. Pushed 66ca909. No migration.
 - It does not check that a suspended account is stopped, because the stand-in login does not apply suspension.
 - The owner ran the community tests: 3 passed, eslint clean on that file, pushed 4632ded.
 
