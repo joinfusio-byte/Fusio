@@ -30,11 +30,13 @@ export default function Applicants() {
   const [picked, setPicked] = useState<string[]>([]);
   const [ticked, setTicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [reported, setReported] = useState<string[]>([]);
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;
   const { campaigns, campaign, list } = data;
   if (!campaign) return <EmptyState title="No published campaign" />;
   const set = (id: string, status: string) => { setFailed(""); api("agency", `/applications/${id}/status`, "PATCH", { status }).then(reload, (x: Error) => setFailed(x.message)); };
+  const reportPhoto = (id: string) => { setFailed(""); api("agency", `/applications/${id}/photo/report`, "POST", { reason: "Reported from applicants" }).then(() => setReported((r) => [...r, id]), (x: Error) => setFailed(x.message)); };
   const shown = list.filter((a) => (!f.status || a.status === f.status) && (!f.niche || a.niche === f.niche)
     && (!f.followers || a.followers >= Number(f.followers)) && (!f.quote || a.quotePaise <= Number(f.quote) * 100));
   if (f.sort === "quote") shown.sort((a, b) => a.quotePaise - b.quotePaise);
@@ -107,6 +109,7 @@ export default function Applicants() {
     <div className="grid g2">{shown.map((a) => (
       <article key={a.id} className="card col">
         {a.photoUrl && <img className="avatar lg" src={a.photoUrl} alt={`Photo of ${a.name}`} style={{ objectFit: "cover" }} />}
+        {a.photoUrl && (reported.includes(a.id) ? <p role="status" className="muted small">Photo reported.</p> : <button type="button" className="btn btn-ghost btn-sm" onClick={() => reportPhoto(a.id)}>Report photo</button>)}
         <div className="row" style={{ justifyContent: "space-between" }}><h2>{a.name}</h2><span className={`badge ${badge[a.status] ?? "b-closed"}`}>{a.status}</span></div>
         <p>{a.followers.toLocaleString("en-IN")} followers · {a.niche} · {a.area} · Quote {quoteText(a.quotePaise)}</p>
         <p className="muted small">{ratingText(a.creatorRating, a.creatorReviews)}</p>

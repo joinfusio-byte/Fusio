@@ -43,6 +43,12 @@ function photoStorage(context: Context) {
   return context.photos;
 }
 
+/** Deletes the file after an admin removed a photo. A failure is listed in Admin. */
+async function dropPhoto(context: Context, { removedPhotoOf, ...result }: { ok: boolean; removedPhotoOf: string | null }) {
+  if (removedPhotoOf) await context.photos?.remove(service.photoKey(removedPhotoOf)).catch(() => context.report?.({ requestId: removedPhotoOf, name: "PhotoNotRemoved", path: "/admin/reports" }));
+  return result;
+}
+
 @Controller("me")
 export class MeController {
   constructor(@Inject(CONTEXT) private context: Context) {}
@@ -185,6 +191,11 @@ export class ApplicationsController {
   @Post("deliverables") async submit(@Req() req: IncomingMessage, @Param("id") applicationId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
     await content.submitContent(db, userId, id(applicationId), parse(contentInput, body).url);
+    return { ok: true };
+  }
+  @Post("photo/report") @HttpCode(200) async reportPhoto(@Req() req: IncomingMessage, @Param("id") applicationId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    await service.reportPhoto(db, userId, id(applicationId), parse(reportInput, body).reason);
     return { ok: true };
   }
   @Post("review/report") @HttpCode(200) async reportReview(@Req() req: IncomingMessage, @Param("id") applicationId: string, @Body() body: unknown) {
@@ -343,24 +354,26 @@ export class AdminController {
     await service.reportAgency(db, userId, id(agencyId), parse(reportInput, body).reason);
     return { ok: true };
   }
-  @Get("admin/queue") queue(@Req() req: IncomingMessage) {
+  @Get("admin/queue") async queue(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
-    return service.adminQueue(db, userId);
+    const queue = await service.adminQueue(db, userId);
+    const { photos } = this.context;
+    return { ...queue, reports: queue.reports.map(({ photoKey, ...r }) => ({ ...r, photoUrl: photos && photoKey ? photos.viewUrl(photoKey) : null })) };
   }
   @Post("admin/agencies/:id/verify") @HttpCode(200) verify(@Req() req: IncomingMessage, @Param("id") agencyId: string) {
     const { db, userId } = signedIn(this.context, req);
     return service.verifyAgency(db, userId, id(agencyId));
   }
-  @Post("admin/reports/:id/suspend") @HttpCode(200) suspend(@Req() req: IncomingMessage, @Param("id") reportId: string) {
+  @Post("admin/reports/:id/suspend") @HttpCode(200) async suspend(@Req() req: IncomingMessage, @Param("id") reportId: string) {
     const { db, userId } = signedIn(this.context, req);
-    return service.suspendReported(db, userId, id(reportId));
+    return dropPhoto(this.context, await service.suspendReported(db, userId, id(reportId)));
   }
   @Post("admin/users/:id/unsuspend") @HttpCode(200) unsuspend(@Req() req: IncomingMessage, @Param("id") targetId: string) {
     const { db, userId } = signedIn(this.context, req);
     return service.liftSuspension(db, userId, id(targetId));
   }
-  @Post("admin/reports/:id") @HttpCode(200) resolve(@Req() req: IncomingMessage, @Param("id") reportId: string, @Body() body: unknown) {
+  @Post("admin/reports/:id") @HttpCode(200) async resolve(@Req() req: IncomingMessage, @Param("id") reportId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return service.resolveReport(db, userId, id(reportId), parse(resolveInput, body).remove);
+    return dropPhoto(this.context, await service.resolveReport(db, userId, id(reportId), parse(resolveInput, body).remove));
   }
 }

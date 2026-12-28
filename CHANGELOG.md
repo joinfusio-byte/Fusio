@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-29 - Report a creator photo
+- Any member of an agency the creator applied to can report the photo. Admins see it, then remove it, dismiss the report or suspend the creator. Removal also deletes the file.
+- The "Your photo" section now appears after the first profile save without a refresh.
+- Migration 0029 (run packages/db/supabase/0029.sql first). New database test. Not yet run or tried.
+- The creator is not told when a photo is removed, and can upload another.
+
+## 2026-12-29 - Creator photo live check
+- The owner uploaded a photo on the live app and replied done to the view-as-agency and remove checks.
+- Database tests 25 passed and API tests 19 passed; pushed fa5050d.
+
 ## 2026-12-29 - Test order fix and check results
 - Owner reported: browser tests 123 passed and 5 skipped, lint and typecheck clean, 0028 applied, API health ok.
 - Database tests: 22 passed, 3 failed. The agency dashboard, profile and report tests ran after the agency was closed. Moved them before it. Not yet rerun.

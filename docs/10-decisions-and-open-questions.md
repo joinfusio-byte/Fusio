@@ -152,3 +152,4 @@ D1–D12 approved as recommended. Alternatives, context and consequences: [PHASE
 | 29 Dec 2026 | Decided by Claude at the owner's request: no separate "barter received" step. A creator posts content after receiving the item, and can cancel if it never arrives. Review if creators report missing items. |
 
 | 29 Dec 2026 | Owner approved Cloudflare R2 for photos. Claude chose: private bucket with signed links (no domain needed), one photo per creator, resized in the browser. Alternatives: public bucket address; upload through the API. Consequence: the server checks size and type label but not the image itself, and agencies cannot report a photo. |
+| 29 Dec 2026 | Claude chose: only members of an agency the creator applied to can report a photo, because only they see it. Alternative: check every photo before it shows. Consequence: a bad photo is visible until an admin acts; the creator is not told and can upload again. |

@@ -3,9 +3,9 @@
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (29 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app), every push to main deploys.
-Migration 0028 is applied. Git was clean and equal to origin/main at 2f4ccce, so the photo code appears to be pushed already.
-Open: rerun database and API tests (see CHANGELOG), check the four R2_ settings and redeploy, try add, view as agency and remove a photo.
-Then: report a creator photo, campaign cover photo and agency logo, and docs/11 section 12.
+Migrations up to 0028 applied. Creator photos confirmed on the live app; database and API tests passed; pushed fa5050d.
+Open: photo reporting built, not run. Run 0029.sql, run the checks, push, then report and remove a photo.
+Then: campaign cover photo and agency logo, and docs/11 section 12. The GitHub repo may still be public.
 Just edit files, do not run tests (I run them). ZIP of only new or edited files. SQL in packages/db/supabase/, run before pushing.
 Update docs, CHANGELOG.md and HANDOFF.md. Say what is untested. Plain hyphens in code. Short replies, PowerShell 5.1 commands.
 Company laptop, proxy 127.0.0.1:3128, folder C:\Users\bxe1cob\Desktop\fusio. No direct database access:
@@ -46,7 +46,7 @@ Creator languages built, untested. **Migration 0026: run packages/db/supabase/00
 ## Next
 29 December 2026: creator photo upload built on Cloudflare R2, not yet run. **Run packages/db/supabase/0028.sql before pushing.** Owner to set up the bucket and four Vercel settings (docs/13), then try it.
 Owner to do: make the public GitHub repository private.
-Not built: campaign cover photo and agency logo (can reuse apps/api/src/storage.ts), photo reporting.
+Not built: campaign cover photo and agency logo (can reuse apps/api/src/storage.ts).
 Remaining in docs/11 section 12: Discover page, public profile, engagement, idempotency keys, error monitoring, analytics, tested backups.
 
 ## Left to build

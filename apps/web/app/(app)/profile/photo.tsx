@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, useLoad, type Me } from "../../../lib/api";
 
 const load = () => api<Me>("creator", "/me");
@@ -21,6 +21,12 @@ export function PhotoField() {
   const { data, reload } = useLoad(load);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  // The first save creates the profile, which is what makes this section appear.
+  useEffect(() => {
+    const refresh = () => void reload();
+    window.addEventListener("profile-saved", refresh);
+    return () => window.removeEventListener("profile-saved", refresh);
+  }, [reload]);
   if (!data?.photos || !data.creatorProfile) return null;
   const { photoUrl } = data.creatorProfile;
 

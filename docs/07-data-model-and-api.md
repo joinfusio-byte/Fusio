@@ -470,3 +470,5 @@ Migration 0027: `campaigns.pay_type` (paid, barter, mixed) and `barter` (what th
 Payment record (no migration): due day is the Approved day in India plus `campaigns.pay_within_days`. `GET /campaigns/:id` returns `payments` `{ onTime, late, overdue }` for the agency, or null below 3 results (unpaid counts as overdue 7 days after the due day); deliverable lists return `payBy` while cash is owed. "Paid" means the agency marked it.
 
 Photos (migration 0028, `creator_profiles.photo_at`): `POST /me/photo/upload` `{ size }` (max 500000) returns a 5 minute signed PUT link for a JPEG; `PUT /me/photo` confirms; `DELETE /me/photo` removes. Object key `creators/<userId>.jpg`. `GET /me` returns `photos` (on or off) and `creatorProfile.photoUrl`; applicants carry `photoUrl`. View links last 1 hour.
+
+Photo reports (migration 0029, `reports.photo_of`): `POST /applications/:id/photo/report` `{ reason }`, for members of the campaign's agency. `GET /admin/queue` returns kind `creator photo` with `photoUrl`; removing clears `photo_at` and deletes the object.

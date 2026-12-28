@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { closeAgency, exportAccount } from "../src/account.ts";
-import { adminQueue, apply, ensureUser, getCampaign, liftSuspension, listAgencyCampaigns, myNotifications, reportAgency, suspendReported, resolveReport, saveAgencyProfile } from "../src/campaigns.ts";
+import { adminQueue, apply, ensureUser, getCampaign, liftSuspension, listAgencyCampaigns, myNotifications, reportAgency, reportPhoto, suspendReported, resolveReport, saveAgencyProfile } from "../src/campaigns.ts";
 import { addComment, addPost, join, removeComment, reportComment, room } from "../src/community.ts";
 import * as s from "../src/schema.ts";
 import { ids, seed } from "../src/seed.ts";
@@ -69,6 +69,17 @@ test("a reported agency profile can be cleared", async () => {
   await assert.rejects(suspendReported(db, outsider, report.id), code("FORBIDDEN"));
   await resolveReport(db, outsider, report.id, true);
   assert.equal((await getCampaign(db, priya, campaign)).agencyAbout, "");
+});
+
+test("an agency member reports a creator photo and an admin removes it", async () => {
+  await db.update(s.creatorProfiles).set({ photoAt: new Date() }).where(eq(s.creatorProfiles.userId, priya));
+  await assert.rejects(reportPhoto(db, outsider, application, "Spam"), code("NOT_FOUND"));
+  await reportPhoto(db, viewer, application, "Spam");
+  const report = (await adminQueue(db, outsider)).reports.find((r) => r.kind === "creator photo");
+  assert.ok(report.photoKey);
+  assert.equal((await resolveReport(db, outsider, report.id, true)).removedPhotoOf, priya);
+  const [profile] = await db.select().from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, priya));
+  assert.equal(profile.photoAt, null);
 });
 
 test("closing an agency waits for payment, then ends open work", async () => {
