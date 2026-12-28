@@ -4,7 +4,7 @@
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (29 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app), every push to main deploys.
 Migrations up to 0031 confirmed applied; pushed 69b3a5e. Owner replied "tested" for photo reports, covers, logos, Discover, creator profile and engagement; results not listed.
-Built, not run: retry protection (0032). Then: error alerts, analytics, tested backups. Ask before any new service or cost.
+Owner replied done to retry protection (0032); results not listed. Built, not run: error alerts (hourly GitHub workflow). Then: analytics, tested backups. Ask before any new service or cost.
 To confirm: creator profiles open to any verified agency. The GitHub repo may still be public.
 Skip for now: OpenAPI, Resend, a domain, running scripts/backup.ps1.
 Just edit files, do not run tests (I run them). ZIP of only new or edited files. SQL in packages/db/supabase/, run before pushing.
@@ -47,7 +47,7 @@ Creator languages built, untested. **Migration 0026: run packages/db/supabase/00
 ## Next
 29 December 2026: creator photo upload built on Cloudflare R2, not yet run. **Run packages/db/supabase/0028.sql before pushing.** Owner to set up the bucket and four Vercel settings (docs/13), then try it.
 Owner to do: make the public GitHub repository private.
-Remaining in docs/11 section 12: error monitoring (alerts), analytics, tested backups.
+Remaining in docs/11 section 12: analytics, tested backups.
 
 ## Left to build
 Built, untested: application count and agency paid count on the campaign page (self-marked payments, not verified). No migration.
@@ -81,6 +81,7 @@ Built, untested (migration 0019): shared write limit, server error list in Admin
 - Supabase settings: Data API off, public sign-ups off, GitHub integration disconnected.
 
 ## Test later (owner, on the live app)
+- After the push, GitHub > Actions > alerts > Run workflow. It should pass. Turn on email for failed workflows in GitHub notification settings.
 - Run 0032.sql before pushing. Create a campaign, post and reply once each and check there is one of each. With the network off, press Post, turn it on and press again.
 - Run 0019.sql before pushing. Run scripts/backup.ps1 and open the file. Admin shows Recent server errors. More than 60 writes in a minute gives 429.
 - Download my data; close a spare agency (blocked while approved work is unpaid), then delete that account.

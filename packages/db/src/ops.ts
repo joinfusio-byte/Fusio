@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, lt, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, lt, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as s from "./schema.ts";
 
@@ -14,6 +14,11 @@ export async function hit(db: Db, key: string, window: number) {
 }
 export async function saveError(db: Db, event: { requestId: string; name: string; path: string }) {
   await db.insert(s.errorEvents).values(event);
+}
+/** True when a server error was recorded since the given time. */
+export async function errorsSince(db: Db, since: Date) {
+  const rows = await db.select({ id: s.errorEvents.id }).from(s.errorEvents).where(gte(s.errorEvents.createdAt, since)).limit(1);
+  return rows.length > 0;
 }
 export function recentErrors(db: Db) {
   return db.select().from(s.errorEvents).orderBy(desc(s.errorEvents.createdAt)).limit(20);

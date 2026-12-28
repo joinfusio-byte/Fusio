@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 - Error alerts
+- New `GET /health/errors`: 503 if a server error was recorded in the last 2 hours. It shows no details.
+- New workflow .github/workflows/alerts.yml calls it each hour through the web app. GitHub emails a failed run. No new service.
+- GitHub may run it late or skip a run, and one error can be emailed twice. Errors the database could not record are not seen unless the check itself fails.
+- New test apps/api/test/alerts.test.js. Not yet run or tried. The owner replied done to the retry protection steps; results not listed.
+
 ## 2026-12-29 - Retry protection
 - Creating an agency, campaign, community post or reply, or sending a content link, now carries a retry key. Sending it again returns the first answer and makes no second copy.
 - The web app keeps the key until it gets a clear answer, and shares one request on a double press. A page reload forgets the key.

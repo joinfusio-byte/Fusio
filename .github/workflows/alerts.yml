@@ -1,0 +1,14 @@
+# Hourly check of the live app. A failed run is emailed by GitHub.
+name: alerts
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Goes through the web app, so this covers the web app, the API and the database.
+      - run: curl --silent --show-error --fail-with-body --max-time 60 --retry 2 https://fusio-web.vercel.app/api/health/errors
