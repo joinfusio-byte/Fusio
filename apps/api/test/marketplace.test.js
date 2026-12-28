@@ -159,6 +159,9 @@ test("a user saves their own creator profile and can then apply", () => withApi(
   await call("outsider", "PUT", "/me/creator-profile", { ...profile, followers: 950 });
   const me = (await call("outsider", "GET", "/me")).body;
   assert.deepEqual([me.name, me.phone, me.creatorProfile.followers], ["Outsider Creator", "9876543210", 950]);
+  // The sample campaign asks for 5,000 to 30,000 followers.
+  await fails(403, "NOT_ELIGIBLE", "outsider", "POST", `/campaigns/${seeded}/applications`, { quotePaise: 1000 });
+  await call("outsider", "PUT", "/me/creator-profile", { ...profile, followers: 6000 });
   assert.equal((await call("outsider", "POST", `/campaigns/${seeded}/applications`, { quotePaise: 1000 })).status, 201);
 }));
 
