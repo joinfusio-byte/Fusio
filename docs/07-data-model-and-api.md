@@ -449,3 +449,5 @@ Added 28 December 2026 (automated tests pass; not yet tried by hand on the live 
 
 ## Portfolio and rate card
 Columns on `creator_profiles`: `bio`, `portfolio` (https links, one per line, up to 5), `reel_paise`, `story_paise`, `post_paise`. Used instead of the planned portfolio table until uploads exist.
+
+Moderation (migration 0018): POST /comments/:id/report; DELETE /comments/:id (agency); POST /applications/:id/review/report (the reviewed side only). `reports` targets exactly one post, reply or review. Removed replies and reviews keep their row with `removed_at`; removed reviews do not count in ratings.

@@ -33,15 +33,15 @@ const paged = <T extends { id: string }>(rows: T[], limit: number) => ({
 });
 
 // Column names are written out so that each subquery refers to the outer row.
-const average = (match: ReturnType<typeof sql>) => sql<number | null>`(select round(avg(r.rating), 1)::float8 from reviews r where ${match})`;
-const total = (match: ReturnType<typeof sql>) => sql<number>`(select count(*)::int from reviews r where ${match})`;
+const average = (match: ReturnType<typeof sql>) => sql<number | null>`(select round(avg(r.rating), 1)::float8 from reviews r where ${match} and r.removed_at is null)`;
+const total = (match: ReturnType<typeof sql>) => sql<number>`(select count(*)::int from reviews r where ${match} and r.removed_at is null)`;
 const agencyReviews = sql`r.agency_id = "campaigns"."agency_id" and r.by_agency = false`;
 const creatorReviews = sql`r.creator_id = "applications"."creator_id" and r.by_agency = true`;
 /** What one side wrote about an application. The other side's review shows only after your own, to discourage retaliation. */
 const reviewOf = (mine: boolean) => ({
   reviewed: sql<boolean>`exists (select 1 from reviews r where r.application_id = "applications"."id" and r.by_agency = ${mine})`,
-  receivedRating: sql<number | null>`(select r.rating from reviews r where r.application_id = "applications"."id" and r.by_agency = ${!mine} and exists (select 1 from reviews m where m.application_id = r.application_id and m.by_agency = ${mine}))`,
-  receivedComment: sql<string | null>`(select r.comment from reviews r where r.application_id = "applications"."id" and r.by_agency = ${!mine} and exists (select 1 from reviews m where m.application_id = r.application_id and m.by_agency = ${mine}))`,
+  receivedRating: sql<number | null>`(select r.rating from reviews r where r.removed_at is null and r.application_id = "applications"."id" and r.by_agency = ${!mine} and exists (select 1 from reviews m where m.application_id = r.application_id and m.by_agency = ${mine}))`,
+  receivedComment: sql<string | null>`(select r.comment from reviews r where r.removed_at is null and r.application_id = "applications"."id" and r.by_agency = ${!mine} and exists (select 1 from reviews m where m.application_id = r.application_id and m.by_agency = ${mine}))`,
 });
 
 const portfolioColumns = {
@@ -339,8 +339,16 @@ async function requireAdmin(db: Db, userId: string) {
 export async function adminQueue(db: Db, userId: string) {
   await requireAdmin(db, userId);
   const agencies = await db.select({ id: s.agencies.id, name: s.agencies.name }).from(s.agencies).where(isNull(s.agencies.verifiedAt)).limit(50);
-  const reports = await db.select({ id: s.reports.id, reason: s.reports.reason, body: s.communityPosts.body }).from(s.reports)
-    .innerJoin(s.communityPosts, eq(s.communityPosts.id, s.reports.postId)).where(isNull(s.reports.resolvedAt)).orderBy(asc(s.reports.createdAt)).limit(50);
+  const rows = await db.select({ id: s.reports.id, reason: s.reports.reason, post: s.communityPosts.body, reply: s.communityComments.body, rating: s.reviews.rating, review: s.reviews.comment }).from(s.reports)
+    .leftJoin(s.communityPosts, eq(s.communityPosts.id, s.reports.postId))
+    .leftJoin(s.communityComments, eq(s.communityComments.id, s.reports.commentId))
+    .leftJoin(s.reviews, and(eq(s.reviews.applicationId, s.reports.reviewApplicationId), eq(s.reviews.byAgency, s.reports.reviewByAgency)))
+    .where(isNull(s.reports.resolvedAt)).orderBy(asc(s.reports.createdAt)).limit(50);
+  const reports = rows.map((r) => ({
+    id: r.id, reason: r.reason,
+    kind: r.post !== null ? "post" : r.reply !== null ? "reply" : "review",
+    body: r.post ?? r.reply ?? `${r.rating} out of 5. ${r.review ?? ""}`,
+  }));
   return { agencies, reports };
 }
 export function verifyAgency(db: Db, userId: string, agencyId: string) {
@@ -357,8 +365,13 @@ export function resolveReport(db: Db, userId: string, reportId: string, remove: 
     await requireAdmin(tx, userId);
     const [report] = await tx.update(s.reports).set({ resolvedAt: new Date() }).where(eq(s.reports.id, reportId)).returning();
     if (!report) throw new StatusError("NOT_FOUND");
-    if (remove) await tx.update(s.communityPosts).set({ removedAt: new Date() }).where(eq(s.communityPosts.id, report.postId));
-    await audit(tx, userId, remove ? "report.post_removed" : "report.dismissed", reportId);
+    if (remove) {
+      const removedAt = new Date();
+      if (report.postId) await tx.update(s.communityPosts).set({ removedAt }).where(eq(s.communityPosts.id, report.postId));
+      else if (report.commentId) await tx.update(s.communityComments).set({ removedAt, accepted: false }).where(eq(s.communityComments.id, report.commentId));
+      else await tx.update(s.reviews).set({ removedAt }).where(and(eq(s.reviews.applicationId, report.reviewApplicationId!), eq(s.reviews.byAgency, report.reviewByAgency!)));
+    }
+    await audit(tx, userId, remove ? "report.content_removed" : "report.dismissed", reportId);
     return { ok: true };
   });
 }

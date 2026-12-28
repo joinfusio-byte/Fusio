@@ -64,6 +64,16 @@ export async function report(db: Db, userId: string, postId: string, reason: str
   await db.insert(s.reports).values({ reporterId: userId, postId, reason: clean(reason) }).onConflictDoNothing();
 }
 
+export async function reportComment(db: Db, userId: string, commentId: string, reason: string) {
+  await readableComment(db, userId, commentId);
+  await db.insert(s.reports).values({ reporterId: userId, commentId, reason: clean(reason) }).onConflictDoNothing();
+}
+/** The agency removes a reply in its own community. The row is kept. */
+export async function removeComment(db: Db, userId: string, commentId: string) {
+  if ((await readableComment(db, userId, commentId)).role !== "agency") throw new StatusError("FORBIDDEN");
+  await db.update(s.communityComments).set({ removedAt: new Date(), accepted: false }).where(eq(s.communityComments.id, commentId));
+}
+
 /** Everything one screen needs. Visitors get their role and no posts. */
 export async function room(db: Db, userId: string, campaignId: string) {
   const [campaign] = await db.select({ title: s.campaigns.title, status: s.campaigns.status, agencyName: s.agencies.name }).from(s.campaigns)
@@ -79,7 +89,7 @@ export async function room(db: Db, userId: string, campaignId: string) {
   const ids = visible.map((p) => p.id);
   const replies = ids.length ? await db.select({ id: s.communityComments.id, postId: s.communityComments.postId, body: s.communityComments.body, accepted: s.communityComments.accepted, author: s.users.name, authorId: s.communityComments.authorId })
     .from(s.communityComments).innerJoin(s.users, eq(s.users.id, s.communityComments.authorId))
-    .where(inArray(s.communityComments.postId, ids)).orderBy(desc(s.communityComments.accepted), asc(s.communityComments.createdAt)) : [];
+    .where(and(inArray(s.communityComments.postId, ids), isNull(s.communityComments.removedAt))).orderBy(desc(s.communityComments.accepted), asc(s.communityComments.createdAt)) : [];
   const votes = ids.length ? await db.select().from(s.postVotes).where(inArray(s.postVotes.postId, ids)) : [];
   // Agency staff neither block nor get blocked; they remove posts instead.
   const staff = await staffOf(db, campaignId);
@@ -108,7 +118,7 @@ export async function vote(db: Db, userId: string, postId: string, value: -1 | 0
 
 async function readableComment(db: Db, userId: string, commentId: string) {
   const [comment] = await db.select().from(s.communityComments).where(eq(s.communityComments.id, commentId));
-  if (!comment) throw new StatusError("NOT_FOUND");
+  if (!comment || comment.removedAt) throw new StatusError("NOT_FOUND");
   const found = await readablePost(db, userId, comment.postId);
   if ((await hiddenFrom(db, userId, found.post.campaignId)).has(comment.authorId)) throw new StatusError("NOT_FOUND");
   return { ...found, comment };

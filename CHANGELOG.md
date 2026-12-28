@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 - Moderation of replies and reviews
+- Report a reply or a received review; platform admins remove or dismiss; agencies remove replies in their community.
+- Migration 0018. Not yet tested.
+
 ## 29 December 2026 - checks passed
 - On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed), build and browser tests (119 passed, 5 skipped).
 - Updated one API test for the follower limit.

@@ -4,7 +4,7 @@ import { EmptyState } from "@fusio/ui";
 import { api, useLoad } from "../../../lib/api";
 import { Pending } from "../load";
 
-type Queue = { agencies: { id: string; name: string }[]; reports: { id: string; reason: string; body: string }[] };
+type Queue = { agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string }[] };
 const load = () => api<Queue>("admin", "/admin/queue");
 
 export default function Admin() {
@@ -18,13 +18,13 @@ export default function Admin() {
     <h2>Agencies to verify</h2>
     {!data.agencies.length && <EmptyState title="No agencies waiting" />}
     {data.agencies.map((a) => <article key={a.id} className="card col"><h3>{a.name}</h3><button type="button" className="btn btn-primary" onClick={() => act(`/admin/agencies/${a.id}/verify`)}>Verify</button></article>)}
-    <h2>Reported posts</h2>
+    <h2>Reported content</h2>
     {!data.reports.length && <EmptyState title="No open reports" />}
     {data.reports.map((r) => (
       <article key={r.id} className="card col" style={{ overflowWrap: "anywhere" }}>
-        <p>{r.body}</p><p className="muted small">{r.reason}</p>
+        <p className="muted small">Reported {r.kind}</p><p>{r.body}</p><p className="muted small">{r.reason}</p>
         <div className="row">
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/admin/reports/${r.id}`, { remove: true })}>Remove post</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/admin/reports/${r.id}`, { remove: true })}>Remove {r.kind}</button>
           <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/reports/${r.id}`, { remove: false })}>Dismiss</button>
         </div>
       </article>

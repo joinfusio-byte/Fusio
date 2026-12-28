@@ -65,6 +65,8 @@ export function Room({ campaignId, side }: { campaignId: string; side: "creator"
               {r.accepted && <p><b>Accepted answer</b></p>}
               <p><b>{r.author}</b> {r.body}</p>
               {role === "agency" && p.type === "question" && <button type="button" className="btn btn-ghost btn-sm" onClick={() => void send(`/comments/${r.id}`, "PATCH", { accepted: !r.accepted })}>{r.accepted ? "Remove accepted mark" : "Accept answer"}</button>}
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void send(`/comments/${r.id}/report`, "POST", { reason: "Reported from the community" }, "Report sent.")}>Report reply</button>
+              {role === "agency" && <ConfirmDialog trigger="Remove reply" title="Remove this reply?" onConfirm={() => void send(`/comments/${r.id}`, "DELETE")}>Everyone in the community stops seeing it.</ConfirmDialog>}
               {r.blockable && blockButton(`/comments/${r.id}/block`, r.author)}
             </div>)}
             {role !== "reader" && <form className="row" onSubmit={(e) => { e.preventDefault(); const form = e.currentTarget; void send(`/posts/${p.id}/comments`, "POST", { body: String(new FormData(form).get("reply")) }).then(() => form.reset()); }}>

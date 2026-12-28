@@ -6,7 +6,7 @@ import { changeStatus } from "@fusio/db/applications";
 import * as service from "@fusio/db/campaigns";
 import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
-import { addReview } from "@fusio/db/reviews";
+import { addReview, reportReview } from "@fusio/db/reviews";
 import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput } from "@fusio/types";
 import type { Context } from "./context.js";
 import { ApiError } from "./errors.js";
@@ -150,6 +150,11 @@ export class ApplicationsController {
     await content.submitContent(db, userId, id(applicationId), parse(contentInput, body).url);
     return { ok: true };
   }
+  @Post("review/report") @HttpCode(200) async reportReview(@Req() req: IncomingMessage, @Param("id") applicationId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    await reportReview(db, userId, id(applicationId), parse(reportInput, body).reason);
+    return { ok: true };
+  }
   @Post("review") review(@Req() req: IncomingMessage, @Param("id") applicationId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
     const { rating, comment } = parse(ratingInput, body);
@@ -211,6 +216,16 @@ export class CommunityController {
   @Post("posts/:id/comments") async comment(@Req() req: IncomingMessage, @Param("id") postId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
     await community.addComment(db, userId, id(postId), parse(commentInput, body).body);
+    return { ok: true };
+  }
+  @Post("comments/:id/report") @HttpCode(200) async reportComment(@Req() req: IncomingMessage, @Param("id") commentId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    await community.reportComment(db, userId, id(commentId), parse(reportInput, body).reason);
+    return { ok: true };
+  }
+  @Delete("comments/:id") async removeComment(@Req() req: IncomingMessage, @Param("id") commentId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    await community.removeComment(db, userId, id(commentId));
     return { ok: true };
   }
   @Post("posts/:id/report") @HttpCode(200) async report(@Req() req: IncomingMessage, @Param("id") postId: string, @Body() body: unknown) {

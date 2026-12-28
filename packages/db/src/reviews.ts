@@ -26,3 +26,21 @@ export function addReview(db: Db, actorId: string, applicationId: string, rating
     return { ok: true };
   });
 }
+
+/** Only the side that was reviewed can report it, and only once it can see it. */
+export async function reportReview(db: Db, actorId: string, applicationId: string, reason: string) {
+  const [application] = await db.select().from(s.applications).where(eq(s.applications.id, applicationId));
+  if (!application) throw new StatusError("NOT_FOUND");
+  const isCreator = application.creatorId === actorId;
+  if (!isCreator) {
+    const [member] = await db.select({ role: s.agencyMembers.role }).from(s.agencyMembers)
+      .innerJoin(s.campaigns, eq(s.campaigns.agencyId, s.agencyMembers.agencyId))
+      .where(and(eq(s.campaigns.id, application.campaignId), eq(s.agencyMembers.userId, actorId)));
+    if (!member) throw new StatusError("NOT_FOUND");
+    if (member.role === "viewer") throw new StatusError("FORBIDDEN");
+  }
+  const rows = await db.select().from(s.reviews).where(eq(s.reviews.applicationId, applicationId));
+  const theirs = rows.find((r) => r.byAgency === isCreator && !r.removedAt);
+  if (!theirs || !rows.some((r) => r.byAgency !== isCreator)) throw new StatusError("NOT_FOUND");
+  await db.insert(s.reports).values({ reporterId: actorId, reviewApplicationId: applicationId, reviewByAgency: theirs.byAgency, reason }).onConflictDoNothing();
+}
