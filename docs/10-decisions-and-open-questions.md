@@ -165,3 +165,4 @@ D1–D12 approved as recommended. Alternatives, context and consequences: [PHASE
 | 29 Dec 2026 | Claude chose: error alerts from an hourly GitHub Actions check and GitHub's failure email, as it needs no new service. Alternatives: an error tracking service, or chat messages (new accounts). Consequence: alerts can be an hour or more late and carry no detail; open Admin to see the errors. |
 
 | 29 Dec 2026 | Analytics starts as totals in Admin from our own tables (Claude suggested it, the owner replied to proceed). Alternative: a tracking service. Consequence: no visitor numbers or funnels; the privacy notice needs no change. |
+| 29 Dec 2026 | Owner approved link previews for campaigns. Claude chose: text from what a signed-out visitor may see, with the app icon as the picture, because cover photo links are signed and expire. Alternative: a public image route for covers. Consequence: previews do not show the cover; search engines are still told not to index. |

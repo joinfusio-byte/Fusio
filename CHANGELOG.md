@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 - Link previews for campaigns
+- A shared campaign link now carries the title, pay, area, agency, closing date and the Fusio icon. Drafts and other hidden campaigns get the plain "Fusio" title. New file apps/web/app/(app)/campaigns/[slug]/layout.tsx.
+- Signed-out visitors still cannot read the campaign page itself; that is unchanged.
+- New browser tests in e2e/preview.spec.mjs. Not yet built, run or tried in WhatsApp. No migration.
+
 ## 2026-12-29 - A removed review still counts as written
 - Bug found by the new review test: after an admin removed someone's review, that person no longer saw the other side's review and was offered the form again, which then failed. The database hides removed reviews from the signed-in role, so the check now runs outside it.
 - Changed packages/db/src/campaigns.ts. Who may see which review is otherwise unchanged. The owner then ran lint, typecheck, pnpm test (API 27 passed) and pnpm e2e (148 passed, 14 skipped): all passed. Not tried on the live app. No migration.
