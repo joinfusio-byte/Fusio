@@ -11,7 +11,7 @@ const created = () => timestamp({ withTimezone: true }).notNull().defaultNow();
 export const users = pgTable("users", { id: id(), name: text().notNull(), createdAt: created(), deletedAt: timestamp("deleted_at", { withTimezone: true }) });
 // Kept apart from users so that row rules can protect contact details.
 export const userContacts = pgTable("user_contacts", { userId: uuid("user_id").primaryKey().references(() => users.id), phone: text().notNull() });
-export const creatorProfiles = pgTable("creator_profiles", { userId: uuid("user_id").primaryKey().references(() => users.id), area: text().notNull(), niche: text().notNull(), followers: integer().notNull(), instagram: text().notNull().default("") });
+export const creatorProfiles = pgTable("creator_profiles", { userId: uuid("user_id").primaryKey().references(() => users.id), area: text().notNull(), niche: text().notNull(), followers: integer().notNull(), instagram: text().notNull().default(""), bio: text().notNull().default(""), portfolio: text().notNull().default(""), reelPaise: integer("reel_paise"), storyPaise: integer("story_paise"), postPaise: integer("post_paise") });
 export const agencies = pgTable("agencies", { id: id(), name: text().notNull(), verifiedAt: timestamp("verified_at", { withTimezone: true }) });
 export const agencyMembers = pgTable("agency_members", {
   agencyId: uuid("agency_id").notNull().references(() => agencies.id),

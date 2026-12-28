@@ -6,7 +6,7 @@ import { api, inr, ratingText, useLoad, type Page } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { Review, type ReviewState } from "../../review";
 
-type Applicant = ReviewState & { creatorRating?: number | null; creatorReviews?: number; id: string; status: string; quotePaise: number; name: string; area: string; niche: string; followers: number; instagram: string; phone?: string; availableOn: string | null; message: string | null };
+type Applicant = ReviewState & { bio: string; portfolio: string; fromPaise: number | null; reelPaise?: number | null; storyPaise?: number | null; postPaise?: number | null; creatorRating?: number | null; creatorReviews?: number; id: string; status: string; quotePaise: number; name: string; area: string; niche: string; followers: number; instagram: string; phone?: string; availableOn: string | null; message: string | null };
 type Own = { id: string; title: string; status: string; spots: number };
 const badge: Record<string, string> = { Applied: "b-applied", Shortlisted: "b-verified", Selected: "b-selected", Rejected: "b-rejected" };
 const FILLED = ["Selected", "Content Submitted", "Approved", "Paid"];
@@ -65,7 +65,7 @@ export default function Applicants() {
         <div key={a.id} className="col">
           <h3>{a.name}</h3>
           <dl className="col">
-          {([["Quote", inr(a.quotePaise)], ["Followers (self-reported)", a.followers.toLocaleString("en-IN")], ["Rating", ratingText(a.creatorRating, a.creatorReviews)], ["Niche", a.niche], ["Area", a.area], ["Available from", a.availableOn ?? "Not given"], ["Instagram", a.instagram ? `@${a.instagram}` : "Not given"], ["Status", a.status]] as const).map(([label, value]) => (
+          {([["Quote", inr(a.quotePaise)], ["Followers (self-reported)", a.followers.toLocaleString("en-IN")], ["Rates from", a.fromPaise === null ? "Not given" : inr(a.fromPaise)], ["Rating", ratingText(a.creatorRating, a.creatorReviews)], ["Niche", a.niche], ["Area", a.area], ["Available from", a.availableOn ?? "Not given"], ["Instagram", a.instagram ? `@${a.instagram}` : "Not given"], ["Status", a.status]] as const).map(([label, value]) => (
             <div key={label}><dt className="muted small">{label}</dt><dd>{value}</dd></div>
           ))}
         </dl>
@@ -80,6 +80,9 @@ export default function Applicants() {
         <p>{a.followers.toLocaleString("en-IN")} followers · {a.niche} · {a.area} · Quote {inr(a.quotePaise)}</p>
         <p className="muted small">{ratingText(a.creatorRating, a.creatorReviews)}</p>
         {a.instagram && <p><a href={`https://www.instagram.com/${a.instagram}/`} target="_blank" rel="noreferrer">@{a.instagram} on Instagram</a></p>}
+        {a.bio && <p style={{ overflowWrap: "anywhere" }}>{a.bio}</p>}
+        {a.portfolio && <ul className="col">{a.portfolio.split("\n").map((url) => <li key={url} style={{ overflowWrap: "anywhere" }}><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ul>}
+        {a.fromPaise !== null && <p>Rates from {inr(a.fromPaise)}{[["Reel", a.reelPaise], ["Story", a.storyPaise], ["Post", a.postPaise]].map(([label, value]) => (typeof value === "number" ? ` · ${label} ${inr(value)}` : ""))}</p>}
         <p className="muted">{a.phone ? `Phone: ${a.phone}` : "Contact hidden"}</p>
         {a.availableOn && <p>Available from {a.availableOn}</p>}
         {a.message && <p style={{ overflowWrap: "anywhere" }}>{a.message}</p>}

@@ -44,6 +44,11 @@ const reviewOf = (mine: boolean) => ({
   receivedComment: sql<string | null>`(select r.comment from reviews r where r.application_id = "applications"."id" and r.by_agency = ${!mine} and exists (select 1 from reviews m where m.application_id = r.application_id and m.by_agency = ${mine}))`,
 });
 
+const portfolioColumns = {
+  bio: s.creatorProfiles.bio, portfolio: s.creatorProfiles.portfolio,
+  reelPaise: s.creatorProfiles.reelPaise, storyPaise: s.creatorProfiles.storyPaise, postPaise: s.creatorProfiles.postPaise,
+};
+
 const campaignColumns = {
   agencyRating: average(agencyReviews), agencyReviews: total(agencyReviews),
   id: s.campaigns.id, agencyId: s.campaigns.agencyId, agencyName: s.agencies.name, title: s.campaigns.title, area: s.campaigns.area,
@@ -85,7 +90,7 @@ export function me(db: Db, userId: string) {
   return asUser(db, userId, async (tx) => {
     const [user] = await tx.select({ id: s.users.id, name: s.users.name }).from(s.users).where(eq(s.users.id, userId));
     if (!user) throw new StatusError("NOT_FOUND");
-    const [profile] = await tx.select({ area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
+    const [profile] = await tx.select({ area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, ...portfolioColumns }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
     const agencies = await tx.select({ agencyId: s.agencies.id, name: s.agencies.name, role: s.agencyMembers.role }).from(s.agencyMembers)
       .innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId)).where(eq(s.agencyMembers.userId, userId));
     const [contact] = await tx.select({ phone: s.userContacts.phone }).from(s.userContacts).where(eq(s.userContacts.userId, userId));
@@ -94,11 +99,14 @@ export function me(db: Db, userId: string) {
 }
 
 /** Creates or replaces the signed-in user's own creator profile. */
-export function saveProfile(db: Db, userId: string, { name, phone, ...profile }: { name: string; phone: string; area: string; niche: string; followers: number; instagram?: string }) {
+export function saveProfile(db: Db, userId: string, { name, phone, ...profile }: { name: string; phone: string; area: string; niche: string; followers: number; instagram?: string; bio?: string; portfolio?: string[]; reelPaise?: number | null; storyPaise?: number | null; postPaise?: number | null }) {
+  const { portfolio: links, ...rest } = profile;
+  // Links cannot contain spaces or line breaks, so one per line is safe to split.
+  const fields = { ...rest, portfolio: links?.join("\n") };
   return db.transaction(async (tx) => {
     await tx.update(s.users).set({ name }).where(eq(s.users.id, userId));
     await tx.insert(s.userContacts).values({ userId, phone }).onConflictDoUpdate({ target: s.userContacts.userId, set: { phone } });
-    await tx.insert(s.creatorProfiles).values({ userId, ...profile }).onConflictDoUpdate({ target: s.creatorProfiles.userId, set: profile });
+    await tx.insert(s.creatorProfiles).values({ userId, ...fields }).onConflictDoUpdate({ target: s.creatorProfiles.userId, set: fields });
     await audit(tx, userId, "profile.saved", userId);
     return { ok: true };
   });
@@ -241,7 +249,7 @@ export function listApplicants(db: Db, actorId: string, agencyId: string, campai
     const rows = await tx.select({
       id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, createdAt: s.applications.createdAt,
       availableOn: s.applications.availableOn, message: s.applications.message,
-      name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram,
+      name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, ...portfolioColumns,
       phone: s.userContacts.phone,
       creatorRating: average(creatorReviews), creatorReviews: total(creatorReviews), ...reviewOf(true),
     }).from(s.applications)
@@ -254,7 +262,12 @@ export function listApplicants(db: Db, actorId: string, agencyId: string, campai
         page.cursor ? sql`(${s.applications.createdAt}, ${s.applications.id}) > (select "createdAt", id from applications where id = ${page.cursor})` : undefined,
       ))
       .orderBy(asc(s.applications.createdAt), asc(s.applications.id)).limit(page.limit + 1);
-    return paged(rows.map(({ phone, ...row }) => (phone && FILLED.includes(row.status) ? { ...row, phone } : row)), page.limit);
+    return paged(rows.map(({ phone, reelPaise, storyPaise, postPaise, ...row }) => {
+      const rates = [reelPaise, storyPaise, postPaise].filter((n): n is number => n !== null);
+      // Decision D2: the starting price shows at once, the full rate card from shortlisting.
+      const full = row.status === "Shortlisted" || FILLED.includes(row.status);
+      return { ...row, fromPaise: rates.length ? Math.min(...rates) : null, ...(full ? { reelPaise, storyPaise, postPaise } : {}), ...(phone && FILLED.includes(row.status) ? { phone } : {}) };
+    }), page.limit);
   });
 }
 

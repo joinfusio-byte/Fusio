@@ -1,5 +1,9 @@
 # Changelog
 
+## 29 December 2026 - portfolio and rate card (not run or tested)
+- Creators add an about text, up to five portfolio links and rates for a reel, story and post.
+- Agencies see the lowest rate on application and the full rate card from shortlisting (D2). Migration 0017.
+
 ## 29 December 2026 - reviews (not run or tested)
 - After work is paid, the agency and creator can each rate the other once (1 to 5, optional comment).
 - Average rating shows on campaign and applicant cards. You see the other review only after sending yours.

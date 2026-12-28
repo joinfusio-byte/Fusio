@@ -39,7 +39,13 @@ export type StatusInput = z.infer<typeof statusInput>;
 export const contentInput = z.strictObject({ url: z.url({ protocol: /^https$/ }).max(500) });
 export const reviewInput = z.strictObject({ verdict: z.enum(["approved", "changes_requested"]), note: z.string().trim().max(500).optional() });
 export const NICHES = ["Food", "Beauty", "Fashion", "Lifestyle"] as const;
+const rate = paise.nullable().optional();
+// No spaces or line breaks: the links are stored one per line.
+const link = z.url({ protocol: /^https$/ }).max(300).regex(/^\S+$/, "Remove spaces from the link");
 export const profileInput = z.strictObject({
+  bio: z.string().trim().max(300).optional(),
+  portfolio: z.array(link).max(5).optional(),
+  reelPaise: rate, storyPaise: rate, postPaise: rate,
   name: text(80),
   area: text(80),
   niche: z.enum(NICHES),

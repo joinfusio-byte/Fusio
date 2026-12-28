@@ -11,7 +11,7 @@ export default function Privacy() {
     <section className="card col">
       <h2>What we collect</h2>
       <p>Account: your name, email address and password. The password is handled by our sign-in provider and Fusio never sees it stored.</p>
-      <p>Creator profile: area, niche, Instagram username, follower count and phone number.</p>
+      <p>Creator profile: area, niche, Instagram username, follower count, about text, portfolio links, rates and phone number.</p>
       <p>Activity: applications, quotes, messages, content links, community posts and replies, votes, reports, blocks, saved campaigns and reviews.</p>
       <p>Technical: request logs and your IP address, used for security and rate limits. Your browser keeps your sign-in and theme choice.</p>
     </section>

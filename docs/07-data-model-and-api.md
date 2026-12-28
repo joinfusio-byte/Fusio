@@ -446,3 +446,6 @@ Added 28 December 2026 (automated tests pass; not yet tried by hand on the live 
 
 ## Reviews
 `POST /applications/:id/review` `{ rating, comment? }`, only when Paid, once per side. Table `reviews`. Comments are returned only to the reviewed side, after it has reviewed.
+
+## Portfolio and rate card
+Columns on `creator_profiles`: `bio`, `portfolio` (https links, one per line, up to 5), `reel_paise`, `story_paise`, `post_paise`. Used instead of the planned portfolio table until uploads exist.
