@@ -23,6 +23,8 @@ Saved, notifications and both deliverables lists use cursor paging and load up t
 
 Admin activity log (last 50 actions, no filters or paging) built, untested. No migration. The owner replied "done" to the paging run and push steps.
 
+Home feed puts matching campaigns first (followers, niche, area), sorted in the browser over up to 500 items. Untested. Run results for the activity log were not reported.
+
 ## Left to build
 Built, untested: application count and agency paid count on the campaign page (self-marked payments, not verified). No migration.
 

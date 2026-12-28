@@ -2,10 +2,21 @@
 import { useState } from "react";
 import { EmptyState } from "@fusio/ui";
 import { CampaignCard } from "../../card";
-import { toCard, useLoad, type ApiCampaign, apiAll } from "../../../lib/api";
+import { api, toCard, useLoad, type ApiCampaign, type Me, apiAll } from "../../../lib/api";
 import { Pending } from "../load";
 
-const load = () => apiAll<ApiCampaign>("creator", "/campaigns");
+// Signed-out visitors and accounts without a profile keep the usual order.
+const load = async () => {
+  const [list, me] = await Promise.all([apiAll<ApiCampaign>("creator", "/campaigns"), api<Me>("creator", "/me").catch(() => null)]);
+  return { items: list.items, profile: me?.creatorProfile ?? null };
+};
+
+/** A follower fit counts most, then niche, then area. */
+function score(c: ApiCampaign, p: Me["creatorProfile"]) {
+  if (!p) return 0;
+  const fits = p.followers >= (c.minFollowers ?? 0) && (!c.maxFollowers || p.followers <= c.maxFollowers);
+  return (fits ? 4 : 0) + (c.category === p.niche ? 2 : 0) + (c.area.trim().toLowerCase() === p.area.trim().toLowerCase() ? 1 : 0);
+}
 
 export default function Home() {
   const [q, setQ] = useState("");
@@ -13,12 +24,14 @@ export default function Home() {
   const [pay, setPay] = useState(0);
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;
-  const shown = data.items.filter((c) => c.maxPaise >= pay).map(toCard).filter((c) => (cat === "All" || c.category === cat) && `${c.title} ${c.area}`.toLowerCase().includes(q.toLowerCase()));
+  // The sort is stable, so equal matches stay in deadline order.
+  const shown = data.items.filter((c) => c.maxPaise >= pay).sort((a, b) => score(b, data.profile) - score(a, data.profile)).map(toCard).filter((c) => (cat === "All" || c.category === cat) && `${c.title} ${c.area}`.toLowerCase().includes(q.toLowerCase()));
   return (<>
     <h1>Paid campaigns in Coimbatore</h1>
     <input className="input" aria-label="Search campaigns" placeholder="Search title or area" value={q} onChange={(e) => setQ(e.target.value)} />
     <div className="row">{["All", "Food", "Beauty", "Fashion", "Lifestyle", "Other"].map((x) => <button key={x} className={`chip${x === cat ? " sel" : ""}`} aria-pressed={x === cat} onClick={() => setCat(x)}>{x}</button>)}</div>
     <label>Pays up to at least<select className="input" value={pay} onChange={(e) => setPay(Number(e.target.value))}><option value={0}>Any amount</option><option value={300000}>₹3,000</option><option value={500000}>₹5,000</option><option value={1000000}>₹10,000</option></select></label>
+    {data.profile && <p className="muted small">Campaigns that match your followers, niche and area come first.</p>}
     <div className="grid g3">{shown.map((c) => <CampaignCard key={c.slug} c={c} />)}</div>
     {!shown.length && <EmptyState title="No campaigns match"><button type="button" className="btn btn-primary" onClick={() => { setQ(""); setCat("All"); setPay(0); }}>Show all campaigns</button></EmptyState>}
   </>);

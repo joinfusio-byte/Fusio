@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Home feed order
+- Campaigns matching the creator's followers, niche and area come first. No migration. Not yet tested.
+
 ## 2026-12-29 - Admin activity log
 - Admin shows the last 50 recorded actions. No migration. Not yet tested.
 
