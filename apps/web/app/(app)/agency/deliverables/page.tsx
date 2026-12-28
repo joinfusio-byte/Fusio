@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ConfirmDialog, EmptyState } from "@fusio/ui";
 import { api, apiAll, inr, quoteText, useLoad } from "../../../../lib/api";
-import { workLabel, type Work } from "../../../../lib/work";
+import { payNote, workLabel, type Work } from "../../../../lib/work";
 import { Pending } from "../../load";
 
 const load = async () => {
@@ -18,6 +18,7 @@ function Card({ w, send }: { w: Work; send: (path: string, method: string, body?
       <h2>{w.creatorName}</h2>
       <p className="muted">{w.campaignTitle} · Quote {quoteText(w.quotePaise)}</p>
       <span className="badge b-applied">{workLabel(w)}</span>
+      {w.payBy && <p>{payNote(w.payBy)}</p>}
       {w.latest && <a href={w.latest.url} target="_blank" rel="noreferrer noopener" style={{ overflowWrap: "anywhere" }}>{w.latest.url}</a>}
       {w.latest?.status === "submitted" && <>
         <label>What should change?<textarea className="input" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></label>

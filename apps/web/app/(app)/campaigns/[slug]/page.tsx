@@ -10,6 +10,12 @@ import { ReportAgency } from "./report-agency";
 
 const day = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
+function PaymentRecord({ onTime, late, overdue }: { onTime: number; late: number; overdue: number }) {
+  const paid = onTime + late;
+  if (!paid && !overdue) return null;
+  return <p className="muted">{paid > 0 && `${onTime} of ${paid} ${paid === 1 ? "payment" : "payments"} with a promised date ${onTime === 1 ? "was" : "were"} marked on time. `}{overdue > 0 && `${overdue} ${overdue === 1 ? "payment is" : "payments are"} past the promised date and not marked as paid.`}</p>;
+}
+
 export default function CampaignPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const load = useCallback(async () => {
@@ -24,7 +30,7 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
   const { found, totals, application } = data;
   if (!found) return <EmptyState title="This campaign is not open"><Link className="btn btn-primary" href="/home">Browse campaigns</Link></EmptyState>;
   return <div className="grid g2" style={{ alignItems: "start" }}>
-    <div className="col"><CampaignCard c={toCard(found)} action={false} />{totals && <p className="muted">{totals.applicants} {totals.applicants === 1 ? "application" : "applications"} so far. This agency has marked {totals.agencyPaid} {totals.agencyPaid === 1 ? "collaboration" : "collaborations"} as paid.</p>}{(found.city || found.visitOn || found.postBy) && <section className="card col"><h2>Where and when</h2>{found.city && <p>City: {found.city}</p>}{found.visitOn && <p>Visit date: {day(found.visitOn)}</p>}{found.postBy && <p>Post by: {day(found.postBy)}</p>}</section>}{found.description && <section className="card col"><h2>About this campaign</h2><p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{found.description}</p></section>}{(totals?.agencyAbout || totals?.agencyWebsite) && <section className="card col"><h2>About {totals.agencyName}</h2>{totals.agencyAbout && <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{totals.agencyAbout}</p>}{totals.agencyWebsite && <p style={{ overflowWrap: "anywhere" }}><a href={totals.agencyWebsite} target="_blank" rel="noreferrer">{totals.agencyWebsite}</a></p>}<ReportAgency agencyId={totals.agencyId} /></section>}<Link className="btn btn-soft" href={`/communities/${slug}`}>Campaign community</Link></div>
+    <div className="col"><CampaignCard c={toCard(found)} action={false} />{totals && <p className="muted">{totals.applicants} {totals.applicants === 1 ? "application" : "applications"} so far. This agency has marked {totals.agencyPaid} {totals.agencyPaid === 1 ? "collaboration" : "collaborations"} as paid.</p>}{totals?.payments && <PaymentRecord {...totals.payments} />}{(found.city || found.visitOn || found.postBy) && <section className="card col"><h2>Where and when</h2>{found.city && <p>City: {found.city}</p>}{found.visitOn && <p>Visit date: {day(found.visitOn)}</p>}{found.postBy && <p>Post by: {day(found.postBy)}</p>}</section>}{found.description && <section className="card col"><h2>About this campaign</h2><p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{found.description}</p></section>}{(totals?.agencyAbout || totals?.agencyWebsite) && <section className="card col"><h2>About {totals.agencyName}</h2>{totals.agencyAbout && <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{totals.agencyAbout}</p>}{totals.agencyWebsite && <p style={{ overflowWrap: "anywhere" }}><a href={totals.agencyWebsite} target="_blank" rel="noreferrer">{totals.agencyWebsite}</a></p>}<ReportAgency agencyId={totals.agencyId} /></section>}<Link className="btn btn-soft" href={`/communities/${slug}`}>Campaign community</Link></div>
     {application ? <div className="card col"><p role="status"><b>You applied.</b> Status: {application.status}</p><Link className="btn btn-primary" href="/my-campaigns">Track in My Campaigns</Link></div> : <Apply campaignId={found.id} onSent={reload} rights={found.usageRights} payDays={found.payWithinDays} barterOnly={found.payType === "barter"} />}
   </div>;
 }

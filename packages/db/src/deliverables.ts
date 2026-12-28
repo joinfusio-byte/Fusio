@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { FILLED, notifyAgency, record, StatusError } from "./applications.ts";
+import { dueOn, FILLED, notifyAgency, record, StatusError } from "./applications.ts";
 import { agencyCan } from "./rules.ts";
 import * as s from "./schema.ts";
 
@@ -61,7 +61,7 @@ export async function markPaid(db: Db, actorId: string, applicationId: string) {
 // These tables have no row rules, so each list filters by the signed-in user or their agency.
 type Page = { cursor?: string; limit: number };
 async function work(tx: Db, filter: ReturnType<typeof eq>, page: Page) {
-  const found = await tx.select({ id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, campaignTitle: s.campaigns.title, creatorName: s.users.name })
+  const found = await tx.select({ id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, campaignTitle: s.campaigns.title, creatorName: s.users.name, payDays: s.campaigns.payWithinDays })
     .from(s.applications)
     .innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
     .innerJoin(s.users, eq(s.users.id, s.applications.creatorId))
@@ -70,7 +70,14 @@ async function work(tx: Db, filter: ReturnType<typeof eq>, page: Page) {
     .orderBy(desc(s.applications.createdAt), desc(s.applications.id)).limit(page.limit + 1);
   const rows = found.slice(0, page.limit);
   const links = rows.length ? await tx.select().from(s.deliverables).where(inArray(s.deliverables.applicationId, rows.map((r) => r.id))).orderBy(desc(s.deliverables.createdAt)) : [];
-  return { items: rows.map((r) => ({ ...r, latest: links.find((l) => l.applicationId === r.id) ?? null })), nextCursor: found.length > page.limit ? rows[rows.length - 1]!.id : null };
+  const approvals = rows.length ? await tx.select({ id: s.applicationStatusHistory.applicationId, at: s.applicationStatusHistory.createdAt }).from(s.applicationStatusHistory)
+    .where(and(inArray(s.applicationStatusHistory.applicationId, rows.map((r) => r.id)), eq(s.applicationStatusHistory.toStatus, "Approved"))) : [];
+  // Set only while cash is still owed on a campaign that promised a number of days.
+  const payBy = (r: (typeof rows)[number]) => {
+    const approved = approvals.find((a) => a.id === r.id);
+    return r.status === "Approved" && r.quotePaise > 0 && r.payDays !== null && approved ? dueOn(approved.at, r.payDays) : null;
+  };
+  return { items: rows.map(({ payDays, ...r }) => ({ ...r, payBy: payBy({ ...r, payDays }), latest: links.find((l) => l.applicationId === r.id) ?? null })), nextCursor: found.length > page.limit ? rows[rows.length - 1]!.id : null };
 }
 export function myWork(db: Db, userId: string, page: Page = { limit: 50 }) {
   return db.transaction((tx) => work(tx, eq(s.applications.creatorId, userId), page));

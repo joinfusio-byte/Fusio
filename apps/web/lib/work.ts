@@ -1,8 +1,15 @@
-export type Work = { id: string; status: string; quotePaise: number; campaignTitle: string; creatorName: string; latest: { id: string; url: string; status: string; note: string | null } | null };
+export type Work = { payBy?: string | null; id: string; status: string; quotePaise: number; campaignTitle: string; creatorName: string; latest: { id: string; url: string; status: string; note: string | null } | null };
 
 export function workLabel(w: Work) {
   if (w.status === "Paid") return "Paid";
   if (w.status === "Approved") return w.quotePaise ? "Approved, payment pending" : "Approved, complete";
   if (w.latest?.status === "changes_requested") return "Changes requested";
   return w.status === "Content Submitted" ? "Waiting for review" : "Not submitted";
+}
+
+/** "Payment due by 5 Jan", or that the day has passed. Days are counted in India. */
+export function payNote(payBy: string) {
+  const day = new Date(payBy).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  return today > payBy ? `Payment was due by ${day} and is not marked as paid.` : `Payment due by ${day}.`;
 }

@@ -2,7 +2,7 @@
 // actorId must come from the verified login, never from the request body.
 import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, ne, sql, or } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { FILLED, notifyAgency, record, StatusError } from "./applications.ts";
+import { dueOn, FILLED, notifyAgency, record, StatusError, todayIn } from "./applications.ts";
 import type { AgencyRole } from "./rules.ts";
 import { recentErrors } from "./ops.ts";
 import * as s from "./schema.ts";
@@ -14,8 +14,8 @@ type Fields = { payType?: "paid" | "barter" | "mixed"; barter?: string; title: s
 const EDITORS: AgencyRole[] = ["owner", "admin", "member"];
 const MANAGERS: AgencyRole[] = ["owner", "admin"];
 
-/** Today's date in India, where campaign deadlines are set. A deadline day is still open. */
-export const todayIn = (now = new Date()) => new Date(now.getTime() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+// Campaign deadlines are set in India, and a deadline day is still open.
+export { todayIn };
 
 const becomeUser = async (tx: Db, userId: string | null) => {
   await tx.execute(sql`select set_config('app.user_id', ${userId ?? ""}, true)`);
@@ -74,7 +74,23 @@ export function listCampaigns(db: Db, page: Page & { area?: string }, today = to
   });
 }
 
-export async function getCampaign(db: Db, userId: string | null, campaignId: string) {
+/** Built from what the agency itself marked, on campaigns that promised a number of days. */
+async function paymentRecord(db: Db, agencyId: string, today: string) {
+  const rows = await db.select({ days: s.campaigns.payWithinDays, approvedAt: s.applicationStatusHistory.createdAt, paidAt: s.payments.paidAt }).from(s.applications)
+    .innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
+    .innerJoin(s.applicationStatusHistory, and(eq(s.applicationStatusHistory.applicationId, s.applications.id), eq(s.applicationStatusHistory.toStatus, "Approved")))
+    .leftJoin(s.payments, eq(s.payments.applicationId, s.applications.id))
+    .where(and(eq(s.campaigns.agencyId, agencyId), isNotNull(s.campaigns.payWithinDays), inArray(s.applications.status, ["Approved", "Paid"]), sql`${s.applications.quotePaise} > 0`));
+  const record = { onTime: 0, late: 0, overdue: 0 };
+  for (const { days, approvedAt, paidAt } of rows) {
+    const due = dueOn(approvedAt, days!);
+    if (paidAt) record[todayIn(paidAt) <= due ? "onTime" : "late"]++;
+    else if (today > due) record.overdue++;
+  }
+  return record;
+}
+
+export async function getCampaign(db: Db, userId: string | null, campaignId: string, today = todayIn()) {
   const campaign = await asUser(db, userId, async (tx) => {
     const [row] = await tx.select({ ...campaignColumns, agencyAbout: s.agencies.about, agencyWebsite: s.agencies.website }).from(s.campaigns).innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId)).where(eq(s.campaigns.id, campaignId));
     if (!row) throw new StatusError("NOT_FOUND");
@@ -84,7 +100,7 @@ export async function getCampaign(db: Db, userId: string | null, campaignId: str
   const [applicants] = await db.select({ n: count() }).from(s.applications).where(and(eq(s.applications.campaignId, campaignId), ne(s.applications.status, "Withdrawn")));
   const [paid] = await db.select({ n: count() }).from(s.applications).innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
     .where(and(eq(s.campaigns.agencyId, campaign.agencyId), eq(s.applications.status, "Paid")));
-  return { ...campaign, applicants: applicants!.n, agencyPaid: paid!.n };
+  return { ...campaign, applicants: applicants!.n, agencyPaid: paid!.n, payments: await paymentRecord(db, campaign.agencyId, today) };
 }
 
 /** A first sign-in gets a row. The id is the one in the verified token. False for a deleted account. */

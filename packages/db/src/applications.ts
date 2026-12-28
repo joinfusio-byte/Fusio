@@ -12,6 +12,11 @@ export class StatusError extends Error {
   }
 }
 
+/** The calendar day in India. */
+export const todayIn = (now = new Date()) => new Date(now.getTime() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+/** The last day a payment is on time: the approval day in India plus the campaign's payment days. */
+export const dueOn = (approvedAt: Date, days: number) => todayIn(new Date(approvedAt.getTime() + days * 86_400_000));
+
 export const FILLED: Status[] = ["Selected", "Content Submitted", "Approved", "Paid"];
 
 /** actorId must come from the verified login, never from the request body. Needs the service connection. */

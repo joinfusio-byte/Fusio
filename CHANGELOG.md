@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 - Payment record
+- Approved cash work on a campaign with payment days shows a due date to both sides.
+- Campaign pages show how many of the agency's payments were marked on time, and how many are overdue.
+- No migration. New test packages/db/test/payments.test.js. Not yet run or tried.
+
 ## 2026-12-29 - Barter and mixed pay
 - Campaigns are paid, barter/product only, or both. The card and home filter show which.
 - Barter-only work takes no quote, ends at Approved, can be reviewed then, and cannot be marked paid.
