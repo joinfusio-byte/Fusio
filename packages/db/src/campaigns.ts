@@ -293,17 +293,21 @@ export function listAgencyCampaigns(db: Db, actorId: string, agencyId: string) {
 }
 
 // Notifications have no row rules, so every query here must filter on the signed-in user.
-export function myNotifications(db: Db, userId: string) {
+export function myNotifications(db: Db, userId: string, page: Page = { limit: 50 }) {
   return db.transaction(async (tx) => {
-    const items = await tx.select({ id: s.notifications.id, kind: s.notifications.kind, readAt: s.notifications.readAt, campaignTitle: s.campaigns.title, creatorName: s.users.name, campaignId: s.campaigns.id })
+    const rows = await tx.select({ id: s.notifications.id, kind: s.notifications.kind, readAt: s.notifications.readAt, campaignTitle: s.campaigns.title, creatorName: s.users.name, campaignId: s.campaigns.id })
       .from(s.notifications)
       // A notification points at an application or at a community post.
       .leftJoin(s.applications, eq(s.applications.id, s.notifications.entityId))
       .leftJoin(s.communityPosts, and(eq(s.communityPosts.id, s.notifications.entityId), isNull(s.communityPosts.removedAt)))
       .innerJoin(s.campaigns, or(eq(s.campaigns.id, s.applications.campaignId), eq(s.campaigns.id, s.communityPosts.campaignId)))
       .leftJoin(s.users, eq(s.users.id, s.applications.creatorId))
-      .where(eq(s.notifications.userId, userId)).orderBy(desc(s.notifications.createdAt), desc(s.notifications.id)).limit(50);
-    return { items };
+      .where(and(
+        eq(s.notifications.userId, userId),
+        page.cursor ? sql`(${s.notifications.createdAt}, ${s.notifications.id}) < (select "createdAt", id from notifications where id = ${page.cursor} and user_id = ${userId})` : undefined,
+      ))
+      .orderBy(desc(s.notifications.createdAt), desc(s.notifications.id)).limit(page.limit + 1);
+    return paged(rows, page.limit);
   });
 }
 export async function readNotifications(db: Db, userId: string) {
@@ -313,14 +317,15 @@ export async function readNotifications(db: Db, userId: string) {
 
 // Saved campaigns have no row rules, so every query filters on the signed-in user.
 /** Only campaigns that are still open are listed. */
-export function savedList(db: Db, userId: string, today = todayIn()) {
+export function savedList(db: Db, userId: string, page: Page = { limit: 50 }, today = todayIn()) {
   return db.transaction(async (tx) => {
-    const items = await tx.select(campaignColumns).from(s.savedCampaigns)
+    const rows = await tx.select(campaignColumns).from(s.savedCampaigns)
       .innerJoin(s.campaigns, eq(s.campaigns.id, s.savedCampaigns.campaignId))
       .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
-      .where(and(eq(s.savedCampaigns.userId, userId), eq(s.campaigns.status, "published"), gte(s.campaigns.deadline, today)))
-      .orderBy(desc(s.savedCampaigns.createdAt)).limit(50);
-    return { items };
+      .where(and(eq(s.savedCampaigns.userId, userId), eq(s.campaigns.status, "published"), gte(s.campaigns.deadline, today),
+        page.cursor ? sql`(${s.savedCampaigns.createdAt}, ${s.savedCampaigns.campaignId}) < (select "createdAt", campaign_id from saved_campaigns where campaign_id = ${page.cursor} and user_id = ${userId})` : undefined))
+      .orderBy(desc(s.savedCampaigns.createdAt), desc(s.savedCampaigns.campaignId)).limit(page.limit + 1);
+    return paged(rows, page.limit);
   });
 }
 export async function setSaved(db: Db, userId: string, campaignId: string, on: boolean) {

@@ -61,9 +61,9 @@ export class MeController {
     const { db, userId } = signedIn(this.context, req);
     return community.myCommunities(db, userId);
   }
-  @Get("saved") saved(@Req() req: IncomingMessage) {
+  @Get("saved") saved(@Req() req: IncomingMessage, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return service.savedList(db, userId);
+    return service.savedList(db, userId, parse(pageQuery, query));
   }
   @Put("saved/:campaignId") save(@Req() req: IncomingMessage, @Param("campaignId") campaignId: string) {
     const { db, userId } = signedIn(this.context, req);
@@ -73,13 +73,13 @@ export class MeController {
     const { db, userId } = signedIn(this.context, req);
     return service.setSaved(db, userId, id(campaignId), false);
   }
-  @Get("deliverables") deliverables(@Req() req: IncomingMessage) {
+  @Get("deliverables") deliverables(@Req() req: IncomingMessage, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return content.myWork(db, userId);
+    return content.myWork(db, userId, parse(pageQuery, query));
   }
-  @Get("notifications") notifications(@Req() req: IncomingMessage) {
+  @Get("notifications") notifications(@Req() req: IncomingMessage, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return service.myNotifications(db, userId);
+    return service.myNotifications(db, userId, parse(pageQuery, query));
   }
   @Post("notifications/read") @HttpCode(200) read(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
@@ -187,9 +187,9 @@ export class ApplicationsController {
 export class DeliverablesController {
   constructor(@Inject(CONTEXT) private context: Context) {}
 
-  @Get("agencies/:agencyId/deliverables") list(@Req() req: IncomingMessage, @Param("agencyId") agencyId: string) {
+  @Get("agencies/:agencyId/deliverables") list(@Req() req: IncomingMessage, @Param("agencyId") agencyId: string, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return content.agencyWork(db, userId, id(agencyId));
+    return content.agencyWork(db, userId, id(agencyId), parse(pageQuery, query));
   }
   @Patch("deliverables/:id/review") async review(@Req() req: IncomingMessage, @Param("id") deliverableId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);

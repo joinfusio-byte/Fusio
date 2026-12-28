@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-29 - Paging for saved, notifications and deliverables
+- These lists now load every page, up to 500 items. No migration. Not yet tested.
+
+## 2026-12-29 - Live checks
+- Owner confirmed 0022 and 0023 applied, pushed up to 51868e9 and API health ok.
+- Owner reported working on the live app: sign-up and password reset, campaign apply to review, moderation, suspension, team invites and export.
+
 ## 2026-12-29 - Campaign totals
 - Application count and agency paid count. No migration. Not yet tested.
 

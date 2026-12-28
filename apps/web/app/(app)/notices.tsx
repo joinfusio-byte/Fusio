@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback } from "react";
 import { EmptyState } from "@fusio/ui";
-import { api, useLoad, type Page } from "../../lib/api";
+import { api, apiAll, useLoad } from "../../lib/api";
 import { Icon } from "./glyph";
 import { Pending } from "./load";
 
@@ -19,7 +19,7 @@ function describe(n: Notice, side: "creator" | "agency") {
 }
 
 export function Notices({ side }: { side: "creator" | "agency" }) {
-  const load = useCallback(() => api<Page<Notice>>(side, "/me/notifications"), [side]);
+  const load = useCallback(() => apiAll<Notice>(side, "/me/notifications"), [side]);
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;
   const href = (n: Notice) => n.kind.startsWith("community.") ? (side === "agency" ? "/agency/community" : `/communities/${n.campaignId}`) : side === "agency" ? (n.kind === "application.Content Submitted" ? "/agency/deliverables" : "/agency/applicants") : n.kind === "application.Selected" || n.kind === "deliverable.changes_requested" ? "/deliverables" : "/my-campaigns";

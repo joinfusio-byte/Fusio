@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { FILLED, notifyAgency, record, StatusError } from "./applications.ts";
 import { agencyCan } from "./rules.ts";
@@ -58,22 +58,26 @@ export async function markPaid(db: Db, actorId: string, applicationId: string) {
 }
 
 // These tables have no row rules, so each list filters by the signed-in user or their agency.
-async function work(tx: Db, filter: ReturnType<typeof eq>) {
-  const rows = await tx.select({ id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, campaignTitle: s.campaigns.title, creatorName: s.users.name })
+type Page = { cursor?: string; limit: number };
+async function work(tx: Db, filter: ReturnType<typeof eq>, page: Page) {
+  const found = await tx.select({ id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, campaignTitle: s.campaigns.title, creatorName: s.users.name })
     .from(s.applications)
     .innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
     .innerJoin(s.users, eq(s.users.id, s.applications.creatorId))
-    .where(and(filter, inArray(s.applications.status, FILLED))).orderBy(desc(s.applications.createdAt)).limit(50);
+    .where(and(filter, inArray(s.applications.status, FILLED),
+      page.cursor ? sql`(${s.applications.createdAt}, ${s.applications.id}) < (select "createdAt", id from applications where id = ${page.cursor})` : undefined))
+    .orderBy(desc(s.applications.createdAt), desc(s.applications.id)).limit(page.limit + 1);
+  const rows = found.slice(0, page.limit);
   const links = rows.length ? await tx.select().from(s.deliverables).where(inArray(s.deliverables.applicationId, rows.map((r) => r.id))).orderBy(desc(s.deliverables.createdAt)) : [];
-  return { items: rows.map((r) => ({ ...r, latest: links.find((l) => l.applicationId === r.id) ?? null })) };
+  return { items: rows.map((r) => ({ ...r, latest: links.find((l) => l.applicationId === r.id) ?? null })), nextCursor: found.length > page.limit ? rows[rows.length - 1]!.id : null };
 }
-export function myWork(db: Db, userId: string) {
-  return db.transaction((tx) => work(tx, eq(s.applications.creatorId, userId)));
+export function myWork(db: Db, userId: string, page: Page = { limit: 50 }) {
+  return db.transaction((tx) => work(tx, eq(s.applications.creatorId, userId), page));
 }
-export function agencyWork(db: Db, actorId: string, agencyId: string) {
+export function agencyWork(db: Db, actorId: string, agencyId: string, page: Page = { limit: 50 }) {
   return db.transaction(async (tx) => {
     const [member] = await tx.select().from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, agencyId), eq(s.agencyMembers.userId, actorId)));
     if (!member) throw new StatusError("NOT_FOUND");
-    return work(tx, eq(s.campaigns.agencyId, agencyId));
+    return work(tx, eq(s.campaigns.agencyId, agencyId), page);
   });
 }

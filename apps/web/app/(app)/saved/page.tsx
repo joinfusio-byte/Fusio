@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { EmptyState } from "@fusio/ui";
 import { CampaignCard } from "../../card";
-import { api, toCard, useLoad, type ApiCampaign, type Page } from "../../../lib/api";
+import { apiAll, toCard, useLoad, type ApiCampaign } from "../../../lib/api";
 import { Pending } from "../load";
 
-const load = () => api<Page<ApiCampaign>>("creator", "/me/saved");
+const load = () => apiAll<ApiCampaign>("creator", "/me/saved");
 
 export default function Saved() {
   const { data, error, reload } = useLoad(load);

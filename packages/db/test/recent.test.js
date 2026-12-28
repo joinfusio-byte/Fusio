@@ -89,3 +89,13 @@ test("campaign totals cover everyone, not only the reader", async () => {
   assert.equal(seen.applicants, 2);
   assert.equal(seen.agencyPaid, 0);
 });
+
+test("notifications are read a page at a time", async () => {
+  const note = { userId: priya, kind: "application.Selected", entityId: application };
+  await db.insert(s.notifications).values([note, note]);
+  const all = (await myNotifications(db, priya)).items;
+  const first = await myNotifications(db, priya, { limit: 1 });
+  assert.equal(first.items[0].id, all[0].id);
+  assert.equal(first.nextCursor, all[0].id);
+  assert.equal((await myNotifications(db, priya, { limit: 1, cursor: first.nextCursor })).items[0].id, all[1].id);
+});

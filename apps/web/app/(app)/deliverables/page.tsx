@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
 import { EmptyState } from "@fusio/ui";
-import { api, inr, useLoad, type Page } from "../../../lib/api";
+import { api, apiAll, inr, useLoad } from "../../../lib/api";
 import { workLabel, type Work } from "../../../lib/work";
 import { Pending } from "../load";
 
-const load = () => api<Page<Work>>("creator", "/me/deliverables");
+const load = () => apiAll<Work>("creator", "/me/deliverables");
 
 export default function Deliverables() {
   const [failed, setFailed] = useState("");

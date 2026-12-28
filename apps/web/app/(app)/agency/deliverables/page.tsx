@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
 import { ConfirmDialog, EmptyState } from "@fusio/ui";
-import { api, inr, useLoad, type Page } from "../../../../lib/api";
+import { api, apiAll, inr, useLoad } from "../../../../lib/api";
 import { workLabel, type Work } from "../../../../lib/work";
 import { Pending } from "../../load";
 
 const load = async () => {
   const me = await api<{ agencies: { agencyId: string }[] }>("agency", "/me");
-  return api<Page<Work>>("agency", `/agencies/${me.agencies[0]?.agencyId}/deliverables`);
+  return apiAll<Work>("agency", `/agencies/${me.agencies[0]?.agencyId}/deliverables`);
 };
 
 function Card({ w, send }: { w: Work; send: (path: string, method: string, body?: unknown) => void }) {

@@ -12,6 +12,15 @@ Supabase: migrations up to 0017 applied; 0018 (moderation) applied and pushed (3
 On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed), build and browser tests (119 passed, 5 skipped).
 Confirmed by the owner on the live app: sign-in, save profile, platform admin, agency sign-up, verification, publish a campaign and see it on home.
 
+## Live checks, 29 December 2026
+- 0022 and 0023 applied; main pushed up to 51868e9; API health ok. Vercel deployment version not reported.
+- Owner reported working on the live app: sign-up and email link, profile save, sign-in, password reset, campaign apply to review, report, suspend and restore, team invite and removal, data export. This replaces "untested" below for these.
+- Not yet tried live: closing an agency, account deletion, pause, votes, accepted answers, blocking, 60-writes limit, server error list, real phone, screen reader.
+- Public sign-up stays off until custom email (Resend and a domain) is set up.
+
+## Built after the live checks (untested)
+Saved, notifications and both deliverables lists use cursor paging and load up to 500 items. No migration.
+
 ## Left to build
 Built, untested: application count and agency paid count on the campaign page (self-marked payments, not verified). No migration.
 
@@ -24,7 +33,7 @@ Added packages/db/test/recent.test.js (not yet run): reply moderation and notifi
 
 Built, untested (migration 0021, run before pushing): team invite links, member list and removal at /agency/team. No role changes yet; remove and re-invite.
 
-Built, untested: campaign, application and applicant lists now load every page, up to 500 items. Saved, notifications and deliverables lists still stop at their first page.
+Built, untested: campaign, application and applicant lists now load every page, up to 500 items.
 
 Built, untested (migration 0020, run before pushing): campaign city, visit date and posting date. City is shown only, not filtered.
 

@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { api, type ApiCampaign, type Page } from "../../lib/api";
+import { api, apiAll, type ApiCampaign } from "../../lib/api";
 
 // One request shared by all buttons on a screen.
 let pending: Promise<Set<string>> | undefined;
-const savedIds = () => (pending ??= api<Page<ApiCampaign>>("creator", "/me/saved").then((r) => new Set(r.items.map((c) => c.id))).finally(() => setTimeout(() => (pending = undefined), 0)));
+const savedIds = () => (pending ??= apiAll<ApiCampaign>("creator", "/me/saved").then((r) => new Set(r.items.map((c) => c.id))).finally(() => setTimeout(() => (pending = undefined), 0)));
 
 export function SaveButton({ id }: { id: string }) {
   const [on, setOn] = useState(false);
