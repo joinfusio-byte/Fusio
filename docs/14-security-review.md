@@ -34,3 +34,6 @@ Write limits are shared through `rate_hits` (hashed keys); read limits are still
 
 ## Update: creator photos (29 December 2026, untested)
 Private R2 bucket, token limited to that bucket. Upload links fix the size and content type. Agencies can report a photo and admins remove it (untested). Covers and logos, which visitors see, can be reported and removed (untested). Verified agencies can open any creator profile by id; ids are random and there is no list. Open: no content check before a photo shows, and a failed removal at account deletion only appears in the Admin error list.
+
+## Update: script nonces (29 December 2026, not yet run)
+This replaces the inline-script note above. apps/web/proxy.ts gives each page a random nonce and script-src allows only those scripts and what they load. Inline styles are still allowed. Not yet checked against the live sign-in or photo uploads.
