@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Tests for recent features
+- Database tests for reply moderation, invites, export and agency closing. Not yet run.
+
 ## 2026-12-29 - Team invites
 - Invite links, team list and member removal. Migration 0021. Not yet tested.
 

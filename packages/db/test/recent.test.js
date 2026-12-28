@@ -1,0 +1,67 @@
+import test from "node:test";
+import assert from "node:assert";
+import { fileURLToPath } from "node:url";
+import { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/pglite";
+import { migrate } from "drizzle-orm/pglite/migrator";
+import { closeAgency, exportAccount } from "../src/account.ts";
+import { adminQueue, myNotifications, resolveReport } from "../src/campaigns.ts";
+import { addComment, addPost, join, removeComment, reportComment, room } from "../src/community.ts";
+import * as s from "../src/schema.ts";
+import { ids, seed } from "../src/seed.ts";
+import { acceptInvite, createInvite, removeMember, team } from "../src/team.ts";
+
+const db = drizzle(new PGlite());
+await migrate(db, { migrationsFolder: fileURLToPath(new URL("../migrations", import.meta.url)) });
+await seed(db);
+const code = (c) => (e) => e.code === c;
+const { owner, viewer, outsider, priya, arun, agency, campaign, application } = ids;
+
+test("a reply is notified, reported and removed", async () => {
+  await db.insert(s.platformAdmins).values({ userId: outsider });
+  await join(db, arun, campaign);
+  const post = await addPost(db, owner, campaign, "question", "Any questions?");
+  await addComment(db, arun, post.id, "Spam reply");
+  assert.ok((await myNotifications(db, owner)).items.some((n) => n.kind === "community.reply"));
+  const [comment] = await db.select().from(s.communityComments);
+  await assert.rejects(removeComment(db, arun, comment.id), code("FORBIDDEN"));
+  await reportComment(db, priya, comment.id, "Spam");
+  const [report] = (await adminQueue(db, outsider)).reports;
+  assert.equal(report.kind, "reply");
+  await resolveReport(db, outsider, report.id, true);
+  assert.equal((await room(db, priya, campaign)).posts[0].replies.length, 0);
+});
+
+test("an invite works once and members can be removed", async () => {
+  await assert.rejects(createInvite(db, viewer, agency, "member"), code("FORBIDDEN"));
+  const { token } = await createInvite(db, owner, agency, "member");
+  await assert.rejects(acceptInvite(db, outsider, token), code("ALREADY_IN_AGENCY"));
+  await acceptInvite(db, arun, token);
+  await assert.rejects(acceptInvite(db, priya, token), code("INVITE_INVALID"));
+  assert.equal((await team(db, owner, agency)).items.length, 3);
+  await removeMember(db, owner, agency, arun);
+  assert.equal((await team(db, owner, agency)).items.length, 2);
+});
+
+test("the export holds only the person's own records", async () => {
+  const copy = await exportAccount(db, priya);
+  assert.deepEqual(copy.applications.map((a) => a.id), [application]);
+  assert.equal(copy.replies.length, 0);
+});
+
+test("closing an agency waits for payment, then ends open work", async () => {
+  const status = (id) => db.select().from(s.applications).where(eq(s.applications.id, id)).then(([a]) => a.status);
+  const set = (value) => db.update(s.applications).set({ status: value }).where(eq(s.applications.id, application));
+  const { token } = await createInvite(db, owner, agency, "member");
+  await assert.rejects(closeAgency(db, viewer, agency), code("FORBIDDEN"));
+  await set("Approved");
+  await assert.rejects(closeAgency(db, owner, agency), code("AGENCY_UNPAID"));
+  await set("Selected");
+  await closeAgency(db, owner, agency);
+  assert.equal(await status(application), "Cancelled");
+  assert.equal(await status(ids.arunApplication), "Rejected");
+  const [closed] = await db.select().from(s.campaigns).where(eq(s.campaigns.id, campaign));
+  assert.equal(closed.status, "closed");
+  await assert.rejects(acceptInvite(db, priya, token), code("INVITE_INVALID"));
+});
