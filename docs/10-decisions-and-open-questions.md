@@ -161,3 +161,5 @@ D1–D12 approved as recommended. Alternatives, context and consequences: [PHASE
 | 29 Dec 2026 | Claude chose: retry keys only on creates that could make a second copy, stored per user for a day, with old rows cleared at the next keyed create. Alternatives: every write; a key saved in the same transaction as the work (stronger, but changes each service). Consequence: a server stop between saving the work and the answer can still allow a copy. |
 
 | 29 Dec 2026 | Claude chose: error alerts from an hourly GitHub Actions check and GitHub's failure email, as it needs no new service. Alternatives: an error tracking service, or chat messages (new accounts). Consequence: alerts can be an hour or more late and carry no detail; open Admin to see the errors. |
+
+| 29 Dec 2026 | Analytics starts as totals in Admin from our own tables (Claude suggested it, the owner replied to proceed). Alternative: a tracking service. Consequence: no visitor numbers or funnels; the privacy notice needs no change. |

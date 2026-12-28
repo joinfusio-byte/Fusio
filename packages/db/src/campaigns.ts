@@ -508,6 +508,17 @@ async function requireAdmin(db: Db, userId: string) {
   const [admin] = await db.select().from(s.platformAdmins).where(eq(s.platformAdmins.userId, userId));
   if (!admin) throw new StatusError("FORBIDDEN");
 }
+/** Totals for the Admin page, read from our own tables. Nothing about visitors is collected. */
+async function counts(db: Db, now = Date.now()) {
+  const weekAgo = new Date(now - 7 * 86_400_000).toISOString();
+  const [people] = await db.select({ total: count(), week: sql<number>`count(*) filter (where ${s.users.createdAt} >= ${weekAgo})`.mapWith(Number) }).from(s.users).where(isNull(s.users.deletedAt));
+  const [creators] = await db.select({ total: count() }).from(s.creatorProfiles).innerJoin(s.users, eq(s.users.id, s.creatorProfiles.userId)).where(isNull(s.users.deletedAt));
+  // A closed agency keeps its row but has no members.
+  const [agencies] = await db.select({ total: count(), verified: sql<number>`count(${s.agencies.verifiedAt})`.mapWith(Number) }).from(s.agencies).where(sql`exists (select 1 from agency_members m where m.agency_id = "agencies"."id")`);
+  const [campaigns] = await db.select({ published: count() }).from(s.campaigns).where(eq(s.campaigns.status, "published"));
+  const [applications] = await db.select({ total: count(), done: sql<number>`count(*) filter (where ${s.applications.status} in ('Approved', 'Paid'))`.mapWith(Number) }).from(s.applications);
+  return { people: people!.total, newPeople: people!.week, creators: creators!.total, agencies: agencies!.total, verifiedAgencies: agencies!.verified, publishedCampaigns: campaigns!.published, applications: applications!.total, finishedWork: applications!.done };
+}
 export async function adminQueue(db: Db, userId: string) {
   await requireAdmin(db, userId);
   const agencies = await db.select({ id: s.agencies.id, name: s.agencies.name }).from(s.agencies).where(and(isNull(s.agencies.verifiedAt), sql`exists (select 1 from agency_members m where m.agency_id = "agencies"."id")`)).limit(50);
@@ -529,7 +540,7 @@ export async function adminQueue(db: Db, userId: string) {
   const activity = await db.select({ id: s.auditLogs.id, action: s.auditLogs.action, actorName: s.users.name, entityId: s.auditLogs.entityId, createdAt: s.auditLogs.createdAt }).from(s.auditLogs)
     .innerJoin(s.users, eq(s.users.id, s.auditLogs.actorId))
     .orderBy(desc(s.auditLogs.createdAt), desc(s.auditLogs.id)).limit(50);
-  return { agencies, reports, activity, errors: await recentErrors(db),
+  return { agencies, reports, activity, counts: await counts(db), errors: await recentErrors(db),
     suspended: await db.select({ id: s.users.id, name: s.users.name }).from(s.users).where(and(isNotNull(s.users.suspendedAt), isNull(s.users.deletedAt))).limit(50) };
 }
 export function verifyAgency(db: Db, userId: string, agencyId: string) {

@@ -4,7 +4,7 @@ import { ConfirmDialog, EmptyState } from "@fusio/ui";
 import { api, useLoad } from "../../../lib/api";
 import { Pending } from "../load";
 
-type Queue = { agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string; imageUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
+type Queue = { counts?: Record<"people" | "newPeople" | "creators" | "agencies" | "verifiedAgencies" | "publishedCampaigns" | "applications" | "finishedWork", number>; agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string; imageUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
 const load = () => api<Queue>("admin", "/admin/queue");
 
 export default function Admin() {
@@ -15,6 +15,16 @@ export default function Admin() {
   return (<>
     <h1>Admin</h1>
     {failed && <p role="alert" className="msg err">{failed}</p>}
+    {data.counts && (<>
+      <h2>Numbers</h2>
+      <article className="card col">
+        <p>Accounts: {data.counts.people} ({data.counts.newPeople} new in the last 7 days)</p>
+        <p>Creator profiles: {data.counts.creators}</p>
+        <p>Agencies: {data.counts.agencies} ({data.counts.verifiedAgencies} verified)</p>
+        <p>Published campaigns: {data.counts.publishedCampaigns}</p>
+        <p>Applications: {data.counts.applications} ({data.counts.finishedWork} approved or paid)</p>
+      </article>
+    </>)}
     <h2>Agencies to verify</h2>
     {!data.agencies.length && <EmptyState title="No agencies waiting" />}
     {data.agencies.map((a) => <article key={a.id} className="card col"><h3>{a.name}</h3><button type="button" className="btn btn-primary" onClick={() => act(`/admin/agencies/${a.id}/verify`)}>Verify</button></article>)}

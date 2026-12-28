@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 - Admin numbers
+- Admin shows totals for accounts (and new in 7 days), creator profiles, agencies, published campaigns and applications. Read from our own tables. No tracking, no new service, no migration.
+- Not counted: page views, visitors or trends over time. Published campaigns include any past their deadline.
+- Test added to apps/api/test/marketplace.test.js. Not yet run or tried. The owner replied done to the error alert steps; results not listed.
+
 ## 2026-12-29 - Error alerts
 - New `GET /health/errors`: 503 if a server error was recorded in the last 2 hours. It shows no details.
 - New workflow .github/workflows/alerts.yml calls it each hour through the web app. GitHub emails a failed run. No new service.

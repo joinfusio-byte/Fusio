@@ -194,8 +194,12 @@ test("a new agency cannot publish until an admin verifies it", () => withApi(asy
   const draftId = (await call("meena", "POST", `/agencies/${id}/campaigns`, newCampaign)).body.id;
   await fails(403, "AGENCY_NOT_VERIFIED", "meena", "POST", `/campaigns/${draftId}/publish`);
   await fails(403, "FORBIDDEN", "meena", "POST", `/admin/agencies/${id}/verify`);
-  assert.equal((await call("admin", "GET", "/admin/queue")).body.agencies[0].name, "Meena Media");
+  const before = (await call("admin", "GET", "/admin/queue")).body;
+  assert.equal(before.agencies[0].name, "Meena Media");
   await call("admin", "POST", `/admin/agencies/${id}/verify`);
+  const after = (await call("admin", "GET", "/admin/queue")).body.counts;
+  assert.equal(after.verifiedAgencies, before.counts.verifiedAgencies + 1);
+  assert.ok(after.people > 0 && after.agencies >= after.verifiedAgencies);
   assert.equal((await call("meena", "POST", `/campaigns/${draftId}/publish`)).status, 200);
 }));
 
