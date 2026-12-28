@@ -105,4 +105,4 @@ Built, untested (migration 0019): shared write limit, server error list in Admin
 Applicant filters and comparison have unit and browser tests (passed). No automated test covers removing reviews, or the Instagram and description fields. Account deletion, portfolio, rates and reviews have API tests (all passed). The follower limit is covered by an API test. Browser tests for pause, votes, accepted answers and blocking pass. Browser tests for draft editing, agency sign-up and admin buttons pass. A browser test that a suspended account is stopped is written (not yet run); it uses the stand-in login, so suspension with real Supabase sign-in has no automated test.
 
 ## Cleanup
-Unused community demo files: post.tsx, store.ts, joined.ts, community-data.ts, lib/community.ts and its test.
+Unused community demo files removed (not yet built or tested).

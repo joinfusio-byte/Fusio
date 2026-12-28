@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 - Remove unused community demo files
+- Deleted post.tsx, store.ts, joined.ts, community-data.ts, lib/community.ts and lib/community.test.mjs. Nothing else imported them. The web test script now runs only the applicant tests, so the web test count drops.
+- No change to the app. Not yet built or tested. No migration.
+
 ## 2026-12-29 - Test that a suspended account is stopped
 - The stand-in login (development and test only) now applies suspension, as real sign-in already did. No change to the live app's behaviour.
 - The admin test in e2e/agency-admin.spec.mjs now checks that a suspended account can read but not post, sees the message on screen, and can post again once lifted. Not yet run. No migration.

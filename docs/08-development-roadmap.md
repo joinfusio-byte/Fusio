@@ -187,7 +187,7 @@ Preview screens (sample data, no API): campaign feed at /home, campaign detail w
 Update: /home and /campaigns/[slug] exist as sample-data previews, built ahead of the Phase 1 gate at the owner's request. No auth, database or API.
 Also added: /my-campaigns and /profile previews.
 Also added: /agency/new and /agency/applicants previews (no auth; rules enforced in the UI only).
-Also added: /communities and /communities/[slug] previews (rules in apps/web/lib/community.ts, UI only). Agency demo at /agency/community (announce, pin, answer, remove). Missing: report queue, member management; notifications; rate limits; API and database.
+Also added: /communities and /communities/[slug] previews (UI only at the time; the demo rules file has since been removed). Agency demo at /agency/community (announce, pin, answer, remove). Missing: report queue, member management; notifications; rate limits; API and database.
 
 Phase 2 in progress: packages/db covers identity, agencies, campaigns and applications, tested on in-memory Postgres. Community, deliverable, payment and notification rules added. Missing: auth, hosted database, API use, full seed data. Status history, audit log and selection limit are done in packages/db (not concurrency-tested on a real server).
 
