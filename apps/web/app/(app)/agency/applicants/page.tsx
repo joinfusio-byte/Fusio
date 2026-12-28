@@ -37,7 +37,7 @@ export default function Applicants() {
       <article key={a.id} className="card col">
         <div className="row" style={{ justifyContent: "space-between" }}><h2>{a.name}</h2><span className={`badge ${badge[a.status] ?? "b-closed"}`}>{a.status}</span></div>
         <p>{a.followers.toLocaleString("en-IN")} followers · {a.niche} · {a.area} · Quote {inr(a.quotePaise)}</p>
-        <p className="muted">{a.phone ? `Phone (sample): ${a.phone}` : "Contact hidden"}</p>
+        <p className="muted">{a.phone ? `Phone: ${a.phone}` : "Contact hidden"}</p>
         {a.availableOn && <p>Available from {a.availableOn}</p>}
         {a.message && <p style={{ overflowWrap: "anywhere" }}>{a.message}</p>}
         <div className="row">

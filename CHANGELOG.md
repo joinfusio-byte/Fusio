@@ -1,5 +1,9 @@
 # Changelog
 
+## 29 December 2026 - docs check (not run or tested)
+- Removed the leftover "Sample" labels on campaign cards and applicant phone numbers.
+- docs/11: gaps between the code and the docs.
+
 ## 28 December 2026 - account deletion, legal pages, CSP (not run or tested)
 - Delete account on the profile page (`DELETE /me`). Migration 0014 adds `users.deleted_at`.
 - Draft privacy notice and terms at /privacy and /terms. Business name and contact are in `apps/web/app/legal.ts`.

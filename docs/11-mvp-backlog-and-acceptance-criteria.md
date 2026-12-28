@@ -220,3 +220,18 @@ This replaces the dated status notes above. "Built" means code exists, not that 
 | Deliverables and payment status | Submit, ask for changes, approve, mark paid | Mark content live, due dates, reviews |
 | Notifications | In-app list and read state | Email, preferences |
 | Admin | Verify agencies, handle reports | Suspend users, manage cities and categories, view audit logs |
+
+## 12. Code checked against the docs (29 December 2026)
+
+Read, not run. Adds to section 11. Account deletion, draft privacy notice and terms, and a Content-Security-Policy are now built.
+
+| Area | Gap against docs 01-07 |
+|---|---|
+| Creator profile | No photo, Instagram handle, bio, languages, engagement, portfolio or rate card; no public profile |
+| Campaign | No description or brief, city, barter or mixed pay, visit or posting dates, usage rights or payment timeline. Follower range is not enforced on apply and the form sets only the minimum |
+| Discovery | Lists load the first 50 only and filter in the browser. No personalised feed, Discover page, applicant count or agency trust signal |
+| Applications | No delivery time or terms acknowledgement. No applicant filters, comparison or bulk actions |
+| Agency | No team invites, agency profile or dashboard |
+| Community | Replies cannot be reported or removed. No announcement or reply notifications |
+| Trust and admin | No reviews, payment reputation, suspension, catalogue or audit views |
+| Platform | No OpenAPI, idempotency keys, file uploads, error monitoring, analytics, `packages/config`, or tested backups. Rate limit is per instance |
