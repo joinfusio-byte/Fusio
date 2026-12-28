@@ -20,6 +20,8 @@ const domain: Record<StatusError["code"], [number, string]> = {
   DEADLINE_PASSED: [422, "The deadline is in the past."],
   DATE_IN_PAST: [422, "Choose today or a later date."],
   AGENCY_OWNER: [409, "You own an agency. Close it on your profile page before deleting your account."],
+  INVITE_INVALID: [404, "This invite link is used, expired or no longer valid."],
+  ALREADY_IN_AGENCY: [409, "You already belong to an agency."],
   AGENCY_UNPAID: [409, "Some approved work is not marked as paid. Record those payments before closing."],
   NOT_ELIGIBLE: [403, "Your follower count is outside the range for this campaign."],
   ALREADY_REVIEWED: [409, "You have already reviewed this work."],

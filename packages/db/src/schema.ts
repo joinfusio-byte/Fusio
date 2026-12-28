@@ -85,3 +85,6 @@ export const reviews = pgTable("reviews", { applicationId: applicationRef(), byA
 // Operations: request counts shared by every API instance, and server errors without messages or personal data.
 export const rateHits = pgTable("rate_hits", { key: text().notNull(), window: integer("time_window").notNull(), count: integer().notNull() }, (t) => [primaryKey({ columns: [t.key, t.window] })]).enableRLS();
 export const errorEvents = pgTable("error_events", { id: id(), requestId: text("request_id").notNull(), name: text().notNull(), path: text().notNull(), createdAt: created() }).enableRLS();
+
+// Single-use team invite links. Only a hash of the token is stored.
+export const agencyInvites = pgTable("agency_invites", { id: id(), agencyId: uuid("agency_id").notNull().references(() => agencies.id), tokenHash: text("token_hash").notNull().unique(), role: text({ enum: ["admin", "member", "viewer"] }).notNull(), createdBy: userRef("created_by"), expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(), usedAt: timestamp("used_at", { withTimezone: true }), createdAt: created() }).enableRLS();

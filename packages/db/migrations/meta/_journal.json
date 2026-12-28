@@ -148,6 +148,13 @@
       "when": 1798500006000,
       "tag": "0020_campaign_dates",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798500007000,
+      "tag": "0021_team_invites",
+      "breakpoints": true
     }
   ]
 }

@@ -73,3 +73,6 @@ export const resolveInput = z.strictObject({ remove: z.boolean() });
 export const voteInput = z.strictObject({ value: z.union([z.literal(-1), z.literal(0), z.literal(1)]) });
 export const acceptInput = z.strictObject({ accepted: z.boolean() });
 export const ratingInput = z.strictObject({ rating: z.number().int().min(1).max(5), comment: z.string().trim().max(500).optional() });
+
+export const inviteInput = z.strictObject({ role: z.enum(["admin", "member", "viewer"]) });
+export const joinInput = z.strictObject({ token: z.string().min(20).max(100) });

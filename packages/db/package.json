@@ -11,6 +11,10 @@
       "types": "./dist/ops.d.ts",
       "default": "./dist/ops.js"
     },
+    "./team": {
+      "types": "./dist/team.d.ts",
+      "default": "./dist/team.js"
+    },
     "./rules": {
       "types": "./dist/rules.d.ts",
       "default": "./dist/rules.js"

@@ -231,7 +231,7 @@ Found by reading the code, updated as items were built. Adds to section 11. Acco
 | Campaign | City, visit date and posting date built (untested). No barter or mixed pay, usage rights or payment timeline |
 | Discovery | Main lists load up to 500 (untested) and filter in the browser. No personalised feed, Discover page, applicant count or agency trust signal |
 | Applications | No delivery time or terms acknowledgement. No bulk actions. Filters and comparison cover up to 500 applicants |
-| Agency | No team invites, agency profile or dashboard |
+| Agency | Team invite links built (untested). No agency profile or dashboard |
 | Community | Reply reporting and removal, and announcement and reply notifications, built 29 December 2026 (untested) |
 | Trust and admin | Review reporting and removal built (untested). No payment reputation, suspension, catalogue or audit views |
 | Platform | No OpenAPI, idempotency keys, file uploads, error monitoring, analytics, `packages/config`, or tested backups. Rate limit is per instance |

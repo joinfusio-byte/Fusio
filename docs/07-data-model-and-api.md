@@ -455,3 +455,5 @@ Moderation (migration 0018): POST /comments/:id/report; DELETE /comments/:id (ag
 GET /me/export returns the signed-in person's data as JSON. DELETE /agencies/:id (owner only) closes live campaigns, rejects or cancels open applications and removes members; refused with AGENCY_UNPAID while approved work is unpaid. The agency row is kept.
 
 Migration 0020: `campaigns.city`, `visit_on` and `post_by`, all optional; the posting date cannot be before the visit date.
+
+Migration 0021 `agency_invites`: GET /agencies/:id/team; POST /agencies/:id/invites (owner: admin, member, viewer; admin: member, viewer); DELETE /agencies/:id/members/:userId; POST /invites/accept. Links are single use, last 7 days and store only a token hash.

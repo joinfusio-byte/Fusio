@@ -7,7 +7,8 @@ import * as service from "@fusio/db/campaigns";
 import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
 import { addReview, reportReview } from "@fusio/db/reviews";
-import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput } from "@fusio/types";
+import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, inviteInput, joinInput } from "@fusio/types";
+import { acceptInvite, createInvite, removeMember, team } from "@fusio/db/team";
 import type { Context } from "./context.js";
 import { ApiError } from "./errors.js";
 
@@ -280,6 +281,22 @@ export class AdminController {
   @Delete("agencies/:id") close(@Req() req: IncomingMessage, @Param("id") agencyId: string) {
     const { db, userId } = signedIn(this.context, req);
     return closeAgency(db, userId, id(agencyId));
+  }
+  @Get("agencies/:id/team") team(@Req() req: IncomingMessage, @Param("id") agencyId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return team(db, userId, id(agencyId));
+  }
+  @Post("agencies/:id/invites") invite(@Req() req: IncomingMessage, @Param("id") agencyId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return createInvite(db, userId, id(agencyId), parse(inviteInput, body).role);
+  }
+  @Delete("agencies/:id/members/:userId") removeMember(@Req() req: IncomingMessage, @Param("id") agencyId: string, @Param("userId") memberId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return removeMember(db, userId, id(agencyId), id(memberId));
+  }
+  @Post("invites/accept") @HttpCode(200) accept(@Req() req: IncomingMessage, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return acceptInvite(db, userId, parse(joinInput, body).token);
   }
   @Post("agencies") create(@Req() req: IncomingMessage, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);

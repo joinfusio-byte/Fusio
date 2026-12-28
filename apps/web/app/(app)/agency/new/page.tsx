@@ -60,6 +60,7 @@ export default function NewCampaign() {
 
   return (<>
     <h1>Create campaign</h1>
+    <Link className="btn btn-outline" href="/agency/team">Team</Link>
     <p className="muted">{agency.name}</p>
     {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? undefined : "msg err"}>{result.text}</p>}
     {!canCreate && <EmptyState title="Viewers cannot create campaigns" />}
