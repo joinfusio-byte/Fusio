@@ -630,6 +630,8 @@ body{padding-bottom:0}
 .b-closed { color: #554B78; }
 [data-theme="dark"] .b-closed { color: var(--ch-text-3); }
 a.card { color: var(--ch-text); }
+/* Plain links only, so menus and buttons keep their own colours. */
+[data-theme="dark"] :where(a:not([class])) { color: #A78BFA; }
 
 /* App components (step 4c) */
 dialog.modal{margin:auto;border:0;color:var(--ch-text);max-width:min(420px,92vw)}

@@ -41,7 +41,7 @@ test("deleting an account removes personal details and ends open work", () => wi
   await ok("priya", "DELETE", "/me");
   const row = await priyas(ok);
   assert.deepEqual([row.name, row.status], ["Deleted user", "Cancelled"]);
-  assert.doesNotMatch(JSON.stringify(row), /priya|0000000001/i);
+  assert.deepEqual([row.phone, row.instagram], [undefined, ""]); assert.doesNotMatch(JSON.stringify(row), /priya/i);
 }));
 
 test("portfolio is saved and the full rate card waits for shortlisting", () => withApi(async (ok, fails) => {

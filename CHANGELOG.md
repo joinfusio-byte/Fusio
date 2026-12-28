@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 - Dark mode link contrast
+- Browser tests: 131 passed, 5 skipped, 2 failed. Plain links on /profile/preview were too faint in dark mode. Fixed in kit.css, not yet rerun.
+- API tests 24 passed, lint and typecheck clean.
+
+## 2026-12-29 - Test results and a test fix
+- Owner ran pnpm test at 99f4fd6: database 31 passed, UI 2, web 5, API 23 passed and 1 failed. /health/errors ok on the live web app.
+- The failure was a mistake in the account deletion test: a sample id contains the sample phone number. Test fixed, not yet rerun. No app change.
+
 ## 2026-12-29 - Tests for account deletion, rates and reviews
 - New apps/api/test/account.test.js: account deletion, portfolio and the rate card, and reviews from both sides. No change to the app. Not yet run.
 
