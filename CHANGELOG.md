@@ -1,12 +1,16 @@
 # Changelog
 
+## 2026-12-29 - Lint fix in the security policy test
+- The owner ran pnpm lint: 3 errors, "window is not defined" in e2e/csp.spec.mjs. Declared window as a global in that file. No change to the app. Lint not yet rerun. No migration.
+- Same run: typecheck passed, pnpm test passed (database 31, UI 2, web 7, API 24), pnpm e2e 148 passed and 14 skipped.
+
 ## 2026-12-29 - Remove unused community demo files
 - Deleted post.tsx, store.ts, joined.ts, community-data.ts, lib/community.ts and lib/community.test.mjs. Nothing else imported them. The web test script now runs only the applicant tests, so the web test count drops.
-- No change to the app. Not yet built or tested. No migration.
+- No change to the app. Build and tests passed (see above). No migration.
 
 ## 2026-12-29 - Test that a suspended account is stopped
 - The stand-in login (development and test only) now applies suspension, as real sign-in already did. No change to the live app's behaviour.
-- The admin test in e2e/agency-admin.spec.mjs now checks that a suspended account can read but not post, sees the message on screen, and can post again once lifted. Not yet run. No migration.
+- The admin test in e2e/agency-admin.spec.mjs now checks that a suspended account can read but not post, sees the message on screen, and can post again once lifted. Passed in the full browser run. No migration.
 
 ## 2026-12-29 - Browser tests for drafts, agency sign-up and admin
 - New e2e/agency-admin.spec.mjs (desktop only): editing a draft, registering an agency and verifying it, and dismiss, remove, suspend and lift in Admin. No change to the app. The owner ran them on their own: 3 passed. Pushed 66ca909. No migration.

@@ -1,3 +1,4 @@
+/* global window */
 import { expect, test } from "@playwright/test";
 
 test("each page gets a new script nonce, and inline scripts are not allowed", async ({ page }) => {
