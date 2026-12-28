@@ -1,11 +1,13 @@
 // Thin controllers: validate input, identify the user, call the domain service.
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Put, Query, Req } from "@nestjs/common";
+import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { closeAgency, deleteAccount, exportAccount } from "@fusio/db/account";
 import { changeStatus } from "@fusio/db/applications";
 import * as service from "@fusio/db/campaigns";
 import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
+import { claimRequest, finishRequest, releaseRequest } from "@fusio/db/ops";
 import { addReview, reportReview } from "@fusio/db/reviews";
 import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, agencyProfileInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, inviteInput, joinInput, photoInput } from "@fusio/types";
 import { acceptInvite, createInvite, removeMember, team } from "@fusio/db/team";
@@ -36,6 +38,27 @@ function signedIn(context: Context, req: IncomingMessage) {
   const userId = context.userFor(req.headers);
   if (!userId) throw new ApiError(401, "UNAUTHENTICATED", "Sign in first.");
   return { db, userId };
+}
+
+/** Runs a create once per retry key. Sending the same key again returns the first answer. */
+async function once<T>({ db, userId }: ReturnType<typeof signedIn>, req: IncomingMessage, body: unknown, work: () => Promise<T>): Promise<T> {
+  const key = req.headers["idempotency-key"];
+  if (typeof key !== "string" || !idSchema.safeParse(key).success) return work();
+  const fingerprint = createHash("sha256").update(JSON.stringify([req.method, req.url, body ?? null])).digest("hex");
+  const claim = await claimRequest(db, userId, key, fingerprint);
+  if (claim.state === "done") return claim.response as T;
+  if (claim.state === "busy") throw new ApiError(409, "REQUEST_IN_PROGRESS", "This may still be saving. Wait a few minutes and check before trying again.");
+  if (claim.state === "mismatch") throw new ApiError(422, "KEY_REUSED", "Reload the page and try again.");
+  let result: T;
+  try {
+    result = await work();
+  } catch (error) {
+    await releaseRequest(db, userId, key).catch(() => {});
+    throw error;
+  }
+  // The work is saved, so a failure here must not turn it into an error.
+  await finishRequest(db, userId, key, result).catch(() => {});
+  return result;
 }
 
 function photoStorage(context: Context) {
@@ -184,7 +207,8 @@ export class AgencyCampaignsController {
   }
   @Post() create(@Req() req: IncomingMessage, @Param("agencyId") agencyId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return service.createCampaign(db, userId, id(agencyId), parse(campaignInput, body));
+    const target = id(agencyId), fields = parse(campaignInput, body);
+    return once({ db, userId }, req, body, () => service.createCampaign(db, userId, target, fields));
   }
   @Get(":campaignId/applications") async applicants(@Req() req: IncomingMessage, @Param("agencyId") agencyId: string, @Param("campaignId") campaignId: string, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);
@@ -200,8 +224,11 @@ export class ApplicationsController {
 
   @Post("deliverables") async submit(@Req() req: IncomingMessage, @Param("id") applicationId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    await content.submitContent(db, userId, id(applicationId), parse(contentInput, body).url);
-    return { ok: true };
+    const target = id(applicationId), { url } = parse(contentInput, body);
+    return once({ db, userId }, req, body, async () => {
+      await content.submitContent(db, userId, target, url);
+      return { ok: true };
+    });
   }
   @Post("photo/report") @HttpCode(200) async reportPhoto(@Req() req: IncomingMessage, @Param("id") applicationId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
@@ -267,14 +294,19 @@ export class CommunityController {
   }
   @Post("campaigns/:id/posts") async add(@Req() req: IncomingMessage, @Param("id") campaignId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    const post = parse(postInput, body);
-    await community.addPost(db, userId, id(campaignId), post.type, post.body);
-    return { ok: true };
+    const target = id(campaignId), post = parse(postInput, body);
+    return once({ db, userId }, req, body, async () => {
+      await community.addPost(db, userId, target, post.type, post.body);
+      return { ok: true };
+    });
   }
   @Post("posts/:id/comments") async comment(@Req() req: IncomingMessage, @Param("id") postId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    await community.addComment(db, userId, id(postId), parse(commentInput, body).body);
-    return { ok: true };
+    const target = id(postId), text = parse(commentInput, body).body;
+    return once({ db, userId }, req, body, async () => {
+      await community.addComment(db, userId, target, text);
+      return { ok: true };
+    });
   }
   @Post("comments/:id/report") @HttpCode(200) async reportComment(@Req() req: IncomingMessage, @Param("id") commentId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
@@ -403,7 +435,8 @@ export class AdminController {
   }
   @Post("agencies") create(@Req() req: IncomingMessage, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return service.createAgency(db, userId, parse(agencyInput, body).name);
+    const { name } = parse(agencyInput, body);
+    return once({ db, userId }, req, body, () => service.createAgency(db, userId, name));
   }
   @Put("agencies/:id/profile") agencyProfile(@Req() req: IncomingMessage, @Param("id") agencyId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);

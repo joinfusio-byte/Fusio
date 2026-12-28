@@ -413,7 +413,7 @@ Deployed with Supabase sign-in and database. The stand-in login and in-memory sa
 
 Status codes: 400 invalid input (`details.fields`), 401 not signed in, 403 role or profile missing, 404 missing or not visible to you, 409 not allowed in the current state, 422 rule broken. `PATCH /applications/:id/status` answers 409 `INVALID_TRANSITION` for an agency role that may not make that move.
 
-Not built: `GET /campaigns/:slug`, server-side category/city/paidOnly filters (the home screen filters the first 50 results), agency dashboard, idempotency keys, OpenAPI.
+Not built: `GET /campaigns/:slug`, server-side category/city/paidOnly filters (the home screen filters the first 50 results), agency dashboard, OpenAPI.
 
 Step 4d: /home, /campaigns/[slug], /my-campaigns and /agency/applicants call these endpoints. Missing for them: category, deliverables, follower range, engagement, availability, message and an agency campaign list.
 
@@ -478,3 +478,5 @@ Covers and logos (migration 0030: `campaigns.cover_at`, `agencies.logo_at`, `rep
 Creator profile: `GET /creators/:id` (`me` for your own), for members of a verified agency or the creator. `POST /creators/:id/photo/report`. Applicants carry `creatorId`.
 
 Engagement (migration 0031): `creator_profiles.avg_views`, `engagement_rate` (0 to 100), both optional and self-reported; sent as `avgViews` and `engagementRate`.
+
+Retry protection (migration 0032, `idempotency_keys`): `POST /agencies`, `/agencies/:id/campaigns`, `/campaigns/:id/posts`, `/posts/:id/comments` and `/applications/:id/deliverables` accept an optional `Idempotency-Key` header (a UUID), per user, kept about a day. The same key and body returns the first answer; a different body gives 422 `KEY_REUSED`; a repeat while the first is running gives 409 `REQUEST_IN_PROGRESS`. A failed request frees the key. Other writes rely on database rules; invite links are not covered.

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-29 - Retry protection
+- Creating an agency, campaign, community post or reply, or sending a content link, now carries a retry key. Sending it again returns the first answer and makes no second copy.
+- The web app keeps the key until it gets a clear answer, and shares one request on a double press. A page reload forgets the key.
+- The key and the work are saved separately. If the server stops between the two, a retry after 5 minutes can still make a copy.
+- Migration 0032 (run packages/db/supabase/0032.sql first). New tests packages/db/test/retry.test.js and apps/api/test/retry.test.js. Not yet run or tried.
+
+## 2026-12-29 - Checks on 0029 to 0031
+- The owner confirmed 0029, 0030 and 0031 applied, pushed 69b3a5e and /health ok.
+- The owner replied "tested" for the photo report, cover and logo, Discover, creator profile and engagement steps. Results and check output were not listed.
+
 ## 2026-12-29 - Self-reported engagement
 - Creators can add average reel views and engagement rate. Agencies see them, filter by engagement, sort and compare. Not verified.
 - Migration 0031. New database test. Not yet run or tried.

@@ -1,4 +1,4 @@
-import { desc, lt, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, lt, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as s from "./schema.ts";
 
@@ -17,4 +17,28 @@ export async function saveError(db: Db, event: { requestId: string; name: string
 }
 export function recentErrors(db: Db) {
   return db.select().from(s.errorEvents).orderBy(desc(s.errorEvents.createdAt)).limit(20);
+}
+
+const KEPT_MS = 86_400_000;
+// A request that never finished (the server stopped mid-way) can be tried again after this.
+const STUCK_MS = 5 * 60_000;
+const sameRequest = (userId: string, key: string) => and(eq(s.idempotencyKeys.userId, userId), eq(s.idempotencyKeys.key, key));
+
+/** Reserves a retry key. "done" carries the answer given the first time. */
+export async function claimRequest(db: Db, userId: string, key: string, fingerprint: string, now = Date.now()): Promise<{ state: "new" | "busy" | "mismatch" } | { state: "done"; response: unknown }> {
+  await db.delete(s.idempotencyKeys).where(lt(s.idempotencyKeys.createdAt, new Date(now - KEPT_MS)));
+  await db.delete(s.idempotencyKeys).where(and(sameRequest(userId, key), isNull(s.idempotencyKeys.response), lt(s.idempotencyKeys.createdAt, new Date(now - STUCK_MS))));
+  const added = await db.insert(s.idempotencyKeys).values({ userId, key, fingerprint }).onConflictDoNothing().returning({ key: s.idempotencyKeys.key });
+  if (added.length) return { state: "new" };
+  const [row] = await db.select().from(s.idempotencyKeys).where(sameRequest(userId, key));
+  if (!row) return { state: "busy" };
+  if (row.fingerprint !== fingerprint) return { state: "mismatch" };
+  return row.response === null ? { state: "busy" } : { state: "done", response: row.response };
+}
+export async function finishRequest(db: Db, userId: string, key: string, response: unknown) {
+  await db.update(s.idempotencyKeys).set({ response }).where(sameRequest(userId, key));
+}
+/** The work failed, so the same key may run it again. */
+export async function releaseRequest(db: Db, userId: string, key: string) {
+  await db.delete(s.idempotencyKeys).where(sameRequest(userId, key));
 }

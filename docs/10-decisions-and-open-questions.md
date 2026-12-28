@@ -157,3 +157,5 @@ D1–D12 approved as recommended. Alternatives, context and consequences: [PHASE
 | 29 Dec 2026 | Claude chose: Discover is its own menu item and Home keeps its quick filters. Alternative: one combined page. Consequence: some filters appear on both. |
 | 29 Dec 2026 | Creator profiles open to verified agencies only. Claude suggested it and the owner replied "next" without choosing, so confirm. Alternative: anyone with the link. Consequence: creators cannot share the profile outside Fusio agencies; there is no creator directory. |
 | 29 Dec 2026 | Engagement numbers are typed in by creators and labelled self-reported. Alternative: read them from Instagram (no scraping is allowed). Consequence: agencies must check them on Instagram. |
+
+| 29 Dec 2026 | Claude chose: retry keys only on creates that could make a second copy, stored per user for a day, with old rows cleared at the next keyed create. Alternatives: every write; a key saved in the same transaction as the work (stronger, but changes each service). Consequence: a server stop between saving the work and the answer can still allow a copy. |

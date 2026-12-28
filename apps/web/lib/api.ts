@@ -16,9 +16,29 @@ async function identity(side: keyof typeof users): Promise<Record<string, string
   return data.session ? { authorization: `Bearer ${data.session.access_token}` } : {};
 }
 
-export async function api<T>(side: keyof typeof users, path: string, method = "GET", body?: unknown): Promise<T> {
-  const res = await fetch(`/api${path}`, { method, headers: { ...(await identity(side)), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+// A create that got no clear answer keeps its key, so pressing the button again cannot make a second copy.
+const retryKeys = new Map<string, string>();
+const sending = new Map<string, Promise<unknown>>();
+
+export function api<T>(side: keyof typeof users, path: string, method = "GET", body?: unknown): Promise<T> {
+  if (method !== "POST") return request<T>(side, path, method, body);
+  const print = JSON.stringify([side, path, body ?? null]);
+  // A double press while the first is still going shares its answer.
+  let going = sending.get(print) as Promise<T> | undefined;
+  if (!going) {
+    going = request<T>(side, path, method, body, print).finally(() => sending.delete(print));
+    sending.set(print, going);
+  }
+  return going;
+}
+
+async function request<T>(side: keyof typeof users, path: string, method: string, body?: unknown, print?: string): Promise<T> {
+  const key = print ? retryKeys.get(print) ?? crypto.randomUUID() : undefined;
+  if (print && key) retryKeys.set(print, key);
+  const res = await fetch(`/api${path}`, { method, headers: { ...(await identity(side)), ...(body ? { "content-type": "application/json" } : {}), ...(key ? { "idempotency-key": key } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => null);
+  // A server error or a save still running leaves the outcome unknown, so the key stays.
+  if (print && res.status < 500 && data?.error?.code !== "REQUEST_IN_PROGRESS") retryKeys.delete(print);
   if (!res.ok) throw Object.assign(new Error(data?.error?.message ?? "Cannot reach the API. Start it and try again."), { code: data?.error?.code as string | undefined, fields: data?.error?.details?.fields as Record<string, string> | undefined });
   return data as T;
 }
