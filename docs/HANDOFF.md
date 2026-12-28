@@ -96,7 +96,7 @@ Built, untested (migration 0019): shared write limit, server error list in Admin
 - Spot limit under load, screen reader, real phone.
 
 ## Known gaps in testing
-No automated test covers reporting or removing replies and reviews, account deletion, reviews, portfolio and rates, applicant filters and comparison, or the Instagram and description fields. The follower limit is covered by an API test. There are also no browser tests for pause, votes, accepted answers, blocking, draft editing, agency sign-up or admin buttons.
+No automated test covers removing reviews, applicant filters and comparison, or the Instagram and description fields. Account deletion, portfolio, rates and reviews have API tests (not yet run). The follower limit is covered by an API test. There are also no browser tests for pause, votes, accepted answers, blocking, draft editing, agency sign-up or admin buttons.
 
 ## Cleanup
 Unused community demo files: post.tsx, store.ts, joined.ts, community-data.ts, lib/community.ts and its test.

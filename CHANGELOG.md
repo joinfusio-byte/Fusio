@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Tests for account deletion, rates and reviews
+- New apps/api/test/account.test.js: account deletion, portfolio and the rate card, and reviews from both sides. No change to the app. Not yet run.
+
 ## 2026-12-29 - Admin numbers
 - Admin shows totals for accounts (and new in 7 days), creator profiles, agencies, published campaigns and applications. Read from our own tables. No tracking, no new service, no migration.
 - Not counted: page views, visitors or trends over time. Published campaigns include any past their deadline.
