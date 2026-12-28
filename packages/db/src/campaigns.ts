@@ -75,7 +75,7 @@ export function listCampaigns(db: Db, page: Page & { area?: string }, today = to
 
 export async function getCampaign(db: Db, userId: string | null, campaignId: string) {
   const campaign = await asUser(db, userId, async (tx) => {
-    const [row] = await tx.select(campaignColumns).from(s.campaigns).innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId)).where(eq(s.campaigns.id, campaignId));
+    const [row] = await tx.select({ ...campaignColumns, agencyAbout: s.agencies.about, agencyWebsite: s.agencies.website }).from(s.campaigns).innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId)).where(eq(s.campaigns.id, campaignId));
     if (!row) throw new StatusError("NOT_FOUND");
     return row;
   });
@@ -100,7 +100,7 @@ export function me(db: Db, userId: string) {
     const [user] = await tx.select({ id: s.users.id, name: s.users.name }).from(s.users).where(eq(s.users.id, userId));
     if (!user) throw new StatusError("NOT_FOUND");
     const [profile] = await tx.select({ area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, ...portfolioColumns }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
-    const agencies = await tx.select({ agencyId: s.agencies.id, name: s.agencies.name, role: s.agencyMembers.role }).from(s.agencyMembers)
+    const agencies = await tx.select({ agencyId: s.agencies.id, name: s.agencies.name, role: s.agencyMembers.role, about: s.agencies.about, website: s.agencies.website }).from(s.agencyMembers)
       .innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId)).where(eq(s.agencyMembers.userId, userId));
     const [contact] = await tx.select({ phone: s.userContacts.phone }).from(s.userContacts).where(eq(s.userContacts.userId, userId));
     return { ...user, phone: contact?.phone ?? null, creatorProfile: profile ?? null, agencies };
@@ -117,6 +117,16 @@ export function saveProfile(db: Db, userId: string, { name, phone, ...profile }:
     await tx.insert(s.userContacts).values({ userId, phone }).onConflictDoUpdate({ target: s.userContacts.userId, set: { phone } });
     await tx.insert(s.creatorProfiles).values({ userId, ...fields }).onConflictDoUpdate({ target: s.creatorProfiles.userId, set: fields });
     await audit(tx, userId, "profile.saved", userId);
+    return { ok: true };
+  });
+}
+
+/** The name is not editable here, because verification was given to it. */
+export function saveAgencyProfile(db: Db, actorId: string, agencyId: string, fields: { about: string; website: string }) {
+  return db.transaction(async (tx) => {
+    await requireRole(tx, actorId, agencyId, MANAGERS);
+    await tx.update(s.agencies).set(fields).where(eq(s.agencies.id, agencyId));
+    await audit(tx, actorId, "agency.profile_saved", agencyId);
     return { ok: true };
   });
 }

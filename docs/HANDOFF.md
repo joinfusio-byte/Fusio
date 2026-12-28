@@ -31,6 +31,8 @@ Paging, activity log, home feed order and bulk actions are committed and pushed 
 
 Agency dashboard at /agency (up to 50 campaigns) built, untested. No migration.
 
+Agency profile (About and website) built, untested. **Migration 0024: run packages/db/supabase/0024.sql before pushing.** The text is not reviewed before it shows and cannot be reported. The owner replied "done" to the dashboard steps.
+
 ## Left to build
 Built, untested: application count and agency paid count on the campaign page (self-marked payments, not verified). No migration.
 

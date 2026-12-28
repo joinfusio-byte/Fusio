@@ -3,10 +3,11 @@ import Link from "next/link";
 import { EmptyState } from "@fusio/ui";
 import { api, useLoad } from "../../../lib/api";
 import { Pending } from "../load";
+import { ProfileForm } from "./profile-form";
 
 type Row = { id: string; title: string; status: string; spots: number; waiting: number; filled: number; toReview: number; toPay: number };
 const load = async () => {
-  const me = await api<{ agencies: { agencyId: string; name: string }[] }>("agency", "/me");
+  const me = await api<{ agencies: { agencyId: string; name: string; role: string; about: string; website: string }[] }>("agency", "/me");
   const agency = me.agencies[0];
   return { agency, campaigns: agency ? (await api<{ items: Row[] }>("agency", `/agencies/${agency.agencyId}/campaigns`)).items : [] };
 };
@@ -38,5 +39,6 @@ export default function Dashboard() {
         {c.status !== "draft" && <Link className="btn btn-soft" href="/agency/applicants" onClick={() => sessionStorage.setItem("agency-campaign", c.id)}>View applicants</Link>}
       </article>
     ))}</div>
+    {(agency.role === "owner" || agency.role === "admin") && <ProfileForm agencyId={agency.agencyId} about={agency.about} website={agency.website} />}
   </>);
 }

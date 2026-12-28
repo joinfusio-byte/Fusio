@@ -7,7 +7,7 @@ import * as service from "@fusio/db/campaigns";
 import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
 import { addReview, reportReview } from "@fusio/db/reviews";
-import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, inviteInput, joinInput } from "@fusio/types";
+import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, agencyProfileInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, inviteInput, joinInput } from "@fusio/types";
 import { acceptInvite, createInvite, removeMember, team } from "@fusio/db/team";
 import type { Context } from "./context.js";
 import { ApiError } from "./errors.js";
@@ -301,6 +301,10 @@ export class AdminController {
   @Post("agencies") create(@Req() req: IncomingMessage, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
     return service.createAgency(db, userId, parse(agencyInput, body).name);
+  }
+  @Put("agencies/:id/profile") agencyProfile(@Req() req: IncomingMessage, @Param("id") agencyId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.saveAgencyProfile(db, userId, id(agencyId), parse(agencyProfileInput, body));
   }
   @Get("admin/queue") queue(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
