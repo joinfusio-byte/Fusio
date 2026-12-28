@@ -38,12 +38,21 @@ const average = (match: ReturnType<typeof sql>) => sql<number | null>`(select ro
 const total = (match: ReturnType<typeof sql>) => sql<number>`(select count(*)::int from reviews r where ${match} and r.removed_at is null)`;
 const agencyReviews = sql`r.agency_id = "campaigns"."agency_id" and r.by_agency = false`;
 const creatorReviews = sql`r.creator_id = "applications"."creator_id" and r.by_agency = true`;
-/** What one side wrote about an application. The other side's review shows only after your own, to discourage retaliation. */
+/** What the other side wrote about an application. withReviews decides whether it may be shown. */
 const reviewOf = (mine: boolean) => ({
-  reviewed: sql<boolean>`exists (select 1 from reviews r where r.application_id = "applications"."id" and r.by_agency = ${mine})`,
-  receivedRating: sql<number | null>`(select r.rating from reviews r where r.removed_at is null and r.application_id = "applications"."id" and r.by_agency = ${!mine} and exists (select 1 from reviews m where m.application_id = r.application_id and m.by_agency = ${mine}))`,
-  receivedComment: sql<string | null>`(select r.comment from reviews r where r.removed_at is null and r.application_id = "applications"."id" and r.by_agency = ${!mine} and exists (select 1 from reviews m where m.application_id = r.application_id and m.by_agency = ${mine}))`,
+  receivedRating: sql<number | null>`(select r.rating from reviews r where r.removed_at is null and r.application_id = "applications"."id" and r.by_agency = ${!mine})`,
+  receivedComment: sql<string | null>`(select r.comment from reviews r where r.removed_at is null and r.application_id = "applications"."id" and r.by_agency = ${!mine})`,
 });
+
+/**
+ * The other side's review shows only after your own, to discourage retaliation. A review an admin removed still counts
+ * as written. Row rules hide removed reviews, so call this outside asUser, with rows that the user was allowed to read.
+ */
+async function withReviews<T extends { id: string; receivedRating: number | null; receivedComment: string | null }>(db: Db, mine: boolean, rows: T[]) {
+  const written = rows.length ? await db.select({ id: s.reviews.applicationId }).from(s.reviews).where(and(inArray(s.reviews.applicationId, rows.map((r) => r.id)), eq(s.reviews.byAgency, mine))) : [];
+  const done = new Set(written.map((r) => r.id));
+  return rows.map((row) => (done.has(row.id) ? { ...row, reviewed: true } : { ...row, reviewed: false, receivedRating: null, receivedComment: null }));
+}
 
 const portfolioColumns = {
   bio: s.creatorProfiles.bio, portfolio: s.creatorProfiles.portfolio, languages: s.creatorProfiles.languages,
@@ -383,8 +392,8 @@ export function apply(db: Db, actorId: string, campaignId: string, quotePaise: n
   });
 }
 
-export function myApplications(db: Db, userId: string, page: Page) {
-  return asUser(db, userId, async (tx) => {
+export async function myApplications(db: Db, userId: string, page: Page) {
+  const found = await asUser(db, userId, async (tx) => {
     const rows = await tx.select({
       id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, createdAt: s.applications.createdAt,
       campaignId: s.campaigns.id, campaignTitle: s.campaigns.title, agencyName: s.agencies.name, ...reviewOf(false),
@@ -398,10 +407,11 @@ export function myApplications(db: Db, userId: string, page: Page) {
       .orderBy(desc(s.applications.createdAt), desc(s.applications.id)).limit(page.limit + 1);
     return paged(rows, page.limit);
   });
+  return { ...found, items: await withReviews(db, false, found.items) };
 }
 
-export function listApplicants(db: Db, actorId: string, agencyId: string, campaignId: string, page: Page) {
-  return asUser(db, actorId, async (tx) => {
+export async function listApplicants(db: Db, actorId: string, agencyId: string, campaignId: string, page: Page) {
+  const found = await asUser(db, actorId, async (tx) => {
     await requireRole(tx, actorId, agencyId, [...EDITORS, "viewer"]);
     const [campaign] = await tx.select({ id: s.campaigns.id }).from(s.campaigns).where(and(eq(s.campaigns.id, campaignId), eq(s.campaigns.agencyId, agencyId)));
     if (!campaign) throw new StatusError("NOT_FOUND");
@@ -429,6 +439,7 @@ export function listApplicants(db: Db, actorId: string, agencyId: string, campai
       return { ...row, creatorId, photoKey: photoAt ? photoKey(creatorId) : null, fromPaise: rates.length ? Math.min(...rates) : null, ...(full ? { reelPaise, storyPaise, postPaise } : {}), ...(phone && FILLED.includes(row.status) ? { phone } : {}) };
     }), page.limit);
   });
+  return { ...found, items: await withReviews(db, true, found.items) };
 }
 
 // Counts for the agency dashboard. Column names are written out so each subquery refers to the outer row.

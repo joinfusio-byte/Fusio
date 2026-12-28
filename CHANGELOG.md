@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 - A removed review still counts as written
+- Bug found by the new review test: after an admin removed someone's review, that person no longer saw the other side's review and was offered the form again, which then failed. The database hides removed reviews from the signed-in role, so the check now runs outside it.
+- Changed packages/db/src/campaigns.ts. Who may see which review is otherwise unchanged. The owner then ran lint, typecheck, pnpm test (API 27 passed) and pnpm e2e (148 passed, 14 skipped): all passed. Not tried on the live app. No migration.
+
+## 2026-12-29 - Tests for review removal, Instagram and description
+- Three API tests added to apps/api/test/account.test.js. Two passed at first run; the review test found the bug above and passes with the fix. No migration.
+- The owner ran pnpm lint after the lint fix: no errors. Pushed d04a1c0.
+
 ## 2026-12-29 - Lint fix in the security policy test
 - The owner ran pnpm lint: 3 errors, "window is not defined" in e2e/csp.spec.mjs. Declared window as a global in that file. No change to the app. Lint not yet rerun. No migration.
 - Same run: typecheck passed, pnpm test passed (database 31, UI 2, web 7, API 24), pnpm e2e 148 passed and 14 skipped.

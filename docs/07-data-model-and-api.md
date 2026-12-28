@@ -208,6 +208,8 @@ MVP payment records track status only; they do not prove money moved through Fus
 
 Reviews are allowed only after completed collaboration.
 
+The other side's review shows only after your own. A review an admin removed still counts as your own: it cannot be written again, and you still see theirs.
+
 ### notifications
 
 - id

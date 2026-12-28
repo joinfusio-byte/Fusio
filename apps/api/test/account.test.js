@@ -72,3 +72,70 @@ test("both sides review once, after payment", () => withApi(async (ok, fails) =>
   await ok("priya", "POST", review, { rating: 5 });
   assert.deepEqual([(await mine()).receivedRating, (await mine()).receivedComment], [4, "On time"]);
 }));
+
+/** Takes Priya's seeded application through to paid, so both sides may review. */
+async function payPriya(ok) {
+  await ok("priya", "POST", `/applications/${priyaApplication}/deliverables`, { url: "https://example.com/reel" });
+  const work = (await ok("owner", "GET", `/agencies/${agency}/deliverables`)).items.find((w) => w.id === priyaApplication);
+  await ok("owner", "PATCH", `/deliverables/${work.latest.id}/review`, { verdict: "approved" });
+  await ok("owner", "POST", `/applications/${priyaApplication}/paid`);
+}
+
+test("an admin removes or keeps a reported review", () => withApi(async (ok, fails) => {
+  const review = `/applications/${priyaApplication}/review`;
+  await payPriya(ok);
+  await ok("owner", "POST", review, { rating: 4, comment: "On time" });
+  await ok("priya", "POST", review, { rating: 5, comment: "Paid quickly" });
+  const rating = async () => { const c = await ok("priya", "GET", `/campaigns/${seeded}`); return [c.agencyRating, c.agencyReviews]; };
+  const mine = async () => (await ok("priya", "GET", "/me/applications")).items.find((a) => a.id === priyaApplication);
+  const queued = async () => (await ok("admin", "GET", "/admin/queue")).reports.filter((r) => r.kind === "review");
+  assert.deepEqual(await rating(), [5, 1]);
+
+  await fails(403, "FORBIDDEN", "viewer", "POST", `${review}/report`, { reason: "Not true" });
+  await fails(404, "NOT_FOUND", "outsider", "POST", `${review}/report`, { reason: "Not true" });
+
+  // The agency reports what the creator wrote, and the admin removes it.
+  await ok("owner", "POST", `${review}/report`, { reason: "Not true" });
+  const [first] = await queued();
+  await fails(403, "FORBIDDEN", "owner", "POST", `/admin/reports/${first.id}`, { remove: true });
+  await ok("admin", "POST", `/admin/reports/${first.id}`, { remove: true });
+  assert.deepEqual(await rating(), [null, 0]);
+  assert.equal((await priyas(ok)).receivedRating, null);
+  assert.deepEqual(await queued(), []);
+  // The writer still counts as having reviewed, and still sees what the agency wrote.
+  assert.deepEqual([(await mine()).reviewed, (await mine()).receivedRating], [true, 4]);
+  await fails(404, "NOT_FOUND", "owner", "POST", `${review}/report`, { reason: "Again" });
+  // A removed review cannot be replaced with a new one.
+  await fails(409, "ALREADY_REVIEWED", "priya", "POST", review, { rating: 1 });
+
+  // The creator reports what the agency wrote, and the admin dismisses it.
+  await ok("priya", "POST", `${review}/report`, { reason: "Unfair" });
+  const [second] = await queued();
+  await ok("admin", "POST", `/admin/reports/${second.id}`, { remove: false });
+  assert.deepEqual([(await mine()).receivedRating, (await mine()).receivedComment], [4, "On time"]);
+  assert.deepEqual(await queued(), []);
+}));
+
+test("an Instagram link is saved as the username, and other text is refused", () => withApi(async (ok, fails) => {
+  const save = { name: "Arun", area: "Peelamedu", niche: "Lifestyle", followers: 22100, phone: "0000000002" };
+  const seen = async () => (await ok("owner", "GET", applicants)).items.find((a) => a.id !== priyaApplication).instagram;
+  for (const [typed, saved] of [["https://www.instagram.com/arun.new/?hl=en", "arun.new"], ["instagram.com/arun_two", "arun_two"], [" @Arun3 ", "Arun3"]]) {
+    await ok("arun", "PUT", "/me/creator-profile", { ...save, instagram: typed });
+    assert.equal(await seen(), saved);
+  }
+  for (const instagram of ["two words", "https://example.com/arun", "a".repeat(31)]) await fails(400, "VALIDATION_FAILED", "arun", "PUT", "/me/creator-profile", { ...save, instagram });
+  assert.equal(await seen(), "Arun3");
+}));
+
+test("a campaign description is saved, edited and shown, up to 2000 characters", () => withApi(async (ok, fails) => {
+  const create = `/agencies/${agency}/campaigns`;
+  const campaign = { title: "Described", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 1, deadline: new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10) };
+  await fails(400, "VALIDATION_FAILED", "owner", "POST", create, { ...campaign, description: "a".repeat(2001) });
+  const { id } = await ok("owner", "POST", create, { ...campaign, description: "  Visit on Saturday.  " });
+  const description = async (who) => (await ok(who, "GET", `/campaigns/${id}`)).description;
+  assert.equal(await description("owner"), "Visit on Saturday.");
+  await fails(400, "VALIDATION_FAILED", "owner", "PATCH", `/campaigns/${id}`, { description: "a".repeat(2001) });
+  await ok("owner", "PATCH", `/campaigns/${id}`, { description: "a".repeat(2000) });
+  await ok("owner", "POST", `/campaigns/${id}/publish`);
+  assert.equal(await description("priya"), "a".repeat(2000));
+}));
