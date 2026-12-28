@@ -5,7 +5,7 @@ import { changeStatus } from "@fusio/db/applications";
 import * as service from "@fusio/db/campaigns";
 import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
-import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput } from "@fusio/types";
+import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput } from "@fusio/types";
 import type { Context } from "./context";
 import { ApiError } from "./errors";
 
@@ -97,6 +97,14 @@ export class CampaignsController {
   @Post(":id/publish") @HttpCode(200) publish(@Req() req: IncomingMessage, @Param("id") campaignId: string) {
     const { db, userId } = signedIn(this.context, req);
     return service.publishCampaign(db, userId, id(campaignId));
+  }
+  @Post(":id/pause") @HttpCode(200) pause(@Req() req: IncomingMessage, @Param("id") campaignId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.pauseCampaign(db, userId, id(campaignId));
+  }
+  @Post(":id/resume") @HttpCode(200) resume(@Req() req: IncomingMessage, @Param("id") campaignId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.resumeCampaign(db, userId, id(campaignId));
   }
   @Post(":id/close") @HttpCode(200) close(@Req() req: IncomingMessage, @Param("id") campaignId: string) {
     const { db, userId } = signedIn(this.context, req);
@@ -197,6 +205,35 @@ export class CommunityController {
   @Post("posts/:id/report") @HttpCode(200) async report(@Req() req: IncomingMessage, @Param("id") postId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
     await community.report(db, userId, id(postId), parse(reportInput, body).reason);
+    return { ok: true };
+  }
+  @Put("posts/:id/vote") async vote(@Req() req: IncomingMessage, @Param("id") postId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    await community.vote(db, userId, id(postId), parse(voteInput, body).value);
+    return { ok: true };
+  }
+  @Patch("comments/:id") async accept(@Req() req: IncomingMessage, @Param("id") commentId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    await community.acceptAnswer(db, userId, id(commentId), parse(acceptInput, body).accepted);
+    return { ok: true };
+  }
+  @Post("posts/:id/block") @HttpCode(200) async blockPostAuthor(@Req() req: IncomingMessage, @Param("id") postId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    await community.blockPostAuthor(db, userId, id(postId));
+    return { ok: true };
+  }
+  @Post("comments/:id/block") @HttpCode(200) async blockCommentAuthor(@Req() req: IncomingMessage, @Param("id") commentId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    await community.blockCommentAuthor(db, userId, id(commentId));
+    return { ok: true };
+  }
+  @Get("me/blocks") blocks(@Req() req: IncomingMessage) {
+    const { db, userId } = signedIn(this.context, req);
+    return community.myBlocks(db, userId);
+  }
+  @Delete("me/blocks/:userId") async unblock(@Req() req: IncomingMessage, @Param("userId") blockedId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    await community.unblock(db, userId, id(blockedId));
     return { ok: true };
   }
   @Patch("posts/:id") async moderate(@Req() req: IncomingMessage, @Param("id") postId: string, @Body() body: unknown) {

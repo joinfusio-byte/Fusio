@@ -138,11 +138,33 @@ export function publishCampaign(db: Db, actorId: string, campaignId: string, tod
   });
 }
 
+/** A paused campaign is hidden and takes no applications. Existing applications can still be worked on. */
+export function pauseCampaign(db: Db, actorId: string, campaignId: string) {
+  return db.transaction(async (tx) => {
+    const current = await lockOwnCampaign(tx, actorId, campaignId, MANAGERS);
+    if (current.status !== "published") throw new StatusError("INVALID_TRANSITION");
+    const [campaign] = await tx.update(s.campaigns).set({ status: "paused" }).where(eq(s.campaigns.id, campaignId)).returning();
+    await audit(tx, actorId, "campaign.paused", campaignId);
+    return campaign!;
+  });
+}
+
+export function resumeCampaign(db: Db, actorId: string, campaignId: string, today = todayIn()) {
+  return db.transaction(async (tx) => {
+    const current = await lockOwnCampaign(tx, actorId, campaignId, MANAGERS);
+    if (current.status !== "paused") throw new StatusError("INVALID_TRANSITION");
+    if (current.deadline < today) throw new StatusError("DEADLINE_PASSED");
+    const [campaign] = await tx.update(s.campaigns).set({ status: "published" }).where(eq(s.campaigns.id, campaignId)).returning();
+    await audit(tx, actorId, "campaign.resumed", campaignId);
+    return campaign!;
+  });
+}
+
 /** Closing also moves waiting applications to Closed, keeping their history. */
 export function closeCampaign(db: Db, actorId: string, campaignId: string) {
   return db.transaction(async (tx) => {
     const current = await lockOwnCampaign(tx, actorId, campaignId, MANAGERS);
-    if (current.status !== "published") throw new StatusError("INVALID_TRANSITION");
+    if (current.status !== "published" && current.status !== "paused") throw new StatusError("INVALID_TRANSITION");
     const [campaign] = await tx.update(s.campaigns).set({ status: "closed" }).where(eq(s.campaigns.id, campaignId)).returning();
     const waiting = await tx.select().from(s.applications).where(and(eq(s.applications.campaignId, campaignId), inArray(s.applications.status, ["Applied", "Shortlisted"]))).for("update");
     for (const app of waiting) await record(tx, app, "Closed", actorId);

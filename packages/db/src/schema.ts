@@ -1,8 +1,8 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, date, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, index, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, date, integer, smallint, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, index, uuid } from "drizzle-orm/pg-core";
 
 export const agencyRole = pgEnum("agency_role", ["owner", "admin", "member", "viewer"]);
-export const campaignStatus = pgEnum("campaign_status", ["draft", "published", "closed"]);
+export const campaignStatus = pgEnum("campaign_status", ["draft", "published", "closed", "paused"]);
 export const applicationStatus = pgEnum("application_status", ["Applied", "Shortlisted", "Selected", "Content Submitted", "Approved", "Paid", "Rejected", "Withdrawn", "Closed", "Cancelled"]);
 
 const id = () => uuid().primaryKey().defaultRandom();
@@ -65,10 +65,13 @@ const applicationRef = () => uuid("application_id").notNull().references(() => a
 export const postType = pgEnum("post_type", ["discussion", "announcement", "question", "selected"]);
 export const campaignMembers = pgTable("campaign_members", { campaignId: campaignRef(), userId: userRef("user_id"), joinedAt: created() }, (t) => [primaryKey({ columns: [t.campaignId, t.userId] })]);
 export const communityPosts = pgTable("community_posts", { id: id(), campaignId: campaignRef(), authorId: userRef("author_id"), type: postType().notNull(), body: text().notNull(), pinned: boolean().notNull().default(false), removedAt: timestamp("removed_at", { withTimezone: true }), createdAt: created() }, (t) => [index("posts_campaign").on(t.campaignId, t.createdAt)]);
-export const communityComments = pgTable("community_comments", { id: id(), postId: uuid("post_id").notNull().references(() => communityPosts.id), authorId: userRef("author_id"), body: text().notNull(), createdAt: created() });
+export const communityComments = pgTable("community_comments", { id: id(), postId: uuid("post_id").notNull().references(() => communityPosts.id), authorId: userRef("author_id"), body: text().notNull(), accepted: boolean().notNull().default(false), createdAt: created() }, (t) => [uniqueIndex("one_accepted_answer").on(t.postId).where(sql`${t.accepted}`)]);
 export const reports = pgTable("reports", { id: id(), reporterId: userRef("reporter_id"), postId: uuid("post_id").notNull().references(() => communityPosts.id), reason: text().notNull(), resolvedAt: timestamp("resolved_at", { withTimezone: true }), createdAt: created() }, (t) => [uniqueIndex("one_report_each").on(t.reporterId, t.postId)]);
 export const deliverables = pgTable("deliverables", { id: id(), applicationId: applicationRef(), url: text().notNull(), status: text({ enum: ["submitted", "changes_requested", "approved"] }).notNull().default("submitted"), note: text(), createdAt: created() });
 export const payments = pgTable("payments", { applicationId: applicationRef().primaryKey(), amountPaise: integer("amount_paise").notNull(), markedBy: userRef("marked_by"), paidAt: created() });
 export const notifications = pgTable("notifications", { id: id(), userId: userRef("user_id"), kind: text().notNull(), entityId: uuid("entity_id").notNull(), readAt: timestamp({ withTimezone: true }), createdAt: created() }, (t) => [index("notifications_user").on(t.userId, t.createdAt)]);
 export const savedCampaigns = pgTable("saved_campaigns", { userId: userRef("user_id"), campaignId: campaignRef(), createdAt: created() }, (t) => [primaryKey({ columns: [t.userId, t.campaignId] })]);
 export const platformAdmins = pgTable("platform_admins", { userId: uuid("user_id").primaryKey().references(() => users.id) });
+export const postVotes = pgTable("post_votes", { postId: uuid("post_id").notNull().references(() => communityPosts.id), userId: userRef("user_id"), value: smallint().notNull() }, (t) => [primaryKey({ columns: [t.postId, t.userId] }), check("vote_value", sql`${t.value} in (-1, 1)`)]);
+// Blocking hides each person's posts and replies from the other. Nobody is told.
+export const userBlocks = pgTable("user_blocks", { blockerId: userRef("blocker_id"), blockedId: userRef("blocked_id"), createdAt: created() }, (t) => [primaryKey({ columns: [t.blockerId, t.blockedId] })]);

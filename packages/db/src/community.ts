@@ -20,11 +20,23 @@ const clean = (text: string) => {
   if (!body || body.length > 1000) throw new StatusError("INVALID_TRANSITION");
   return body;
 };
+async function staffOf(db: Db, campaignId: string) {
+  const members = await db.select({ id: s.agencyMembers.userId }).from(s.agencyMembers)
+    .innerJoin(s.campaigns, eq(s.campaigns.agencyId, s.agencyMembers.agencyId)).where(eq(s.campaigns.id, campaignId));
+  return new Set(members.map((m) => m.id));
+}
+/** Whose posts this user must not see here. Agency staff see everything, and their posts are never hidden. */
+async function hiddenFrom(db: Db, userId: string, campaignId: string) {
+  const staff = await staffOf(db, campaignId);
+  if (staff.has(userId)) return new Set<string>();
+  const rows = await db.select().from(s.userBlocks).where(or(eq(s.userBlocks.blockerId, userId), eq(s.userBlocks.blockedId, userId)));
+  return new Set(rows.map((r) => (r.blockerId === userId ? r.blockedId : r.blockerId)).filter((id) => !staff.has(id)));
+}
 async function readablePost(db: Db, userId: string, postId: string) {
   const [post] = await db.select().from(s.communityPosts).where(eq(s.communityPosts.id, postId));
   const role = post ? await roleIn(db, userId, post.campaignId) : "visitor";
-  if (!post || post.removedAt || !canRead(role, post.type)) throw new StatusError("NOT_FOUND");
-  return role;
+  if (!post || post.removedAt || !canRead(role, post.type) || (await hiddenFrom(db, userId, post.campaignId)).has(post.authorId)) throw new StatusError("NOT_FOUND");
+  return { role, post };
 }
 
 export async function join(db: Db, userId: string, campaignId: string) {
@@ -44,7 +56,7 @@ export async function addPost(db: Db, userId: string, campaignId: string, type: 
   return post!;
 }
 export async function addComment(db: Db, userId: string, postId: string, text: string) {
-  if ((await readablePost(db, userId, postId)) === "reader") throw new StatusError("INVALID_TRANSITION");
+  if ((await readablePost(db, userId, postId)).role === "reader") throw new StatusError("INVALID_TRANSITION");
   await db.insert(s.communityComments).values({ postId, authorId: userId, body: clean(text) });
 }
 export async function report(db: Db, userId: string, postId: string, reason: string) {
@@ -58,16 +70,86 @@ export async function room(db: Db, userId: string, campaignId: string) {
     .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId)).where(eq(s.campaigns.id, campaignId));
   const role = campaign ? await roleIn(db, userId, campaignId) : "visitor";
   if (!campaign || (campaign.status === "draft" && role !== "agency" && role !== "reader")) throw new StatusError("NOT_FOUND");
-  const rows = await db.select({ id: s.communityPosts.id, type: s.communityPosts.type, body: s.communityPosts.body, pinned: s.communityPosts.pinned, author: s.users.name })
+  const rows = await db.select({ id: s.communityPosts.id, type: s.communityPosts.type, body: s.communityPosts.body, pinned: s.communityPosts.pinned, author: s.users.name, authorId: s.communityPosts.authorId })
     .from(s.communityPosts).innerJoin(s.users, eq(s.users.id, s.communityPosts.authorId))
     .where(and(eq(s.communityPosts.campaignId, campaignId), isNull(s.communityPosts.removedAt)))
     .orderBy(desc(s.communityPosts.pinned), desc(s.communityPosts.createdAt)).limit(100);
-  const visible = rows.filter((p) => canRead(role, p.type));
-  const replies = visible.length ? await db.select({ postId: s.communityComments.postId, body: s.communityComments.body, author: s.users.name })
+  const hidden = await hiddenFrom(db, userId, campaignId);
+  const visible = rows.filter((p) => canRead(role, p.type) && !hidden.has(p.authorId));
+  const ids = visible.map((p) => p.id);
+  const replies = ids.length ? await db.select({ id: s.communityComments.id, postId: s.communityComments.postId, body: s.communityComments.body, accepted: s.communityComments.accepted, author: s.users.name, authorId: s.communityComments.authorId })
     .from(s.communityComments).innerJoin(s.users, eq(s.users.id, s.communityComments.authorId))
-    .where(inArray(s.communityComments.postId, visible.map((p) => p.id))).orderBy(asc(s.communityComments.createdAt)) : [];
-  return { ...campaign, role, posts: visible.map((p) => ({ ...p, replies: replies.filter((r) => r.postId === p.id) })) };
+    .where(inArray(s.communityComments.postId, ids)).orderBy(desc(s.communityComments.accepted), asc(s.communityComments.createdAt)) : [];
+  const votes = ids.length ? await db.select().from(s.postVotes).where(inArray(s.postVotes.postId, ids)) : [];
+  // Agency staff neither block nor get blocked; they remove posts instead.
+  const staff = await staffOf(db, campaignId);
+  const blockable = (authorId: string) => authorId !== userId && !staff.has(userId) && !staff.has(authorId);
+  return {
+    ...campaign, role,
+    // Author ids stay on the server.
+    posts: visible.map(({ authorId, ...p }) => {
+      const mine = votes.filter((v) => v.postId === p.id);
+      return {
+        ...p, blockable: blockable(authorId),
+        score: mine.reduce((sum, v) => sum + v.value, 0), myVote: mine.find((v) => v.userId === userId)?.value ?? 0,
+        replies: replies.filter((r) => r.postId === p.id && !hidden.has(r.authorId)).map((r) => ({ id: r.id, body: r.body, author: r.author, accepted: r.accepted, blockable: blockable(r.authorId) })),
+      };
+    }),
+  };
 }
+
+/** One vote each on questions. 0 takes it back. */
+export async function vote(db: Db, userId: string, postId: string, value: -1 | 0 | 1) {
+  const { role, post } = await readablePost(db, userId, postId);
+  if (role === "reader" || post.type !== "question") throw new StatusError("INVALID_TRANSITION");
+  if (value === 0) await db.delete(s.postVotes).where(and(eq(s.postVotes.postId, postId), eq(s.postVotes.userId, userId)));
+  else await db.insert(s.postVotes).values({ postId, userId, value }).onConflictDoUpdate({ target: [s.postVotes.postId, s.postVotes.userId], set: { value } });
+}
+
+async function readableComment(db: Db, userId: string, commentId: string) {
+  const [comment] = await db.select().from(s.communityComments).where(eq(s.communityComments.id, commentId));
+  if (!comment) throw new StatusError("NOT_FOUND");
+  const found = await readablePost(db, userId, comment.postId);
+  if ((await hiddenFrom(db, userId, found.post.campaignId)).has(comment.authorId)) throw new StatusError("NOT_FOUND");
+  return { ...found, comment };
+}
+
+/** The agency marks one reply to a question as accepted, or clears it. */
+export async function acceptAnswer(db: Db, userId: string, commentId: string, accepted: boolean) {
+  const { role, post, comment } = await readableComment(db, userId, commentId);
+  if (role !== "agency") throw new StatusError("FORBIDDEN");
+  if (post.type !== "question") throw new StatusError("INVALID_TRANSITION");
+  await db.transaction(async (tx) => {
+    // The lock stops two people accepting different replies at once.
+    await tx.select({ id: s.communityPosts.id }).from(s.communityPosts).where(eq(s.communityPosts.id, post.id)).for("update");
+    if (accepted) await tx.update(s.communityComments).set({ accepted: false }).where(eq(s.communityComments.postId, post.id));
+    await tx.update(s.communityComments).set({ accepted }).where(eq(s.communityComments.id, comment.id));
+  });
+}
+
+async function block(db: Db, userId: string, campaignId: string, targetId: string) {
+  const staff = await staffOf(db, campaignId);
+  if (staff.has(userId) || staff.has(targetId) || targetId === userId) throw new StatusError("FORBIDDEN");
+  await db.insert(s.userBlocks).values({ blockerId: userId, blockedId: targetId }).onConflictDoNothing();
+}
+/** Blocking starts from something the person wrote, so user ids are never sent to the screen. */
+export async function blockPostAuthor(db: Db, userId: string, postId: string) {
+  const { post } = await readablePost(db, userId, postId);
+  await block(db, userId, post.campaignId, post.authorId);
+}
+export async function blockCommentAuthor(db: Db, userId: string, commentId: string) {
+  const { post, comment } = await readableComment(db, userId, commentId);
+  await block(db, userId, post.campaignId, comment.authorId);
+}
+export async function myBlocks(db: Db, userId: string) {
+  const items = await db.select({ id: s.userBlocks.blockedId, name: s.users.name }).from(s.userBlocks)
+    .innerJoin(s.users, eq(s.users.id, s.userBlocks.blockedId)).where(eq(s.userBlocks.blockerId, userId)).orderBy(asc(s.users.name)).limit(100);
+  return { items };
+}
+export async function unblock(db: Db, userId: string, blockedId: string) {
+  await db.delete(s.userBlocks).where(and(eq(s.userBlocks.blockerId, userId), eq(s.userBlocks.blockedId, blockedId)));
+}
+
 /** Campaigns the user joined or was selected for. */
 export async function myCommunities(db: Db, userId: string) {
   const joined = db.select({ id: s.campaignMembers.campaignId }).from(s.campaignMembers).where(eq(s.campaignMembers.userId, userId));
@@ -78,6 +160,6 @@ export async function myCommunities(db: Db, userId: string) {
 }
 /** Pin or remove. Removal keeps the row. */
 export async function moderate(db: Db, userId: string, postId: string, change: { pinned?: boolean; removed?: boolean }) {
-  if ((await readablePost(db, userId, postId)) !== "agency") throw new StatusError("FORBIDDEN");
+  if ((await readablePost(db, userId, postId)).role !== "agency") throw new StatusError("FORBIDDEN");
   await db.update(s.communityPosts).set({ pinned: change.pinned, removedAt: change.removed ? new Date() : undefined }).where(eq(s.communityPosts.id, postId));
 }

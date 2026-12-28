@@ -5,6 +5,7 @@ import { ArgumentsHost, Catch, Controller, ExceptionFilter, Get, HttpException, 
 import { NestFactory } from "@nestjs/core";
 import { type Context, noContext } from "./context";
 import { asApiError } from "./errors";
+import { rateLimit } from "./limit";
 import { AdminController, AgencyCampaignsController, ApplicationsController, CampaignsController, CommunityController, CONTEXT, DeliverablesController, MeController } from "./routes";
 
 @Controller("health")
@@ -45,6 +46,8 @@ export async function createApp(log = true, context: Context = noContext) {
     const requestId = randomUUID();
     const start = Date.now();
     res.setHeader("x-request-id", requestId);
+    res.setHeader("x-content-type-options", "nosniff");
+    res.setHeader("cache-control", "no-store");
     // Query strings are left out because they can carry personal data.
     if (log) res.on("finish", () => console.log(JSON.stringify({ level: "info", requestId, method: req.method, path: req.originalUrl.split("?")[0], status: res.statusCode, ms: Date.now() - start })));
     next();
@@ -53,6 +56,7 @@ export async function createApp(log = true, context: Context = noContext) {
     if (!context.prepare) return next();
     context.prepare(req.headers).then(() => next(), next);
   });
+  app.use(rateLimit(context.userFor));
   app.useGlobalFilters(new ErrorFilter());
   return app;
 }

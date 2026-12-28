@@ -195,3 +195,58 @@ test("a new agency cannot publish until an admin verifies it", () => withApi(asy
   await call("admin", "POST", `/admin/agencies/${id}/verify`);
   assert.equal((await call("meena", "POST", `/campaigns/${draftId}/publish`)).status, 200);
 }));
+
+test("pause hides a campaign and stops applications until it is resumed", () => withApi(async (call, fails) => {
+  const listed = async () => (await call(null, "GET", "/campaigns")).body.items.some((c) => c.id === seeded);
+  await fails(403, "FORBIDDEN", "viewer", "POST", `/campaigns/${seeded}/pause`);
+  await fails(404, "NOT_FOUND", "outsider", "POST", `/campaigns/${seeded}/pause`);
+  await fails(409, "INVALID_TRANSITION", "owner", "POST", `/campaigns/${draft}/pause`);
+  assert.equal((await call("owner", "POST", `/campaigns/${seeded}/pause`)).body.status, "paused");
+  assert.equal(await listed(), false);
+  await fails(409, "CAMPAIGN_CLOSED", "meena", "POST", `/campaigns/${seeded}/applications`, { quotePaise: 100000 });
+  await fails(404, "NOT_FOUND", "meena", "POST", `/campaigns/${seeded}/join`);
+  assert.equal((await call("owner", "POST", `/campaigns/${seeded}/resume`)).body.status, "published");
+  assert.equal(await listed(), true);
+  await call("owner", "POST", `/campaigns/${seeded}/pause`);
+  assert.equal((await call("owner", "POST", `/campaigns/${seeded}/close`)).body.status, "closed");
+  await fails(409, "INVALID_TRANSITION", "owner", "POST", `/campaigns/${seeded}/resume`);
+}));
+
+test("community: votes, one accepted answer and blocking", () => withApi(async (call, fails) => {
+  const room = async (who) => (await call(who, "GET", `/campaigns/${seeded}/community`)).body;
+  await call("meena", "POST", `/campaigns/${seeded}/join`);
+  await call("meena", "POST", `/campaigns/${seeded}/posts`, { type: "question", body: "Which day?" });
+  const [{ id }] = (await room("meena")).posts;
+
+  await call("meena", "PUT", `/posts/${id}/vote`, { value: 1 });
+  await call("meena", "PUT", `/posts/${id}/vote`, { value: 1 });
+  await call("owner", "PUT", `/posts/${id}/vote`, { value: 1 });
+  assert.deepEqual([(await room("meena")).posts[0].score, (await room("meena")).posts[0].myVote], [2, 1]);
+  await call("meena", "PUT", `/posts/${id}/vote`, { value: 0 });
+  assert.equal((await room("meena")).posts[0].score, 1);
+  await fails(400, "VALIDATION_FAILED", "meena", "PUT", `/posts/${id}/vote`, { value: 5 });
+
+  await call("owner", "POST", `/posts/${id}/comments`, { body: "Saturday" });
+  await call("owner", "POST", `/posts/${id}/comments`, { body: "Sunday, sorry" });
+  const [first, second] = (await room("meena")).posts[0].replies;
+  await fails(403, "FORBIDDEN", "meena", "PATCH", `/comments/${first.id}`, { accepted: true });
+  await call("owner", "PATCH", `/comments/${first.id}`, { accepted: true });
+  await call("owner", "PATCH", `/comments/${second.id}`, { accepted: true });
+  assert.deepEqual((await room("meena")).posts[0].replies.map((r) => [r.body, r.accepted]), [["Sunday, sorry", true], ["Saturday", false]]);
+
+  // Agency staff cannot be blocked, and nobody can block themselves.
+  await fails(403, "FORBIDDEN", "meena", "POST", `/comments/${first.id}/block`);
+  await fails(403, "FORBIDDEN", "meena", "POST", `/posts/${id}/block`);
+
+  await call("arun", "POST", `/campaigns/${seeded}/join`);
+  await call("arun", "POST", `/posts/${id}/block`);
+  assert.deepEqual((await room("arun")).posts, []);
+  await fails(404, "NOT_FOUND", "arun", "POST", `/posts/${id}/comments`, { body: "x" });
+  await fails(403, "FORBIDDEN", "owner", "POST", `/posts/${id}/block`);
+  // It works both ways, and the other person is not told.
+  await call("arun", "POST", `/campaigns/${seeded}/posts`, { type: "discussion", body: "From Arun" });
+  assert.deepEqual((await room("meena")).posts.map((p) => p.body), ["Which day?"]);
+  const [blocked] = (await call("arun", "GET", "/me/blocks")).body.items;
+  await call("arun", "DELETE", `/me/blocks/${blocked.id}`);
+  assert.equal((await room("meena")).posts.length, 2);
+}));

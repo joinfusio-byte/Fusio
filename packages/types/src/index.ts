@@ -51,3 +51,5 @@ export const reportInput = z.strictObject({ reason: text(500) });
 export const moderateInput = z.strictObject({ pinned: z.boolean().optional(), removed: z.literal(true).optional() }).refine((v) => v.pinned !== undefined || v.removed, { message: "Send pinned or removed" });
 export const agencyInput = z.strictObject({ name: text(80) });
 export const resolveInput = z.strictObject({ remove: z.boolean() });
+export const voteInput = z.strictObject({ value: z.union([z.literal(-1), z.literal(0), z.literal(1)]) });
+export const acceptInput = z.strictObject({ accepted: z.boolean() });

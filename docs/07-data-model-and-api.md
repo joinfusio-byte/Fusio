@@ -390,7 +390,7 @@ Add indexes based on real query plans as usage grows; do not index every column 
 
 ## Implemented so far (packages/db)
 
-users, user_contacts (new), creator_profiles, agencies, agency_members, campaigns, applications, application_status_history, audit_logs. Status changes go through changeStatus; Paid is set only by markPaid, together with its payment record. Campaigns have no slug, category, city or pause state yet. Also campaign_members, community_posts, community_comments, reports, deliverables, payments and notifications, with simplified columns (no pinning, soft delete, accepted answers, reactions or blocks yet). Everything else in this document is still planned. Row rules use `app.user_id` with the restricted role `app_user`.
+users, user_contacts (new), creator_profiles, agencies, agency_members, campaigns, applications, application_status_history, audit_logs. Status changes go through changeStatus; Paid is set only by markPaid, together with its payment record. Campaigns have no slug or city yet. Campaign status is draft, published, paused or closed. Also campaign_members, community_posts, community_comments, reports, deliverables, payments and notifications, with simplified columns (accepted answer is a flag on community_comments; post_votes holds question votes; user_blocks holds blocks; no reactions yet). Everything else in this document is still planned. Row rules use `app.user_id` with the restricted role `app_user`.
 
 ## Implemented endpoints (apps/api, 27 December 2026)
 
@@ -427,3 +427,13 @@ Step 5d part 1: `PUT /me/creator-profile` (signed in) takes `name`, `area`, `nic
 Step 5d part 3: campaigns have category, deliverables, minFollowers and maxFollowers (migration 0010). GET /me/saved; PUT and DELETE /me/saved/:campaignId (signed in, own rows only).
 Step 5d part 4: GET /me/communities; GET /campaigns/:id/community; POST /campaigns/:id/join and /posts; POST /posts/:id/comments and /report; PATCH /posts/:id (agency: pinned, removed). Migration 0011.
 Step 5d part 5: POST /agencies; GET /admin/queue; POST /admin/agencies/:id/verify and /admin/reports/:id (platform admins only). Publishing needs a verified agency. Migration 0012.
+
+Added 28 December 2026 (not yet run):
+
+| Endpoint | Who | Notes |
+| --- | --- | --- |
+| `POST /campaigns/:id/pause`, `/resume` | owner, admin | Paused: hidden, no applications or new community members. Resume needs a future or same-day deadline |
+| `PUT /posts/:id/vote` | community member, agency (not Viewer) | `{ value: -1, 0 or 1 }`, questions only |
+| `PATCH /comments/:id` | agency (not Viewer) | `{ accepted }`, one per question |
+| `POST /posts/:id/block`, `/comments/:id/block` | creator side | Hides both people from each other; agency staff excluded |
+| `GET /me/blocks`, `DELETE /me/blocks/:userId` | signed in | Own list; unblock |

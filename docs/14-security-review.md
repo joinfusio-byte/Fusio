@@ -1,0 +1,17 @@
+# Security review (28 December 2026, code reading only, no penetration test)
+
+## In place
+- Sign-in tokens checked against Supabase public keys; stand-in login refuses to start in production.
+- Roles and ownership checked in the API; row rules on reads for the main tables.
+- Phone shown only to the selecting agency (not Viewers). Only verified agencies publish.
+- Request validation; errors carry no stack traces; logs carry no query strings or tokens.
+- Rate limit per minute: 60 writes and 600 reads per user or address. Security headers.
+
+## Open before real users
+- Rate limit is per process and in memory. Behind a proxy, visitors who are not signed in share one address.
+- No Content-Security-Policy.
+- Report reasons are fixed text. Replies cannot be reported or removed.
+- Blocking covers community posts and replies only; a blocked creator can still apply to campaigns. The UI kit's wider block flow is not built.
+- No account deletion, data export, privacy notice or terms.
+- Admins are added by hand in the database; no second factor is enforced for them.
+- Backups and restore are not set up or tested.

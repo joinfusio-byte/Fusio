@@ -28,3 +28,17 @@ test("health works and unknown routes use the error envelope", async () => {
     await app.close();
   }
 });
+
+test("requests over the limit are refused until the next minute", () => {
+  const { rateLimit } = require("../dist/limit.js");
+  let time = 0;
+  const limit = rateLimit(() => "u1", 5, 2, () => time);
+  const send = () => {
+    let status = 200;
+    limit({ method: "POST", headers: {}, socket: {} }, { writeHead: (code) => { status = code; }, end() {}, getHeader() {} }, () => {});
+    return status;
+  };
+  assert.deepEqual([send(), send(), send()], [200, 200, 429]);
+  time = 60_000;
+  assert.equal(send(), 200);
+});

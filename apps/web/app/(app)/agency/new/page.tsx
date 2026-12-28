@@ -52,6 +52,7 @@ export default function NewCampaign() {
   }
   const publish = (id: string) => { setResult(undefined); api("agency", `/campaigns/${id}/publish`, "POST").then(() => { setResult({ ok: true, text: "Campaign published." }); return reload(); }, failed); };
   const close = (id: string) => { setResult(undefined); api("agency", `/campaigns/${id}/close`, "POST").then(() => { setResult({ ok: true, text: "Campaign closed." }); return reload(); }, failed); };
+  const move = (id: string, action: "pause" | "resume", done: string) => { setResult(undefined); api("agency", `/campaigns/${id}/${action}`, "POST").then(() => { setResult({ ok: true, text: done }); return reload(); }, failed); };
   const edit = (id: string) => { setResult(undefined); api<ApiCampaign>("agency", `/campaigns/${id}`).then((c) => { setEditing(id); setF({ title: c.title, area: c.area, min: String(c.minPaise / 100), max: String(c.maxPaise / 100), spots: String(c.spots), deadline: c.deadline, category: c.category ?? "Other", work: c.deliverables ?? "", followers: String(c.minFollowers ?? 0) }); window.scrollTo(0, 0); }, failed); };
   const preview = toCard({ id: "preview", agencyId: agency.agencyId, agencyName: agency.name, title: f.title || "Your campaign title", area: f.area || "Area", minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline || new Date().toISOString().slice(0, 10), category: f.category, deliverables: f.work, minFollowers: Number(f.followers) });
 
@@ -80,10 +81,13 @@ export default function NewCampaign() {
     {own.length > 0 && <h2>Your campaigns</h2>}
     {own.map((c) => (
       <article key={c.id} className="card col">
-        <div className="row" style={{ justifyContent: "space-between" }}><h3>{c.title}</h3><span className="badge b-applied">{c.status === "draft" ? "Draft" : c.status === "published" ? "Published" : "Closed"}</span></div>
+        <div className="row" style={{ justifyContent: "space-between" }}><h3>{c.title}</h3><span className="badge b-applied">{c.status === "draft" ? "Draft" : c.status === "published" ? "Published" : c.status === "paused" ? "Paused" : "Closed"}</span></div>
         {c.status === "draft" && canPublish && <ConfirmDialog trigger="Publish" title={`Publish ${c.title}?`} onConfirm={() => publish(c.id)}>Creators will be able to see it and apply. A published campaign cannot be edited.</ConfirmDialog>}
         {c.status === "draft" && canCreate && <button type="button" className="btn btn-outline" onClick={() => edit(c.id)}>Edit</button>}
-        {c.status === "published" && canPublish && <ConfirmDialog trigger="Close" title={`Close ${c.title}?`} onConfirm={() => close(c.id)}>No one else can apply. Waiting applications are marked Closed. This cannot be undone.</ConfirmDialog>}
+        {c.status === "published" && canPublish && <button type="button" className="btn btn-outline" onClick={() => move(c.id, "pause", "Campaign paused.")}>Pause</button>}
+        {c.status === "paused" && <p className="muted small">Hidden from creators and not taking applications.</p>}
+        {c.status === "paused" && canPublish && <button type="button" className="btn btn-primary" onClick={() => move(c.id, "resume", "Campaign resumed.")}>Resume</button>}
+        {(c.status === "published" || c.status === "paused") && canPublish && <ConfirmDialog trigger="Close" title={`Close ${c.title}?`} onConfirm={() => close(c.id)}>No one else can apply. Waiting applications are marked Closed. This cannot be undone.</ConfirmDialog>}
         {c.status === "published" && <Link className="btn btn-outline" href={`/campaigns/${c.id}`}>View campaign</Link>}
       </article>
     ))}

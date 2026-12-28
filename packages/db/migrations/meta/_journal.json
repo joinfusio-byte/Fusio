@@ -92,6 +92,13 @@
       "when": 1798456541640,
       "tag": "0012_amused_tarantula",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798460000000,
+      "tag": "0013_pause_votes_blocks",
+      "breakpoints": true
     }
   ]
 }

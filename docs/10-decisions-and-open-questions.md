@@ -138,3 +138,5 @@ D1–D12 approved as recommended. Alternatives, context and consequences: [PHASE
 | 28 Dec 2026 | The stand-in login may use a hosted development database holding sample data only, still listening on 127.0.0.1. Database certificates are always checked for remote hosts. Alternative: encrypt without checking, which allows interception. Consequence: one certificate file to download. |
 
 | 28 Dec 2026 | Sign-in starts with email and password, users added in the Supabase dashboard. Context: built-in email sending is limited. Google sign-in (approved earlier) follows. The browser session is kept by supabase-js in local storage, so a script injection could read it; review in step 6. |
+
+| 28 Dec 2026 | Proposed by Claude, awaiting the owner: paused campaigns are hidden and take no applications, but existing applications can still be selected and reviewed. Only the agency marks an accepted answer. Votes apply to questions only. Blocking hides two people's posts and replies from each other; agency staff cannot block or be blocked. Alternatives: freeze applications while paused; let the question's author accept; agency-level block that stops applying (in the UI kit). |

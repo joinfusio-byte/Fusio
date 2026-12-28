@@ -7,5 +7,12 @@ if (supabaseKey.startsWith("sb_secret_")) throw new Error("SUPABASE_PUBLISHABLE_
 export default {
   env: { NEXT_PUBLIC_SUPABASE_URL: supabaseUrl, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: supabaseKey },
   transpilePackages: ["@fusio/ui"],
+  poweredByHeader: false,
+  headers: async () => [{ source: "/:path*", headers: [
+    { key: "X-Content-Type-Options", value: "nosniff" },
+    { key: "X-Frame-Options", value: "DENY" },
+    { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  ] }],
   rewrites: async () => [{ source: "/api/:path*", destination: "http://127.0.0.1:4000/:path*" }],
 };

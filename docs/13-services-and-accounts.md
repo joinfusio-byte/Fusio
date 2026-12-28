@@ -17,6 +17,17 @@ Never put passwords, keys, tokens or connection strings in this file, in Git or 
 - Turn on two-factor authentication for the Gmail account and every service, and keep recovery codes safe.
 - Secrets go in a local `.env` file (ignored by Git) and, later, in each host's environment settings.
 
+## Hosting recommendation (28 December 2026, awaiting approval)
+Figures from web searches that day; recheck in each dashboard before setting up.
+
+| Option | API host | For | Against |
+|---|---|---|---|
+| A, recommended for testing | Render free web service, Singapore | No card expected, deploys from GitHub | Sleeps after 15 idle minutes, about 1 minute to wake; no Mumbai region; 750 hours a month |
+| B, recommended for launch | Google Cloud Run, asia-south1 (Mumbai) | Near the database; 2 million requests, 180,000 vCPU-seconds free a month | Needs a billing account with a card; more setup |
+
+Web: Vercel Hobby (Mumbai function region available), for non-commercial use only. A commercial launch needs Pro (USD 20 per developer a month) or another host.
+Supabase Free pauses inactive projects and has limited backups (docs/06).
+
 ## Supabase setup (step 5)
 Checked against Supabase documentation on 28 December 2026.
 
