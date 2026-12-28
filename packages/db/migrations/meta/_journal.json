@@ -141,6 +141,13 @@
       "when": 1798500005000,
       "tag": "0019_operations",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798500006000,
+      "tag": "0020_campaign_dates",
+      "breakpoints": true
     }
   ]
 }

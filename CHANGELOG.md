@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Campaign city and dates
+- Optional city, visit date and posting date. Migration 0020. Not yet tested.
+
 ## 2026-12-29 - Community notifications
 - Authors hear about replies; members hear about announcements. No migration. Not yet tested.
 

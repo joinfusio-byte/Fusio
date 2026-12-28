@@ -19,6 +19,9 @@ export const agencyMembers = pgTable("agency_members", {
   role: agencyRole().notNull(),
 }, (t) => [primaryKey({ columns: [t.agencyId, t.userId] })]);
 export const campaigns = pgTable("campaigns", {
+  city: text().notNull().default(""),
+  visitOn: date("visit_on"),
+  postBy: date("post_by"),
   id: id(),
   agencyId: uuid("agency_id").notNull().references(() => agencies.id),
   title: text().notNull(),

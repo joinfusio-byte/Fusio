@@ -13,7 +13,7 @@ const load = async () => {
   const own = agency ? (await api<Page<Own>>("agency", `/agencies/${agency.agencyId}/campaigns`)).items : [];
   return { agency, own };
 };
-const empty = { title: "", area: "", min: "3000", max: "5000", spots: "2", deadline: "", category: "Food", work: "", followers: "0", followersMax: "", about: "" };
+const empty = { title: "", area: "", min: "3000", max: "5000", spots: "2", deadline: "", category: "Food", work: "", followers: "0", followersMax: "", about: "", city: "", visitOn: "", postBy: "" };
 
 export default function NewCampaign() {
   const { data, error, reload } = useLoad(load);
@@ -48,14 +48,14 @@ export default function NewCampaign() {
     if (badRange || badFollowers) return;
     setBusy(true);
     setResult(undefined);
-    api("agency", editing ? `/campaigns/${editing}` : `/agencies/${agency!.agencyId}/campaigns`, editing ? "PATCH" : "POST", { title: f.title, area: f.area, minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline, category: f.category, deliverables: f.work, minFollowers: Number(f.followers), maxFollowers, description: f.about })
+    api("agency", editing ? `/campaigns/${editing}` : `/agencies/${agency!.agencyId}/campaigns`, editing ? "PATCH" : "POST", { title: f.title, area: f.area, minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline, category: f.category, deliverables: f.work, minFollowers: Number(f.followers), maxFollowers, description: f.about, city: f.city, visitOn: f.visitOn || null, postBy: f.postBy || null })
       .then(() => { setF(empty); setEditing(""); setResult({ ok: true, text: canPublish ? "Draft saved. Publish it below." : "Draft saved. An owner or admin can publish it." }); return reload(); }, failed)
       .finally(() => setBusy(false));
   }
   const publish = (id: string) => { setResult(undefined); api("agency", `/campaigns/${id}/publish`, "POST").then(() => { setResult({ ok: true, text: "Campaign published." }); return reload(); }, failed); };
   const close = (id: string) => { setResult(undefined); api("agency", `/campaigns/${id}/close`, "POST").then(() => { setResult({ ok: true, text: "Campaign closed." }); return reload(); }, failed); };
   const move = (id: string, action: "pause" | "resume", done: string) => { setResult(undefined); api("agency", `/campaigns/${id}/${action}`, "POST").then(() => { setResult({ ok: true, text: done }); return reload(); }, failed); };
-  const edit = (id: string) => { setResult(undefined); api<ApiCampaign>("agency", `/campaigns/${id}`).then((c) => { setEditing(id); setF({ title: c.title, area: c.area, min: String(c.minPaise / 100), max: String(c.maxPaise / 100), spots: String(c.spots), deadline: c.deadline, category: c.category ?? "Other", work: c.deliverables ?? "", followers: String(c.minFollowers ?? 0), followersMax: c.maxFollowers ? String(c.maxFollowers) : "", about: c.description ?? "" }); window.scrollTo(0, 0); }, failed); };
+  const edit = (id: string) => { setResult(undefined); api<ApiCampaign>("agency", `/campaigns/${id}`).then((c) => { setEditing(id); setF({ title: c.title, area: c.area, min: String(c.minPaise / 100), max: String(c.maxPaise / 100), spots: String(c.spots), deadline: c.deadline, category: c.category ?? "Other", work: c.deliverables ?? "", followers: String(c.minFollowers ?? 0), followersMax: c.maxFollowers ? String(c.maxFollowers) : "", about: c.description ?? "", city: c.city ?? "", visitOn: c.visitOn ?? "", postBy: c.postBy ?? "" }); window.scrollTo(0, 0); }, failed); };
   const preview = toCard({ id: "preview", agencyId: agency.agencyId, agencyName: agency.name, title: f.title || "Your campaign title", area: f.area || "Area", minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline || new Date().toISOString().slice(0, 10), category: f.category, deliverables: f.work, minFollowers: Number(f.followers), maxFollowers });
 
   return (<>
@@ -78,6 +78,9 @@ export default function NewCampaign() {
         {badRange && <p role="alert" className="msg err">Maximum pay must be at least the minimum.</p>}
         {field("spots", "Creator spots", { type: "number", min: 1, max: 1000 })}
         {field("deadline", "Apply by", { type: "date", min: new Date().toLocaleDateString("en-CA") })}
+        {field("city", "City (optional)", { required: false, maxLength: 80 })}
+        {field("visitOn", "Visit date (optional)", { type: "date", required: false })}
+        {field("postBy", "Post by (optional)", { type: "date", required: false, min: f.visitOn || undefined })}
         <button className="btn btn-primary" disabled={busy}>{busy ? "Saving" : editing ? "Save changes" : "Save draft"}</button>
         {editing && <button type="button" className="btn btn-ghost" onClick={() => { setEditing(""); setF(empty); }}>Cancel editing</button>}
       </form>

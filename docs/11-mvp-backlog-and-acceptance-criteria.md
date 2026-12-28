@@ -228,7 +228,7 @@ Found by reading the code, updated as items were built. Adds to section 11. Acco
 | Area | Gap against docs 01-07 |
 |---|---|
 | Creator profile | No photo, languages or engagement; portfolio is links only; no public profile |
-| Campaign | No city, barter or mixed pay, visit or posting dates, usage rights or payment timeline |
+| Campaign | City, visit date and posting date built (untested). No barter or mixed pay, usage rights or payment timeline |
 | Discovery | Lists load the first 50 only and filter in the browser. No personalised feed, Discover page, applicant count or agency trust signal |
 | Applications | No delivery time or terms acknowledgement. No bulk actions. Filters and comparison work on the first 50 applicants |
 | Agency | No team invites, agency profile or dashboard |
