@@ -1,0 +1,27 @@
+# Fusio
+
+Node 22.18+ or 24, pnpm 10.
+
+    pnpm install
+    pnpm dev        # web :3000 (kit at /ui-kit, development only)
+    pnpm typecheck && pnpm test && pnpm build
+    pnpm lint
+    pnpm e2e        # builds, then browser tests (uses Microsoft Edge on Windows)
+
+API (no watcher yet): `pnpm build`, then `pnpm --filter api start`; health at :4000/health.
+
+### API with sample data (local only)
+
+In a new PowerShell window, so these variables do not affect later web builds:
+
+    $env:NODE_ENV = "development"
+    $env:DEV_LOGIN = "1"
+    pnpm --filter api start
+
+Send `x-dev-user` as one of `priya`, `arun`, `meena` (creators), `owner`, `viewer` (same agency), `outsider` (another agency). Data resets on restart. Endpoints: `docs/07-data-model-and-api.md`.
+### Screens with the API
+
+Run the API (above, after `pnpm build`) in one window and `pnpm dev` in another. Pick the test user at the top of the screen. `/api/*` is forwarded to port 4000. Stop the API before `pnpm e2e`, which starts its own.
+
+Environment: see `.env.example`. Deployment: not set up.
+Source-of-truth rules: `docs/README.md`.

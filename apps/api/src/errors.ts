@@ -1,0 +1,28 @@
+import { StatusError } from "@fusio/db/applications";
+
+export class ApiError extends Error {
+  constructor(public status: number, public code: string, message: string, public fields?: Record<string, string>) {
+    super(message);
+  }
+}
+
+const domain: Record<StatusError["code"], [number, string]> = {
+  NOT_FOUND: [404, "Not found."],
+  FORBIDDEN: [403, "You are not allowed to do this."],
+  PROFILE_REQUIRED: [403, "Create a creator profile first."],
+  INVALID_TRANSITION: [409, "This change is not allowed from the current state."],
+  NO_SPOTS: [409, "All creator spots are filled."],
+  CAMPAIGN_CLOSED: [409, "This campaign is no longer open."],
+  APPLICATION_ALREADY_EXISTS: [409, "You have already applied to this campaign."],
+  REAPPLY_NOT_ALLOWED: [409, "You cannot apply to this campaign again."],
+  REASON_REQUIRED: [422, "Give a reason."],
+  DEADLINE_PASSED: [422, "The deadline is in the past."],
+  INVALID_PAY_RANGE: [422, "Maximum pay must be at least the minimum."],
+};
+
+export function asApiError(error: unknown): ApiError | null {
+  if (error instanceof ApiError) return error;
+  if (!(error instanceof StatusError)) return null;
+  const [status, message] = domain[error.code];
+  return new ApiError(status, error.code, message);
+}

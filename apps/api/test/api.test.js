@@ -1,0 +1,30 @@
+const test = require("node:test");
+const assert = require("node:assert");
+const { createApp } = require("../dist/app.js");
+const { readEnv } = require("../dist/env.js");
+
+test("environment is validated", () => {
+  assert.equal(readEnv({}).PORT, 4000);
+  assert.throws(() => readEnv({ PORT: "abc" }), /PORT/);
+  assert.throws(() => readEnv({ NODE_ENV: "prod" }), /NODE_ENV/);
+});
+
+test("health works and unknown routes use the error envelope", async () => {
+  const app = await createApp(false);
+  await app.listen(0, "127.0.0.1");
+  try {
+    const url = await app.getUrl();
+    const ok = await fetch(`${url}/health`);
+    assert.deepEqual(await ok.json(), { status: "ok" });
+    assert.ok(ok.headers.get("x-request-id"));
+    assert.equal(ok.headers.get("x-powered-by"), null);
+    const missing = await fetch(`${url}/nope?phone=1`);
+    assert.equal(missing.status, 404);
+    const { error } = await missing.json();
+    assert.equal(error.code, "NOT_FOUND");
+    assert.equal(error.message, "Not found.");
+    assert.equal(error.details.requestId, missing.headers.get("x-request-id"));
+  } finally {
+    await app.close();
+  }
+});

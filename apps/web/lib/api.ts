@@ -1,0 +1,40 @@
+"use client";
+// Calls the API with the stand-in login. Step 5 replaces the x-dev-user header with real sign-in.
+import { useCallback, useEffect, useState } from "react";
+import { campaigns as samples, type Campaign } from "../app/data";
+
+export const users = { creator: ["priya", "arun", "meena"], agency: ["owner", "viewer"] } as const;
+export function devUser(side: keyof typeof users): string {
+  const saved = localStorage.getItem(`dev-${side}`);
+  return (users[side] as readonly string[]).includes(saved ?? "") ? saved! : users[side][0];
+}
+
+export async function api<T>(side: keyof typeof users, path: string, method = "GET", body?: unknown): Promise<T> {
+  const res = await fetch(`/api${path}`, { method, headers: { "x-dev-user": devUser(side), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.error?.message ?? "Cannot reach the API. Start it and try again.");
+  return data as T;
+}
+
+export function useLoad<T>(load: () => Promise<T>) {
+  const [state, set] = useState<{ data?: T; error?: string }>({});
+  // Each screen passes a module-level or memoised function.
+  const reload = useCallback(() => load().then((data) => set({ data }), (e: Error) => set({ error: e.message })), [load]);
+  useEffect(() => { void reload(); }, [reload]);
+  return { ...state, reload };
+}
+
+export type ApiCampaign = { id: string; agencyId: string; agencyName: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string };
+export type Application = { id: string; status: string; quotePaise: number; campaignId: string; campaignTitle: string; agencyName: string };
+export type Page<T> = { items: T[] };
+export const inr = (paise: number) => `\u20b9${(paise / 100).toLocaleString("en-IN")}`;
+
+/** The API has no category, deliverables or follower range yet, so those come from the matching sample. */
+export function toCard(c: ApiCampaign): Campaign {
+  const s = samples.find((x) => x.title === c.title);
+  return {
+    slug: s?.slug ?? c.id, title: c.title, area: c.area, agency: c.agencyName, pay: `${inr(c.minPaise)}-${inr(c.maxPaise)}`,
+    deadline: new Date(c.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }),
+    category: s?.category ?? "Other", work: s?.work ?? "Deliverables not listed", followers: s?.followers ?? "Any follower count", cover: s?.cover ?? "",
+  };
+}

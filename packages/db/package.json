@@ -1,0 +1,49 @@
+{
+  "name": "@fusio/db",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/schema.d.ts",
+      "default": "./dist/schema.js"
+    },
+    "./rules": {
+      "types": "./dist/rules.d.ts",
+      "default": "./dist/rules.js"
+    },
+    "./applications": {
+      "types": "./dist/applications.d.ts",
+      "default": "./dist/applications.js"
+    },
+    "./deliverables": {
+      "types": "./dist/deliverables.d.ts",
+      "default": "./dist/deliverables.js"
+    },
+    "./community": {
+      "types": "./dist/community.d.ts",
+      "default": "./dist/community.js"
+    },
+    "./campaigns": {
+      "types": "./dist/campaigns.d.ts",
+      "default": "./dist/campaigns.js"
+    },
+    "./local": {
+      "types": "./dist/local.d.ts",
+      "default": "./dist/local.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "node --test test/db.test.js test/applications.test.js test/workflow.test.js test/read-rules.test.js",
+    "generate": "drizzle-kit generate",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/node": "^22.20.8",
+    "drizzle-kit": "^0.31.11"
+  }
+}

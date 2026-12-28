@@ -1,0 +1,135 @@
+# Decisions and Open Questions
+
+## 1. Decision log
+
+| Date | Decision | Reason |
+| --- | --- | --- |
+| 27 Dec 2026 | Hybrid product, marketplace first | Paid-campaign discovery solves the immediate problem; community improves retention |
+| 27 Dec 2026 | Start in Coimbatore | Hyperlocal supply/demand is easier to recruit and trust |
+| 27 Dec 2026 | One responsive website with separate desktop/mobile layouts | Same product and data without maintaining separate websites |
+| 27 Dec 2026 | PWA before Play Store app | Faster validation; native app after repeat usage |
+| 27 Dec 2026 | Next.js over plain React/Vite | Public SEO pages, sharing previews, server rendering and mobile performance |
+| 27 Dec 2026 | Modular monolith, not microservices | Faster MVP, lower cost, sufficient scale path |
+| 27 Dec 2026 | PostgreSQL as primary database | Relational marketplace workflows, transactions and constraints |
+| 27 Dec 2026 | Supabase free tier for MVP | Database, auth and realtime together |
+| 27 Dec 2026 | Cloudflare R2 for media | Keeps files out of PostgreSQL and avoids high egress cost |
+| 27 Dec 2026 | Violet/coral colour theme | Creator energy with professional trust; avoids copying LinkedIn/Reddit/Instagram |
+| 27 Dec 2026 | Complete UI kit before prototype/screens | Consistency across the entire app |
+| 27 Dec 2026 | Explicit join/apply for campaign community | Prevents spam and accidental membership |
+| 27 Dec 2026 | Hide contact details until selection | Reduces spam and off-platform leakage |
+| 27 Dec 2026 | No real payments/escrow in MVP | Validate marketplace before legal/financial complexity |
+| 27 Dec 2026 | No Instagram scraping | Platform, reliability and compliance risk |
+| 27 Dec 2026 | Opus for architecture, Sonnet for feature development | Balances reasoning quality, speed and cost |
+
+## 2. Assumptions to validate
+
+- Coimbatore has enough creators and agencies for a liquid first marketplace.
+- Agencies will publish compensation ranges publicly.
+- Creators value payment-status transparency enough to return.
+- Campaign communities increase application quality and retention.
+- Agencies will pay subscription or featured-listing fees after seeing qualified applicants.
+- Manual creator metrics are acceptable until verification/integrations improve.
+- A PWA is sufficient for the private beta.
+
+## 3. Open product questions
+
+1. What is the final product name and domain?
+2. Which creator niches launch first?
+3. What minimum follower/engagement criteria define a verified creator?
+4. How is Instagram ownership verified?
+5. Are barter-only campaigns allowed, and how are they labelled?
+6. When exactly are phone/WhatsApp details revealed: shortlist or selection?
+7. Can creators see other applicants or only applicant count?
+8. Can agencies contact creators who have not applied?
+9. What review rules prevent retaliation or fake reviews?
+10. What happens when an agency misses the promised payment date?
+11. Who moderates campaign communities during beta?
+12. Which languages launch first: English, Tamil, or both?
+13. What subscription features are valuable enough to charge for?
+
+## 4. Open technical questions
+
+1. Resolved 27 Dec 2026: separate NestJS API.
+2. Supabase Auth only, or phone OTP through an Indian provider?
+3. Supabase Realtime versus polling for community MVP?
+4. Which hosting provider for API/worker?
+5. Which region for web, API and database?
+6. How are portfolio videos stored, transcoded and thumbnailed?
+7. What analytics events are required from day one?
+8. What backup/export schedule is used on the free tier?
+9. When is Redis introduced?
+10. What search implementation is needed after PostgreSQL full-text search?
+
+## 5. Legal, finance and operations questions
+
+- Terms of service and privacy policy
+- Creator/agency verification documents
+- GST, invoicing and tax treatment
+- Payment collection and payout model
+- Refunds, cancellations and disputes
+- Content usage rights and licensing
+- Data retention and deletion
+- Consent for WhatsApp/email/push notifications
+- Moderation and grievance process
+- Child/minor creator policy, if applicable
+
+These require qualified professional advice before commercial launch.
+
+## 6. Risks
+
+### Cold start
+
+A marketplace needs both creators and campaigns. Mitigation: personally recruit supply and demand in one city/niche cluster.
+
+### Off-platform leakage
+
+Agencies and creators may move to WhatsApp after introduction. Mitigation: status tracking, reputation, community, deliverable approval and payment history inside Fusio.
+
+### Low-quality or fake campaigns
+
+Mitigation: agency verification, structured compensation, moderation and reporting.
+
+### Payment disputes
+
+Mitigation: clear payment terms, status history, reviews and eventually protected payments.
+
+### Spam and harassment
+
+Mitigation: controlled community access, rate limits, reporting, moderation and contact privacy.
+
+### Free-tier limits
+
+Mitigation: media outside database, pagination, caching, exports and defined upgrade triggers.
+
+### UI inconsistency
+
+Mitigation: complete UI kit first, semantic tokens, component reuse and design review.
+
+## 7. Decision process
+
+For every major decision, record:
+
+- Date
+- Decision
+- Alternatives considered
+- Reason
+- Owner
+- Review date or metric that could change the decision
+
+## 8. Phase 0 decisions (approved 27 December 2026)
+
+D1–D12 approved as recommended. Alternatives, context and consequences: [PHASE-0-PLAN.md](PHASE-0-PLAN.md) section 2. Phase 2 auth is Google and email; phone OTP later.
+
+| 27 Dec 2026 | Build creator screens with sample data before the UI kit is complete (user request). Alternative: finish kit first. Consequence: components are added as screens need them; no data is saved. |
+
+| 27 Dec 2026 | Community demo assumptions, accepted by the owner for the demo: any creator may join (no eligibility settings yet); announcements take no replies; Selected tab is hidden until selection. Alternatives: agency-set eligibility, replies on announcements, a locked tab. Consequence: the API rules must be settled before Phase 3. |
+
+| 27 Dec 2026 | Start Phase 2 before the Phase 1 gate; the remaining Phase 1 items are postponed, not done. Alternative: finish Phase 1 first. Consequence: UI kit, PWA, shells and accessibility checks stay open. |
+| 27 Dec 2026 | Contact details live in user_contacts, readable by the person and, once Selected, by that agency's owner, admin or member (not viewer). Alternative: viewers too. Confirmed 27 Dec 2026. |
+| 27 Dec 2026 | Stand-in login: `x-dev-user` header naming a sample user, only with `DEV_LOGIN=1` and `NODE_ENV` explicitly development or test, listening on 127.0.0.1, with an in-memory database. Context: no auth provider or hosted database yet. Alternatives: local password login (throwaway work), a local PostgreSQL install. Consequence: nothing is saved across restarts; real login replaces it in step 5. |
+| 27 Dec 2026 | Application rules added for the API: a full or past-deadline campaign takes no applications; agency members cannot apply to their own agency's campaigns; applicants keep read access to a campaign after it closes. Alternative: accept a waiting list when full. Full-campaign rule confirmed (below). |
+| 27 Dec 2026 | Confirmed by the owner: an agency Viewer cannot see a selected creator's phone number, and a full campaign refuses new applications (no waiting list). |
+| 27 Dec 2026 | Leave billing, polls, charts and map components until a screen needs them (approved by the owner). Alternative: the complete kit in Phase 1. Consequence: Phase 1 scope is smaller. |
+| 27 Dec 2026 | The service worker stores only an offline page. Alternative: cache app pages. Consequence: nothing private is kept on the device; no offline browsing. |
+| 27 Dec 2026 | Shared app components stay in `packages/ui` but take their styles from the app's `kit.css`. Context: the Tailwind versions did not match the kit and `kit.css` overrode their button text colour. Alternative: a second set of components in the web app. Consequence: `/ui-kit` also loads `kit.css`; other packages/ui components are not yet converted. |
+| 27 Dec 2026 | The web app reaches the API through a `/api` rewrite and listens on 127.0.0.1 only. Alternative: cross-origin calls with CORS. Consequence: no phone testing over the network until real login; the rewrite is replaced before deployment. |

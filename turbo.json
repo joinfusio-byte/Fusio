@@ -1,0 +1,1 @@
+{"tasks":{"build":{"outputs":[".next/**","!.next/cache/**","dist/**"],"dependsOn":["^build"]},"typecheck":{"dependsOn":["^build"]},"test":{"dependsOn":["^build"]},"dev":{"cache":false,"persistent":true}}}

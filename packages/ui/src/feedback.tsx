@@ -1,0 +1,37 @@
+"use client";
+import { useId, useRef, type ReactNode } from "react";
+import { Check, Inbox } from "lucide-react";
+
+const tones = { info: "border-primary", success: "border-success", warning: "border-warning", danger: "border-danger" };
+export function Alert({ tone = "info", title, children }: { tone?: keyof typeof tones; title: string; children: ReactNode }) {
+  return <div role={tone === "danger" ? "alert" : "status"} className={`rounded-xl border-l-4 bg-surface p-3 ${tones[tone]}`}><b>{title}</b><p className="text-text-muted">{children}</p></div>;
+}
+// The components below use the class names in apps/web/app/(app)/kit.css; load that file with them.
+export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+  return <div className="card empty"><span className="ill"><Inbox aria-hidden /></span><h2>{title}</h2>{children}</div>;
+}
+export function Skeleton() {
+  return <div role="status" aria-label="Loading" className="col">{[40, 100, 70].map((w) => <div key={w} className="skel" style={{ height: 18, width: `${w}%` }} />)}</div>;
+}
+export const APPLICATION_STEPS = ["Applied", "Shortlisted", "Selected", "Content Submitted", "Approved", "Paid"] as const;
+export function StatusTracker({ current }: { current: (typeof APPLICATION_STEPS)[number] }) {
+  const at = APPLICATION_STEPS.indexOf(current);
+  return <ol aria-label="Application status" className="step-flow">{APPLICATION_STEPS.map((s, i) => (
+    <li key={s} aria-current={i === at ? "step" : undefined} className={`st${i < at ? " done" : i === at ? " now" : ""}`}>
+      <span className="bubble" aria-hidden>{i < at ? <Check /> : i + 1}</span><span>{s}<span className="sr-only">: {i < at ? "Done" : i === at ? "Current" : "Pending"}</span></span>
+    </li>
+  ))}</ol>;
+}
+/** Native modal dialog: the browser handles Escape, inert background and focus return. */
+export function ConfirmDialog({ trigger, title, children, onConfirm }: { trigger: string; title: string; children: ReactNode; onConfirm: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  return <>
+    <button type="button" className="btn btn-outline" onClick={() => ref.current?.showModal()}>{trigger}</button>
+    <dialog ref={ref} aria-labelledby={id} className="modal">
+      <div className="col"><h2 id={id}>{title}</h2><p className="muted">{children}</p>
+        <div className="row" style={{ justifyContent: "flex-end" }}><button type="button" className="btn btn-outline" autoFocus onClick={() => ref.current?.close()}>Cancel</button><button type="button" className="btn btn-primary" onClick={() => { onConfirm(); ref.current?.close(); }}>Confirm</button></div>
+      </div>
+    </dialog>
+  </>;
+}

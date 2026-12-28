@@ -1,0 +1,15 @@
+import Link from "next/link";
+import { ThemeToggle } from "@fusio/ui";
+import "./kit.css";
+import { Nav } from "./nav";
+import { Who } from "./who";
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="shell">
+      <aside className="app-side"><h3>Fusio</h3><Nav className="col" /></aside>
+      <main><div className="row"><span className="badge b-applied">Sample data</span><span className="sp" style={{ flex: 1 }} /><Link href="/agency/new">Agency demo</Link><Who /><ThemeToggle /></div>{children}</main>
+      <Nav className="bottom-nav" />
+    </div>
+  );
+}

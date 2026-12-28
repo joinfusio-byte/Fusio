@@ -1,0 +1,54 @@
+import "reflect-metadata";
+import { randomUUID } from "node:crypto";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { ArgumentsHost, Catch, Controller, ExceptionFilter, Get, HttpException, HttpStatus, Module } from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
+import { type Context, noContext } from "./context";
+import { asApiError } from "./errors";
+import { AgencyCampaignsController, ApplicationsController, CampaignsController, CONTEXT, MeController } from "./routes";
+
+@Controller("health")
+class HealthController {
+  @Get() check() { return { status: "ok" }; }
+}
+@Module({})
+class AppModule {
+  static with(context: Context) {
+    return {
+      module: AppModule,
+      controllers: [HealthController, MeController, CampaignsController, AgencyCampaignsController, ApplicationsController],
+      providers: [{ provide: CONTEXT, useValue: context }],
+    };
+  }
+}
+
+// Error shape from docs/07. Client messages never include exception text or stack traces.
+@Catch()
+export class ErrorFilter implements ExceptionFilter {
+  catch(error: unknown, host: ArgumentsHost) {
+    const res = host.switchToHttp().getResponse();
+    const known = asApiError(error);
+    const status = known?.status ?? (error instanceof HttpException ? error.getStatus() : 500);
+    const requestId = res.getHeader("x-request-id");
+    // Name only: messages can carry personal data.
+    if (status >= 500 && !known) console.error(JSON.stringify({ level: "error", requestId, name: error instanceof Error ? error.name : "unknown" }));
+    const code = known?.code ?? HttpStatus[status] ?? "ERROR";
+    const message = known?.message ?? (status === 404 ? "Not found." : status >= 500 ? "Something went wrong." : "Request could not be processed.");
+    res.status(status).json({ error: { code, message, details: { requestId, ...(known?.fields && { fields: known.fields }) } } });
+  }
+}
+
+export async function createApp(log = true, context: Context = noContext) {
+  const app = await NestFactory.create(AppModule.with(context), { logger: log ? ["error", "warn"] : false });
+  app.getHttpAdapter().getInstance().disable("x-powered-by");
+  app.use((req: IncomingMessage & { originalUrl: string }, res: ServerResponse, next: () => void) => {
+    const requestId = randomUUID();
+    const start = Date.now();
+    res.setHeader("x-request-id", requestId);
+    // Query strings are left out because they can carry personal data.
+    if (log) res.on("finish", () => console.log(JSON.stringify({ level: "info", requestId, method: req.method, path: req.originalUrl.split("?")[0], status: res.statusCode, ms: Date.now() - start })));
+    next();
+  });
+  app.useGlobalFilters(new ErrorFilter());
+  return app;
+}

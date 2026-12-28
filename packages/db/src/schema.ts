@@ -1,0 +1,66 @@
+import { sql } from "drizzle-orm";
+import { check, date, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, index, uuid } from "drizzle-orm/pg-core";
+
+export const agencyRole = pgEnum("agency_role", ["owner", "admin", "member", "viewer"]);
+export const campaignStatus = pgEnum("campaign_status", ["draft", "published", "closed"]);
+export const applicationStatus = pgEnum("application_status", ["Applied", "Shortlisted", "Selected", "Content Submitted", "Approved", "Paid", "Rejected", "Withdrawn", "Closed", "Cancelled"]);
+
+const id = () => uuid().primaryKey().defaultRandom();
+const created = () => timestamp({ withTimezone: true }).notNull().defaultNow();
+
+export const users = pgTable("users", { id: id(), name: text().notNull(), createdAt: created() });
+// Kept apart from users so that row rules can protect contact details.
+export const userContacts = pgTable("user_contacts", { userId: uuid("user_id").primaryKey().references(() => users.id), phone: text().notNull() });
+export const creatorProfiles = pgTable("creator_profiles", { userId: uuid("user_id").primaryKey().references(() => users.id), area: text().notNull(), niche: text().notNull(), followers: integer().notNull() });
+export const agencies = pgTable("agencies", { id: id(), name: text().notNull() });
+export const agencyMembers = pgTable("agency_members", {
+  agencyId: uuid("agency_id").notNull().references(() => agencies.id),
+  userId: uuid("user_id").notNull().references(() => users.id),
+  role: agencyRole().notNull(),
+}, (t) => [primaryKey({ columns: [t.agencyId, t.userId] })]);
+export const campaigns = pgTable("campaigns", {
+  id: id(),
+  agencyId: uuid("agency_id").notNull().references(() => agencies.id),
+  title: text().notNull(),
+  area: text().notNull(),
+  minPaise: integer("min_paise").notNull(),
+  maxPaise: integer("max_paise").notNull(),
+  spots: integer().notNull(),
+  deadline: date().notNull(),
+  status: campaignStatus().notNull().default("draft"),
+}, (t) => [check("pay_range", sql`${t.minPaise} > 0 and ${t.maxPaise} >= ${t.minPaise}`), check("spots_positive", sql`${t.spots} > 0`), index("campaigns_status_deadline").on(t.status, t.deadline)]);
+export const applications = pgTable("applications", {
+  id: id(),
+  campaignId: uuid("campaign_id").notNull().references(() => campaigns.id),
+  creatorId: uuid("creator_id").notNull().references(() => creatorProfiles.userId),
+  quotePaise: integer("quote_paise").notNull(),
+  status: applicationStatus().notNull().default("Applied"),
+  createdAt: created(),
+}, (t) => [
+  check("quote_positive", sql`${t.quotePaise} > 0`),
+  uniqueIndex("one_active_application").on(t.campaignId, t.creatorId).where(sql`${t.status} not in ('Rejected','Withdrawn','Closed','Cancelled')`),
+]);
+
+export const applicationStatusHistory = pgTable("application_status_history", {
+  id: id(),
+  applicationId: uuid("application_id").notNull().references(() => applications.id),
+  fromStatus: applicationStatus("from_status").notNull(),
+  toStatus: applicationStatus("to_status").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  reason: text(),
+  createdAt: created(),
+}, (t) => [index("history_application").on(t.applicationId, t.createdAt)]);
+export const auditLogs = pgTable("audit_logs", { id: id(), actorId: uuid("actor_id").notNull().references(() => users.id), action: text().notNull(), entityId: uuid("entity_id").notNull(), createdAt: created() });
+
+const userRef = (name: string) => uuid(name).notNull().references(() => users.id);
+const campaignRef = () => uuid("campaign_id").notNull().references(() => campaigns.id);
+const applicationRef = () => uuid("application_id").notNull().references(() => applications.id);
+
+export const postType = pgEnum("post_type", ["discussion", "announcement", "question", "selected"]);
+export const campaignMembers = pgTable("campaign_members", { campaignId: campaignRef(), userId: userRef("user_id"), joinedAt: created() }, (t) => [primaryKey({ columns: [t.campaignId, t.userId] })]);
+export const communityPosts = pgTable("community_posts", { id: id(), campaignId: campaignRef(), authorId: userRef("author_id"), type: postType().notNull(), body: text().notNull(), createdAt: created() }, (t) => [index("posts_campaign").on(t.campaignId, t.createdAt)]);
+export const communityComments = pgTable("community_comments", { id: id(), postId: uuid("post_id").notNull().references(() => communityPosts.id), authorId: userRef("author_id"), body: text().notNull(), createdAt: created() });
+export const reports = pgTable("reports", { id: id(), reporterId: userRef("reporter_id"), postId: uuid("post_id").notNull().references(() => communityPosts.id), reason: text().notNull(), createdAt: created() }, (t) => [uniqueIndex("one_report_each").on(t.reporterId, t.postId)]);
+export const deliverables = pgTable("deliverables", { id: id(), applicationId: applicationRef(), url: text().notNull(), status: text({ enum: ["submitted", "changes_requested", "approved"] }).notNull().default("submitted"), createdAt: created() });
+export const payments = pgTable("payments", { applicationId: applicationRef().primaryKey(), amountPaise: integer("amount_paise").notNull(), markedBy: userRef("marked_by"), paidAt: created() });
+export const notifications = pgTable("notifications", { id: id(), userId: userRef("user_id"), kind: text().notNull(), entityId: uuid("entity_id").notNull(), readAt: timestamp({ withTimezone: true }), createdAt: created() }, (t) => [index("notifications_user").on(t.userId, t.createdAt)]);

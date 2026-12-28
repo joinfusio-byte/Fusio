@@ -1,0 +1,196 @@
+// Campaign and application reads and writes used by the API.
+// actorId must come from the verified login, never from the request body.
+import { and, asc, count, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
+import { FILLED, record, StatusError } from "./applications.ts";
+import type { AgencyRole } from "./rules.ts";
+import * as s from "./schema.ts";
+
+type Db = PgDatabase<PgQueryResultHKT>;
+type Page = { cursor?: string; limit: number };
+type Fields = { title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string };
+
+const EDITORS: AgencyRole[] = ["owner", "admin", "member"];
+const MANAGERS: AgencyRole[] = ["owner", "admin"];
+
+/** Today's date in India, where campaign deadlines are set. A deadline day is still open. */
+export const todayIn = (now = new Date()) => new Date(now.getTime() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+
+const becomeUser = async (tx: Db, userId: string | null) => {
+  await tx.execute(sql`select set_config('app.user_id', ${userId ?? ""}, true)`);
+  await tx.execute(sql`set local role app_user`);
+};
+/** Runs reads as the restricted role, so row rules apply on top of the checks here. */
+const asUser = <T>(db: Db, userId: string | null, run: (tx: Db) => Promise<T>) =>
+  db.transaction(async (tx) => {
+    await becomeUser(tx, userId);
+    return run(tx);
+  });
+
+const paged = <T extends { id: string }>(rows: T[], limit: number) => ({
+  items: rows.slice(0, limit),
+  nextCursor: rows.length > limit ? rows[limit - 1]!.id : null,
+});
+
+const campaignColumns = {
+  id: s.campaigns.id, agencyId: s.campaigns.agencyId, agencyName: s.agencies.name, title: s.campaigns.title, area: s.campaigns.area,
+  minPaise: s.campaigns.minPaise, maxPaise: s.campaigns.maxPaise, spots: s.campaigns.spots, deadline: s.campaigns.deadline, status: s.campaigns.status,
+};
+
+export function listCampaigns(db: Db, page: Page & { area?: string }, today = todayIn()) {
+  return asUser(db, null, async (tx) => {
+    const rows = await tx.select(campaignColumns).from(s.campaigns).innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
+      .where(and(
+        eq(s.campaigns.status, "published"),
+        gte(s.campaigns.deadline, today),
+        page.area ? eq(s.campaigns.area, page.area) : undefined,
+        page.cursor ? sql`(${s.campaigns.deadline}, ${s.campaigns.id}) > (select deadline, id from campaigns where id = ${page.cursor})` : undefined,
+      ))
+      .orderBy(asc(s.campaigns.deadline), asc(s.campaigns.id)).limit(page.limit + 1);
+    return paged(rows, page.limit);
+  });
+}
+
+export function getCampaign(db: Db, userId: string | null, campaignId: string) {
+  return asUser(db, userId, async (tx) => {
+    const [row] = await tx.select(campaignColumns).from(s.campaigns).innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId)).where(eq(s.campaigns.id, campaignId));
+    if (!row) throw new StatusError("NOT_FOUND");
+    return row;
+  });
+}
+
+export function me(db: Db, userId: string) {
+  return asUser(db, userId, async (tx) => {
+    const [user] = await tx.select({ id: s.users.id, name: s.users.name }).from(s.users).where(eq(s.users.id, userId));
+    if (!user) throw new StatusError("NOT_FOUND");
+    const [profile] = await tx.select({ area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
+    const agencies = await tx.select({ agencyId: s.agencies.id, name: s.agencies.name, role: s.agencyMembers.role }).from(s.agencyMembers)
+      .innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId)).where(eq(s.agencyMembers.userId, userId));
+    return { ...user, creatorProfile: profile ?? null, agencies };
+  });
+}
+
+/** Non-members get the same answer as a missing record. */
+async function requireRole(tx: Db, actorId: string, agencyId: string, roles: AgencyRole[]) {
+  const [member] = await tx.select({ role: s.agencyMembers.role }).from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, agencyId), eq(s.agencyMembers.userId, actorId)));
+  if (!member) throw new StatusError("NOT_FOUND");
+  if (!roles.includes(member.role)) throw new StatusError("FORBIDDEN");
+}
+async function lockOwnCampaign(tx: Db, actorId: string, campaignId: string, roles: AgencyRole[]) {
+  const [campaign] = await tx.select().from(s.campaigns).where(eq(s.campaigns.id, campaignId)).for("update");
+  if (!campaign) throw new StatusError("NOT_FOUND");
+  await requireRole(tx, actorId, campaign.agencyId, roles);
+  return campaign;
+}
+const audit = (tx: Db, actorId: string, action: string, entityId: string) => tx.insert(s.auditLogs).values({ actorId, action, entityId });
+
+export function createCampaign(db: Db, actorId: string, agencyId: string, fields: Fields, today = todayIn()) {
+  return db.transaction(async (tx) => {
+    await requireRole(tx, actorId, agencyId, EDITORS);
+    if (fields.deadline < today) throw new StatusError("DEADLINE_PASSED");
+    const [campaign] = await tx.insert(s.campaigns).values({ ...fields, agencyId }).returning();
+    await audit(tx, actorId, "campaign.created", campaign!.id);
+    return campaign!;
+  });
+}
+
+export function updateDraft(db: Db, actorId: string, campaignId: string, fields: Partial<Fields>, today = todayIn()) {
+  return db.transaction(async (tx) => {
+    const current = await lockOwnCampaign(tx, actorId, campaignId, EDITORS);
+    if (current.status !== "draft") throw new StatusError("INVALID_TRANSITION");
+    const next = { ...current, ...fields };
+    if (next.maxPaise < next.minPaise) throw new StatusError("INVALID_PAY_RANGE");
+    if (fields.deadline && fields.deadline < today) throw new StatusError("DEADLINE_PASSED");
+    const [campaign] = await tx.update(s.campaigns).set(fields).where(eq(s.campaigns.id, campaignId)).returning();
+    await audit(tx, actorId, "campaign.updated", campaignId);
+    return campaign!;
+  });
+}
+
+export function publishCampaign(db: Db, actorId: string, campaignId: string, today = todayIn()) {
+  return db.transaction(async (tx) => {
+    const current = await lockOwnCampaign(tx, actorId, campaignId, MANAGERS);
+    if (current.status !== "draft") throw new StatusError("INVALID_TRANSITION");
+    if (current.deadline < today) throw new StatusError("DEADLINE_PASSED");
+    const [campaign] = await tx.update(s.campaigns).set({ status: "published" }).where(eq(s.campaigns.id, campaignId)).returning();
+    await audit(tx, actorId, "campaign.published", campaignId);
+    return campaign!;
+  });
+}
+
+/** Closing also moves waiting applications to Closed, keeping their history. */
+export function closeCampaign(db: Db, actorId: string, campaignId: string) {
+  return db.transaction(async (tx) => {
+    const current = await lockOwnCampaign(tx, actorId, campaignId, MANAGERS);
+    if (current.status !== "published") throw new StatusError("INVALID_TRANSITION");
+    const [campaign] = await tx.update(s.campaigns).set({ status: "closed" }).where(eq(s.campaigns.id, campaignId)).returning();
+    const waiting = await tx.select().from(s.applications).where(and(eq(s.applications.campaignId, campaignId), inArray(s.applications.status, ["Applied", "Shortlisted"]))).for("update");
+    for (const app of waiting) await record(tx, app, "Closed", actorId);
+    await audit(tx, actorId, "campaign.closed", campaignId);
+    return campaign!;
+  });
+}
+
+export function apply(db: Db, actorId: string, campaignId: string, quotePaise: number, today = todayIn()) {
+  return db.transaction(async (tx) => {
+    const [profile] = await tx.select().from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, actorId));
+    if (!profile) throw new StatusError("PROFILE_REQUIRED");
+    // The lock makes applying, closing and selecting run one after the other.
+    const [campaign] = await tx.select().from(s.campaigns).where(eq(s.campaigns.id, campaignId)).for("update");
+    if (!campaign || campaign.status === "draft") throw new StatusError("NOT_FOUND");
+    const [member] = await tx.select().from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, campaign.agencyId), eq(s.agencyMembers.userId, actorId)));
+    if (member) throw new StatusError("FORBIDDEN");
+    if (campaign.status !== "published" || campaign.deadline < today) throw new StatusError("CAMPAIGN_CLOSED");
+    const [filled] = await tx.select({ n: count() }).from(s.applications).where(and(eq(s.applications.campaignId, campaignId), inArray(s.applications.status, FILLED)));
+    const earlier = await tx.select({ status: s.applications.status }).from(s.applications).where(and(eq(s.applications.campaignId, campaignId), eq(s.applications.creatorId, actorId)));
+    if (earlier.some((a) => a.status === "Rejected")) throw new StatusError("REAPPLY_NOT_ALLOWED");
+    if (earlier.some((a) => !["Withdrawn", "Closed", "Cancelled"].includes(a.status))) throw new StatusError("APPLICATION_ALREADY_EXISTS");
+    if (filled!.n >= campaign.spots) throw new StatusError("NO_SPOTS");
+    // Insert as the restricted role so the database rule checks the row too.
+    await becomeUser(tx, actorId);
+    const [created] = await tx.insert(s.applications).values({ campaignId, creatorId: actorId, quotePaise }).returning();
+    await tx.execute(sql`reset role`);
+    await audit(tx, actorId, "application.Applied", created!.id);
+    return created!;
+  });
+}
+
+export function myApplications(db: Db, userId: string, page: Page) {
+  return asUser(db, userId, async (tx) => {
+    const rows = await tx.select({
+      id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, createdAt: s.applications.createdAt,
+      campaignId: s.campaigns.id, campaignTitle: s.campaigns.title, agencyName: s.agencies.name,
+    }).from(s.applications)
+      .innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
+      .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
+      .where(and(
+        eq(s.applications.creatorId, userId),
+        page.cursor ? sql`(${s.applications.createdAt}, ${s.applications.id}) < (select "createdAt", id from applications where id = ${page.cursor})` : undefined,
+      ))
+      .orderBy(desc(s.applications.createdAt), desc(s.applications.id)).limit(page.limit + 1);
+    return paged(rows, page.limit);
+  });
+}
+
+export function listApplicants(db: Db, actorId: string, agencyId: string, campaignId: string, page: Page) {
+  return asUser(db, actorId, async (tx) => {
+    await requireRole(tx, actorId, agencyId, [...EDITORS, "viewer"]);
+    const [campaign] = await tx.select({ id: s.campaigns.id }).from(s.campaigns).where(and(eq(s.campaigns.id, campaignId), eq(s.campaigns.agencyId, agencyId)));
+    if (!campaign) throw new StatusError("NOT_FOUND");
+    const rows = await tx.select({
+      id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, createdAt: s.applications.createdAt,
+      name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers,
+      phone: s.userContacts.phone,
+    }).from(s.applications)
+      .innerJoin(s.users, eq(s.users.id, s.applications.creatorId))
+      .innerJoin(s.creatorProfiles, eq(s.creatorProfiles.userId, s.applications.creatorId))
+      // The row rule returns no contact row unless this person may see it.
+      .leftJoin(s.userContacts, eq(s.userContacts.userId, s.applications.creatorId))
+      .where(and(
+        eq(s.applications.campaignId, campaignId),
+        page.cursor ? sql`(${s.applications.createdAt}, ${s.applications.id}) > (select "createdAt", id from applications where id = ${page.cursor})` : undefined,
+      ))
+      .orderBy(asc(s.applications.createdAt), asc(s.applications.id)).limit(page.limit + 1);
+    return paged(rows.map(({ phone, ...row }) => (phone && FILLED.includes(row.status) ? { ...row, phone } : row)), page.limit);
+  });
+}

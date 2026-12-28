@@ -1,0 +1,150 @@
+const test = require("node:test");
+const assert = require("node:assert");
+const { createApp } = require("../dist/app.js");
+const { devContext } = require("../dist/context.js");
+const { readEnv } = require("../dist/env.js");
+
+const agency = "00000000-0000-4000-8000-000000000006";
+const seeded = "00000000-0000-4000-8000-000000000008";
+const draft = "00000000-0000-4000-8000-000000000009";
+const priyaApplication = "00000000-0000-4000-8000-000000000010";
+const arunApplication = "00000000-0000-4000-8000-000000000011";
+const deadline = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+const newCampaign = { title: "Cafe week", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 1, deadline };
+
+/** Each test gets its own server and sample data. */
+async function withApi(run) {
+  const context = await devContext({ NODE_ENV: "test", DEV_LOGIN: "1" });
+  const app = await createApp(false, context);
+  await app.listen(0, "127.0.0.1");
+  const url = await app.getUrl();
+  const call = async (who, method, path, body) => {
+    const res = await fetch(url + path, {
+      method,
+      headers: { ...(who && { "x-dev-user": who }), ...(body && { "content-type": "application/json" }) },
+      body: typeof body === "string" ? body : body && JSON.stringify(body),
+    });
+    return { status: res.status, body: await res.json() };
+  };
+  const fails = async (status, code, ...request) => {
+    const res = await call(...request);
+    assert.deepEqual([res.status, res.body.error?.code], [status, code], `${request[0]} ${request[1]} ${request[2]}`);
+    return res.body.error;
+  };
+  try {
+    await run(call, fails);
+  } finally {
+    await app.close();
+    await context.close();
+  }
+}
+
+test("the stand-in login cannot start in production or by accident", async () => {
+  for (const NODE_ENV of ["production", undefined, "staging"]) {
+    assert.throws(() => readEnv({ NODE_ENV, DEV_LOGIN: "1" }), /NODE_ENV/);
+    await assert.rejects(devContext({ NODE_ENV, DEV_LOGIN: "1" }), /NODE_ENV/);
+  }
+  await assert.rejects(devContext({ NODE_ENV: "development" }), /DEV_LOGIN/);
+  assert.equal(readEnv({ NODE_ENV: "production" }).DEV_LOGIN, false);
+});
+
+test("without it the API ignores the login header and serves no data", async () => {
+  const app = await createApp(false);
+  await app.listen(0, "127.0.0.1");
+  try {
+    const url = await app.getUrl();
+    for (const path of ["/me", "/campaigns"]) {
+      const res = await fetch(url + path, { headers: { "x-dev-user": "owner" } });
+      assert.equal(res.status, 503);
+      assert.equal((await res.json()).error.code, "NOT_CONFIGURED");
+    }
+  } finally {
+    await app.close();
+  }
+});
+
+test("public reads, sign-in and input checks", () => withApi(async (call, fails) => {
+  const list = await call(null, "GET", "/campaigns");
+  assert.deepEqual(list.body.items.map((c) => c.id), [seeded]);
+  assert.doesNotMatch(JSON.stringify(list.body), /phone|"000000000\d"/);
+  assert.equal((await call(null, "GET", "/campaigns?area=Gandhipuram")).body.items.length, 0);
+  assert.equal((await call(null, "GET", `/campaigns/${seeded}`)).body.agencyName, "ABC Influencer Agency");
+  await fails(404, "NOT_FOUND", null, "GET", `/campaigns/${draft}`);
+  await fails(404, "NOT_FOUND", "priya", "GET", `/campaigns/${draft}`);
+  assert.equal((await call("viewer", "GET", `/campaigns/${draft}`)).body.status, "draft");
+  await fails(404, "NOT_FOUND", null, "GET", "/campaigns/not-an-id");
+  await fails(401, "UNAUTHENTICATED", null, "GET", "/me");
+  await fails(401, "UNAUTHENTICATED", "constructor", "GET", "/me");
+  assert.equal((await call("owner", "GET", "/me")).body.agencies[0].role, "owner");
+  await fails(400, "VALIDATION_FAILED", null, "GET", "/campaigns?limit=500");
+  const extra = await fails(400, "VALIDATION_FAILED", "meena", "POST", `/campaigns/${seeded}/applications`, { quotePaise: 1000, creatorId: "x" });
+  assert.ok(extra.details.fields);
+  await fails(400, "BAD_REQUEST", "meena", "POST", `/campaigns/${seeded}/applications`, "{not json");
+}));
+
+test("apply, withdraw and apply again", () => withApi(async (call, fails) => {
+  const apply = `/campaigns/${seeded}/applications`;
+  const first = await call("meena", "POST", apply, { quotePaise: 350000 });
+  assert.equal(first.status, 201);
+  assert.equal(first.body.status, "Applied");
+  await fails(409, "APPLICATION_ALREADY_EXISTS", "meena", "POST", apply, { quotePaise: 350000 });
+  await fails(403, "PROFILE_REQUIRED", "owner", "POST", apply, { quotePaise: 350000 });
+  await fails(404, "NOT_FOUND", "meena", "POST", `/campaigns/${draft}/applications`, { quotePaise: 350000 });
+  await fails(404, "NOT_FOUND", "arun", "POST", `/applications/${first.body.id}/withdraw`);
+  assert.equal((await call("meena", "POST", `/applications/${first.body.id}/withdraw`)).status, 200);
+  assert.equal((await call("meena", "POST", apply, { quotePaise: 360000 })).status, 201);
+  const mine = await call("meena", "GET", "/me/applications?limit=1");
+  assert.equal(mine.body.items[0].status, "Applied");
+  const rest = await call("meena", "GET", `/me/applications?limit=1&cursor=${mine.body.nextCursor}`);
+  assert.deepEqual([rest.body.items[0].status, rest.body.nextCursor], ["Withdrawn", null]);
+}));
+
+test("applicants, roles, contact reveal and spot limit", () => withApi(async (call, fails) => {
+  const applicants = `/agencies/${agency}/campaigns/${seeded}/applications`;
+  const phones = async (who) => (await call(who, "GET", applicants)).body.items.map((a) => a.phone ?? null);
+  assert.deepEqual(await phones("owner"), ["0000000001", null]);
+  assert.deepEqual(await phones("viewer"), [null, null]);
+  const page = (await call("owner", "GET", `${applicants}?limit=1`)).body;
+  const next = (await call("owner", "GET", `${applicants}?limit=1&cursor=${page.nextCursor}`)).body;
+  assert.deepEqual([page.items[0].id, next.items[0].id, next.nextCursor], [priyaApplication, arunApplication, null]);
+  await fails(404, "NOT_FOUND", "outsider", "GET", applicants);
+  await fails(404, "NOT_FOUND", "priya", "GET", applicants);
+
+  const status = `/applications/${arunApplication}/status`;
+  await fails(409, "INVALID_TRANSITION", "owner", "PATCH", status, { status: "Selected" });
+  await fails(409, "INVALID_TRANSITION", "viewer", "PATCH", status, { status: "Shortlisted" });
+  await fails(404, "NOT_FOUND", "outsider", "PATCH", status, { status: "Shortlisted" });
+  await fails(400, "VALIDATION_FAILED", "owner", "PATCH", status, { status: "Paid" });
+  assert.equal((await call("owner", "PATCH", status, { status: "Shortlisted" })).status, 200);
+  assert.equal((await call("owner", "PATCH", status, { status: "Selected" })).status, 200);
+  assert.deepEqual(await phones("owner"), ["0000000001", "0000000002"]);
+  await fails(409, "NO_SPOTS", "meena", "POST", `/campaigns/${seeded}/applications`, { quotePaise: 1000 });
+  await fails(422, "REASON_REQUIRED", "owner", "PATCH", `/applications/${priyaApplication}/status`, { status: "Cancelled" });
+}));
+
+test("create, edit, publish and close a campaign", () => withApi(async (call, fails) => {
+  const create = `/agencies/${agency}/campaigns`;
+  await fails(403, "FORBIDDEN", "viewer", "POST", create, newCampaign);
+  await fails(404, "NOT_FOUND", "outsider", "POST", create, newCampaign);
+  await fails(400, "VALIDATION_FAILED", "owner", "POST", create, { ...newCampaign, maxPaise: 1 });
+  await fails(422, "DEADLINE_PASSED", "owner", "POST", create, { ...newCampaign, deadline: "2020-01-01" });
+  const made = await call("owner", "POST", create, newCampaign);
+  assert.deepEqual([made.status, made.body.status], [201, "draft"]);
+  const campaign = `/campaigns/${made.body.id}`;
+  await fails(422, "INVALID_PAY_RANGE", "owner", "PATCH", campaign, { minPaise: 900000 });
+  assert.equal((await call("owner", "PATCH", campaign, { title: "Cafe fortnight" })).body.title, "Cafe fortnight");
+  await fails(403, "FORBIDDEN", "viewer", "POST", `${campaign}/publish`);
+  assert.equal((await call("owner", "POST", `${campaign}/publish`)).body.status, "published");
+  await fails(409, "INVALID_TRANSITION", "owner", "PATCH", campaign, { title: "Too late" });
+  const page = await call(null, "GET", "/campaigns?limit=1");
+  const next = await call(null, "GET", `/campaigns?limit=1&cursor=${page.body.nextCursor}`);
+  assert.deepEqual([page.body.items[0].id, next.body.items[0].id, next.body.nextCursor], [made.body.id, seeded, null]);
+
+  await call("meena", "POST", `${campaign}/applications`, { quotePaise: 150000 });
+  assert.equal((await call("owner", "POST", `${campaign}/close`)).body.status, "closed");
+  const mine = await call("meena", "GET", "/me/applications");
+  assert.deepEqual([mine.body.items[0].status, mine.body.items[0].campaignTitle], ["Closed", "Cafe fortnight"]);
+  assert.equal((await call("meena", "GET", campaign)).status, 200);
+  await fails(404, "NOT_FOUND", "arun", "GET", campaign);
+  await fails(409, "CAMPAIGN_CLOSED", "arun", "POST", `${campaign}/applications`, { quotePaise: 150000 });
+}));

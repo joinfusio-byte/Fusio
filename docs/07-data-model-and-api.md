@@ -1,0 +1,418 @@
+# Data Model and API
+
+## 1. Core entities
+
+### users
+
+- id
+- auth_provider_id
+- email
+- phone
+- display_name
+- avatar_url
+- primary_role
+- status
+- created_at, updated_at, deleted_at
+
+### creator_profiles
+
+- id
+- user_id
+- handle
+- city_id
+- bio
+- primary_niche
+- languages
+- follower_count
+- engagement_rate
+- average_views
+- starting_rate
+- verification_status
+- profile_completion
+- rating_average
+- completed_campaign_count
+
+### creator_social_accounts
+
+- id
+- creator_profile_id
+- platform
+- handle
+- profile_url
+- follower_count
+- engagement_rate
+- average_views
+- ownership_verified_at
+- last_updated_at
+
+### creator_portfolio_items
+
+- id
+- creator_profile_id
+- media_type
+- media_url/object_key
+- external_url
+- title
+- category
+- sort_order
+
+### agencies
+
+- id
+- name
+- slug
+- organisation_type: agency or brand
+- city_id
+- logo_url
+- website_url
+- description
+- verification_status
+- rating_average
+- average_payment_days
+- subscription_plan
+
+### agency_members
+
+- id
+- agency_id
+- user_id
+- role: owner, admin, member, viewer
+- invited_at, joined_at
+
+### campaigns
+
+- id
+- agency_id
+- title
+- slug
+- description
+- brief
+- city_id
+- category_id
+- location_type
+- compensation_type
+- payment_min, payment_max
+- product_value
+- follower_min, follower_max
+- creators_required
+- application_deadline
+- visit_start_at, visit_end_at
+- posting_deadline
+- usage_rights
+- payment_terms_days
+- community_eligibility
+- status
+- published_at, closed_at
+
+### campaign_requirements
+
+- id
+- campaign_id
+- requirement_type
+- requirement_value
+- is_required
+
+### applications
+
+- id
+- campaign_id
+- creator_profile_id
+- quoted_amount
+- available_date
+- delivery_days
+- message
+- status
+- contact_revealed_at
+- submitted_at
+- status_changed_at
+
+Unique constraint: one active application per creator per campaign. Historical withdrawn/rejected handling must be defined in the schema design.
+
+### campaign_members
+
+- id
+- campaign_id
+- user_id
+- membership_type: applicant, joined, selected, agency, admin
+- joined_at
+- removed_at
+
+### community_posts
+
+- id
+- campaign_id
+- author_user_id
+- post_type: discussion, announcement, question
+- body
+- is_pinned
+- accepted_answer_comment_id
+- moderation_status
+- created_at, updated_at, deleted_at
+
+### community_comments
+
+- id
+- post_id
+- author_user_id
+- parent_comment_id
+- body
+- moderation_status
+- created_at, updated_at, deleted_at
+
+### post_reactions
+
+- id
+- post_id or comment_id
+- user_id
+- reaction_type
+
+Unique constraint per user/target/reaction.
+
+### deliverables
+
+- id
+- application_id
+- deliverable_type
+- submitted_url/object_key
+- status
+- agency_feedback
+- submitted_at
+- approved_at
+- published_at
+
+### payments
+
+- id
+- application_id
+- amount
+- currency
+- status
+- due_at
+- paid_at
+- external_reference
+- notes
+
+MVP payment records track status only; they do not prove money moved through Fusio.
+
+### reviews
+
+- id
+- campaign_id
+- application_id
+- reviewer_user_id
+- reviewee_type
+- reviewee_id
+- rating
+- body
+- created_at
+
+Reviews are allowed only after completed collaboration.
+
+### notifications
+
+- id
+- user_id
+- type
+- title
+- body
+- entity_type, entity_id
+- read_at
+- created_at
+
+### reports
+
+- id
+- reporter_user_id
+- target_type, target_id
+- reason
+- details
+- status
+- reviewed_by
+- reviewed_at
+
+### subscriptions
+
+- id
+- agency_id
+- plan
+- status
+- current_period_start
+- current_period_end
+- external_reference
+
+### audit_logs
+
+- id
+- actor_user_id
+- action
+- entity_type, entity_id
+- before_state
+- after_state
+- ip_address/user_agent where legally appropriate
+- created_at
+
+## 2. Supporting entities
+
+- cities
+- categories/niches
+- languages
+- saved_campaigns
+- campaign_views or analytics events
+- verification_requests
+- featured_campaigns
+- notification_preferences
+- media_assets
+
+## 3. API design principles
+
+- REST API with OpenAPI documentation
+- Shared Zod request/response schemas
+- Cursor pagination for lists
+- Consistent error envelope
+- Idempotency keys for important create/status operations where retries could duplicate work
+- Authorization checked in domain services
+- Audit events for status and moderation changes
+- No private contact fields in public creator responses
+
+Example error shape:
+
+```json
+{
+  "error": {
+    "code": "APPLICATION_ALREADY_EXISTS",
+    "message": "You have already applied to this campaign.",
+    "details": {}
+  }
+}
+```
+
+## 4. Indicative endpoints
+
+### Auth/profile
+
+- `GET /me`
+- `PATCH /me`
+- `GET /creators/:handle`
+- `PUT /me/creator-profile`
+- `POST /me/creator-profile/social-accounts`
+- `POST /me/creator-profile/portfolio`
+
+### Campaign discovery
+
+- `GET /campaigns?city=&category=&paidOnly=&cursor=`
+- `GET /campaigns/:slug`
+- `POST /campaigns/:id/save`
+- `DELETE /campaigns/:id/save`
+
+### Applications
+
+- `POST /campaigns/:id/applications`
+- `GET /me/applications`
+- `POST /applications/:id/withdraw`
+- `GET /agencies/:id/campaigns/:campaignId/applications`
+- `PATCH /applications/:id/status`
+
+### Agency campaigns
+
+- `POST /agencies/:id/campaigns`
+- `PATCH /campaigns/:id`
+- `POST /campaigns/:id/publish`
+- `POST /campaigns/:id/pause`
+- `POST /campaigns/:id/close`
+- `GET /agencies/:id/dashboard`
+
+### Community
+
+- `POST /campaigns/:id/join`
+- `GET /campaigns/:id/community/posts`
+- `POST /campaigns/:id/community/posts`
+- `POST /community/posts/:id/comments`
+- `POST /community/posts/:id/reactions`
+- `POST /reports`
+
+### Deliverables/payments
+
+- `POST /applications/:id/deliverables`
+- `PATCH /deliverables/:id/review`
+- `PATCH /applications/:id/payment-status`
+
+### Notifications/admin
+
+- `GET /me/notifications`
+- `POST /me/notifications/:id/read`
+- `GET /admin/reports`
+- `PATCH /admin/reports/:id`
+- `PATCH /admin/verifications/:id`
+
+## 5. Permission checks
+
+Every endpoint must verify:
+
+1. User is authenticated where required.
+2. User has the required role.
+3. User belongs to the relevant agency where applicable.
+4. User owns or is eligible for the target resource.
+5. Resource status allows the transition.
+6. Private fields are excluded unless policy allows disclosure.
+
+## 6. Status transition rules
+
+Application transitions must be validated centrally. Examples:
+
+- Applied can become Shortlisted, Rejected or Withdrawn.
+- Shortlisted can become Selected, Rejected or Withdrawn.
+- Selected can become Content Submitted or Cancelled.
+- Content Submitted can become Approved or return for changes through deliverable review.
+- Approved can become Paid when payment status is completed.
+
+Invalid transitions return a clear API error and do not mutate state.
+
+- Applied or Shortlisted become Closed when the campaign closes or fills.
+- Selected or Content Submitted can become Cancelled by either side, with a reason.
+- Changes requested is a deliverable state; Published is deliverable only; Overdue is computed.
+- Reapply is allowed after Withdrawn while open, not after Rejected. Barter-only work ends at Approved.
+
+## 7. Indexing
+
+Initial indexes should cover:
+
+- campaigns(city_id, status, application_deadline)
+- campaigns(category_id, status, published_at)
+- campaigns(agency_id, status)
+- applications(campaign_id, status)
+- applications(creator_profile_id, status)
+- community_posts(campaign_id, created_at)
+- notifications(user_id, read_at, created_at)
+- creator_profiles(city_id, primary_niche)
+- agency_members(user_id, agency_id)
+
+Add indexes based on real query plans as usage grows; do not index every column blindly.
+
+## Implemented so far (packages/db)
+
+users, user_contacts (new), creator_profiles, agencies, agency_members, campaigns, applications, application_status_history, audit_logs. Status changes go through changeStatus; Paid is set only by markPaid, together with its payment record. Campaigns have no slug, category, city or pause state yet. Also campaign_members, community_posts, community_comments, reports, deliverables, payments and notifications, with simplified columns (no pinning, soft delete, accepted answers, reactions or blocks yet). Everything else in this document is still planned. Row rules use `app.user_id` with the restricted role `app_user`.
+
+## Implemented endpoints (apps/api, 27 December 2026)
+
+These run on an in-memory sample database with the stand-in login only. Without it, every endpoint except `/health` answers 503 `NOT_CONFIGURED`. Request contracts are in `packages/types`. Money is integer paise. Lists take `?cursor=&limit=` (default 20, max 50) and return `{ items, nextCursor }`.
+
+| Endpoint | Who | Notes |
+| --- | --- | --- |
+| `GET /me` | signed in | Name, creator profile, agency roles |
+| `GET /me/applications` | signed in | Own applications, newest first |
+| `GET /campaigns?area=` | anyone | Published and not past deadline |
+| `GET /campaigns/:id` | anyone | Drafts: agency members. Closed: agency members and applicants |
+| `POST /agencies/:agencyId/campaigns` | owner, admin, member | Creates a draft |
+| `PATCH /campaigns/:id` | owner, admin, member | Drafts only |
+| `POST /campaigns/:id/publish` | owner, admin | Draft to published |
+| `POST /campaigns/:id/close` | owner, admin | Applied and Shortlisted become Closed |
+| `POST /campaigns/:id/applications` | creator | `{ quotePaise }` only; availability and message are not stored yet |
+| `GET /agencies/:agencyId/campaigns/:campaignId/applications` | any agency role | Oldest first; phone from Selected, never for viewers |
+| `POST /applications/:id/withdraw` | that creator | |
+| `PATCH /applications/:id/status` | agency; either side for Cancelled | Shortlisted, Selected, Rejected, Cancelled |
+
+Status codes: 400 invalid input (`details.fields`), 401 not signed in, 403 role or profile missing, 404 missing or not visible to you, 409 not allowed in the current state, 422 rule broken. `PATCH /applications/:id/status` answers 409 `INVALID_TRANSITION` for an agency role that may not make that move.
+
+Not built: `GET /campaigns/:slug`, category/city/paidOnly filters, pause, save, agency dashboard, idempotency keys, rate limits, OpenAPI.
+
+Step 4d: /home, /campaigns/[slug], /my-campaigns and /agency/applicants call these endpoints. Missing for them: category, deliverables, follower range, engagement, availability, message and an agency campaign list.

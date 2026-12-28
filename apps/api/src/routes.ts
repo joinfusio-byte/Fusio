@@ -1,0 +1,106 @@
+// Thin controllers: validate input, identify the user, call the domain service.
+import { Body, Controller, Get, HttpCode, Inject, Param, Patch, Post, Query, Req } from "@nestjs/common";
+import type { IncomingMessage } from "node:http";
+import { changeStatus } from "@fusio/db/applications";
+import * as service from "@fusio/db/campaigns";
+import { applyInput, campaignInput, campaignPatch, campaignQuery, idSchema, pageQuery, statusInput } from "@fusio/types";
+import type { Context } from "./context";
+import { ApiError } from "./errors";
+
+export const CONTEXT = "CONTEXT";
+
+type Schema<T> = { safeParse(value: unknown): { success: true; data: T } | { success: false; error: { issues: { path: PropertyKey[]; message: string }[] } } };
+function parse<T>(schema: Schema<T>, value: unknown): T {
+  const result = schema.safeParse(value ?? {});
+  if (result.success) return result.data;
+  const fields = Object.fromEntries(result.error.issues.map((i) => [i.path.join(".") || "request", i.message]));
+  throw new ApiError(400, "VALIDATION_FAILED", "Check the highlighted fields.", fields);
+}
+/** A malformed id gets the same answer as a missing record. */
+function id(value: string) {
+  if (!idSchema.safeParse(value).success) throw new ApiError(404, "NOT_FOUND", "Not found.");
+  return value;
+}
+function database(context: Context) {
+  if (!context.db) throw new ApiError(503, "NOT_CONFIGURED", "This service is not available yet.");
+  return context.db;
+}
+function signedIn(context: Context, req: IncomingMessage) {
+  const db = database(context);
+  const userId = context.userFor(req.headers);
+  if (!userId) throw new ApiError(401, "UNAUTHENTICATED", "Sign in first.");
+  return { db, userId };
+}
+
+@Controller("me")
+export class MeController {
+  constructor(@Inject(CONTEXT) private context: Context) {}
+
+  @Get() me(@Req() req: IncomingMessage) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.me(db, userId);
+  }
+  @Get("applications") applications(@Req() req: IncomingMessage, @Query() query: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.myApplications(db, userId, parse(pageQuery, query));
+  }
+}
+
+@Controller("campaigns")
+export class CampaignsController {
+  constructor(@Inject(CONTEXT) private context: Context) {}
+
+  @Get() list(@Query() query: unknown) {
+    return service.listCampaigns(database(this.context), parse(campaignQuery, query));
+  }
+  @Get(":id") get(@Req() req: IncomingMessage, @Param("id") campaignId: string) {
+    return service.getCampaign(database(this.context), this.context.userFor(req.headers), id(campaignId));
+  }
+  @Patch(":id") update(@Req() req: IncomingMessage, @Param("id") campaignId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.updateDraft(db, userId, id(campaignId), parse(campaignPatch, body));
+  }
+  @Post(":id/publish") @HttpCode(200) publish(@Req() req: IncomingMessage, @Param("id") campaignId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.publishCampaign(db, userId, id(campaignId));
+  }
+  @Post(":id/close") @HttpCode(200) close(@Req() req: IncomingMessage, @Param("id") campaignId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.closeCampaign(db, userId, id(campaignId));
+  }
+  @Post(":id/applications") apply(@Req() req: IncomingMessage, @Param("id") campaignId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.apply(db, userId, id(campaignId), parse(applyInput, body).quotePaise);
+  }
+}
+
+@Controller("agencies/:agencyId/campaigns")
+export class AgencyCampaignsController {
+  constructor(@Inject(CONTEXT) private context: Context) {}
+
+  @Post() create(@Req() req: IncomingMessage, @Param("agencyId") agencyId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.createCampaign(db, userId, id(agencyId), parse(campaignInput, body));
+  }
+  @Get(":campaignId/applications") applicants(@Req() req: IncomingMessage, @Param("agencyId") agencyId: string, @Param("campaignId") campaignId: string, @Query() query: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.listApplicants(db, userId, id(agencyId), id(campaignId), parse(pageQuery, query));
+  }
+}
+
+@Controller("applications/:id")
+export class ApplicationsController {
+  constructor(@Inject(CONTEXT) private context: Context) {}
+
+  @Post("withdraw") @HttpCode(200) async withdraw(@Req() req: IncomingMessage, @Param("id") applicationId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    await changeStatus(db, userId, id(applicationId), "Withdrawn");
+    return { id: applicationId, status: "Withdrawn" };
+  }
+  @Patch("status") async status(@Req() req: IncomingMessage, @Param("id") applicationId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    const { status, reason } = parse(statusInput, body);
+    await changeStatus(db, userId, id(applicationId), status, reason);
+    return { id: applicationId, status };
+  }
+}
