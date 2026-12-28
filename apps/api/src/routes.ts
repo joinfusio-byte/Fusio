@@ -1,7 +1,7 @@
 // Thin controllers: validate input, identify the user, call the domain service.
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Put, Query, Req } from "@nestjs/common";
 import type { IncomingMessage } from "node:http";
-import { deleteAccount } from "@fusio/db/account";
+import { closeAgency, deleteAccount, exportAccount } from "@fusio/db/account";
 import { changeStatus } from "@fusio/db/applications";
 import * as service from "@fusio/db/campaigns";
 import * as community from "@fusio/db/community";
@@ -47,6 +47,10 @@ export class MeController {
   @Delete() remove(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
     return deleteAccount(db, userId);
+  }
+  @Get("export") export(@Req() req: IncomingMessage) {
+    const { db, userId } = signedIn(this.context, req);
+    return exportAccount(db, userId);
   }
   @Put("creator-profile") profile(@Req() req: IncomingMessage, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
@@ -273,6 +277,10 @@ export class CommunityController {
 export class AdminController {
   constructor(@Inject(CONTEXT) private context: Context) {}
 
+  @Delete("agencies/:id") close(@Req() req: IncomingMessage, @Param("id") agencyId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return closeAgency(db, userId, id(agencyId));
+  }
   @Post("agencies") create(@Req() req: IncomingMessage, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
     return service.createAgency(db, userId, parse(agencyInput, body).name);

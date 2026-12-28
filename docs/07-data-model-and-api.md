@@ -451,3 +451,5 @@ Added 28 December 2026 (automated tests pass; not yet tried by hand on the live 
 Columns on `creator_profiles`: `bio`, `portfolio` (https links, one per line, up to 5), `reel_paise`, `story_paise`, `post_paise`. Used instead of the planned portfolio table until uploads exist.
 
 Moderation (migration 0018): POST /comments/:id/report; DELETE /comments/:id (agency); POST /applications/:id/review/report (the reviewed side only). `reports` targets exactly one post, reply or review. Removed replies and reviews keep their row with `removed_at`; removed reviews do not count in ratings.
+
+GET /me/export returns the signed-in person's data as JSON. DELETE /agencies/:id (owner only) closes live campaigns, rejects or cancels open applications and removes members; refused with AGENCY_UNPAID while approved work is unpaid. The agency row is kept.

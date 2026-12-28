@@ -8,13 +8,13 @@ keep this file current, and keep replies short with PowerShell commands (Windows
 ## Done
 Steps 2 to 5c, 5d, 6 part 1, pause, votes, accepted answers, blocking. Then: sign-up and password reset screens, account deletion, privacy notice and terms (drafts), Content-Security-Policy, Instagram username, campaign description, follower limit, applicant filters and comparison, reviews, portfolio and rate card.
 Deployed on Vercel: API (project `fusio`, https://fusio-two.vercel.app) and web (project `fusio-web`), auto-deploy from main.
-Supabase: migrations up to 0017 applied; 0018 (moderation) to be run before pushing.
+Supabase: migrations up to 0017 applied; 0018 (moderation) applied and pushed (3707d5c) on 29 December 2026.
 On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed), build and browser tests (119 passed, 5 skipped).
 Confirmed by the owner on the live app: sign-in, save profile, platform admin, agency sign-up, verification, publish a campaign and see it on home.
 
 ## Left to build
 1. (Built, untested: report and remove replies and reviews.)
-2. Closing an agency (an owner cannot delete their account yet), data export, backups, error monitoring, shared rate limit, OpenAPI.
+2. (Built, untested: closing an agency, data export.) Backups, error monitoring, shared rate limit, OpenAPI.
 3. Remaining gaps against the product docs: docs/11 section 12.
 4. When the owner wants email: domain and Resend (custom SMTP in Supabase).
 
@@ -24,6 +24,7 @@ Confirmed by the owner on the live app: sign-in, save profile, platform admin, a
 - Supabase settings: Data API off, public sign-ups off, GitHub integration disconnected.
 
 ## Test later (owner, on the live app)
+- Download my data; close a spare agency (blocked while approved work is unpaid), then delete that account.
 - Report a reply and a review; remove one and dismiss one in Admin; agency removes a reply. Removed reviews leave the average.
 - Delete a spare account and check that its Supabase user is gone.
 - Sign-up and password reset, after the URL settings in docs/13.

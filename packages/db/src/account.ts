@@ -52,3 +52,51 @@ export function deleteAccount(db: Db, userId: string) {
     return { ok: true };
   });
 }
+
+/** The owner closes the agency: live campaigns close, open work ends, members are removed. The agency name stays on old records. */
+export function closeAgency(db: Db, userId: string, agencyId: string) {
+  return db.transaction(async (tx) => {
+    const [me] = await tx.select({ role: s.agencyMembers.role }).from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, agencyId), eq(s.agencyMembers.userId, userId)));
+    if (!me) throw new StatusError("NOT_FOUND");
+    if (me.role !== "owner") throw new StatusError("FORBIDDEN");
+    // Lock every campaign before any application, so no status changes underneath.
+    const campaigns = await tx.select().from(s.campaigns).where(eq(s.campaigns.agencyId, agencyId)).for("update");
+    const ids = campaigns.map((c) => c.id);
+    const applications = await tx.select().from(s.applications).where(inArray(s.applications.campaignId, ids)).for("update");
+    // Approved work is still owed to the creator.
+    if (applications.some((a) => a.status === "Approved")) throw new StatusError("AGENCY_UNPAID");
+    for (const application of applications) {
+      const to = application.status === "Applied" || application.status === "Shortlisted" ? "Rejected" as const
+        : application.status === "Selected" || application.status === "Content Submitted" ? "Cancelled" as const : null;
+      if (to) await record(tx, application, to, userId, "Agency closed");
+    }
+    await tx.update(s.campaigns).set({ status: "closed" }).where(and(eq(s.campaigns.agencyId, agencyId), inArray(s.campaigns.status, ["published", "paused"])));
+    await tx.delete(s.agencyMembers).where(eq(s.agencyMembers.agencyId, agencyId));
+    await tx.insert(s.auditLogs).values({ actorId: userId, action: "agency.closed", entityId: agencyId });
+    return { ok: true };
+  });
+}
+
+/** A copy of what this person gave us or wrote. Other people's details are left out. */
+export async function exportAccount(db: Db, userId: string) {
+  const applications = await db.select().from(s.applications).where(eq(s.applications.creatorId, userId));
+  const ids = applications.map((a) => a.id);
+  const reviews = await db.select().from(s.reviews).where(or(eq(s.reviews.authorId, userId), eq(s.reviews.creatorId, userId)));
+  return {
+    exportedAt: new Date().toISOString(),
+    account: await db.select().from(s.users).where(eq(s.users.id, userId)),
+    contact: await db.select().from(s.userContacts).where(eq(s.userContacts.userId, userId)),
+    creatorProfile: await db.select().from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId)),
+    agencies: await db.select({ name: s.agencies.name, role: s.agencyMembers.role }).from(s.agencyMembers).innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId)).where(eq(s.agencyMembers.userId, userId)),
+    applications,
+    deliverables: await db.select().from(s.deliverables).where(inArray(s.deliverables.applicationId, ids)),
+    payments: await db.select({ applicationId: s.payments.applicationId, amountPaise: s.payments.amountPaise, paidAt: s.payments.paidAt }).from(s.payments).where(inArray(s.payments.applicationId, ids)),
+    posts: await db.select().from(s.communityPosts).where(eq(s.communityPosts.authorId, userId)),
+    replies: await db.select().from(s.communityComments).where(eq(s.communityComments.authorId, userId)),
+    reviewsWritten: reviews.filter((r) => r.authorId === userId),
+    // As on screen: a review of you shows only after you have sent yours, and not once removed.
+    reviewsAboutYou: reviews.filter((r) => r.creatorId === userId && r.byAgency && !r.removedAt && reviews.some((m) => m.applicationId === r.applicationId && !m.byAgency))
+      .map(({ applicationId, rating, comment, createdAt }) => ({ applicationId, rating, comment, createdAt })),
+    savedCampaigns: await db.select().from(s.savedCampaigns).where(eq(s.savedCampaigns.userId, userId)),
+  };
+}

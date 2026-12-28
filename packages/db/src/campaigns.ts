@@ -338,7 +338,7 @@ async function requireAdmin(db: Db, userId: string) {
 }
 export async function adminQueue(db: Db, userId: string) {
   await requireAdmin(db, userId);
-  const agencies = await db.select({ id: s.agencies.id, name: s.agencies.name }).from(s.agencies).where(isNull(s.agencies.verifiedAt)).limit(50);
+  const agencies = await db.select({ id: s.agencies.id, name: s.agencies.name }).from(s.agencies).where(and(isNull(s.agencies.verifiedAt), sql`exists (select 1 from agency_members m where m.agency_id = "agencies"."id")`)).limit(50);
   const rows = await db.select({ id: s.reports.id, reason: s.reports.reason, post: s.communityPosts.body, reply: s.communityComments.body, rating: s.reviews.rating, review: s.reviews.comment }).from(s.reports)
     .leftJoin(s.communityPosts, eq(s.communityPosts.id, s.reports.postId))
     .leftJoin(s.communityComments, eq(s.communityComments.id, s.reports.commentId))

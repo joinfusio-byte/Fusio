@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Agency closing and data export
+- Owners can close an agency; people can download their data. No migration. Not yet tested.
+
 ## 2026-12-29 - Moderation of replies and reviews
 - Report a reply or a received review; platform admins remove or dismiss; agencies remove replies in their community.
 - Migration 0018. Not yet tested.
