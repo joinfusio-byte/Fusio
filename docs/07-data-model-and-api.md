@@ -425,3 +425,4 @@ Step 5c: with `SUPABASE_URL` set and `DEV_LOGIN` off, the API takes `Authorizati
 
 Step 5d part 1: `PUT /me/creator-profile` (signed in) takes `name`, `area`, `niche`, `followers` and `phone`, and creates or replaces the caller's own profile. `GET /me` also returns the caller's own `phone`. No new migration.
 Step 5d part 3: campaigns have category, deliverables, minFollowers and maxFollowers (migration 0010). GET /me/saved; PUT and DELETE /me/saved/:campaignId (signed in, own rows only).
+Step 5d part 4: GET /me/communities; GET /campaigns/:id/community; POST /campaigns/:id/join and /posts; POST /posts/:id/comments and /report; PATCH /posts/:id (agency: pinned, removed). Migration 0011.

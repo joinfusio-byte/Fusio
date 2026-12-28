@@ -6,20 +6,22 @@ Work through "Left to build" in order. Testing by me comes later. Give a ZIP of 
 keep this file current, and keep replies short with PowerShell commands (Windows PowerShell 5.1).
 
 ## Done
-Steps 2 to 5c, and 5d: creator profile, agency draft and publish, campaign details, saved campaigns.
-Tables (migrations 0000-0009) exist on Supabase. 0010 waits for the owner to run fusio-supabase-0010.sql.
+Steps 2 to 5c, and 5d: creator profile, agency draft and publish, campaign details, saved campaigns, communities.
+Tables (migrations 0000-0009) exist on Supabase. 0010 is applied. 0011 waits for the owner to run fusio-supabase-0011.sql.
 
 ## Left to build
 1. Database (new migration plus SQL file for the Supabase editor): (0010 done);
-   post pinning, removal, accepted answers, blocks; platform admins; agency verification.
-2. API and screens: communities (creator and agency), agency sign-up, admin with access control,
+   votes, accepted answers, blocks; platform admins; agency verification.
+2. API and screens: agency sign-up, admin with access control,
    draft editing, close campaign, reapply after closed, pause, filters.
 3. Security: rate limits, review, OpenAPI.
 4. Deployment: host for the API, replace the local /api rewrite, Cloudflare/Vercel, backups.
 
 ## Test later (owner)
 - Real Supabase sign-in, then save a profile.
-- Run fusio-supabase-0010.sql once (expect 17 tables).
+- Run fusio-supabase-0011.sql once (expect 2).
+- Communities as creator and agency, including report, pin and remove.
+- Cleanup: delete unused community demo files (post.tsx, store.ts, joined.ts, community-data.ts, lib/community.ts and its test).
 - App against the Supabase database (blocked on the office laptop).
 - Spot limit under load on a real server, screen reader, install on a real phone.
 - Supabase settings: Data API off, public sign-ups off, GitHub integration disconnected, test user added.

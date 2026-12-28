@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, date, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, index, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, date, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, index, uuid } from "drizzle-orm/pg-core";
 
 export const agencyRole = pgEnum("agency_role", ["owner", "admin", "member", "viewer"]);
 export const campaignStatus = pgEnum("campaign_status", ["draft", "published", "closed"]);
@@ -64,7 +64,7 @@ const applicationRef = () => uuid("application_id").notNull().references(() => a
 
 export const postType = pgEnum("post_type", ["discussion", "announcement", "question", "selected"]);
 export const campaignMembers = pgTable("campaign_members", { campaignId: campaignRef(), userId: userRef("user_id"), joinedAt: created() }, (t) => [primaryKey({ columns: [t.campaignId, t.userId] })]);
-export const communityPosts = pgTable("community_posts", { id: id(), campaignId: campaignRef(), authorId: userRef("author_id"), type: postType().notNull(), body: text().notNull(), createdAt: created() }, (t) => [index("posts_campaign").on(t.campaignId, t.createdAt)]);
+export const communityPosts = pgTable("community_posts", { id: id(), campaignId: campaignRef(), authorId: userRef("author_id"), type: postType().notNull(), body: text().notNull(), pinned: boolean().notNull().default(false), removedAt: timestamp("removed_at", { withTimezone: true }), createdAt: created() }, (t) => [index("posts_campaign").on(t.campaignId, t.createdAt)]);
 export const communityComments = pgTable("community_comments", { id: id(), postId: uuid("post_id").notNull().references(() => communityPosts.id), authorId: userRef("author_id"), body: text().notNull(), createdAt: created() });
 export const reports = pgTable("reports", { id: id(), reporterId: userRef("reporter_id"), postId: uuid("post_id").notNull().references(() => communityPosts.id), reason: text().notNull(), createdAt: created() }, (t) => [uniqueIndex("one_report_each").on(t.reporterId, t.postId)]);
 export const deliverables = pgTable("deliverables", { id: id(), applicationId: applicationRef(), url: text().notNull(), status: text({ enum: ["submitted", "changes_requested", "approved"] }).notNull().default("submitted"), note: text(), createdAt: created() });

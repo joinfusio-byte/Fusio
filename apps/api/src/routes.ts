@@ -3,8 +3,9 @@ import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Pu
 import type { IncomingMessage } from "node:http";
 import { changeStatus } from "@fusio/db/applications";
 import * as service from "@fusio/db/campaigns";
+import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
-import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, pageQuery, profileInput, statusInput } from "@fusio/types";
+import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput } from "@fusio/types";
 import type { Context } from "./context";
 import { ApiError } from "./errors";
 
@@ -44,6 +45,10 @@ export class MeController {
   @Put("creator-profile") profile(@Req() req: IncomingMessage, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
     return service.saveProfile(db, userId, parse(profileInput, body));
+  }
+  @Get("communities") communities(@Req() req: IncomingMessage) {
+    const { db, userId } = signedIn(this.context, req);
+    return community.myCommunities(db, userId);
   }
   @Get("saved") saved(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
@@ -161,6 +166,42 @@ export class DeliverablesController {
     const { db, userId } = signedIn(this.context, req);
     const { verdict, note } = parse(reviewInput, body);
     await content.reviewContent(db, userId, id(deliverableId), verdict, note);
+    return { ok: true };
+  }
+}
+
+@Controller()
+export class CommunityController {
+  constructor(@Inject(CONTEXT) private context: Context) {}
+
+  @Get("campaigns/:id/community") room(@Req() req: IncomingMessage, @Param("id") campaignId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return community.room(db, userId, id(campaignId));
+  }
+  @Post("campaigns/:id/join") @HttpCode(200) async join(@Req() req: IncomingMessage, @Param("id") campaignId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    await community.join(db, userId, id(campaignId));
+    return { ok: true };
+  }
+  @Post("campaigns/:id/posts") async add(@Req() req: IncomingMessage, @Param("id") campaignId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    const post = parse(postInput, body);
+    await community.addPost(db, userId, id(campaignId), post.type, post.body);
+    return { ok: true };
+  }
+  @Post("posts/:id/comments") async comment(@Req() req: IncomingMessage, @Param("id") postId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    await community.addComment(db, userId, id(postId), parse(commentInput, body).body);
+    return { ok: true };
+  }
+  @Post("posts/:id/report") @HttpCode(200) async report(@Req() req: IncomingMessage, @Param("id") postId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    await community.report(db, userId, id(postId), parse(reportInput, body).reason);
+    return { ok: true };
+  }
+  @Patch("posts/:id") async moderate(@Req() req: IncomingMessage, @Param("id") postId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    await community.moderate(db, userId, id(postId), parse(moderateInput, body));
     return { ok: true };
   }
 }

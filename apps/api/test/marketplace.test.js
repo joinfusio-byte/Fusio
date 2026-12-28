@@ -171,3 +171,15 @@ test("saved campaigns belong to the person who saved them", () => withApi(async 
   await call("meena", "DELETE", `/me/saved/${seeded}`);
   assert.equal((await call("meena", "GET", "/me/saved")).body.items.length, 0);
 }));
+
+test("community: visitors see nothing, only the agency announces and removes", () => withApi(async (call, fails) => {
+  const room = async (who) => (await call(who, "GET", `/campaigns/${seeded}/community`)).body;
+  assert.deepEqual((await room("meena")).posts, []);
+  await call("meena", "POST", `/campaigns/${seeded}/join`);
+  await fails(409, "INVALID_TRANSITION", "meena", "POST", `/campaigns/${seeded}/posts`, { type: "announcement", body: "x" });
+  await call("owner", "POST", `/campaigns/${seeded}/posts`, { type: "announcement", body: "Shoot on Saturday" });
+  const [post] = (await room("meena")).posts;
+  await fails(403, "FORBIDDEN", "meena", "PATCH", `/posts/${post.id}`, { removed: true });
+  await call("owner", "PATCH", `/posts/${post.id}`, { removed: true });
+  assert.deepEqual((await room("meena")).posts, []);
+}));

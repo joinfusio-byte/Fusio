@@ -22,29 +22,17 @@ test("apply, shortlist, and see the new status", async ({ page }, info) => {
   await expect(page.getByText("Shortlisted", { exact: true })).toBeVisible();
 });
 
-test("join, then see the agency's answer", async ({ page }) => {
-  await page.goto("/communities/new-restaurant-launch");
-  await expect(page.getByText("When is payment made?")).toHaveCount(0);
-  await page.getByRole("button", { name: "Join campaign community" }).click();
-  await expect(page.getByRole("button", { name: "Selected", exact: true })).toHaveCount(0);
-  await page.getByRole("link", { name: "Agency demo" }).click();
-  await page.getByRole("link", { name: "Community", exact: true }).click();
-  await page.getByRole("button", { name: "Q&A" }).click();
-  await page.getByLabel(/^Answer:/).fill("Yes, one guest.");
-  await page.getByRole("button", { name: "Answer" }).click();
-  await page.getByRole("link", { name: "Creator view" }).click();
-  await page.getByRole("link", { name: "Communities" }).click();
-  await page.getByRole("link", { name: "Open community" }).first().click();
-  await page.getByRole("button", { name: "Q&A" }).click();
-  await expect(page.getByText("Yes, one guest.")).toBeVisible();
-});
-
-test("selected creator sees the private tab and can report", async ({ page }) => {
+// Changes API data: desktop only.
+test("join a community, post and report", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  await page.addInitScript(() => localStorage.setItem("dev-creator", "meena"));
   await page.goto("/communities/salon-makeover");
-  await expect(page.getByRole("button", { name: "Selected", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Report" }).first().click();
-  await page.getByRole("dialog").getByRole("button", { name: "Spam" }).click();
-  await expect(page.getByRole("status")).toContainText("noted");
+  await page.getByRole("button", { name: "Join campaign community" }).click();
+  await page.getByLabel("Write a post").fill("Which day is the shoot?");
+  await page.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(page.getByText("Which day is the shoot?")).toBeVisible();
+  await page.getByRole("button", { name: "Report" }).click();
+  await expect(page.getByRole("status")).toHaveText("Report sent.");
 });
 
 test("unknown community shows not found", async ({ page }) => {

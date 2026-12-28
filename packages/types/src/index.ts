@@ -45,3 +45,7 @@ export const profileInput = z.strictObject({
   phone: z.string().transform((v) => v.replace(/[\s-]/g, "")).pipe(z.string().regex(/^\+?\d{10,15}$/, "Enter 10 to 15 digits")),
 });
 export type ProfileInput = z.infer<typeof profileInput>;
+export const postInput = z.strictObject({ type: z.enum(["discussion", "announcement", "question", "selected"]), body: text(1000) });
+export const commentInput = z.strictObject({ body: text(1000) });
+export const reportInput = z.strictObject({ reason: text(500) });
+export const moderateInput = z.strictObject({ pinned: z.boolean().optional(), removed: z.literal(true).optional() }).refine((v) => v.pinned !== undefined || v.removed, { message: "Send pinned or removed" });

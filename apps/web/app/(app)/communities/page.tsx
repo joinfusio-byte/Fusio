@@ -1,23 +1,17 @@
 "use client";
 import Link from "next/link";
-import { roleFor } from "../../../lib/community";
-import { members } from "../../community-data";
-import { applications, campaigns } from "../../data";
-import { joined } from "./joined";
+import { EmptyState } from "@fusio/ui";
+import { api, useLoad, type Page } from "../../../lib/api";
+import { Pending } from "../load";
+
+const load = () => api<Page<{ id: string; title: string; agencyName: string }>>("creator", "/me/communities");
 
 export default function Communities() {
+  const { data, error, reload } = useLoad(load);
+  if (!data) return <Pending error={error} retry={reload} />;
   return (<>
     <h1>Communities</h1>
-    <div className="grid g3">{campaigns.map((c) => {
-      const role = roleFor(applications.find((a) => a.c.slug === c.slug)?.status, joined.has(c.slug));
-      return (
-        <article key={c.slug} className="card col" style={{ padding: 16 }}>
-          <div className="row"><span className="avatar sq av-a" aria-hidden>{c.title[0]}</span><h2>{c.title}</h2></div>
-          <p className="muted">{c.agency} · {members[c.slug]} members (sample)</p>
-          <span className={`badge ${role === "visitor" ? "b-closed" : "b-selected"}`} style={{ justifySelf: "start" }}>{role === "visitor" ? "Not joined" : role === "selected" ? "Selected" : "Joined"}</span>
-          <Link className="btn btn-outline" href={`/communities/${c.slug}`}>{role === "visitor" ? "View and join" : "Open community"}</Link>
-        </article>
-      );
-    })}</div>
+    {!data.items.length && <EmptyState title="No communities yet"><Link className="btn btn-primary" href="/home">Browse campaigns</Link></EmptyState>}
+    {data.items.map((c) => <article key={c.id} className="card col"><h2>{c.title}</h2><p className="muted">{c.agencyName}</p><Link className="btn btn-primary" href={`/communities/${c.id}`}>Open community</Link></article>)}
   </>);
 }
