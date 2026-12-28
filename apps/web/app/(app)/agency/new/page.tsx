@@ -5,6 +5,7 @@ import { ConfirmDialog, EmptyState } from "@fusio/ui";
 import { CampaignCard } from "../../../card";
 import { api, toCard, useLoad, type ApiCampaign, apiAll } from "../../../../lib/api";
 import { Pending } from "../../load";
+import { ShareButton } from "../../share";
 
 type Agency = { agencyId: string; name: string; role: string };
 type Own = { id: string; title: string; status: string; spots: number };
@@ -104,6 +105,7 @@ export default function NewCampaign() {
         {c.status === "paused" && canPublish && <button type="button" className="btn btn-primary" onClick={() => move(c.id, "resume", "Campaign resumed.")}>Resume</button>}
         {(c.status === "published" || c.status === "paused") && canPublish && <ConfirmDialog trigger="Close" title={`Close ${c.title}?`} onConfirm={() => close(c.id)}>No one else can apply. Waiting applications are marked Closed. This cannot be undone.</ConfirmDialog>}
         {c.status === "published" && <Link className="btn btn-outline" href={`/campaigns/${c.id}`}>View campaign</Link>}
+        {c.status === "published" && <ShareButton id={c.id} title={c.title} />}
       </article>
     ))}
   </>);

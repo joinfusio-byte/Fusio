@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 - Share button
+- A Share button on the campaign page and on published campaigns in the agency screens. On touch screens it opens the share menu; elsewhere it copies the link. New file apps/web/app/(app)/share.tsx.
+- New browser test in e2e/preview.spec.mjs. Not yet built, run or tried on a phone. No migration.
+- The owner replied done to the link preview and signed-out steps; results were not listed.
+
 ## 2026-12-29 - Signed-out visitors can see a shared campaign
 - The campaign page no longer shows "Could not load" to a signed-out visitor. It shows the campaign with "Sign in to apply" and "Create account", without report buttons or the community link. It shows only what the API already served to anyone.
 - Signing in from there returns to the campaign. Creating an account still goes to onboarding.

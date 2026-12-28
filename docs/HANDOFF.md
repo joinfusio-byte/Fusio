@@ -8,7 +8,8 @@ Pushed on 29 December 2026: Discover filter sheet, applicant filter tests, scrip
 Not confirmed: ci and alerts runs on GitHub, Admin numbers on the live app, 0032 column check. Tested backups: owner chose to skip for now; no restore has ever been tried. Ask before any new service or cost.
 The ci run on GitHub is not confirmed. The review fix has not been tried on the live app.
 Built since, not run: link previews for campaigns (e2e/preview.spec.mjs). Also built, not run: signed-out visitors see the campaign with a sign-in button. Public sign-up was last noted as off, so new creators may not be able to join from a shared link.
-Next: get those results, then ask what to build.
+The owner replied done to those steps; results were not listed. Share button built since, not run.
+Next: get test results, then ask what to build.
 Before real users: lawyer check of privacy, terms and the public payment record; custom email for sign-up; Supabase Pro or tested backups; Vercel Pro.
 To confirm: creator profiles open to any verified agency. The GitHub repo may still be public.
 Skip for now: OpenAPI, Resend, a domain, running scripts/backup.ps1.

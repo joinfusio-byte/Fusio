@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EmptyState } from "@fusio/ui";
 import { api, useLoad } from "../../../lib/api";
 import { Pending } from "../load";
+import { ShareButton } from "../share";
 import { ProfileForm } from "./profile-form";
 import { ImageField } from "./image-field";
 
@@ -38,6 +39,7 @@ export default function Dashboard() {
         <p className="muted small">{c.status}</p>
         <p>{c.filled} of {c.spots} spots filled · {c.waiting} waiting · {c.toReview} to review · {c.toPay} to pay</p>
         {photos && agency.role !== "viewer" && c.status !== "closed" && <ImageField path={`/campaigns/${c.id}/cover`} url={c.coverUrl} name="cover photo" width={1200} height={675} onDone={reload} />}
+        {c.status === "published" && <ShareButton id={c.id} title={c.title} />}
         {c.status !== "draft" && <Link className="btn btn-soft" href="/agency/applicants" onClick={() => sessionStorage.setItem("agency-campaign", c.id)}>View applicants</Link>}
       </article>
     ))}</div>

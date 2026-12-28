@@ -1,3 +1,4 @@
+/* global window */
 import { expect, test } from "@playwright/test";
 
 // Lets the signed-out test answer a request itself.
@@ -27,4 +28,16 @@ test("a signed-out visitor sees a shared campaign and is asked to sign in", asyn
   await expect(page.getByRole("link", { name: "Sign in to apply" })).toHaveAttribute("href", "/login?next=/campaigns/salon-makeover");
   await expect(page.getByRole("link", { name: "Campaign community" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Report/ })).toHaveCount(0);
+});
+
+// The share menu and the clipboard are replaced, so nothing opens on the computer running the test.
+test("the share button gives the campaign link", async ({ page }, info) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: async (data) => { window.shared = data.url; }, configurable: true });
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => { window.shared = text; } }, configurable: true });
+  });
+  await page.goto("/campaigns/salon-makeover");
+  await page.getByRole("button", { name: "Share" }).click();
+  await expect.poll(() => page.evaluate(() => window.shared)).toBe("http://localhost:3111/campaigns/salon-makeover");
+  if (info.project.name === "desktop") await expect(page.getByRole("status").filter({ hasText: "Link copied." })).toBeVisible();
 });
