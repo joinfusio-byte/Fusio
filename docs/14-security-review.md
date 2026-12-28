@@ -20,8 +20,11 @@
 - The app is public on vercel.app addresses. Database SSL is enforced.
 - Not confirmed: public sign-ups off, Data API off, two-factor authentication on the service accounts.
 
-## Update: account deletion, legal pages, CSP (28 December 2026, not run or tested)
+## Update: account deletion, legal pages, CSP (28 December 2026)
 - Account deletion, draft privacy notice and terms, and a Content-Security-Policy are in the code. This replaces those open items above.
 - The policy still allows inline scripts and styles. A per-request nonce would be stricter.
 - Deletion removes the sign-in with the database connection; not yet confirmed on Supabase.
 - Still open: legal check, data export, backups, closing an agency.
+
+## Check results
+On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed), build and browser tests (119 passed, 5 skipped). Browser tests use a production build with sample sign-in, so the policy has not been checked against the live Supabase sign-in. No automated test covers account deletion, reviews, portfolio and rates, applicant filters and comparison, or the Instagram and description fields. The follower limit is covered by an API test.

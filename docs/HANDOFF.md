@@ -6,28 +6,34 @@ Work through "Left to build" in order. Testing by me comes later. Give a ZIP of 
 keep this file current, and keep replies short with PowerShell commands (Windows PowerShell 5.1).
 
 ## Done
-Steps 2 to 5c, 5d (profile, agency, campaigns, communities, admin), 6 part 1 (rate limits, headers, review), pause, votes, accepted answers, blocking.
+Steps 2 to 5c, 5d, 6 part 1, pause, votes, accepted answers, blocking. Then: sign-up and password reset screens, account deletion, privacy notice and terms (drafts), Content-Security-Policy, Instagram username, campaign description, follower limit, applicant filters and comparison, reviews, portfolio and rate card.
 Deployed on Vercel: API (project `fusio`, https://fusio-two.vercel.app) and web (project `fusio-web`), auto-deploy from main.
-Supabase: migrations up to 0013 applied (20 tables). Run 0014.sql before pushing the account deletion code.
+Supabase: migrations up to 0017 applied.
+On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed), build and browser tests (119 passed, 5 skipped).
 Confirmed by the owner on the live app: sign-in, save profile, platform admin, agency sign-up, verification, publish a campaign and see it on home.
 
 ## Left to build
-1. Domain, Resend (custom SMTP in Supabase), shared rate limit.
-2. Owner: a legal check of /privacy and /terms. Then backups and OpenAPI. Also closing an agency (an owner cannot delete their account yet).
+1. Report and remove community replies and reviews. Needed before real users.
+2. Closing an agency (an owner cannot delete their account yet), data export, backups, error monitoring, shared rate limit, OpenAPI.
+3. Remaining gaps against the product docs: docs/11 section 12.
+4. When the owner wants email: domain and Resend (custom SMTP in Supabase).
 
-## Test later (owner)
-- Account deletion, CSP, /privacy, /terms and migration 0014: written but never run. Delete a spare account first and check that its Supabase user is gone.
-- CSP: sign in, sign up and browse with the browser console open.
-- Sign-up and password reset, after the URL settings in docs/13 and Resend.
-- Second user: apply, review as agency, deliverables, mark as paid.
-- Pause and resume a campaign; vote, accept an answer, block and unblock.
-- Communities as creator and agency, including report, pin and remove.
-- No browser tests yet for pause, votes, accepted answers, blocking, draft editing, filters, agency sign-up or admin buttons.
-- Cleanup: unused community demo files (post.tsx, store.ts, joined.ts, community-data.ts, lib/community.ts and its test).
-- Spot limit under load, screen reader, real phone.
+## Owner to do
+- Legal check of /privacy and /terms.
+- Confirm the proposed decisions in docs/10.
 - Supabase settings: Data API off, public sign-ups off, GitHub integration disconnected.
 
-- Untested: applicant filters and comparison.
-- Run 0017.sql before pushing. Untested: portfolio and rate card.
-- Run 0016.sql before pushing. Untested: reviews.
-- Run 0015.sql before pushing. Untested: Instagram username, campaign description, follower limit. Existing creators must save their profile again to add a username.
+## Test later (owner, on the live app)
+- Delete a spare account and check that its Supabase user is gone.
+- Sign-up and password reset, after the URL settings in docs/13.
+- Second user: apply, review as agency, deliverables, mark as paid, then reviews from both sides.
+- Instagram username, description, portfolio, rates, filters and comparison.
+- Pause and resume; vote, accept an answer, block and unblock; communities with report, pin and remove.
+- Sign in and browse with the browser console open (Content-Security-Policy).
+- Spot limit under load, screen reader, real phone.
+
+## Known gaps in testing
+No automated test covers account deletion, reviews, portfolio and rates, applicant filters and comparison, or the Instagram and description fields. The follower limit is covered by an API test. There are also no browser tests for pause, votes, accepted answers, blocking, draft editing, agency sign-up or admin buttons.
+
+## Cleanup
+Unused community demo files: post.tsx, store.ts, joined.ts, community-data.ts, lib/community.ts and its test.

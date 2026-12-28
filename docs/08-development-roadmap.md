@@ -219,3 +219,5 @@ Update: 5d part 2 done: agencies create and publish campaigns from the screen. L
 
 Update (28 December 2026, deployment): web and API are live on Vercel with Supabase. The owner confirmed sign-in, profile save, admin, agency registration, verification and publishing. Not yet tried live: apply to paid, communities, pause, votes, blocking.
 Phase gates have not been closed: Phases 3 and 4 were built in part before earlier phases met their checklists. Release readiness (section 12) is not met.
+
+Update (29 December 2026): built after deployment: sign-up and reset, account deletion, legal drafts, Content-Security-Policy, Instagram and description, follower limit, applicant comparison, reviews (from Phase 4), portfolio and rates. On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed), build and browser tests (119 passed, 5 skipped). Phase gates are still not closed.

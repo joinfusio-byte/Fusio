@@ -223,7 +223,7 @@ This replaces the dated status notes above. "Built" means code exists, not that 
 
 ## 12. Code checked against the docs (29 December 2026)
 
-Read, not run. Adds to section 11. Account deletion, draft privacy notice and terms, and a Content-Security-Policy are now built.
+Found by reading the code, updated as items were built. Adds to section 11. Account deletion, draft privacy notice and terms, and a Content-Security-Policy are now built.
 
 | Area | Gap against docs 01-07 |
 |---|---|
@@ -235,3 +235,5 @@ Read, not run. Adds to section 11. Account deletion, draft privacy notice and te
 | Community | Replies cannot be reported or removed. No announcement or reply notifications |
 | Trust and admin | No review reporting or removal, no payment reputation, suspension, catalogue or audit views |
 | Platform | No OpenAPI, idempotency keys, file uploads, error monitoring, analytics, `packages/config`, or tested backups. Rate limit is per instance |
+
+On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed), build and browser tests (119 passed, 5 skipped). No automated test covers account deletion, reviews, portfolio and rates, applicant filters and comparison, or the Instagram and description fields. The follower limit is covered by an API test.

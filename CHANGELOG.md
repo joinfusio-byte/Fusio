@@ -1,28 +1,33 @@
 # Changelog
 
-## 29 December 2026 - portfolio and rate card (not run or tested)
+## 29 December 2026 - checks passed
+- On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed), build and browser tests (119 passed, 5 skipped).
+- Updated one API test for the follower limit.
+- No automated test covers account deletion, reviews, portfolio and rates, applicant filters and comparison, or the Instagram and description fields. The follower limit is covered by an API test.
+
+## 29 December 2026 - portfolio and rate card
 - Creators add an about text, up to five portfolio links and rates for a reel, story and post.
 - Agencies see the lowest rate on application and the full rate card from shortlisting (D2). Migration 0017.
 
-## 29 December 2026 - reviews (not run or tested)
+## 29 December 2026 - reviews
 - After work is paid, the agency and creator can each rate the other once (1 to 5, optional comment).
 - Average rating shows on campaign and applicant cards. You see the other review only after sending yours.
 - Migration 0016 (`reviews`).
 
-## 29 December 2026 - applicant filters and comparison (not run or tested)
+## 29 December 2026 - applicant filters and comparison
 - Filter by status, niche, followers and quote, sort, and compare up to three applicants.
 - Fixed: the filled-spots count now includes selected creators who have moved on to later stages.
 
-## 29 December 2026 - Instagram, description, follower limit (not run or tested)
+## 29 December 2026 - Instagram, description, follower limit
 - Creators add an Instagram username; applicants show a link to it.
 - Campaigns have a description and an optional maximum follower count.
 - Applying is refused when the follower count is outside the range (`NOT_ELIGIBLE`). Migration 0015.
 
-## 29 December 2026 - docs check (not run or tested)
+## 29 December 2026 - docs check
 - Removed the leftover "Sample" labels on campaign cards and applicant phone numbers.
 - docs/11: gaps between the code and the docs.
 
-## 28 December 2026 - account deletion, legal pages, CSP (not run or tested)
+## 28 December 2026 - account deletion, legal pages, CSP
 - Delete account on the profile page (`DELETE /me`). Migration 0014 adds `users.deleted_at`.
 - Draft privacy notice and terms at /privacy and /terms. Business name and contact are in `apps/web/app/legal.ts`.
 - Content-Security-Policy on the web app in production.

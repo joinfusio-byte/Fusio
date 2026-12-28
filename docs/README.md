@@ -1,7 +1,7 @@
 # Fusio Documentation
 
-**Status:** Phase 1 in progress (see 08-development-roadmap.md section 13)  
-**Last updated:** 27 December 2026  
+**Status:** deployed for testing, not ready for real users (see HANDOFF.md)  
+**Last updated:** 29 December 2026  
 **Product:** Hyperlocal influencer-marketing marketplace combined with a creator community  
 **Initial market:** Coimbatore, India  
 **Planned expansion:** Chennai, Bengaluru, Kochi and other Indian cities
@@ -22,7 +22,10 @@ Fusio connects influencers/content creators, PR and influencer-marketing agencie
 10. [Decisions and Open Questions](10-decisions-and-open-questions.md)
 11. [MVP Backlog and Acceptance Criteria](11-mvp-backlog-and-acceptance-criteria.md)
 12. [UIkit Reference Gap Analysis](12-uikit-reference-gap-analysis.md)
-13. [Phase 0 Plan (approved)](PHASE-0-PLAN.md)
+13. [Services and accounts](13-services-and-accounts.md)
+14. [Security review](14-security-review.md)
+- [Handoff](HANDOFF.md)
+- [Phase 0 Plan (approved)](PHASE-0-PLAN.md)
 
 ## Core decisions already made
 

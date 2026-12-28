@@ -6,7 +6,7 @@ Never put passwords, keys, tokens or connection strings in this file, in Git or 
 | Service | Planned use (docs/05) | Status on 28 December 2026 | Connected in |
 |---|---|---|---|
 | GitHub | Source code and CI. Repo `joinfusio-byte/Fusio` (SHA-256), branch `main` | In use | Done |
-| Supabase | PostgreSQL, login, realtime. Project `fusio`, region Mumbai | In use. Migrations up to 0013 applied by SQL Editor | Done |
+| Supabase | PostgreSQL, login, realtime. Project `fusio`, region Mumbai | In use. Migrations up to 0017 applied (SQL Editor or `npx supabase@latest db query --remote -f <file>`) | Done |
 | Cloudflare | DNS, CDN and firewall; R2 for media | Account ready. Not configured for the app | R2 when uploads are built, DNS with the domain |
 | Vercel | Web app and API. Team `Fusio` (Hobby) | Projects `fusio` (API) and `fusio-web` deployed | Done |
 
@@ -26,7 +26,7 @@ Two Vercel projects from the one repository, both in Mumbai (`vercel.json` in ea
 | `fusio` (API) | `apps/api` | `NODE_ENV=production`, `SUPABASE_URL`, `DATABASE_URL` (transaction pooler, port 6543), `DATABASE_CA` |
 | `fusio-web` | `apps/web` | `API_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` |
 
-1. Run the SQL files up to 0013 first.
+1. Run the SQL files up to the newest one first. Always run new SQL before pushing the code that needs it.
 2. Deploy the API project and open `/health` on its production address. It should show `ok`.
 3. Deploy `fusio-web` with `API_URL` set to that address.
 4. Sign in with the test user, then run `packages/db/supabase/make-admin.sql`.
@@ -50,7 +50,7 @@ Local `.env` (repo root): `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_
 
 Use the session pooler: the direct database host is IPv6 only on the Free plan. Port 5432 must be reachable; an HTTP proxy does not carry database connections.
 
-The deployed API takes the CA certificate from `DATABASE_CA` and connects through the transaction pooler. The owner's work laptop cannot reach the database, so SQL is run in the SQL Editor. SSL is enforced.
+The deployed API takes the CA certificate from `DATABASE_CA` and connects through the transaction pooler. The owner's work laptop cannot reach the database, so SQL is run in the SQL Editor or with the Supabase CLI over HTTPS (`db query --remote`). Do not use `db push` or `db reset`. SSL is enforced.
 
 Still to confirm in the dashboard: GitHub integration disconnected, public sign-ups off, Data API off, two-factor authentication on each account.
 
