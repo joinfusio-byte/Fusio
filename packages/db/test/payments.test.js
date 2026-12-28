@@ -14,19 +14,25 @@ await migrate(db, { migrationsFolder: fileURLToPath(new URL("../migrations", imp
 await seed(db);
 const { owner, arun, agency } = ids;
 
-test("a promised payment is due, then overdue, then recorded", async () => {
-  const campaign = await createCampaign(db, owner, agency, { title: "Cafe reel", area: "RS Puram", spots: 1, deadline: "2099-01-01", minPaise: 100000, maxPaise: 100000, payWithinDays: 3 });
-  await publishCampaign(db, owner, campaign.id);
-  const application = await apply(db, arun, campaign.id, 100000, undefined, { acceptedTerms: true });
-  await changeStatus(db, owner, application.id, "Shortlisted");
-  await changeStatus(db, owner, application.id, "Selected");
-  await submitContent(db, arun, application.id, "https://example.com/reel");
-  const mine = async () => (await agencyWork(db, owner, agency)).items.find((w) => w.id === application.id);
-  await reviewContent(db, owner, (await mine()).latest.id, "approved");
-  assert.match((await mine()).payBy, /^\d{4}-\d{2}-\d{2}$/);
-  assert.deepEqual((await getCampaign(db, null, campaign.id)).payments, { onTime: 0, late: 0, overdue: 0 });
-  assert.deepEqual((await getCampaign(db, null, campaign.id, "2099-01-01")).payments, { onTime: 0, late: 0, overdue: 1 });
-  await markPaid(db, owner, application.id);
-  assert.deepEqual((await getCampaign(db, null, campaign.id)).payments, { onTime: 1, late: 0, overdue: 0 });
-  assert.equal((await mine()).payBy, null);
+test("a payment record shows only with enough results", async () => {
+  const mine = async (id) => (await agencyWork(db, owner, agency)).items.find((w) => w.id === id);
+  const done = [];
+  let campaign;
+  for (const title of ["One", "Two", "Three"]) {
+    campaign = await createCampaign(db, owner, agency, { title, area: "RS Puram", spots: 1, deadline: "2099-01-01", minPaise: 100000, maxPaise: 100000, payWithinDays: 3 });
+    await publishCampaign(db, owner, campaign.id);
+    const application = await apply(db, arun, campaign.id, 100000, undefined, { acceptedTerms: true });
+    await changeStatus(db, owner, application.id, "Shortlisted");
+    await changeStatus(db, owner, application.id, "Selected");
+    await submitContent(db, arun, application.id, "https://example.com/reel");
+    await reviewContent(db, owner, (await mine(application.id)).latest.id, "approved");
+    done.push(application.id);
+  }
+  const record = async (today) => (await getCampaign(db, null, campaign.id, today)).payments;
+  assert.match((await mine(done[0])).payBy, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(await record(), null);
+  assert.deepEqual(await record("2099-01-01"), { onTime: 0, late: 0, overdue: 3 });
+  for (const id of done) await markPaid(db, owner, id);
+  assert.deepEqual(await record(), { onTime: 3, late: 0, overdue: 0 });
+  assert.equal((await mine(done[0])).payBy, null);
 });

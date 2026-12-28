@@ -2,7 +2,8 @@
 
 ## 2026-12-29 - Payment record
 - Approved cash work on a campaign with payment days shows a due date to both sides.
-- Campaign pages show how many of the agency's payments were marked on time, and how many are overdue.
+- Campaign pages show how many of the agency's payments were marked on time, and how many are overdue. It appears after 3 results; unpaid ones count 7 days after the due date.
+- Creators can cancel barter work from My Campaigns, for example if the item never arrives.
 - No migration. New test packages/db/test/payments.test.js. Not yet run or tried.
 
 ## 2026-12-29 - Barter and mixed pay

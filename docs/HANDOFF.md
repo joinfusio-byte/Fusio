@@ -46,7 +46,7 @@ Creator languages built, untested. **Migration 0026: run packages/db/supabase/00
 ## Next
 29 December 2026: the owner replied "done" to the barter steps (0027, tests, push). Results were not listed.
 Payment due dates and agency payment record built, not yet run. No migration.
-Awaiting the owner: the barter and payment record decisions in docs/10, and whether to make the public GitHub repository private.
+Payment record and barter decisions are recorded in docs/10 (owner asked Claude to decide). Owner to do: make the public GitHub repository private.
 Remaining in docs/11 section 12: photos (needs Cloudflare R2, ask first), public profile, engagement, Discover page, idempotency keys, error monitoring, analytics, tested backups.
 
 ## Left to build

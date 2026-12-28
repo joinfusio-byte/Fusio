@@ -21,6 +21,7 @@ export default function MyCampaigns() {
   if (!data) return <Pending error={error} retry={reload} />;
   const shown = data.items.filter((a) => (tab === "Past") === (PAST.includes(a.status) || done(a)));
   const withdraw = (id: string) => { setFailed(""); api("creator", `/applications/${id}/withdraw`, "POST").then(reload, (x: Error) => setFailed(x.message)); };
+  const cancel = (id: string) => { setFailed(""); api("creator", `/applications/${id}/status`, "PATCH", { status: "Cancelled", reason: "Creator cancelled barter work" }).then(reload, (x: Error) => setFailed(x.message)); };
   return (<>
     <h1>My Campaigns</h1>
     <div className="seg" style={{ justifySelf: "start" }}>{["Active", "Past"].map((t) => <button key={t} className={t === tab ? "on" : ""} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}</button>)}</div>
@@ -36,6 +37,7 @@ export default function MyCampaigns() {
           {step && <details><summary>Status history</summary><StatusTracker current={step} unpaid={!a.quotePaise} /></details>}
           {done(a) && <Review side="creator" applicationId={a.id} about={a.agencyName} review={a} onSaved={reload} />}
           {["Selected", "Content Submitted", "Approved"].includes(a.status) && !done(a) && <Link className="btn btn-primary" href="/deliverables">Deliverables</Link>}
+          {!a.quotePaise && (a.status === "Selected" || a.status === "Content Submitted") && <ConfirmDialog trigger="Cancel this work" title="Cancel this barter work?" onConfirm={() => cancel(a.id)}>Use this if you did not receive what was offered, or cannot do the work. This cannot be undone.</ConfirmDialog>}
           {slug && <Link className="btn btn-outline" href={`/campaigns/${slug}`}>View campaign</Link>}
           {(a.status === "Applied" || a.status === "Shortlisted") && <ConfirmDialog trigger="Withdraw" title="Withdraw this application?" onConfirm={() => withdraw(a.id)}>You can apply again while the campaign is open.</ConfirmDialog>}
         </article>

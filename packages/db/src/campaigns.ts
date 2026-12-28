@@ -74,6 +74,9 @@ export function listCampaigns(db: Db, page: Page & { area?: string }, today = to
   });
 }
 
+// An unmarked payment counts against an agency only after this many extra days, and nothing shows until there are enough results.
+const GRACE_DAYS = 7;
+const MIN_RESULTS = 3;
 /** Built from what the agency itself marked, on campaigns that promised a number of days. */
 async function paymentRecord(db: Db, agencyId: string, today: string) {
   const rows = await db.select({ days: s.campaigns.payWithinDays, approvedAt: s.applicationStatusHistory.createdAt, paidAt: s.payments.paidAt }).from(s.applications)
@@ -85,9 +88,9 @@ async function paymentRecord(db: Db, agencyId: string, today: string) {
   for (const { days, approvedAt, paidAt } of rows) {
     const due = dueOn(approvedAt, days!);
     if (paidAt) record[todayIn(paidAt) <= due ? "onTime" : "late"]++;
-    else if (today > due) record.overdue++;
+    else if (today > dueOn(approvedAt, days! + GRACE_DAYS)) record.overdue++;
   }
-  return record;
+  return record.onTime + record.late + record.overdue >= MIN_RESULTS ? record : null;
 }
 
 export async function getCampaign(db: Db, userId: string | null, campaignId: string, today = todayIn()) {
