@@ -12,7 +12,9 @@ export default function Login() {
     setBusy(true);
     setFailed("");
     const { error } = await supabase!.auth.signInWithPassword({ email: String(fields.get("email")), password: String(fields.get("password")) });
-    if (!error) return location.assign("/home");
+    // Only back to a campaign page, so a link cannot send someone to another site after signing in.
+    const next = new URLSearchParams(location.search).get("next") ?? "";
+    if (!error) return location.assign(/^\/campaigns\/[a-z0-9-]+$/i.test(next) ? next : "/home");
     setBusy(false);
     setFailed(error.status === 400 ? "Wrong email or password." : "Cannot sign in right now. Try again.");
   }

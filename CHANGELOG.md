@@ -1,8 +1,13 @@
 # Changelog
 
+## 2026-12-29 - Signed-out visitors can see a shared campaign
+- The campaign page no longer shows "Could not load" to a signed-out visitor. It shows the campaign with "Sign in to apply" and "Create account", without report buttons or the community link. It shows only what the API already served to anyone.
+- Signing in from there returns to the campaign. Creating an account still goes to onboarding.
+- New browser test in e2e/preview.spec.mjs. Not yet built, run or tried with real sign-in. No migration.
+
 ## 2026-12-29 - Link previews for campaigns
 - A shared campaign link now carries the title, pay, area, agency, closing date and the Fusio icon. Drafts and other hidden campaigns get the plain "Fusio" title. New file apps/web/app/(app)/campaigns/[slug]/layout.tsx.
-- Signed-out visitors still cannot read the campaign page itself; that is unchanged.
+- Signed-out visitors could not read the campaign page itself at this point (changed above).
 - New browser tests in e2e/preview.spec.mjs. Not yet built, run or tried in WhatsApp. No migration.
 
 ## 2026-12-29 - A removed review still counts as written
