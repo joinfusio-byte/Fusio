@@ -16,3 +16,18 @@ Never put passwords, keys, tokens or connection strings in this file, in Git or 
 - Never set `DEV_LOGIN` on a hosted server.
 - Turn on two-factor authentication for the Gmail account and every service, and keep recovery codes safe.
 - Secrets go in a local `.env` file (ignored by Git) and, later, in each host's environment settings.
+
+## Supabase setup (step 5)
+Checked against Supabase documentation on 28 December 2026.
+
+| Setting | Value |
+|---|---|
+| Project | `fusio` in organisation `Fusio`, region Mumbai (ap-south-1), Free plan |
+| GitHub integration | Not connected. Migrations are Drizzle |
+| Data API (Integrations > Data API) | Off. The web app never queries tables directly |
+| JWT signing keys | Current key asymmetric (ECC P-256), so the API needs no shared secret |
+| Database password | Letters and digits only, 24 or more, kept in a password manager |
+
+Local `.env` (repo root): `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`. The secret key, legacy `anon` and `service_role` keys and the legacy JWT secret are not needed.
+
+Use the session pooler: the direct database host is IPv6 only on the Free plan. Port 5432 must be reachable; an HTTP proxy does not carry database connections.

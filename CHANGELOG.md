@@ -1,6 +1,9 @@
 # Changelog
 
 ## 2026-12-28
+- Step 5a: documented the Supabase settings and listed them in `.env.example`. The app does not read them yet.
+- Creators submit content links through the API. Agencies approve or request changes with a note, then mark payments as paid (record only).
+- Fixed: a resubmitted link could never move an application to Approved.
 - Recorded the service accounts in docs/13. No service is connected to the app yet.
 - Applications have an optional availability date and message.
 - Filling the last spot closes the other waiting applications.

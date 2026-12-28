@@ -26,7 +26,7 @@ test("content, approval and payment move together", async () => {
   await reviewContent(db, owner, item.id, "approved");
   await markPaid(db, owner, app);
   assert.equal((await db.select().from(s.payments))[0].amountPaise, 400000);
-  assert.equal((await db.select().from(s.notifications)).length, 2);
+  assert.equal((await db.select().from(s.notifications)).length, 3); // agency: submitted; creator: approved, paid
 });
 test("community access follows membership", async () => {
   const { arun, owner, campaign } = ids;

@@ -1,6 +1,6 @@
-import { and, eq, ne } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { record, StatusError } from "./applications.ts";
+import { FILLED, notifyAgency, record, StatusError } from "./applications.ts";
 import { agencyCan } from "./rules.ts";
 import * as s from "./schema.ts";
 
@@ -24,20 +24,25 @@ export async function submitContent(db: Db, actorId: string, applicationId: stri
     if ((app.status !== "Selected" && app.status !== "Content Submitted") || !url.startsWith("https://")) throw new StatusError("INVALID_TRANSITION");
     await tx.insert(s.deliverables).values({ applicationId, url });
     if (app.status === "Selected") await record(tx, app, "Content Submitted", actorId);
+    await notifyAgency(tx, app.campaignId, applicationId, "application.Content Submitted");
   });
 }
 
-export async function reviewContent(db: Db, actorId: string, deliverableId: string, verdict: "approved" | "changes_requested") {
+export async function reviewContent(db: Db, actorId: string, deliverableId: string, verdict: "approved" | "changes_requested", note?: string) {
   await db.transaction(async (tx) => {
     const [item] = await tx.select().from(s.deliverables).where(eq(s.deliverables.id, deliverableId));
     if (!item) throw new StatusError("NOT_FOUND");
     const app = await lock(tx, item.applicationId);
     await requireManager(tx, actorId, app.campaignId);
     if (app.status !== "Content Submitted") throw new StatusError("INVALID_TRANSITION");
-    await tx.update(s.deliverables).set({ status: verdict }).where(eq(s.deliverables.id, deliverableId));
+    // Only the newest link can be reviewed; earlier ones are history.
+    const [latest] = await tx.select({ id: s.deliverables.id }).from(s.deliverables).where(eq(s.deliverables.applicationId, app.id)).orderBy(desc(s.deliverables.createdAt)).limit(1);
+    if (latest!.id !== deliverableId || item.status !== "submitted") throw new StatusError("INVALID_TRANSITION");
+    if (verdict === "changes_requested" && !note?.trim()) throw new StatusError("REASON_REQUIRED");
+    await tx.update(s.deliverables).set({ status: verdict, note: note?.trim() || null }).where(eq(s.deliverables.id, deliverableId));
     await tx.insert(s.auditLogs).values({ actorId, action: `deliverable.${verdict}`, entityId: deliverableId });
-    const open = await tx.select().from(s.deliverables).where(and(eq(s.deliverables.applicationId, app.id), ne(s.deliverables.status, "approved")));
-    if (!open.length) await record(tx, app, "Approved", actorId);
+    if (verdict === "approved") await record(tx, app, "Approved", actorId);
+    else await tx.insert(s.notifications).values({ userId: app.creatorId, kind: "deliverable.changes_requested", entityId: app.id });
   });
 }
 
@@ -49,5 +54,26 @@ export async function markPaid(db: Db, actorId: string, applicationId: string) {
     if (app.status !== "Approved") throw new StatusError("INVALID_TRANSITION");
     await tx.insert(s.payments).values({ applicationId, amountPaise: app.quotePaise, markedBy: actorId });
     await record(tx, app, "Paid", actorId);
+  });
+}
+
+// These tables have no row rules, so each list filters by the signed-in user or their agency.
+async function work(tx: Db, filter: ReturnType<typeof eq>) {
+  const rows = await tx.select({ id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, campaignTitle: s.campaigns.title, creatorName: s.users.name })
+    .from(s.applications)
+    .innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
+    .innerJoin(s.users, eq(s.users.id, s.applications.creatorId))
+    .where(and(filter, inArray(s.applications.status, FILLED))).orderBy(desc(s.applications.createdAt)).limit(50);
+  const links = rows.length ? await tx.select().from(s.deliverables).where(inArray(s.deliverables.applicationId, rows.map((r) => r.id))).orderBy(desc(s.deliverables.createdAt)) : [];
+  return { items: rows.map((r) => ({ ...r, latest: links.find((l) => l.applicationId === r.id) ?? null })) };
+}
+export function myWork(db: Db, userId: string) {
+  return db.transaction((tx) => work(tx, eq(s.applications.creatorId, userId)));
+}
+export function agencyWork(db: Db, actorId: string, agencyId: string) {
+  return db.transaction(async (tx) => {
+    const [member] = await tx.select().from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, agencyId), eq(s.agencyMembers.userId, actorId)));
+    if (!member) throw new StatusError("NOT_FOUND");
+    return work(tx, eq(s.campaigns.agencyId, agencyId));
   });
 }

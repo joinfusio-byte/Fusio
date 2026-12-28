@@ -418,3 +418,5 @@ Not built: `GET /campaigns/:slug`, category/city/paidOnly filters, pause, save, 
 Step 4d: /home, /campaigns/[slug], /my-campaigns and /agency/applicants call these endpoints. Missing for them: category, deliverables, follower range, engagement, availability, message and an agency campaign list.
 
 Step 4e: `applications.available_on` and `message`; GET `/me/notifications`; POST `/me/notifications/read`; GET `/agencies/:id/campaigns`. Deliverable and payment changes notify only through application status.
+
+Step 4f: GET /me/deliverables, GET /agencies/:agencyId/deliverables, POST /applications/:id/deliverables, PATCH /deliverables/:id/review, POST /applications/:id/paid. `deliverables.note` added.

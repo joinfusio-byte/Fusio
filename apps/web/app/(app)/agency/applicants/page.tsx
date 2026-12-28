@@ -28,6 +28,7 @@ export default function Applicants() {
   return (<>
     <h1>Applicants · {campaign.title}</h1>
     <Link className="btn btn-soft" href="/agency/notifications">Agency notifications</Link>
+    <Link className="btn btn-outline" href="/agency/deliverables">Review deliverables</Link>
     <label>Campaign<select className="input" value={campaign.id} onChange={(e) => { sessionStorage.setItem("agency-campaign", e.target.value); void reload(); }}>{campaigns.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
     <p role="status">{list.filter((a) => a.status === "Selected").length} of {campaign.spots} spots filled</p>
     {failed && <p role="alert" className="msg err">{failed}</p>}

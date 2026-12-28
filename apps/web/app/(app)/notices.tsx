@@ -10,6 +10,8 @@ type Notice = { id: string; kind: string; readAt: string | null; campaignTitle: 
 
 function describe(n: Notice, side: "creator" | "agency") {
   const status = n.kind.replace("application.", "");
+  if (status === "Content Submitted" && side === "agency") return `${n.creatorName} submitted content for ${n.campaignTitle}`;
+  if (n.kind === "deliverable.changes_requested") return `${n.campaignTitle}: changes requested`;
   if (side === "agency") return `${n.creatorName} ${status === "Withdrawn" ? "withdrew from" : "applied to"} ${n.campaignTitle}`;
   return status === "Selected" ? `You were selected for ${n.campaignTitle}` : `${n.campaignTitle}: ${status}`;
 }
@@ -18,7 +20,7 @@ export function Notices({ side }: { side: "creator" | "agency" }) {
   const load = useCallback(() => api<Page<Notice>>(side, "/me/notifications"), [side]);
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;
-  const href = (n: Notice) => side === "agency" ? "/agency/applicants" : n.kind === "application.Selected" ? "/deliverables" : "/my-campaigns";
+  const href = (n: Notice) => side === "agency" ? (n.kind === "application.Content Submitted" ? "/agency/deliverables" : "/agency/applicants") : n.kind === "application.Selected" || n.kind === "deliverable.changes_requested" ? "/deliverables" : "/my-campaigns";
   return (<>
     <h1>Notifications</h1>
     {!data.items.length && <EmptyState title="No notifications yet" />}

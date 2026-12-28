@@ -31,6 +31,7 @@ export default function MyCampaigns() {
           <div className="row" style={{ justifyContent: "space-between" }}><h2>{a.campaignTitle}</h2><span className="badge b-applied">{a.status}</span></div>
           <p className="muted">{a.agencyName} · Your quote {inr(a.quotePaise)}</p>
           {step && <details><summary>Status history</summary><StatusTracker current={step} /></details>}
+          {["Selected", "Content Submitted", "Approved"].includes(a.status) && <Link className="btn btn-primary" href="/deliverables">Deliverables</Link>}
           {slug && <Link className="btn btn-outline" href={`/campaigns/${slug}`}>View campaign</Link>}
           {(a.status === "Applied" || a.status === "Shortlisted") && <ConfirmDialog trigger="Withdraw" title="Withdraw this application?" onConfirm={() => withdraw(a.id)}>You can apply again while the campaign is open.</ConfirmDialog>}
         </article>

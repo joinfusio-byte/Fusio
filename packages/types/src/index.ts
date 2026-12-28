@@ -29,3 +29,5 @@ export type CampaignInput = z.infer<typeof campaignInput>;
 export type CampaignPatch = z.infer<typeof campaignPatch>;
 export type ApplyInput = z.infer<typeof applyInput>;
 export type StatusInput = z.infer<typeof statusInput>;
+export const contentInput = z.strictObject({ url: z.url({ protocol: /^https$/ }).max(500) });
+export const reviewInput = z.strictObject({ verdict: z.enum(["approved", "changes_requested"]), note: z.string().trim().max(500).optional() });

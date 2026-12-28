@@ -66,9 +66,7 @@ test("new screens: save, notifications and deliverables", async ({ page }) => {
   await page.goto("/profile");
   await page.getByRole("link", { name: "Notifications" }).click();
   await page.getByRole("link", { name: /You were selected/ }).click();
-  await page.getByLabel("Content link").fill("https://example.com/reel");
-  await page.getByRole("button", { name: "Submit link" }).click();
-  await expect(page.getByRole("status")).toContainText("Demo only");
+  await expect(page.getByRole("heading", { name: "Deliverables" })).toBeVisible();
 });
 
 test("installable, and shows the offline page without a network", async ({ page, context }) => {
@@ -82,4 +80,30 @@ test("installable, and shows the offline page without a network", async ({ page,
   await context.setOffline(true);
   await page.goto("/profile");
   await expect(page.getByRole("heading", { name: "You are offline" })).toBeVisible();
+});
+
+// Changes API data: desktop only.
+test("submit content, ask for changes, approve and mark paid", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  await page.addInitScript(() => localStorage.setItem("dev-creator", "arun"));
+  const submit = async (url) => {
+    await page.goto("/deliverables");
+    await page.getByLabel("Content link").fill(url);
+    await page.getByRole("button", { name: "Submit link" }).click();
+    await expect(page.getByText("Waiting for review")).toBeVisible();
+  };
+  const card = page.getByRole("article").filter({ hasText: "Arun" }).filter({ hasText: "Weekend Fashion Edit" });
+  await submit("https://example.com/first");
+  await page.goto("/agency/deliverables");
+  await card.getByLabel("What should change?").fill("Show the storefront");
+  await card.getByRole("button", { name: "Request changes" }).click();
+  await expect(card.getByText("Changes requested")).toBeVisible();
+  await page.goto("/deliverables");
+  await expect(page.getByText("Show the storefront")).toBeVisible();
+  await submit("https://example.com/second");
+  await page.goto("/agency/deliverables");
+  await card.getByRole("button", { name: "Approve" }).click();
+  await card.getByRole("button", { name: "Mark as paid" }).click();
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await expect(card.getByText("Paid", { exact: true })).toBeVisible();
 });

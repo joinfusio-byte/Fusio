@@ -1,16 +1,38 @@
 "use client";
 import { useState } from "react";
+import { EmptyState } from "@fusio/ui";
+import { api, inr, useLoad, type Page } from "../../../lib/api";
+import { workLabel, type Work } from "../../../lib/work";
+import { Pending } from "../load";
+
+const load = () => api<Page<Work>>("creator", "/me/deliverables");
 
 export default function Deliverables() {
-  const [sent, setSent] = useState(false);
+  const [failed, setFailed] = useState("");
+  const { data, error, reload } = useLoad(load);
+  if (!data) return <Pending error={error} retry={reload} />;
   return (<>
     <h1>Deliverables</h1>
-    <form className="card col" onSubmit={(e) => { e.preventDefault(); setSent(true); }}>
-      <h2>Salon Makeover Series</h2>
-      <span className={`badge ${sent ? "b-applied" : "b-closing"}`}>{sent ? "Waiting for review" : "Not submitted"}</span>
-      <label>Content link<input className="input" type="url" pattern="https://.*" placeholder="https://" required disabled={sent} /></label>
-      <button className="btn btn-primary" disabled={sent}>Submit link</button>
-      {sent && <p role="status">Demo only: nothing was sent.</p>}
-    </form>
+    {failed && <p role="alert" className="msg err">{failed}</p>}
+    {!data.items.length && <EmptyState title="Nothing to deliver yet" />}
+    {data.items.map((w) => (
+      <article key={w.id} className="card col">
+        <h2>{w.campaignTitle}</h2>
+        <span className="badge b-applied">{workLabel(w)}</span>
+        <p className="muted">Your quote {inr(w.quotePaise)}</p>
+        {w.latest && <a href={w.latest.url} target="_blank" rel="noreferrer noopener" style={{ overflowWrap: "anywhere" }}>{w.latest.url}</a>}
+        {w.latest?.status === "changes_requested" && <p><b>Agency note:</b> {w.latest.note}</p>}
+        {(w.status === "Selected" || w.latest?.status === "changes_requested") && (
+          <form className="col" onSubmit={(e) => {
+            e.preventDefault(); setFailed("");
+            const url = new FormData(e.currentTarget).get("url");
+            api("creator", `/applications/${w.id}/deliverables`, "POST", { url }).then(reload, (x: Error) => setFailed(x.message));
+          }}>
+            <label>Content link<input className="input" name="url" type="url" pattern="https://.*" placeholder="https://" maxLength={500} required /></label>
+            <button className="btn btn-primary">Submit link</button>
+          </form>
+        )}
+      </article>
+    ))}
   </>);
 }

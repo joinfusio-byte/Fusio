@@ -32,6 +32,7 @@ export async function createLocalDb(demo = false) {
     { ...more, id: "00000000-0000-4000-8000-000000000201", agencyId: ids.other!, title: "Salon Makeover Series", minPaise: 400000, maxPaise: 600000 },
     { ...more, id: "00000000-0000-4000-8000-000000000202", agencyId: ids.agency!, title: "Weekend Fashion Edit", area: "Peelamedu", minPaise: 200000, maxPaise: 350000 },
   ]);
+  if (demo) await db.insert(s.applications).values({ campaignId: "00000000-0000-4000-8000-000000000202", creatorId: ids.arun!, quotePaise: 300000, status: "Selected" });
   if (demo) await db.insert(s.notifications).values({ userId: ids.priya!, kind: "application.Selected", entityId: ids.application! });
   return { db, close: () => client.close() };
 }

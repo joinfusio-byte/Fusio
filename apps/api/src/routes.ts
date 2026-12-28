@@ -3,7 +3,8 @@ import { Body, Controller, Get, HttpCode, Inject, Param, Patch, Post, Query, Req
 import type { IncomingMessage } from "node:http";
 import { changeStatus } from "@fusio/db/applications";
 import * as service from "@fusio/db/campaigns";
-import { applyInput, campaignInput, campaignPatch, campaignQuery, idSchema, pageQuery, statusInput } from "@fusio/types";
+import * as content from "@fusio/db/deliverables";
+import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, pageQuery, statusInput } from "@fusio/types";
 import type { Context } from "./context";
 import { ApiError } from "./errors";
 
@@ -39,6 +40,10 @@ export class MeController {
   @Get() me(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
     return service.me(db, userId);
+  }
+  @Get("deliverables") deliverables(@Req() req: IncomingMessage) {
+    const { db, userId } = signedIn(this.context, req);
+    return content.myWork(db, userId);
   }
   @Get("notifications") notifications(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
@@ -105,6 +110,16 @@ export class AgencyCampaignsController {
 export class ApplicationsController {
   constructor(@Inject(CONTEXT) private context: Context) {}
 
+  @Post("deliverables") async submit(@Req() req: IncomingMessage, @Param("id") applicationId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    await content.submitContent(db, userId, id(applicationId), parse(contentInput, body).url);
+    return { ok: true };
+  }
+  @Post("paid") @HttpCode(200) async paid(@Req() req: IncomingMessage, @Param("id") applicationId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    await content.markPaid(db, userId, id(applicationId));
+    return { ok: true };
+  }
   @Post("withdraw") @HttpCode(200) async withdraw(@Req() req: IncomingMessage, @Param("id") applicationId: string) {
     const { db, userId } = signedIn(this.context, req);
     await changeStatus(db, userId, id(applicationId), "Withdrawn");
@@ -115,5 +130,21 @@ export class ApplicationsController {
     const { status, reason } = parse(statusInput, body);
     await changeStatus(db, userId, id(applicationId), status, reason);
     return { id: applicationId, status };
+  }
+}
+
+@Controller()
+export class DeliverablesController {
+  constructor(@Inject(CONTEXT) private context: Context) {}
+
+  @Get("agencies/:agencyId/deliverables") list(@Req() req: IncomingMessage, @Param("agencyId") agencyId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return content.agencyWork(db, userId, id(agencyId));
+  }
+  @Patch("deliverables/:id/review") async review(@Req() req: IncomingMessage, @Param("id") deliverableId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    const { verdict, note } = parse(reviewInput, body);
+    await content.reviewContent(db, userId, id(deliverableId), verdict, note);
+    return { ok: true };
   }
 }

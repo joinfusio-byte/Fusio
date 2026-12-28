@@ -204,3 +204,7 @@ Update: step 4c done (components the current screens use). Next: step 5, real lo
 Update: step 4d done (four screens on the API, stand-in login). Next: 4e missing marketplace rules and fields, 4f deliverable review, then step 5.
 
 Update: step 4e done. Next: 4f deliverable review for agencies, then step 5.
+
+Update: step 4f done (deliverable review and payment records). Next: step 5, login and database (needs Supabase).
+
+Update (28 December 2026): step 5 started, in parts. 5a: Supabase project and local `.env` (docs/13). 5b: migrations and API on Supabase. 5c: real login. 5d: remaining screens save data. Found by simulation, to fix in 5b: on a non-superuser database owner, as on Supabase, `set local role app_user` is denied until the role is granted to that owner. Without the fix, campaign reads and applications would fail.
