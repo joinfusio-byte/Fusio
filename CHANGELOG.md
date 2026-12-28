@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 - Discover page
+- Keyword, city, category, compensation, pay range, follower fit and sorting, with suggestions when nothing matches. Added to the main menu.
+- No migration. Added to the browser tests for accessibility and sideways scroll. Not yet run.
+- Filtering is in the browser over up to 500 campaigns. Filters are not a bottom sheet on mobile yet.
+
+## 2026-12-29 - Photo reports, covers and logos
+- The owner replied done to the 0029 and 0030 steps. Results of the checks and live tries were not listed.
+
 ## 2026-12-29 - Campaign cover photo and agency logo
 - Editors add a cover to a campaign that is not closed, including a published one. Owners and admins add a logo. Both on the agency dashboard.
 - Anyone outside the agency can report a cover. A logo is reported with the agency profile. Admins can remove either.

@@ -40,7 +40,7 @@ test("unknown community shows not found", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 });
 
-for (const path of ["/home", "/campaigns/salon-makeover", "/communities", "/communities/salon-makeover", "/my-campaigns", "/profile", "/agency/new", "/agency/applicants", "/agency/community"]) {
+for (const path of ["/home", "/discover", "/campaigns/salon-makeover", "/communities", "/communities/salon-makeover", "/my-campaigns", "/profile", "/agency/new", "/agency/applicants", "/agency/community"]) {
   test(`no sideways scroll on ${path}`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading").first()).toBeVisible();

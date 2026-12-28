@@ -4,8 +4,8 @@
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (29 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app), every push to main deploys.
 Migrations up to 0028 applied. Creator photos confirmed on the live app; database and API tests passed; pushed fa5050d.
-Open: photo reporting (0029) and campaign cover and agency logo (0030) built, not reported as run. Run both SQL files in order, run the checks, push, try both.
-Then: the remaining gaps in docs/11 section 12. The GitHub repo may still be public.
+Owner replied done to photo reporting (0029) and covers and logos (0030); results not listed.
+Open: Discover page built, not run. Then: public profile, engagement, idempotency keys, error monitoring, analytics, tested backups. The GitHub repo may still be public.
 Just edit files, do not run tests (I run them). ZIP of only new or edited files. SQL in packages/db/supabase/, run before pushing.
 Update docs, CHANGELOG.md and HANDOFF.md. Say what is untested. Plain hyphens in code. Short replies, PowerShell 5.1 commands.
 Company laptop, proxy 127.0.0.1:3128, folder C:\Users\bxe1cob\Desktop\fusio. No direct database access:
@@ -46,7 +46,7 @@ Creator languages built, untested. **Migration 0026: run packages/db/supabase/00
 ## Next
 29 December 2026: creator photo upload built on Cloudflare R2, not yet run. **Run packages/db/supabase/0028.sql before pushing.** Owner to set up the bucket and four Vercel settings (docs/13), then try it.
 Owner to do: make the public GitHub repository private.
-Remaining in docs/11 section 12: Discover page, public profile, engagement, idempotency keys, error monitoring, analytics, tested backups.
+Remaining in docs/11 section 12: public profile, engagement, idempotency keys, error monitoring, analytics, tested backups.
 
 ## Left to build
 Built, untested: application count and agency paid count on the campaign page (self-marked payments, not verified). No migration.
