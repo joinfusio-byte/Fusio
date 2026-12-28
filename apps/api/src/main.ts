@@ -1,4 +1,6 @@
-import { createApp } from "./app.js";
+// Vercel picks the entry file by name and looks for this import, so the server starts here.
+import "@nestjs/core";
+import { createApp } from "./create-app.js";
 import { authContext, devContext, noContext } from "./context.js";
 import { readEnv } from "./env.js";
 

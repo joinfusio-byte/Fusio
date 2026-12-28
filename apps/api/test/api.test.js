@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { createApp } = require("../dist/app.js");
+const { createApp } = require("../dist/create-app.js");
 const { readEnv } = require("../dist/env.js");
 
 test("environment is validated", () => {

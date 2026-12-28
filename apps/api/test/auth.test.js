@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const http = require("node:http");
-const { createApp } = require("../dist/app.js");
+const { createApp } = require("../dist/create-app.js");
 const { authContext } = require("../dist/context.js");
 const { readEnv } = require("../dist/env.js");
 
