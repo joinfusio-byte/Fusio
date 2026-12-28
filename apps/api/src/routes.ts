@@ -1,6 +1,7 @@
 // Thin controllers: validate input, identify the user, call the domain service.
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Put, Query, Req } from "@nestjs/common";
 import type { IncomingMessage } from "node:http";
+import { deleteAccount } from "@fusio/db/account";
 import { changeStatus } from "@fusio/db/applications";
 import * as service from "@fusio/db/campaigns";
 import * as community from "@fusio/db/community";
@@ -41,6 +42,10 @@ export class MeController {
   @Get() me(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
     return service.me(db, userId);
+  }
+  @Delete() remove(@Req() req: IncomingMessage) {
+    const { db, userId } = signedIn(this.context, req);
+    return deleteAccount(db, userId);
   }
   @Put("creator-profile") profile(@Req() req: IncomingMessage, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);

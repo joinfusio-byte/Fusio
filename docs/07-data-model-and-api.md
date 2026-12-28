@@ -437,3 +437,6 @@ Added 28 December 2026 (automated tests pass; not yet tried by hand on the live 
 | `PATCH /comments/:id` | agency (not Viewer) | `{ accepted }`, one per question |
 | `POST /posts/:id/block`, `/comments/:id/block` | creator side | Hides both people from each other; agency staff excluded |
 | `GET /me/blocks`, `DELETE /me/blocks/:userId` | signed in | Own list; unblock |
+
+## Account deletion
+`DELETE /me` removes personal details and the sign-in, and keeps the `users` row (`deleted_at`) so shared records stay consistent. Agency owners are refused (`AGENCY_OWNER`).

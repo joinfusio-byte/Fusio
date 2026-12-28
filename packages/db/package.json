@@ -19,6 +19,10 @@
       "types": "./dist/deliverables.d.ts",
       "default": "./dist/deliverables.js"
     },
+    "./account": {
+      "types": "./dist/account.d.ts",
+      "default": "./dist/account.js"
+    },
     "./community": {
       "types": "./dist/community.d.ts",
       "default": "./dist/community.js"

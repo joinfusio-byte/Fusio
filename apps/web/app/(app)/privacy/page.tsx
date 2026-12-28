@@ -1,0 +1,38 @@
+import { BUSINESS, CONTACT, UPDATED } from "../../legal";
+
+export default function Privacy() {
+  return (<>
+    <h1>Privacy notice</h1>
+    <p className="muted">Draft, not yet checked by a lawyer. Last updated {UPDATED}.</p>
+    <section className="card col">
+      <h2>Who we are</h2>
+      <p>Fusio is run by {BUSINESS}. For questions, requests or complaints, write to {CONTACT}.</p>
+    </section>
+    <section className="card col">
+      <h2>What we collect</h2>
+      <p>Account: your name, email address and password. The password is handled by our sign-in provider and Fusio never sees it stored.</p>
+      <p>Creator profile: area, niche, follower count and phone number.</p>
+      <p>Activity: applications, quotes, messages, content links, community posts and replies, votes, reports, blocks and saved campaigns.</p>
+      <p>Technical: request logs and your IP address, used for security and rate limits. Your browser keeps your sign-in and theme choice.</p>
+    </section>
+    <section className="card col">
+      <h2>Why we use it</h2>
+      <p>To run your account, match creators with agencies, keep a record of agreed work and protect the service from misuse. We do not sell your data or use it for advertising.</p>
+    </section>
+    <section className="card col">
+      <h2>Who can see it</h2>
+      <p>An agency sees your name, profile, quote and message when you apply to its campaign. It sees your phone number only if it selects you.</p>
+      <p>Members of a campaign community can see what you post there. Fusio administrators can see reported posts.</p>
+      <p>Vercel hosts the service and Supabase stores the database and sign-ins. They process data for us, which may include processing outside India.</p>
+    </section>
+    <section className="card col">
+      <h2>How long we keep it</h2>
+      <p>Until you delete your account. You can do that on your profile page. Your contact details, sign-in and post text are then removed. Records of applications, status changes and payments are kept without your name. Copies in backups and logs remain until they expire.</p>
+    </section>
+    <section className="card col">
+      <h2>Your choices</h2>
+      <p>You can see and correct your profile in the app. To ask for a copy of your data, a correction, deletion or to withdraw consent, write to {CONTACT}.</p>
+      <p>Fusio is for people aged 18 or over.</p>
+    </section>
+  </>);
+}

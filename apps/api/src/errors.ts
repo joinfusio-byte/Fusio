@@ -19,6 +19,7 @@ const domain: Record<StatusError["code"], [number, string]> = {
   REASON_REQUIRED: [422, "Give a reason."],
   DEADLINE_PASSED: [422, "The deadline is in the past."],
   DATE_IN_PAST: [422, "Choose today or a later date."],
+  AGENCY_OWNER: [409, "You own an agency. Ask Fusio support to close it before deleting your account."],
   INVALID_PAY_RANGE: [422, "Maximum pay must be at least the minimum."],
 };
 

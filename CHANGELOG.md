@@ -1,5 +1,10 @@
 # Changelog
 
+## 28 December 2026 - account deletion, legal pages, CSP (not run or tested)
+- Delete account on the profile page (`DELETE /me`). Migration 0014 adds `users.deleted_at`.
+- Draft privacy notice and terms at /privacy and /terms. Business name and contact are blanks in `apps/web/app/legal.ts`.
+- Content-Security-Policy on the web app in production.
+
 ## 2026-12-28
 - Sign-up (`/signup`), forgot password (`/forgot`) and set new password (`/reset`), linked from sign-in. Checked against a stand-in Supabase; not yet on the live project.
 - Docs brought up to date with the deployment and what is built (05, 07, 08, 10, 11, 13, 14, README).

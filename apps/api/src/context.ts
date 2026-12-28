@@ -50,7 +50,7 @@ export async function authContext(source: Record<string, string | undefined>, de
       const token = /^Bearer (\S+)$/.exec(headers.authorization ?? "")?.[1];
       const user = token ? await verify(token) : null;
       if (!user) return;
-      await ensureUser(db, user.id, user.name);
+      if (!(await ensureUser(db, user.id, user.name))) return;
       signedIn.set(headers, user.id);
     },
   };

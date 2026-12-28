@@ -8,14 +8,16 @@ keep this file current, and keep replies short with PowerShell commands (Windows
 ## Done
 Steps 2 to 5c, 5d (profile, agency, campaigns, communities, admin), 6 part 1 (rate limits, headers, review), pause, votes, accepted answers, blocking.
 Deployed on Vercel: API (project `fusio`, https://fusio-two.vercel.app) and web (project `fusio-web`), auto-deploy from main.
-Supabase: migrations up to 0013 applied (20 tables).
+Supabase: migrations up to 0013 applied (20 tables). Run 0014.sql before pushing the account deletion code.
 Confirmed by the owner on the live app: sign-in, save profile, platform admin, agency sign-up, verification, publish a campaign and see it on home.
 
 ## Left to build
 1. Domain, Resend (custom SMTP in Supabase), shared rate limit.
-2. docs/14: account deletion, privacy notice and terms (owner to supply business name and contact), backups, Content-Security-Policy. Also OpenAPI.
+2. Owner: business name and contact in `apps/web/app/legal.ts`, and a legal check of /privacy and /terms. Then backups and OpenAPI. Also closing an agency (an owner cannot delete their account yet).
 
 ## Test later (owner)
+- Account deletion, CSP, /privacy, /terms and migration 0014: written but never run. Delete a spare account first and check that its Supabase user is gone.
+- CSP: sign in, sign up and browse with the browser console open.
 - Sign-up and password reset, after the URL settings in docs/13 and Resend.
 - Second user: apply, review as agency, deliverables, mark as paid.
 - Pause and resume a campaign; vote, accept an answer, block and unblock.

@@ -60,9 +60,12 @@ export function getCampaign(db: Db, userId: string | null, campaignId: string) {
   });
 }
 
-/** A first sign-in gets a row. The id is the one in the verified token. */
+/** A first sign-in gets a row. The id is the one in the verified token. False for a deleted account. */
 export async function ensureUser(db: Db, id: string, name: string) {
   await db.insert(s.users).values({ id, name }).onConflictDoNothing();
+  // An access token stays valid for a while after its account is deleted.
+  const [user] = await db.select({ deletedAt: s.users.deletedAt }).from(s.users).where(eq(s.users.id, id));
+  return !user?.deletedAt;
 }
 
 export function me(db: Db, userId: string) {

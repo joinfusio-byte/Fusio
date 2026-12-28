@@ -8,7 +8,7 @@ export const applicationStatus = pgEnum("application_status", ["Applied", "Short
 const id = () => uuid().primaryKey().defaultRandom();
 const created = () => timestamp({ withTimezone: true }).notNull().defaultNow();
 
-export const users = pgTable("users", { id: id(), name: text().notNull(), createdAt: created() });
+export const users = pgTable("users", { id: id(), name: text().notNull(), createdAt: created(), deletedAt: timestamp("deleted_at", { withTimezone: true }) });
 // Kept apart from users so that row rules can protect contact details.
 export const userContacts = pgTable("user_contacts", { userId: uuid("user_id").primaryKey().references(() => users.id), phone: text().notNull() });
 export const creatorProfiles = pgTable("creator_profiles", { userId: uuid("user_id").primaryKey().references(() => users.id), area: text().notNull(), niche: text().notNull(), followers: integer().notNull() });

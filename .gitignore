@@ -12,3 +12,4 @@ next-env.d.ts
 supabase-ca.crt
 .vercel
 .env*
+/supabase/

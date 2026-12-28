@@ -35,6 +35,7 @@ export default function SignUp() {
       <label>Name<input className="input" name="name" autoComplete="name" maxLength={80} required /></label>
       <label>Email<input className="input" name="email" type="email" autoComplete="email" required /></label>
       <label>Password (8 characters or more)<input className="input" name="password" type="password" autoComplete="new-password" minLength={8} required /></label>
+      <p className="muted">By creating an account you confirm that you are 18 or over and accept the <Link href="/terms">terms</Link> and <Link href="/privacy">privacy notice</Link>.</p>
       {failed && <p role="alert" className="msg err">{failed}</p>}
       <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Creating account" : "Create account"}</button>
     </form>

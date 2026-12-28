@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { DeleteAccount } from "./delete";
 import { ProfileForm } from "./form";
 
 export default function Profile() {
   return (<>
     <ProfileForm title="Your profile" />
     <div className="row" style={{ flexWrap: "wrap" }}>{[["/notifications", "Notifications"], ["/saved", "Saved campaigns"], ["/deliverables", "Deliverables"]].map(([href, label]) => <Link key={href} className="btn btn-outline" href={href!}>{label}</Link>)}</div>
+    <DeleteAccount />
   </>);
 }
