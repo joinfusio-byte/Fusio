@@ -1,0 +1,1 @@
+ALTER TABLE "creator_profiles" ADD COLUMN "photo_at" timestamp with time zone;

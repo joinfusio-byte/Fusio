@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 - Creator photo (Cloudflare R2)
+- Creators can add, change and remove a photo. Agencies see it on applicants. The bucket is private and links are signed.
+- Photos are shrunk in the browser to 512 px JPEG, which drops location data. Off until the four R2 settings exist.
+- Migration 0028. New test apps/api/test/storage.test.js. Not yet run or tried. Signature checked once against the AWS example.
+
 ## 2026-12-29 - Payment record live checks
 - The owner reported browser tests 123 passed, 5 skipped, pushed 054da27, saw /health ok and replied done to the due date and barter cancel checks.
 

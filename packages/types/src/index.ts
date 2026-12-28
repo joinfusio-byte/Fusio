@@ -54,6 +54,7 @@ export const NICHES = ["Food", "Beauty", "Fashion", "Lifestyle"] as const;
 const rate = paise.nullable().optional();
 // No spaces or line breaks: the links are stored one per line.
 const link = z.url({ protocol: /^https$/ }).max(300).regex(/^\S+$/, "Remove spaces from the link");
+export const photoInput = (maxBytes: number) => z.strictObject({ size: z.number().int().min(1).max(maxBytes) });
 export const profileInput = z.strictObject({
   bio: z.string().trim().max(300).optional(),
   languages: z.string().trim().max(100).optional(),

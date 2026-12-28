@@ -44,9 +44,10 @@ Agency profiles can be reported and cleared, built, untested. **Migration 0025: 
 Creator languages built, untested. **Migration 0026: run packages/db/supabase/0026.sql before pushing.** The owner replied "done" to the agency report steps.
 
 ## Next
-29 December 2026: main at 054da27, /health ok, migrations up to 0027 (owner replied done). Browser tests 123 passed, 5 skipped. The owner replied done to the live checks for payment due date and barter cancel. The payment record with 3 results was not tried live.
+29 December 2026: creator photo upload built on Cloudflare R2, not yet run. **Run packages/db/supabase/0028.sql before pushing.** Owner to set up the bucket and four Vercel settings (docs/13), then try it.
 Owner to do: make the public GitHub repository private.
-Remaining in docs/11 section 12: photos (needs Cloudflare R2, ask first), Discover page, public profile, engagement, idempotency keys, error monitoring, analytics, tested backups.
+Not built: campaign cover photo and agency logo (can reuse apps/api/src/storage.ts), photo reporting.
+Remaining in docs/11 section 12: Discover page, public profile, engagement, idempotency keys, error monitoring, analytics, tested backups.
 
 ## Left to build
 Built, untested: application count and agency paid count on the campaign page (self-marked payments, not verified). No migration.

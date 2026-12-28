@@ -6,7 +6,7 @@ import { api, inr, quoteText, ratingText, useLoad, apiAll } from "../../../../li
 import { Pending } from "../../load";
 import { Review, type ReviewState } from "../../review";
 
-type Applicant = ReviewState & { deliveryDays?: number | null; bio: string; languages?: string; portfolio: string; fromPaise: number | null; reelPaise?: number | null; storyPaise?: number | null; postPaise?: number | null; creatorRating?: number | null; creatorReviews?: number; id: string; status: string; quotePaise: number; name: string; area: string; niche: string; followers: number; instagram: string; phone?: string; availableOn: string | null; message: string | null };
+type Applicant = ReviewState & { photoUrl?: string | null; deliveryDays?: number | null; bio: string; languages?: string; portfolio: string; fromPaise: number | null; reelPaise?: number | null; storyPaise?: number | null; postPaise?: number | null; creatorRating?: number | null; creatorReviews?: number; id: string; status: string; quotePaise: number; name: string; area: string; niche: string; followers: number; instagram: string; phone?: string; availableOn: string | null; message: string | null };
 type Own = { id: string; title: string; status: string; spots: number };
 const badge: Record<string, string> = { Applied: "b-applied", Shortlisted: "b-verified", Selected: "b-selected", Rejected: "b-rejected" };
 const FILLED = ["Selected", "Content Submitted", "Approved", "Paid"];
@@ -106,6 +106,7 @@ export default function Applicants() {
     {list.length > 0 && !shown.length && <EmptyState title="No applicants match"><button type="button" className="btn btn-primary" onClick={() => setF(noFilters)}>Clear filters</button></EmptyState>}
     <div className="grid g2">{shown.map((a) => (
       <article key={a.id} className="card col">
+        {a.photoUrl && <img className="avatar lg" src={a.photoUrl} alt={`Photo of ${a.name}`} style={{ objectFit: "cover" }} />}
         <div className="row" style={{ justifyContent: "space-between" }}><h2>{a.name}</h2><span className={`badge ${badge[a.status] ?? "b-closed"}`}>{a.status}</span></div>
         <p>{a.followers.toLocaleString("en-IN")} followers · {a.niche} · {a.area} · Quote {quoteText(a.quotePaise)}</p>
         <p className="muted small">{ratingText(a.creatorRating, a.creatorReviews)}</p>

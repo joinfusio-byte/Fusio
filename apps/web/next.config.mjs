@@ -9,8 +9,9 @@ if (process.env.VERCEL && !(process.env.API_URL && supabaseUrl && supabaseKey)) 
 
 // Next.js needs inline scripts and styles without a per-request nonce. Not set in development, which also needs eval.
 const csp = [
-  "default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'",
-  `connect-src 'self'${supabaseUrl ? ` ${new URL(supabaseUrl).origin}` : ""}`,
+  "default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https://*.r2.cloudflarestorage.com", "font-src 'self'",
+  // Photos go straight between the browser and the private R2 bucket.
+  `connect-src 'self' https://*.r2.cloudflarestorage.com${supabaseUrl ? ` ${new URL(supabaseUrl).origin}` : ""}`,
   "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
 ].join("; ");
 

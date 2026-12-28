@@ -4,6 +4,7 @@ import { ensureUser } from "@fusio/db/campaigns";
 import { hit, saveError } from "@fusio/db/ops";
 import { tokenVerifier } from "./auth.js";
 import { readEnv } from "./env.js";
+import { type Photos, photoStore } from "./storage.js";
 
 export interface Context {
   /** null until a database is configured. */
@@ -11,6 +12,8 @@ export interface Context {
   /** The signed-in user, from a verified source only. */
   userFor(headers: IncomingHttpHeaders): string | null;
   close(): Promise<void>;
+  /** Absent until photo storage is configured. */
+  photos?: Photos;
   /** Shared request count for the rate limit. */
   hit?(key: string, window: number): Promise<number>;
   /** Keeps a record of a server error. */
@@ -33,6 +36,7 @@ export async function devContext(source: Record<string, string | undefined>, dem
   return {
     db,
     close,
+    photos: photoStore(source),
     userFor: (headers) => {
       const name = headers["x-dev-user"];
       return typeof name === "string" && Object.hasOwn(localUsers, name) ? localUsers[name]! : null;
@@ -53,6 +57,7 @@ export async function authContext(source: Record<string, string | undefined>, de
   return {
     db,
     close,
+    photos: photoStore(source),
     hit: (key, window) => hit(db, key, window),
     report: (event) => saveError(db, event),
     suspended: (headers) => readOnly.has(headers),

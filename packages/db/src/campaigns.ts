@@ -119,12 +119,27 @@ export function me(db: Db, userId: string) {
   return asUser(db, userId, async (tx) => {
     const [user] = await tx.select({ id: s.users.id, name: s.users.name }).from(s.users).where(eq(s.users.id, userId));
     if (!user) throw new StatusError("NOT_FOUND");
-    const [profile] = await tx.select({ area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, ...portfolioColumns }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
+    const [profile] = await tx.select({ area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, photoAt: s.creatorProfiles.photoAt, ...portfolioColumns }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
     const agencies = await tx.select({ agencyId: s.agencies.id, name: s.agencies.name, role: s.agencyMembers.role, about: s.agencies.about, website: s.agencies.website }).from(s.agencyMembers)
       .innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId)).where(eq(s.agencyMembers.userId, userId));
     const [contact] = await tx.select({ phone: s.userContacts.phone }).from(s.userContacts).where(eq(s.userContacts.userId, userId));
     return { ...user, phone: contact?.phone ?? null, creatorProfile: profile ?? null, agencies };
   });
+}
+
+/** One object per creator, so a new photo replaces the old one. */
+export const photoKey = (userId: string) => `creators/${userId}.jpg`;
+
+export async function requireProfile(db: Db, userId: string) {
+  const [profile] = await db.select({ userId: s.creatorProfiles.userId }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
+  if (!profile) throw new StatusError("PROFILE_REQUIRED");
+}
+
+export async function setPhoto(db: Db, userId: string, on: boolean) {
+  await requireProfile(db, userId);
+  await db.update(s.creatorProfiles).set({ photoAt: on ? new Date() : null }).where(eq(s.creatorProfiles.userId, userId));
+  await db.insert(s.auditLogs).values({ actorId: userId, action: on ? "photo.saved" : "photo.removed", entityId: userId });
+  return { ok: true };
 }
 
 /** Creates or replaces the signed-in user's own creator profile. */
@@ -314,6 +329,7 @@ export function listApplicants(db: Db, actorId: string, agencyId: string, campai
       availableOn: s.applications.availableOn, deliveryDays: s.applications.deliveryDays, message: s.applications.message,
       name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, ...portfolioColumns,
       phone: s.userContacts.phone,
+      creatorId: s.applications.creatorId, photoAt: s.creatorProfiles.photoAt,
       creatorRating: average(creatorReviews), creatorReviews: total(creatorReviews), ...reviewOf(true),
     }).from(s.applications)
       .innerJoin(s.users, eq(s.users.id, s.applications.creatorId))
@@ -325,11 +341,11 @@ export function listApplicants(db: Db, actorId: string, agencyId: string, campai
         page.cursor ? sql`(${s.applications.createdAt}, ${s.applications.id}) > (select "createdAt", id from applications where id = ${page.cursor})` : undefined,
       ))
       .orderBy(asc(s.applications.createdAt), asc(s.applications.id)).limit(page.limit + 1);
-    return paged(rows.map(({ phone, reelPaise, storyPaise, postPaise, ...row }) => {
+    return paged(rows.map(({ phone, reelPaise, storyPaise, postPaise, creatorId, photoAt, ...row }) => {
       const rates = [reelPaise, storyPaise, postPaise].filter((n): n is number => n !== null);
       // Decision D2: the starting price shows at once, the full rate card from shortlisting.
       const full = row.status === "Shortlisted" || FILLED.includes(row.status);
-      return { ...row, fromPaise: rates.length ? Math.min(...rates) : null, ...(full ? { reelPaise, storyPaise, postPaise } : {}), ...(phone && FILLED.includes(row.status) ? { phone } : {}) };
+      return { ...row, photoKey: photoAt ? photoKey(creatorId) : null, fromPaise: rates.length ? Math.min(...rates) : null, ...(full ? { reelPaise, storyPaise, postPaise } : {}), ...(phone && FILLED.includes(row.status) ? { phone } : {}) };
     }), page.limit);
   });
 }

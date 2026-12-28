@@ -11,7 +11,7 @@ export default function Privacy() {
     <section className="card col">
       <h2>What we collect</h2>
       <p>Account: your name, email address and password. The password is handled by our sign-in provider and Fusio never sees it stored.</p>
-      <p>Creator profile: area, niche, Instagram username, follower count, about text, portfolio links, rates and phone number.</p>
+      <p>Creator profile: area, niche, Instagram username, follower count, profile photo (optional), about text, portfolio links, rates and phone number.</p>
       <p>Activity: applications, quotes, messages, content links, community posts and replies, votes, reports, blocks, saved campaigns and reviews.</p>
       <p>Technical: request logs and your IP address, used for security and rate limits. Your browser keeps your sign-in and theme choice.</p>
     </section>
@@ -23,11 +23,11 @@ export default function Privacy() {
       <h2>Who can see it</h2>
       <p>An agency sees your name, profile, quote and message when you apply to its campaign. It sees your phone number only if it selects you. Average ratings are visible to other users.</p>
       <p>Members of a campaign community can see what you post there. Fusio administrators can see reported posts.</p>
-      <p>Vercel hosts the service and Supabase stores the database and sign-ins. They process data for us, which may include processing outside India.</p>
+      <p>Vercel hosts the service and Supabase stores the database and sign-ins. Cloudflare stores profile photos. They process data for us, which may include processing outside India.</p>
     </section>
     <section className="card col">
       <h2>How long we keep it</h2>
-      <p>Until you delete your account. You can do that on your profile page. Your contact details, sign-in and post text are then removed. Records of applications, status changes and payments are kept without your name. Copies in backups and logs remain until they expire.</p>
+      <p>Until you delete your account. You can do that on your profile page. Your photo, contact details, sign-in and post text are then removed. Records of applications, status changes and payments are kept without your name. Copies in backups and logs remain until they expire.</p>
     </section>
     <section className="card col">
       <h2>Your choices</h2>

@@ -57,3 +57,18 @@ Still to confirm in the dashboard: GitHub integration disconnected, public sign-
 ## Sign-up and password reset
 In Supabase, Authentication > URL Configuration: set Site URL to the web app's address, and add `<address>/onboarding` and `<address>/reset` to Redirect URLs.
 Supabase's built-in email sender is for trials: it is tightly limited and, without custom SMTP, delivers only to the project team's addresses. Set up Resend with a verified domain before opening sign-up. Keep "Allow new users to sign up" off until then and until the privacy notice is published.
+
+## Photo storage (Cloudflare R2, approved 29 December 2026)
+Free allowance checked 29 December 2026: 10 GB-month of Standard storage, 1 million writes and 10 million reads a month. Check the pricing page for current figures.
+
+1. Cloudflare > R2 > create bucket `fusio-media`. Leave public access off.
+2. Bucket > Settings > CORS policy:
+
+```json
+[{"AllowedOrigins":["https://fusio-web.vercel.app"],"AllowedMethods":["GET","PUT"],"AllowedHeaders":["content-type"],"MaxAgeSeconds":3600}]
+```
+
+3. R2 > API tokens > create a token with Object Read & Write on this bucket only.
+4. Vercel project `fusio` (API), Production: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`. Then redeploy.
+
+Never paste the keys into chat or Git. If some but not all four are set, the API will not start.

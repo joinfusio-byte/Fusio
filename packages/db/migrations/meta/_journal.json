@@ -197,6 +197,13 @@
       "when": 1798500013000,
       "tag": "0027_barter",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798500014000,
+      "tag": "0028_creator_photo",
+      "breakpoints": true
     }
   ]
 }

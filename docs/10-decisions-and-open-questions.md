@@ -150,3 +150,5 @@ D1–D12 approved as recommended. Alternatives, context and consequences: [PHASE
 
 | 29 Dec 2026 | Decided by Claude at the owner's request: the payment record is public, shows on-time, late and overdue together, appears only after 3 results, and counts an unmarked payment as overdue 7 days after the due day. Alternatives: applicants only (hides risk until after applying); on-time figure only (misleading). Consequence: a new agency's first misses are not public, though the creator owed still sees the due date. Lawyer to check the public wording. Review after the first real payments. |
 | 29 Dec 2026 | Decided by Claude at the owner's request: no separate "barter received" step. A creator posts content after receiving the item, and can cancel if it never arrives. Review if creators report missing items. |
+
+| 29 Dec 2026 | Owner approved Cloudflare R2 for photos. Claude chose: private bucket with signed links (no domain needed), one photo per creator, resized in the browser. Alternatives: public bucket address; upload through the API. Consequence: the server checks size and type label but not the image itself, and agencies cannot report a photo. |

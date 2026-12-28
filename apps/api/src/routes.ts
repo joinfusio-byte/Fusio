@@ -7,9 +7,10 @@ import * as service from "@fusio/db/campaigns";
 import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
 import { addReview, reportReview } from "@fusio/db/reviews";
-import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, agencyProfileInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, inviteInput, joinInput } from "@fusio/types";
+import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, agencyProfileInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, inviteInput, joinInput, photoInput } from "@fusio/types";
 import { acceptInvite, createInvite, removeMember, team } from "@fusio/db/team";
 import type { Context } from "./context.js";
+import { PHOTO_MAX_BYTES } from "./storage.js";
 import { ApiError } from "./errors.js";
 
 export const CONTEXT = "CONTEXT";
@@ -37,17 +38,46 @@ function signedIn(context: Context, req: IncomingMessage) {
   return { db, userId };
 }
 
+function photoStorage(context: Context) {
+  if (!context.photos) throw new ApiError(503, "PHOTOS_OFF", "Photos are not available yet.");
+  return context.photos;
+}
+
 @Controller("me")
 export class MeController {
   constructor(@Inject(CONTEXT) private context: Context) {}
 
-  @Get() me(@Req() req: IncomingMessage) {
+  @Get() async me(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
-    return service.me(db, userId);
+    const me = await service.me(db, userId);
+    const { photos } = this.context;
+    if (!me.creatorProfile) return { ...me, photos: !!photos };
+    const { photoAt, ...profile } = me.creatorProfile;
+    return { ...me, photos: !!photos, creatorProfile: { ...profile, photoUrl: photos && photoAt ? photos.viewUrl(service.photoKey(userId)) : null } };
   }
-  @Delete() remove(@Req() req: IncomingMessage) {
+  @Delete() async remove(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
-    return deleteAccount(db, userId);
+    const result = await deleteAccount(db, userId);
+    // The account is already gone, so a failed removal is recorded for an admin to clear by hand.
+    await this.context.photos?.remove(service.photoKey(userId)).catch(() => this.context.report?.({ requestId: userId, name: "PhotoNotRemoved", path: "/me" }));
+    return result;
+  }
+  @Post("photo/upload") @HttpCode(200) async photoUpload(@Req() req: IncomingMessage, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    const photos = photoStorage(this.context);
+    const { size } = parse(photoInput(PHOTO_MAX_BYTES), body);
+    await service.requireProfile(db, userId);
+    return { url: photos.uploadUrl(service.photoKey(userId), size) };
+  }
+  @Put("photo") async photoSaved(@Req() req: IncomingMessage) {
+    const { db, userId } = signedIn(this.context, req);
+    if (!(await photoStorage(this.context).exists(service.photoKey(userId)))) throw new ApiError(422, "PHOTO_MISSING", "The upload did not finish. Try again.");
+    return service.setPhoto(db, userId, true);
+  }
+  @Delete("photo") async photoRemove(@Req() req: IncomingMessage) {
+    const { db, userId } = signedIn(this.context, req);
+    await photoStorage(this.context).remove(service.photoKey(userId));
+    return service.setPhoto(db, userId, false);
   }
   @Get("export") export(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
@@ -140,9 +170,11 @@ export class AgencyCampaignsController {
     const { db, userId } = signedIn(this.context, req);
     return service.createCampaign(db, userId, id(agencyId), parse(campaignInput, body));
   }
-  @Get(":campaignId/applications") applicants(@Req() req: IncomingMessage, @Param("agencyId") agencyId: string, @Param("campaignId") campaignId: string, @Query() query: unknown) {
+  @Get(":campaignId/applications") async applicants(@Req() req: IncomingMessage, @Param("agencyId") agencyId: string, @Param("campaignId") campaignId: string, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return service.listApplicants(db, userId, id(agencyId), id(campaignId), parse(pageQuery, query));
+    const page = await service.listApplicants(db, userId, id(agencyId), id(campaignId), parse(pageQuery, query));
+    const { photos } = this.context;
+    return { ...page, items: page.items.map(({ photoKey, ...a }) => ({ ...a, photoUrl: photos && photoKey ? photos.viewUrl(photoKey) : null })) };
   }
 }
 

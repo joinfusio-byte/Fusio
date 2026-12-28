@@ -31,3 +31,6 @@ On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed
 
 ## Update 29 December 2026 (untested)
 Write limits are shared through `rate_hits` (hashed keys); read limits are still per instance. Server errors are listed in Admin, without messages. `scripts/backup.ps1` takes a manual copy without password hashes; restore is not built or tested.
+
+## Update: creator photos (29 December 2026, untested)
+Private R2 bucket, token limited to that bucket. Upload links fix the size and content type. Open: no content check or moderation of photos, no way to report one, and a failed removal at account deletion only appears in the Admin error list.
