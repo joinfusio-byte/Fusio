@@ -1,5 +1,9 @@
 # Changelog
 
+## 29 December 2026 - applicant filters and comparison (not run or tested)
+- Filter by status, niche, followers and quote, sort, and compare up to three applicants.
+- Fixed: the filled-spots count now includes selected creators who have moved on to later stages.
+
 ## 29 December 2026 - Instagram, description, follower limit (not run or tested)
 - Creators add an Instagram username; applicants show a link to it.
 - Campaigns have a description and an optional maximum follower count.

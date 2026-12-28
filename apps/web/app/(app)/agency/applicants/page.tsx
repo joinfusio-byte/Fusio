@@ -8,6 +8,8 @@ import { Pending } from "../../load";
 type Applicant = { id: string; status: string; quotePaise: number; name: string; area: string; niche: string; followers: number; instagram: string; phone?: string; availableOn: string | null; message: string | null };
 type Own = { id: string; title: string; status: string; spots: number };
 const badge: Record<string, string> = { Applied: "b-applied", Shortlisted: "b-verified", Selected: "b-selected", Rejected: "b-rejected" };
+const FILLED = ["Selected", "Content Submitted", "Approved", "Paid"];
+const noFilters = { status: "", niche: "", followers: "", quote: "", sort: "" };
 const load = async () => {
   const me = await api<{ agencies: { agencyId: string }[] }>("agency", "/me");
   const agencyId = me.agencies[0]?.agencyId;
@@ -20,20 +22,58 @@ const load = async () => {
 
 export default function Applicants() {
   const [failed, setFailed] = useState("");
+  const [f, setF] = useState(noFilters);
+  const [picked, setPicked] = useState<string[]>([]);
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;
   const { campaigns, campaign, list } = data;
   if (!campaign) return <EmptyState title="No published campaign" />;
   const set = (id: string, status: string) => { setFailed(""); api("agency", `/applications/${id}/status`, "PATCH", { status }).then(reload, (x: Error) => setFailed(x.message)); };
+  const shown = list.filter((a) => (!f.status || a.status === f.status) && (!f.niche || a.niche === f.niche)
+    && (!f.followers || a.followers >= Number(f.followers)) && (!f.quote || a.quotePaise <= Number(f.quote) * 100));
+  if (f.sort === "quote") shown.sort((a, b) => a.quotePaise - b.quotePaise);
+  if (f.sort === "followers") shown.sort((a, b) => b.followers - a.followers);
+  const compared = picked.map((id) => list.find((a) => a.id === id)).filter((a): a is Applicant => !!a);
+  const pick = (key: keyof typeof noFilters, label: string, values: string[]) => (
+    <label>{label}<select className="input" value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })}><option value="">All</option>{values.map((v) => <option key={v}>{v}</option>)}</select></label>
+  );
+  const number = (key: "followers" | "quote", label: string) => (
+    <label>{label}<input className="input" type="number" min="0" value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })} /></label>
+  );
   return (<>
     <h1>Applicants · {campaign.title}</h1>
     <Link className="btn btn-soft" href="/agency/notifications">Agency notifications</Link>
     <Link className="btn btn-outline" href="/agency/deliverables">Review deliverables</Link>
-    <label>Campaign<select className="input" value={campaign.id} onChange={(e) => { sessionStorage.setItem("agency-campaign", e.target.value); void reload(); }}>{campaigns.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
-    <p role="status">{list.filter((a) => a.status === "Selected").length} of {campaign.spots} spots filled</p>
+    <label>Campaign<select className="input" value={campaign.id} onChange={(e) => { sessionStorage.setItem("agency-campaign", e.target.value); setF(noFilters); setPicked([]); void reload(); }}>{campaigns.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
+    <p role="status">{list.filter((a) => FILLED.includes(a.status)).length} of {campaign.spots} spots filled</p>
     {failed && <p role="alert" className="msg err">{failed}</p>}
     {!list.length && <EmptyState title="No applicants yet" />}
-    <div className="grid g2">{list.map((a) => (
+    {list.length > 0 && <section className="card col" aria-label="Filter applicants">
+      <div className="grid g3">
+        {pick("status", "Status", [...new Set(list.map((a) => a.status))])}
+        {pick("niche", "Niche", [...new Set(list.map((a) => a.niche))])}
+        {number("followers", "Followers at least")}
+        {number("quote", "Quote up to (₹)")}
+        <label>Sort by<select className="input" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value })}><option value="">Default order</option><option value="quote">Lowest quote</option><option value="followers">Most followers</option></select></label>
+      </div>
+      <p className="muted small">Showing {shown.length} of {list.length}. Tick two or three applicants to compare them.</p>
+    </section>}
+    {compared.length > 1 && <section className="card col" aria-label="Comparison">
+      <h2>Comparison</h2>
+      <div className={`grid ${compared.length === 3 ? "g3" : "g2"}`}>{compared.map((a) => (
+        <div key={a.id} className="col">
+          <h3>{a.name}</h3>
+          <dl className="col">
+          {([["Quote", inr(a.quotePaise)], ["Followers (self-reported)", a.followers.toLocaleString("en-IN")], ["Niche", a.niche], ["Area", a.area], ["Available from", a.availableOn ?? "Not given"], ["Instagram", a.instagram ? `@${a.instagram}` : "Not given"], ["Status", a.status]] as const).map(([label, value]) => (
+            <div key={label}><dt className="muted small">{label}</dt><dd>{value}</dd></div>
+          ))}
+        </dl>
+        </div>
+      ))}</div>
+      <button type="button" className="btn btn-ghost" onClick={() => setPicked([])}>Clear comparison</button>
+    </section>}
+    {list.length > 0 && !shown.length && <EmptyState title="No applicants match"><button type="button" className="btn btn-primary" onClick={() => setF(noFilters)}>Clear filters</button></EmptyState>}
+    <div className="grid g2">{shown.map((a) => (
       <article key={a.id} className="card col">
         <div className="row" style={{ justifyContent: "space-between" }}><h2>{a.name}</h2><span className={`badge ${badge[a.status] ?? "b-closed"}`}>{a.status}</span></div>
         <p>{a.followers.toLocaleString("en-IN")} followers · {a.niche} · {a.area} · Quote {inr(a.quotePaise)}</p>
@@ -41,6 +81,7 @@ export default function Applicants() {
         <p className="muted">{a.phone ? `Phone: ${a.phone}` : "Contact hidden"}</p>
         {a.availableOn && <p>Available from {a.availableOn}</p>}
         {a.message && <p style={{ overflowWrap: "anywhere" }}>{a.message}</p>}
+        <label className="check"><input type="checkbox" checked={picked.includes(a.id)} disabled={!picked.includes(a.id) && picked.length >= 3} onChange={(e) => setPicked(e.target.checked ? [...picked, a.id] : picked.filter((id) => id !== a.id))} />Compare</label>
         <div className="row">
           {a.status === "Applied" && <button className="btn btn-primary" onClick={() => set(a.id, "Shortlisted")}>Shortlist</button>}
           {a.status === "Shortlisted" && <ConfirmDialog trigger="Select" title={`Select ${a.name}?`} onConfirm={() => set(a.id, "Selected")}>This unlocks their contact details. Filling the last spot closes all other waiting applications.</ConfirmDialog>}
