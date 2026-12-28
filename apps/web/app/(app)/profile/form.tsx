@@ -22,7 +22,7 @@ export function ProfileForm({ title }: { title: string }) {
     const paise = (name: string) => (value(name) ? Math.round(Number(value(name)) * 100) : null);
     setBusy(true);
     setResult(undefined);
-    api("creator", "/me/creator-profile", "PUT", { name: value("name"), area: value("area"), niche: value("niche"), followers: Number(value("followers")), instagram: value("instagram"), bio: value("bio"), languages: value("languages"), portfolio: value("portfolio").split(/\s+/).filter(Boolean), reelPaise: paise("reel"), storyPaise: paise("story"), postPaise: paise("post"), phone: value("phone") })
+    api("creator", "/me/creator-profile", "PUT", { name: value("name"), area: value("area"), niche: value("niche"), followers: Number(value("followers")), avgViews: value("avgViews") ? Number(value("avgViews")) : null, engagementRate: value("engagementRate") ? Number(value("engagementRate")) : null, instagram: value("instagram"), bio: value("bio"), languages: value("languages"), portfolio: value("portfolio").split(/\s+/).filter(Boolean), reelPaise: paise("reel"), storyPaise: paise("story"), postPaise: paise("post"), phone: value("phone") })
       .then(() => { setResult({ ok: true, text: "Profile saved." }); window.dispatchEvent(new Event("profile-saved")); }, (e: Error & { fields?: Record<string, string> }) => setResult({ ok: false, text: e.fields ? Object.entries(e.fields).map(([field, message]) => `${field}: ${message}`).join(". ") : e.message }))
       .finally(() => setBusy(false));
   }
@@ -35,6 +35,9 @@ export function ProfileForm({ title }: { title: string }) {
       <label>Main niche<select className="input" name="niche" defaultValue={profile?.niche}>{NICHES.map((n) => <option key={n}>{n}</option>)}</select></label>
       <label>Instagram username<input className="input" name="instagram" required maxLength={100} autoCapitalize="none" spellCheck={false} defaultValue={profile?.instagram} /></label>
       <label>Followers (self-reported)<input className="input" name="followers" type="number" min="0" max="1000000000" required defaultValue={profile?.followers} /></label>
+      <label>Average reel views (optional, self-reported)<input className="input" name="avgViews" type="number" min="0" max="1000000000" defaultValue={profile?.avgViews ?? ""} /></label>
+      <label>Engagement rate in % (optional, self-reported)<input className="input" name="engagementRate" type="number" min="0" max="100" step="any" defaultValue={profile?.engagementRate ?? ""} /></label>
+      <p className="muted small">Engagement rate is likes and comments on a typical post, divided by your followers, times 100.</p>
       <label>Languages you create in (optional)<input className="input" name="languages" maxLength={100} placeholder="Tamil, English" defaultValue={profile?.languages} /></label>
       <label>About you (optional)<textarea className="input" name="bio" rows={3} maxLength={300} defaultValue={profile?.bio} /></label>
       <label>Portfolio links (optional, up to 5, one per line)<textarea className="input" name="portfolio" rows={3} maxLength={1600} placeholder="https://" autoCapitalize="none" spellCheck={false} defaultValue={profile?.portfolio} /></label>

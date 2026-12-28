@@ -47,6 +47,7 @@ const reviewOf = (mine: boolean) => ({
 
 const portfolioColumns = {
   bio: s.creatorProfiles.bio, portfolio: s.creatorProfiles.portfolio, languages: s.creatorProfiles.languages,
+  avgViews: s.creatorProfiles.avgViews, engagementRate: s.creatorProfiles.engagementRate,
   reelPaise: s.creatorProfiles.reelPaise, storyPaise: s.creatorProfiles.storyPaise, postPaise: s.creatorProfiles.postPaise,
 };
 
@@ -144,7 +145,7 @@ export async function setPhoto(db: Db, userId: string, on: boolean) {
 }
 
 /** Creates or replaces the signed-in user's own creator profile. */
-export function saveProfile(db: Db, userId: string, { name, phone, ...profile }: { name: string; phone: string; area: string; niche: string; followers: number; instagram?: string; bio?: string; languages?: string; portfolio?: string[]; reelPaise?: number | null; storyPaise?: number | null; postPaise?: number | null }) {
+export function saveProfile(db: Db, userId: string, { name, phone, ...profile }: { name: string; phone: string; area: string; niche: string; followers: number; instagram?: string; bio?: string; languages?: string; portfolio?: string[]; reelPaise?: number | null; storyPaise?: number | null; postPaise?: number | null; avgViews?: number | null; engagementRate?: number | null }) {
   const { portfolio: links, ...rest } = profile;
   // Links cannot contain spaces or line breaks, so one per line is safe to split.
   const fields = { ...rest, portfolio: links?.join("\n") };

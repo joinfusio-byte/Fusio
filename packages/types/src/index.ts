@@ -64,6 +64,8 @@ export const profileInput = z.strictObject({
   area: text(80),
   niche: z.enum(NICHES),
   followers: z.number().int().min(0).max(1_000_000_000),
+  avgViews: z.number().int().min(0).max(1_000_000_000).nullable().optional(),
+  engagementRate: z.number().min(0).max(100).nullable().optional(),
   // A pasted profile link or a leading @ is reduced to the username.
   instagram: z.string().trim()
     .transform((v) => v.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?].*$/, ""))

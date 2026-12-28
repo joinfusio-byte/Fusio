@@ -476,3 +476,5 @@ Photo reports (migration 0029, `reports.photo_of`): `POST /applications/:id/phot
 Covers and logos (migration 0030: `campaigns.cover_at`, `agencies.logo_at`, `reports.cover_of`): `POST .../upload` `{ size }`, `PUT` and `DELETE` on `/campaigns/:id/cover` (owner, admin, member) and `/agencies/:id/logo` (owner, admin). `POST /campaigns/:id/cover/report`. Objects `campaigns/<id>.jpg` and `agencies/<id>.jpg`. Campaign reads return `coverUrl` and `logoUrl`.
 
 Creator profile: `GET /creators/:id` (`me` for your own), for members of a verified agency or the creator. `POST /creators/:id/photo/report`. Applicants carry `creatorId`.
+
+Engagement (migration 0031): `creator_profiles.avg_views`, `engagement_rate` (0 to 100), both optional and self-reported; sent as `avgViews` and `engagementRate`.

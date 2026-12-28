@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 - Self-reported engagement
+- Creators can add average reel views and engagement rate. Agencies see them, filter by engagement, sort and compare. Not verified.
+- Migration 0031. New database test. Not yet run or tried.
+- The owner replied done to the Discover and creator profile steps; results not listed.
+
 ## 2026-12-29 - Creator profile for agencies
 - Members of verified agencies can open a creator's profile from applicants or by its link, and report its photo. No phone number, lowest rate only.
 - Creators can preview it and copy the link from Profile.

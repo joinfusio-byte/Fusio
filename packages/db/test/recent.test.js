@@ -109,6 +109,13 @@ test("creator profiles open to verified agencies and the creator, without contac
   await assert.rejects(publicProfile(db, arun, priya), code("NOT_FOUND"));
 });
 
+test("engagement numbers reach agencies and stay optional", async () => {
+  assert.equal((await publicProfile(db, viewer, priya)).engagementRate, null);
+  await db.update(s.creatorProfiles).set({ avgViews: 1200, engagementRate: 4.5 }).where(eq(s.creatorProfiles.userId, priya));
+  const seen = await publicProfile(db, viewer, priya);
+  assert.deepEqual([seen.avgViews, seen.engagementRate], [1200, 4.5]);
+});
+
 test("closing an agency waits for payment, then ends open work", async () => {
   const status = (id) => db.select().from(s.applications).where(eq(s.applications.id, id)).then(([a]) => a.status);
   const set = (value) => db.update(s.applications).set({ status: value }).where(eq(s.applications.id, application));

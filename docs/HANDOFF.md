@@ -5,7 +5,7 @@ Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF
 State (29 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app), every push to main deploys.
 Migrations up to 0028 applied. Creator photos confirmed on the live app; database and API tests passed; pushed fa5050d.
 Owner replied done to photo reporting (0029) and covers and logos (0030); results not listed.
-Open: Discover page and agency-only creator profile built, not reported as run. Then: engagement, idempotency keys, error monitoring, analytics, tested backups. The GitHub repo may still be public.
+Owner replied done to Discover and creator profile. Open: engagement (0031) built, not run. Then: idempotency keys, error monitoring, analytics, tested backups. The GitHub repo may still be public.
 Just edit files, do not run tests (I run them). ZIP of only new or edited files. SQL in packages/db/supabase/, run before pushing.
 Update docs, CHANGELOG.md and HANDOFF.md. Say what is untested. Plain hyphens in code. Short replies, PowerShell 5.1 commands.
 Company laptop, proxy 127.0.0.1:3128, folder C:\Users\bxe1cob\Desktop\fusio. No direct database access:

@@ -2,18 +2,18 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog, EmptyState } from "@fusio/ui";
-import { api, inr, quoteText, ratingText, useLoad, apiAll } from "../../../../lib/api";
+import { api, engagementText, inr, quoteText, ratingText, useLoad, apiAll } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { Review, type ReviewState } from "../../review";
 
-type Applicant = ReviewState & { creatorId: string; photoUrl?: string | null; deliveryDays?: number | null; bio: string; languages?: string; portfolio: string; fromPaise: number | null; reelPaise?: number | null; storyPaise?: number | null; postPaise?: number | null; creatorRating?: number | null; creatorReviews?: number; id: string; status: string; quotePaise: number; name: string; area: string; niche: string; followers: number; instagram: string; phone?: string; availableOn: string | null; message: string | null };
+type Applicant = ReviewState & { avgViews?: number | null; engagementRate?: number | null; creatorId: string; photoUrl?: string | null; deliveryDays?: number | null; bio: string; languages?: string; portfolio: string; fromPaise: number | null; reelPaise?: number | null; storyPaise?: number | null; postPaise?: number | null; creatorRating?: number | null; creatorReviews?: number; id: string; status: string; quotePaise: number; name: string; area: string; niche: string; followers: number; instagram: string; phone?: string; availableOn: string | null; message: string | null };
 type Own = { id: string; title: string; status: string; spots: number };
 const badge: Record<string, string> = { Applied: "b-applied", Shortlisted: "b-verified", Selected: "b-selected", Rejected: "b-rejected" };
 const FILLED = ["Selected", "Content Submitted", "Approved", "Paid"];
 // Kept under the API limit of 60 writes a minute.
 const BULK_MAX = 30;
 const open = (a: Applicant) => a.status === "Applied" || a.status === "Shortlisted";
-const noFilters = { status: "", niche: "", followers: "", quote: "", sort: "" };
+const noFilters = { status: "", niche: "", followers: "", engagement: "", quote: "", sort: "" };
 const load = async () => {
   const me = await api<{ agencies: { agencyId: string }[] }>("agency", "/me");
   const agencyId = me.agencies[0]?.agencyId;
@@ -38,8 +38,10 @@ export default function Applicants() {
   const set = (id: string, status: string) => { setFailed(""); api("agency", `/applications/${id}/status`, "PATCH", { status }).then(reload, (x: Error) => setFailed(x.message)); };
   const reportPhoto = (id: string) => { setFailed(""); api("agency", `/applications/${id}/photo/report`, "POST", { reason: "Reported from applicants" }).then(() => setReported((r) => [...r, id]), (x: Error) => setFailed(x.message)); };
   const shown = list.filter((a) => (!f.status || a.status === f.status) && (!f.niche || a.niche === f.niche)
-    && (!f.followers || a.followers >= Number(f.followers)) && (!f.quote || a.quotePaise <= Number(f.quote) * 100));
+    && (!f.followers || a.followers >= Number(f.followers)) && (!f.engagement || (a.engagementRate ?? -1) >= Number(f.engagement)) && (!f.quote || a.quotePaise <= Number(f.quote) * 100));
   if (f.sort === "quote") shown.sort((a, b) => a.quotePaise - b.quotePaise);
+  if (f.sort === "views") shown.sort((a, b) => (b.avgViews ?? -1) - (a.avgViews ?? -1));
+  if (f.sort === "engagement") shown.sort((a, b) => (b.engagementRate ?? -1) - (a.engagementRate ?? -1));
   if (f.sort === "followers") shown.sort((a, b) => b.followers - a.followers);
   // Only ticked applicants that are on screen are changed, so a filter never hides part of an action.
   const marked = shown.filter((a) => open(a) && ticked.includes(a.id));
@@ -61,7 +63,7 @@ export default function Applicants() {
   const pick = (key: keyof typeof noFilters, label: string, values: string[]) => (
     <label>{label}<select className="input" value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })}><option value="">All</option>{values.map((v) => <option key={v}>{v}</option>)}</select></label>
   );
-  const number = (key: "followers" | "quote", label: string) => (
+  const number = (key: "followers" | "engagement" | "quote", label: string) => (
     <label>{label}<input className="input" type="number" min="0" value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })} /></label>
   );
   return (<>
@@ -77,8 +79,9 @@ export default function Applicants() {
         {pick("status", "Status", [...new Set(list.map((a) => a.status))])}
         {pick("niche", "Niche", [...new Set(list.map((a) => a.niche))])}
         {number("followers", "Followers at least")}
+        {number("engagement", "Engagement at least (%)")}
         {number("quote", "Quote up to (₹)")}
-        <label>Sort by<select className="input" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value })}><option value="">Default order</option><option value="quote">Lowest quote</option><option value="followers">Most followers</option></select></label>
+        <label>Sort by<select className="input" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value })}><option value="">Default order</option><option value="quote">Lowest quote</option><option value="followers">Most followers</option><option value="views">Most reel views</option><option value="engagement">Highest engagement</option></select></label>
       </div>
       <p className="muted small">Showing {shown.length} of {list.length}. Tick two or three applicants to compare them.</p>
     </section>}
@@ -97,7 +100,7 @@ export default function Applicants() {
         <div key={a.id} className="col">
           <h3>{a.name}</h3>
           <dl className="col">
-          {([["Quote", quoteText(a.quotePaise)], ["Followers (self-reported)", a.followers.toLocaleString("en-IN")], ["Rates from", a.fromPaise === null ? "Not given" : inr(a.fromPaise)], ["Rating", ratingText(a.creatorRating, a.creatorReviews)], ["Niche", a.niche], ["Area", a.area], ["Languages", a.languages || "Not given"], ["Available from", a.availableOn ?? "Not given"], ["Instagram", a.instagram ? `@${a.instagram}` : "Not given"], ["Status", a.status]] as const).map(([label, value]) => (
+          {([["Quote", quoteText(a.quotePaise)], ["Followers (self-reported)", a.followers.toLocaleString("en-IN")], ["Average reel views (self-reported)", a.avgViews?.toLocaleString("en-IN") ?? "Not given"], ["Engagement (self-reported)", a.engagementRate != null ? `${a.engagementRate}%` : "Not given"], ["Rates from", a.fromPaise === null ? "Not given" : inr(a.fromPaise)], ["Rating", ratingText(a.creatorRating, a.creatorReviews)], ["Niche", a.niche], ["Area", a.area], ["Languages", a.languages || "Not given"], ["Available from", a.availableOn ?? "Not given"], ["Instagram", a.instagram ? `@${a.instagram}` : "Not given"], ["Status", a.status]] as const).map(([label, value]) => (
             <div key={label}><dt className="muted small">{label}</dt><dd>{value}</dd></div>
           ))}
         </dl>
@@ -112,6 +115,7 @@ export default function Applicants() {
         {a.photoUrl && (reported.includes(a.id) ? <p role="status" className="muted small">Photo reported.</p> : <button type="button" className="btn btn-ghost btn-sm" onClick={() => reportPhoto(a.id)}>Report photo</button>)}
         <div className="row" style={{ justifyContent: "space-between" }}><h2>{a.name}</h2><span className={`badge ${badge[a.status] ?? "b-closed"}`}>{a.status}</span></div>
         <p>{a.followers.toLocaleString("en-IN")} followers · {a.niche} · {a.area} · Quote {quoteText(a.quotePaise)}</p>
+        {engagementText(a) && <p>{engagementText(a)} (self-reported)</p>}
         <p className="muted small">{ratingText(a.creatorRating, a.creatorReviews)}</p>
         <Link className="btn btn-soft btn-sm" href={`/agency/creators/${a.creatorId}`}>View profile</Link>
         {a.instagram && <p><a href={`https://www.instagram.com/${a.instagram}/`} target="_blank" rel="noreferrer">@{a.instagram} on Instagram</a></p>}

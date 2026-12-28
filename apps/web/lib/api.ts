@@ -31,7 +31,10 @@ export function useLoad<T>(load: () => Promise<T>) {
   return { ...state, reload };
 }
 
-export type Me = { id?: string; photos?: boolean; name: string; phone: string | null; creatorProfile: { photoUrl?: string | null; area: string; niche: string; followers: number; instagram: string; bio: string; languages?: string; portfolio: string; reelPaise: number | null; storyPaise: number | null; postPaise: number | null } | null };
+export type Me = { id?: string; photos?: boolean; name: string; phone: string | null; creatorProfile: { photoUrl?: string | null; area: string; niche: string; followers: number; avgViews?: number | null; engagementRate?: number | null; instagram: string; bio: string; languages?: string; portfolio: string; reelPaise: number | null; storyPaise: number | null; postPaise: number | null } | null };
+/** Both numbers are typed in by the creator, so screens say so. */
+export const engagementText = (p: { avgViews?: number | null; engagementRate?: number | null }) =>
+  [p.avgViews != null ? `${p.avgViews.toLocaleString("en-IN")} average reel views` : "", p.engagementRate != null ? `${p.engagementRate}% engagement` : ""].filter(Boolean).join(" · ");
 export type ApiCampaign = { coverUrl?: string | null; logoUrl?: string | null; payments?: { onTime: number; late: number; overdue: number } | null; payType?: "paid" | "barter" | "mixed"; barter?: string; id: string; agencyId: string; agencyName: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string; city?: string; visitOn?: string | null; postBy?: string | null; usageRights?: string; payWithinDays?: number | null; agencyRating?: number | null; agencyReviews?: number; applicants?: number; agencyPaid?: number; agencyAbout?: string; agencyWebsite?: string };
 export type Application = { id: string; status: string; quotePaise: number; campaignId: string; campaignTitle: string; agencyName: string; reviewed?: boolean; receivedRating?: number | null; receivedComment?: string | null };
 /** "4.5 out of 5 (2 reviews)", or a note that there are none. */
