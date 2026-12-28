@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-28
+- Deployed to Vercel and confirmed by the owner: sign-in, profile, admin, agency verification and publishing. Removed the hard-coded "Sample data" badge; renamed "Agency demo" to "For agencies".
 - Fixed: the API crashed on Vercel with ERR_REQUIRE_ESM. The API is now built as an ES module (`apps/api/package.json`, `.js` import endings); its tests stay CommonJS. Checked on Linux, Node 22: lint, typecheck, tests and build passed; browser tests 107 passed, 5 skipped. This includes the pause, votes and blocking changes below. Not yet confirmed on Vercel.
 - Fixed: Vercel started the API from `app.ts` ("Invalid export found"). Renamed to `create-app.ts`, so `main.ts` is the entry. Checked with a local `vercel build`; not yet confirmed on Vercel.
 - Prepared Vercel deployment: web `/api` address from `API_URL`, database certificate from `DATABASE_CA`, `vercel.json` for both apps, admin SQL (make-admin.sql). Not run and not deployed.
