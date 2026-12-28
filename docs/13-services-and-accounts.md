@@ -17,16 +17,24 @@ Never put passwords, keys, tokens or connection strings in this file, in Git or 
 - Turn on two-factor authentication for the Gmail account and every service, and keep recovery codes safe.
 - Secrets go in a local `.env` file (ignored by Git) and, later, in each host's environment settings.
 
-## Hosting recommendation (28 December 2026, awaiting approval)
-Figures from web searches that day; recheck in each dashboard before setting up.
+## Hosting (approved 28 December 2026)
+Vercel for web and API, Supabase for database and sign-in, Resend for email (later), Cloudflare R2 for uploads (later). Not yet deployed. Check settings and prices in each dashboard.
 
-| Option | API host | For | Against |
-|---|---|---|---|
-| A, recommended for testing | Render free web service, Singapore | No card expected, deploys from GitHub | Sleeps after 15 idle minutes, about 1 minute to wake; no Mumbai region; 750 hours a month |
-| B, recommended for launch | Google Cloud Run, asia-south1 (Mumbai) | Near the database; 2 million requests, 180,000 vCPU-seconds free a month | Needs a billing account with a card; more setup |
+Two Vercel projects from the one repository, both in Mumbai (`vercel.json` in each app). Set variables for Production only. Set Node.js to 24.x, and `ENABLE_EXPERIMENTAL_COREPACK=1` so the pinned pnpm is used.
 
-Web: Vercel Hobby (Mumbai function region available), for non-commercial use only. A commercial launch needs Pro (USD 20 per developer a month) or another host.
-Supabase Free pauses inactive projects and has limited backups (docs/06).
+| Project | Root directory | Variables |
+|---|---|---|
+| `fusio-api` | `apps/api` | `NODE_ENV=production`, `SUPABASE_URL`, `DATABASE_URL` (transaction pooler, port 6543), `DATABASE_CA` |
+| `fusio-web` | `apps/web` | `API_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` |
+
+1. Run the SQL files up to 0013 first.
+2. Deploy `fusio-api` and open `/health` on its production address. It should show `ok`.
+3. Deploy `fusio-web` with `API_URL` set to that address.
+4. Sign in with the test user, then run `packages/db/supabase/make-admin.sql`.
+
+Never set `DEV_LOGIN` on Vercel. Every push to `main` deploys both projects.
+Unverified until the first deployment: the monorepo build on Vercel, and Vercel's handling of this SHA-256 repository.
+Vercel Hobby is for non-commercial use; a commercial launch needs Pro. Supabase Free has limited backups (docs/06).
 
 ## Supabase setup (step 5)
 Checked against Supabase documentation on 28 December 2026.

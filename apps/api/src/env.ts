@@ -1,5 +1,6 @@
 export function readEnv(source: Record<string, string | undefined>) {
-  const NODE_ENV = source.NODE_ENV ?? "development";
+  // A Vercel deployment counts as production even if NODE_ENV was not set.
+  const NODE_ENV = source.NODE_ENV ?? (source.VERCEL ? "production" : "development");
   if (!["development", "test", "production"].includes(NODE_ENV)) throw new Error("NODE_ENV must be development, test or production");
   const PORT = Number(source.PORT ?? 4000);
   if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) throw new Error("PORT must be 1-65535");

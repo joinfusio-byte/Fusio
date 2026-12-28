@@ -12,8 +12,10 @@ export async function connect(url: string) {
   // These would override the certificate check below.
   for (const key of [...address.searchParams.keys()]) if (key.startsWith("ssl")) address.searchParams.delete(key);
   const local = ["localhost", "127.0.0.1"].includes(address.hostname);
-  if (!local && !existsSync(caFile)) throw new Error("supabase-ca.crt is missing. Download it from Supabase (Database settings, SSL) into the project folder.");
-  const pool = new pg.Pool({ connectionString: address.href, ssl: local ? false : { ca: readFileSync(caFile, "utf8") }, max: 5, connectionTimeoutMillis: 15_000 });
+  // A host has no certificate file, so DATABASE_CA can hold the certificate text instead.
+  const ca = local ? "" : process.env.DATABASE_CA || (existsSync(caFile) ? readFileSync(caFile, "utf8") : "");
+  if (!local && !ca) throw new Error("Set DATABASE_CA, or save supabase-ca.crt in the project folder. Download it from Supabase (Database settings, SSL).");
+  const pool = new pg.Pool({ connectionString: address.href, ssl: local ? false : { ca }, max: 5, connectionTimeoutMillis: 15_000 });
   // A dropped idle connection must not stop the server. The name only: messages can hold the address.
   pool.on("error", (error) => console.error(JSON.stringify({ level: "error", name: error.name })));
   await pool.query("select 1");

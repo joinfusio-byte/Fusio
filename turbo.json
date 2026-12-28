@@ -1,1 +1,1 @@
-{"tasks":{"build":{"outputs":[".next/**","!.next/cache/**","dist/**"],"dependsOn":["^build"]},"typecheck":{"dependsOn":["^build"]},"test":{"dependsOn":["^build"]},"dev":{"cache":false,"persistent":true}}}
+{"tasks":{"build":{"env":["API_URL","SUPABASE_URL","SUPABASE_PUBLISHABLE_KEY","VERCEL"],"outputs":[".next/**","!.next/cache/**","dist/**"],"dependsOn":["^build"]},"typecheck":{"dependsOn":["^build"]},"test":{"dependsOn":["^build"]},"dev":{"cache":false,"persistent":true}}}

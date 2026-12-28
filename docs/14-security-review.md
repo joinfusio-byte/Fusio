@@ -8,7 +8,7 @@
 - Rate limit per minute: 60 writes and 600 reads per user or address. Security headers.
 
 ## Open before real users
-- Rate limit is per process and in memory. Behind a proxy, visitors who are not signed in share one address.
+- Rate limit is per process and in memory, so on Vercel each instance counts separately. Visitors who are not signed in may share one address behind the web app's proxy (not yet checked).
 - No Content-Security-Policy.
 - Report reasons are fixed text. Replies cannot be reported or removed.
 - Blocking covers community posts and replies only; a blocked creator can still apply to campaigns. The UI kit's wider block flow is not built.

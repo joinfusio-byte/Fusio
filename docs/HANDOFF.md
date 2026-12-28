@@ -12,7 +12,7 @@ Supabase: SQL up to 0011 applied. 0012 and 0013 not confirmed.
 
 ## Left to build
 1. Run the checks and fix whatever fails.
-2. Deployment (docs/13), after the owner approves a host: API host, web `/api` address from a setting, Supabase CA certificate on the host, rate limit behind a proxy.
+2. Deployment: code prepared for Vercel; follow docs/13. Then domain, Resend (custom SMTP in Supabase), sign-up and password reset screens, shared rate limit.
 3. docs/14: account deletion, privacy notice and terms (owner to supply business name and contact), backups, Content-Security-Policy. Also OpenAPI.
 
 ## Test later (owner)
@@ -20,7 +20,7 @@ Supabase: SQL up to 0011 applied. 0012 and 0013 not confirmed.
 - Run packages/db/supabase/0012.sql, then 0013.sql (expect 21 tables).
 - Pause and resume a campaign; vote, accept an answer, block and unblock.
 - No browser tests yet for pause, votes, accepted answers, blocking, draft editing, filters, agency sign-up or admin buttons.
-- Real Supabase sign-in, then save a profile.
+- First Vercel deployment: `/health`, real Supabase sign-in, then save a profile.
 - Agency sign-up, verification and reports. Add yourself to platform_admins after the first connection.
 - Communities as creator and agency, including report, pin and remove.
 - Cleanup: unused community demo files (post.tsx, store.ts, joined.ts, community-data.ts, lib/community.ts and its test).

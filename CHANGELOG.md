@@ -1,8 +1,9 @@
 # Changelog
 
 ## 2026-12-28
+- Prepared Vercel deployment: web `/api` address from `API_URL`, database certificate from `DATABASE_CA`, `vercel.json` for both apps, admin SQL (make-admin.sql). Not run and not deployed.
 - Agencies can pause and resume campaigns. Communities have votes on questions, one accepted answer (marked by the agency) and blocking. Migration 0013 (packages/db/supabase/0013.sql). Written without installed dependencies: lint, typecheck, tests, build and browser tests have NOT been run.
-- Compared hosting options (docs/13). Nothing set up; waiting for approval.
+- Hosting approved: Vercel, Supabase, Resend and Cloudflare (docs/13).
 - Step 6, part 1: API rate limits, security headers and a written review (docs/14-security-review.md).
 - Step 5d, part 6: agencies edit drafts and close campaigns; creators can apply again after a closed or cancelled application; home filters by all categories and pay.
 - Step 5d, part 5: agency registration; admin screen limited to platform admins (verify agencies, remove or dismiss reported posts); only verified agencies can publish. Migration 0012 (packages/db/supabase/0012.sql), not yet run on Supabase.

@@ -2,6 +2,9 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Context } from "./context";
 
+// Vercel sets x-forwarded-for itself. Elsewhere a caller could fake it, so it is ignored.
+const address = (req: IncomingMessage) => (process.env.VERCEL && String(req.headers["x-forwarded-for"] ?? "").split(",")[0]!.trim()) || req.socket.remoteAddress;
+
 export function rateLimit(userFor: Context["userFor"], reads = 600, writes = 60, now = Date.now) {
   const hits = new Map<string, number>();
   let window = 0;
@@ -10,7 +13,7 @@ export function rateLimit(userFor: Context["userFor"], reads = 600, writes = 60,
     if (current !== window) { window = current; hits.clear(); }
     const write = req.method !== "GET" && req.method !== "HEAD";
     // Signed-in users are counted separately. Everyone else is counted by address.
-    const key = `${write ? "w" : "r"}:${userFor(req.headers) ?? req.socket.remoteAddress}`;
+    const key = `${write ? "w" : "r"}:${userFor(req.headers) ?? address(req)}`;
     const count = (hits.get(key) ?? 0) + 1;
     hits.set(key, count);
     if (count <= (write ? writes : reads)) return next();

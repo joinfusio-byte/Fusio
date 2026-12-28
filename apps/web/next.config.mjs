@@ -1,8 +1,11 @@
-// Local development only: /api goes to the API on this computer. Replace before deploying (step 5).
-// Set only by `pnpm web:supabase`, which reads the root .env. These two values are public.
+// Set by `pnpm web:supabase` (from the root .env) or in the Vercel project. The two Supabase values are public.
 const supabaseUrl = process.env.SUPABASE_URL ?? "";
 const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY ?? "";
 if (supabaseKey.startsWith("sb_secret_")) throw new Error("SUPABASE_PUBLISHABLE_KEY holds a secret key. Use the publishable key.");
+
+// The browser calls /api, and Next.js passes it on to the API. Without API_URL that is this computer.
+const apiUrl = (process.env.API_URL || "http://127.0.0.1:4000").replace(/\/+$/, "");
+if (process.env.VERCEL && !(process.env.API_URL && supabaseUrl && supabaseKey)) throw new Error("Set API_URL, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in the Vercel project.");
 
 export default {
   env: { NEXT_PUBLIC_SUPABASE_URL: supabaseUrl, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: supabaseKey },
@@ -14,5 +17,5 @@ export default {
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   ] }],
-  rewrites: async () => [{ source: "/api/:path*", destination: "http://127.0.0.1:4000/:path*" }],
+  rewrites: async () => [{ source: "/api/:path*", destination: `${apiUrl}/:path*` }],
 };
