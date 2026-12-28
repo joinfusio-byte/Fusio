@@ -1,6 +1,6 @@
 // Campaign and application reads and writes used by the API.
 // actorId must come from the verified login, never from the request body.
-import { and, asc, count, desc, eq, gte, inArray, isNull, sql, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, sql, or } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { FILLED, notifyAgency, record, StatusError } from "./applications.ts";
 import type { AgencyRole } from "./rules.ts";
@@ -84,8 +84,9 @@ export function getCampaign(db: Db, userId: string | null, campaignId: string) {
 export async function ensureUser(db: Db, id: string, name: string) {
   await db.insert(s.users).values({ id, name }).onConflictDoNothing();
   // An access token stays valid for a while after its account is deleted.
-  const [user] = await db.select({ deletedAt: s.users.deletedAt }).from(s.users).where(eq(s.users.id, id));
-  return !user?.deletedAt;
+  const [user] = await db.select({ deletedAt: s.users.deletedAt, suspendedAt: s.users.suspendedAt }).from(s.users).where(eq(s.users.id, id));
+  if (user?.deletedAt) return false;
+  return user?.suspendedAt ? "suspended" as const : true;
 }
 
 export function me(db: Db, userId: string) {
@@ -353,7 +354,8 @@ export async function adminQueue(db: Db, userId: string) {
     kind: r.post !== null ? "post" : r.reply !== null ? "reply" : "review",
     body: r.post ?? r.reply ?? `${r.rating} out of 5. ${r.review ?? ""}`,
   }));
-  return { agencies, reports, errors: await recentErrors(db) };
+  return { agencies, reports, errors: await recentErrors(db),
+    suspended: await db.select({ id: s.users.id, name: s.users.name }).from(s.users).where(and(isNotNull(s.users.suspendedAt), isNull(s.users.deletedAt))).limit(50) };
 }
 export function verifyAgency(db: Db, userId: string, agencyId: string) {
   return db.transaction(async (tx) => {
@@ -378,4 +380,26 @@ export function resolveReport(db: Db, userId: string, reportId: string, remove: 
     await audit(tx, userId, remove ? "report.content_removed" : "report.dismissed", reportId);
     return { ok: true };
   });
+}
+
+/** Stops the author of reported content from changing anything. They can still read, export and delete their account. */
+export async function suspendReported(db: Db, userId: string, reportId: string) {
+  await requireAdmin(db, userId);
+  const [report] = await db.select().from(s.reports).where(eq(s.reports.id, reportId));
+  if (!report) throw new StatusError("NOT_FOUND");
+  const [target] = report.postId ? await db.select({ id: s.communityPosts.authorId }).from(s.communityPosts).where(eq(s.communityPosts.id, report.postId))
+    : report.commentId ? await db.select({ id: s.communityComments.authorId }).from(s.communityComments).where(eq(s.communityComments.id, report.commentId))
+    : await db.select({ id: s.reviews.authorId }).from(s.reviews).where(and(eq(s.reviews.applicationId, report.reviewApplicationId!), eq(s.reviews.byAgency, report.reviewByAgency!)));
+  const [admin] = await db.select().from(s.platformAdmins).where(eq(s.platformAdmins.userId, target!.id));
+  if (admin) throw new StatusError("FORBIDDEN");
+  await db.update(s.users).set({ suspendedAt: new Date() }).where(eq(s.users.id, target!.id));
+  await audit(db, userId, "user.suspended", target!.id);
+  // Also removes the reported content and closes the report.
+  return resolveReport(db, userId, reportId, true);
+}
+export async function liftSuspension(db: Db, userId: string, targetId: string) {
+  await requireAdmin(db, userId);
+  await db.update(s.users).set({ suspendedAt: null }).where(eq(s.users.id, targetId));
+  await audit(db, userId, "user.unsuspended", targetId);
+  return { ok: true };
 }

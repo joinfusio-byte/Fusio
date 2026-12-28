@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Suspension
+- Admins can suspend and restore accounts. Migration 0022. Not yet tested.
+
 ## 2026-12-29 - Tests for recent features
 - Database tests for reply moderation, invites, export and agency closing. Not yet run.
 

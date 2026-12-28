@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { closeAgency, exportAccount } from "../src/account.ts";
-import { adminQueue, myNotifications, resolveReport } from "../src/campaigns.ts";
+import { adminQueue, ensureUser, liftSuspension, myNotifications, suspendReported, resolveReport } from "../src/campaigns.ts";
 import { addComment, addPost, join, removeComment, reportComment, room } from "../src/community.ts";
 import * as s from "../src/schema.ts";
 import { ids, seed } from "../src/seed.ts";
@@ -64,4 +64,14 @@ test("closing an agency waits for payment, then ends open work", async () => {
   const [closed] = await db.select().from(s.campaigns).where(eq(s.campaigns.id, campaign));
   assert.equal(closed.status, "closed");
   await assert.rejects(acceptInvite(db, priya, token), code("INVITE_INVALID"));
+});
+
+test("an admin can suspend the author of reported content and lift it", async () => {
+  const [post] = await db.insert(s.communityPosts).values({ campaignId: campaign, authorId: priya, type: "discussion", body: "Spam" }).returning();
+  const [report] = await db.insert(s.reports).values({ reporterId: arun, postId: post.id, reason: "Spam" }).returning();
+  await assert.rejects(suspendReported(db, arun, report.id), code("FORBIDDEN"));
+  await suspendReported(db, outsider, report.id);
+  assert.equal(await ensureUser(db, priya, "Priya"), "suspended");
+  await liftSuspension(db, outsider, priya);
+  assert.equal(await ensureUser(db, priya, "Priya"), true);
 });

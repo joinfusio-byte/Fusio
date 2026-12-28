@@ -310,6 +310,14 @@ export class AdminController {
     const { db, userId } = signedIn(this.context, req);
     return service.verifyAgency(db, userId, id(agencyId));
   }
+  @Post("admin/reports/:id/suspend") @HttpCode(200) suspend(@Req() req: IncomingMessage, @Param("id") reportId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.suspendReported(db, userId, id(reportId));
+  }
+  @Post("admin/users/:id/unsuspend") @HttpCode(200) unsuspend(@Req() req: IncomingMessage, @Param("id") targetId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.liftSuspension(db, userId, id(targetId));
+  }
   @Post("admin/reports/:id") @HttpCode(200) resolve(@Req() req: IncomingMessage, @Param("id") reportId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
     return service.resolveReport(db, userId, id(reportId), parse(resolveInput, body).remove);

@@ -15,6 +15,8 @@ export interface Context {
   hit?(key: string, window: number): Promise<number>;
   /** Keeps a record of a server error. */
   report?(event: { requestId: string; name: string; path: string }): Promise<void>;
+  /** True when the signed-in user may only read. Set after prepare. */
+  suspended?(headers: IncomingHttpHeaders): boolean;
   /** Checks the request's token before userFor is asked. */
   prepare?(headers: IncomingHttpHeaders): Promise<void>;
 }
@@ -47,17 +49,21 @@ export async function authContext(source: Record<string, string | undefined>, de
   const { db, close } = url ? await (await import("@fusio/db/remote")).connect(url) : await (await import("@fusio/db/local")).createLocalDb(demo);
   const verify = tokenVerifier(SUPABASE_URL);
   const signedIn = new WeakMap<IncomingHttpHeaders, string>();
+  const readOnly = new WeakSet<IncomingHttpHeaders>();
   return {
     db,
     close,
     hit: (key, window) => hit(db, key, window),
     report: (event) => saveError(db, event),
+    suspended: (headers) => readOnly.has(headers),
     userFor: (headers) => signedIn.get(headers) ?? null,
     prepare: async (headers) => {
       const token = /^Bearer (\S+)$/.exec(headers.authorization ?? "")?.[1];
       const user = token ? await verify(token) : null;
       if (!user) return;
-      if (!(await ensureUser(db, user.id, user.name))) return;
+      const state = await ensureUser(db, user.id, user.name);
+      if (!state) return;
+      if (state === "suspended") readOnly.add(headers);
       signedIn.set(headers, user.id);
     },
   };

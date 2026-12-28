@@ -13,6 +13,9 @@ On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed
 Confirmed by the owner on the live app: sign-in, save profile, platform admin, agency sign-up, verification, publish a campaign and see it on home.
 
 ## Left to build
+Owner ran tests (all tasks passed), pushed 3ba67d6 and confirmed 0020 and 0021 are applied.
+Built, untested (migration 0022, run before pushing): suspend the author of reported content, and lift it, in Admin.
+
 Added packages/db/test/recent.test.js (not yet run): reply moderation and notification, team invites, export, agency closing. Still untested by automation: review reporting, shared limit, dates, long lists and the new screens.
 
 Built, untested (migration 0021, run before pushing): team invite links, member list and removal at /agency/team. No role changes yet; remove and re-invite.

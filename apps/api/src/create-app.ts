@@ -63,6 +63,13 @@ export async function createApp(log = true, context: Context = noContext) {
     if (!context.prepare) return next();
     context.prepare(req.headers).then(() => next(), next);
   });
+  app.use((req: IncomingMessage & { originalUrl: string }, res: ServerResponse, next: () => void) => {
+    const reading = req.method === "GET" || req.method === "HEAD";
+    const leaving = req.method === "DELETE" && req.originalUrl.split("?")[0] === "/me";
+    if (reading || leaving || !context.suspended?.(req.headers)) return next();
+    res.writeHead(403, { "content-type": "application/json" });
+    res.end(JSON.stringify({ error: { code: "SUSPENDED", message: "Your account is suspended. Contact Fusio support.", details: { requestId: res.getHeader("x-request-id") } } }));
+  });
   app.use(rateLimit(context.userFor, 600, 60, Date.now, context.hit));
   app.useGlobalFilters(new ErrorFilter(context.report));
   return app;
