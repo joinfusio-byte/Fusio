@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12-28
+- Step 5d, part 1: onboarding and profile save the creator profile (`PUT /me/creator-profile`), so a signed-in user can apply. The demo bio, languages, rate and statistics were removed from the profile screen. With `DATABASE_URL` empty, saved profiles are lost when the API restarts.
+- Database tables (migrations 0000-0009) created on Supabase by the owner through the SQL Editor.
 - Step 5c: email and password sign-in with Supabase Auth (`/login`, sign out). The API checks each token against the project's public keys. Tested against a stand-in server, not yet on Supabase.
 - Step 5b confirmed on Windows by the owner.
 - Step 5b: the API can save to the database in `DATABASE_URL` (`pnpm db:setup`, `pnpm api:supabase`), still with the stand-in login. Tested on local PostgreSQL 16, not yet on Supabase.

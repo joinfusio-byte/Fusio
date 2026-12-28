@@ -1,10 +1,10 @@
 // Thin controllers: validate input, identify the user, call the domain service.
-import { Body, Controller, Get, HttpCode, Inject, Param, Patch, Post, Query, Req } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Inject, Param, Patch, Post, Put, Query, Req } from "@nestjs/common";
 import type { IncomingMessage } from "node:http";
 import { changeStatus } from "@fusio/db/applications";
 import * as service from "@fusio/db/campaigns";
 import * as content from "@fusio/db/deliverables";
-import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, pageQuery, statusInput } from "@fusio/types";
+import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, pageQuery, profileInput, statusInput } from "@fusio/types";
 import type { Context } from "./context";
 import { ApiError } from "./errors";
 
@@ -40,6 +40,10 @@ export class MeController {
   @Get() me(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
     return service.me(db, userId);
+  }
+  @Put("creator-profile") profile(@Req() req: IncomingMessage, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.saveProfile(db, userId, parse(profileInput, body));
   }
   @Get("deliverables") deliverables(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);

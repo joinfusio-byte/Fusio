@@ -107,3 +107,15 @@ test("submit content, ask for changes, approve and mark paid", async ({ page }, 
   await page.getByRole("button", { name: "Confirm" }).click();
   await expect(card.getByText("Paid", { exact: true })).toBeVisible();
 });
+
+// Changes API data: desktop only.
+test("creator profile is saved and loads again", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  await page.addInitScript(() => localStorage.setItem("dev-creator", "meena"));
+  await page.goto("/profile");
+  await page.getByLabel("Area in Coimbatore").fill("Gandhipuram");
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByRole("status")).toHaveText("Profile saved.");
+  await page.reload();
+  await expect(page.getByLabel("Area in Coimbatore")).toHaveValue("Gandhipuram");
+});

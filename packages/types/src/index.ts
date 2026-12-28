@@ -31,3 +31,13 @@ export type ApplyInput = z.infer<typeof applyInput>;
 export type StatusInput = z.infer<typeof statusInput>;
 export const contentInput = z.strictObject({ url: z.url({ protocol: /^https$/ }).max(500) });
 export const reviewInput = z.strictObject({ verdict: z.enum(["approved", "changes_requested"]), note: z.string().trim().max(500).optional() });
+export const NICHES = ["Food", "Beauty", "Fashion", "Lifestyle"] as const;
+export const profileInput = z.strictObject({
+  name: text(80),
+  area: text(80),
+  niche: z.enum(NICHES),
+  followers: z.number().int().min(0).max(1_000_000_000),
+  // Spaces and hyphens are accepted and removed.
+  phone: z.string().transform((v) => v.replace(/[\s-]/g, "")).pipe(z.string().regex(/^\+?\d{10,15}$/, "Enter 10 to 15 digits")),
+});
+export type ProfileInput = z.infer<typeof profileInput>;

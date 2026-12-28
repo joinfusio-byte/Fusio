@@ -148,3 +148,16 @@ test("create, edit, publish and close a campaign", () => withApi(async (call, fa
   await fails(404, "NOT_FOUND", "arun", "GET", campaign);
   await fails(409, "CAMPAIGN_CLOSED", "arun", "POST", `${campaign}/applications`, { quotePaise: 150000 });
 }));
+
+test("a user saves their own creator profile and can then apply", () => withApi(async (call, fails) => {
+  const profile = { name: "Outsider Creator", area: "RS Puram", niche: "Food", followers: 900, phone: "98765 43210" };
+  await fails(401, "UNAUTHENTICATED", null, "PUT", "/me/creator-profile", profile);
+  await fails(403, "PROFILE_REQUIRED", "outsider", "POST", `/campaigns/${seeded}/applications`, { quotePaise: 1000 });
+  await fails(400, "VALIDATION_FAILED", "outsider", "PUT", "/me/creator-profile", { ...profile, phone: "abc" });
+  await fails(400, "VALIDATION_FAILED", "outsider", "PUT", "/me/creator-profile", { ...profile, userId: agency });
+  assert.equal((await call("outsider", "PUT", "/me/creator-profile", profile)).status, 200);
+  await call("outsider", "PUT", "/me/creator-profile", { ...profile, followers: 950 });
+  const me = (await call("outsider", "GET", "/me")).body;
+  assert.deepEqual([me.name, me.phone, me.creatorProfile.followers], ["Outsider Creator", "9876543210", 950]);
+  assert.equal((await call("outsider", "POST", `/campaigns/${seeded}/applications`, { quotePaise: 1000 })).status, 201);
+}));

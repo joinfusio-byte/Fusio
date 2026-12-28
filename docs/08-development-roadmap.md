@@ -212,3 +212,5 @@ Update (28 December 2026): step 5 started, in parts. 5a: Supabase project and lo
 Update (28 December 2026): 4f passed on Windows. 5b code done: migration 0009, `pnpm db:setup`, `pnpm api:supabase`. On local PostgreSQL 16 with a non-superuser owner: apply to paid journey, data kept after restart, two simultaneous selections for the last spot gave one selection. **Not run on Supabase** (the owner's work laptop cannot reach it). Next: 5c real login.
 
 Update (28 December 2026): 5b passed on Windows. 5c code done: sign-in, sign-out, token checks. Not done: sign-up screen, password reset, Google sign-in, redirect of signed-out visitors, and any use of it on Supabase. Next: 5d, profile saving so a new user can apply.
+
+Update: tables created on Supabase through the SQL Editor (the app has not connected to them yet). 5d part 1 done: creator profile saving. Left in 5d: agency new campaign, saved, communities, admin.

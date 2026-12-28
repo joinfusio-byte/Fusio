@@ -19,7 +19,7 @@ async function identity(side: keyof typeof users): Promise<Record<string, string
 export async function api<T>(side: keyof typeof users, path: string, method = "GET", body?: unknown): Promise<T> {
   const res = await fetch(`/api${path}`, { method, headers: { ...(await identity(side)), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(data?.error?.message ?? "Cannot reach the API. Start it and try again.");
+  if (!res.ok) throw Object.assign(new Error(data?.error?.message ?? "Cannot reach the API. Start it and try again."), { code: data?.error?.code as string | undefined, fields: data?.error?.details?.fields as Record<string, string> | undefined });
   return data as T;
 }
 
@@ -31,6 +31,7 @@ export function useLoad<T>(load: () => Promise<T>) {
   return { ...state, reload };
 }
 
+export type Me = { name: string; phone: string | null; creatorProfile: { area: string; niche: string; followers: number } | null };
 export type ApiCampaign = { id: string; agencyId: string; agencyName: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string };
 export type Application = { id: string; status: string; quotePaise: number; campaignId: string; campaignTitle: string; agencyName: string };
 export type Page<T> = { items: T[] };

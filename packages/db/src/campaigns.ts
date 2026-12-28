@@ -71,7 +71,19 @@ export function me(db: Db, userId: string) {
     const [profile] = await tx.select({ area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
     const agencies = await tx.select({ agencyId: s.agencies.id, name: s.agencies.name, role: s.agencyMembers.role }).from(s.agencyMembers)
       .innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId)).where(eq(s.agencyMembers.userId, userId));
-    return { ...user, creatorProfile: profile ?? null, agencies };
+    const [contact] = await tx.select({ phone: s.userContacts.phone }).from(s.userContacts).where(eq(s.userContacts.userId, userId));
+    return { ...user, phone: contact?.phone ?? null, creatorProfile: profile ?? null, agencies };
+  });
+}
+
+/** Creates or replaces the signed-in user's own creator profile. */
+export function saveProfile(db: Db, userId: string, { name, phone, ...profile }: { name: string; phone: string; area: string; niche: string; followers: number }) {
+  return db.transaction(async (tx) => {
+    await tx.update(s.users).set({ name }).where(eq(s.users.id, userId));
+    await tx.insert(s.userContacts).values({ userId, phone }).onConflictDoUpdate({ target: s.userContacts.userId, set: { phone } });
+    await tx.insert(s.creatorProfiles).values({ userId, ...profile }).onConflictDoUpdate({ target: s.creatorProfiles.userId, set: profile });
+    await audit(tx, userId, "profile.saved", userId);
+    return { ok: true };
   });
 }
 
