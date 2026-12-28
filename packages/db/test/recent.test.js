@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { closeAgency, exportAccount } from "../src/account.ts";
-import { adminQueue, apply, ensureUser, liftSuspension, myNotifications, suspendReported, resolveReport } from "../src/campaigns.ts";
+import { adminQueue, apply, ensureUser, getCampaign, liftSuspension, myNotifications, suspendReported, resolveReport } from "../src/campaigns.ts";
 import { addComment, addPost, join, removeComment, reportComment, room } from "../src/community.ts";
 import * as s from "../src/schema.ts";
 import { ids, seed } from "../src/seed.ts";
@@ -82,4 +82,10 @@ test("campaign terms must be accepted before applying", async () => {
   const made = await apply(db, priya, open.id, 100, undefined, { deliveryDays: 5, acceptedTerms: true });
   assert.ok(made.termsAcceptedAt);
   assert.equal(made.deliveryDays, 5);
+});
+
+test("campaign totals cover everyone, not only the reader", async () => {
+  const seen = await getCampaign(db, priya, campaign);
+  assert.equal(seen.applicants, 2);
+  assert.equal(seen.agencyPaid, 0);
 });

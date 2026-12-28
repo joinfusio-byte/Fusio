@@ -229,7 +229,7 @@ Found by reading the code, updated as items were built. Adds to section 11. Acco
 |---|---|
 | Creator profile | No photo, languages or engagement; portfolio is links only; no public profile |
 | Campaign | City, visit date and posting date built (untested). No barter or mixed pay, usage rights and payment days built (untested) |
-| Discovery | Main lists load up to 500 (untested) and filter in the browser. No personalised feed, Discover page, applicant count or agency trust signal |
+| Discovery | Main lists load up to 500 (untested) and filter in the browser. No personalised feed, Discover page, applicant count and agency paid count built (untested) |
 | Applications | Delivery time and terms acceptance built (untested). No bulk actions. Filters and comparison cover up to 500 applicants |
 | Agency | Team invite links built (untested). No agency profile or dashboard |
 | Community | Reply reporting and removal, and announcement and reply notifications, built 29 December 2026 (untested) |

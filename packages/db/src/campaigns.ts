@@ -1,6 +1,6 @@
 // Campaign and application reads and writes used by the API.
 // actorId must come from the verified login, never from the request body.
-import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, sql, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, ne, sql, or } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { FILLED, notifyAgency, record, StatusError } from "./applications.ts";
 import type { AgencyRole } from "./rules.ts";
@@ -73,12 +73,17 @@ export function listCampaigns(db: Db, page: Page & { area?: string }, today = to
   });
 }
 
-export function getCampaign(db: Db, userId: string | null, campaignId: string) {
-  return asUser(db, userId, async (tx) => {
+export async function getCampaign(db: Db, userId: string | null, campaignId: string) {
+  const campaign = await asUser(db, userId, async (tx) => {
     const [row] = await tx.select(campaignColumns).from(s.campaigns).innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId)).where(eq(s.campaigns.id, campaignId));
     if (!row) throw new StatusError("NOT_FOUND");
     return row;
   });
+  // Totals only, counted outside the row rules, which would show a creator just their own applications.
+  const [applicants] = await db.select({ n: count() }).from(s.applications).where(and(eq(s.applications.campaignId, campaignId), ne(s.applications.status, "Withdrawn")));
+  const [paid] = await db.select({ n: count() }).from(s.applications).innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
+    .where(and(eq(s.campaigns.agencyId, campaign.agencyId), eq(s.applications.status, "Paid")));
+  return { ...campaign, applicants: applicants!.n, agencyPaid: paid!.n };
 }
 
 /** A first sign-in gets a row. The id is the one in the verified token. False for a deleted account. */
