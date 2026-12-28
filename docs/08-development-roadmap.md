@@ -208,3 +208,5 @@ Update: step 4e done. Next: 4f deliverable review for agencies, then step 5.
 Update: step 4f done (deliverable review and payment records). Next: step 5, login and database (needs Supabase).
 
 Update (28 December 2026): step 5 started, in parts. 5a: Supabase project and local `.env` (docs/13). 5b: migrations and API on Supabase. 5c: real login. 5d: remaining screens save data. Found by simulation, to fix in 5b: on a non-superuser database owner, as on Supabase, `set local role app_user` is denied until the role is granted to that owner. Without the fix, campaign reads and applications would fail.
+
+Update (28 December 2026): 4f passed on Windows. 5b code done: migration 0009, `pnpm db:setup`, `pnpm api:supabase`. On local PostgreSQL 16 with a non-superuser owner: apply to paid journey, data kept after restart, two simultaneous selections for the last spot gave one selection. **Not run on Supabase** (the owner's work laptop cannot reach it). Next: 5c real login.

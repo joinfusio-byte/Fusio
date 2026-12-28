@@ -2,6 +2,7 @@
 import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import * as s from "./schema.ts";
@@ -19,6 +20,12 @@ export async function createLocalDb(demo = false) {
   const db = drizzle(client);
   // Works from both src/ and dist/.
   await migrate(db, { migrationsFolder: fileURLToPath(new URL("../migrations", import.meta.url)) });
+  await seedSample(db, demo);
+  return { db, close: () => client.close() };
+}
+
+/** Invented sample data for local use and for a development database. */
+export async function seedSample(db: Pick<PgDatabase<PgQueryResultHKT>, "insert" | "update">, demo = false) {
   await seed(db);
   // A creator with no application yet, so applying can be tried.
   await db.insert(s.users).values({ id: localUsers.meena!, name: "Meena (sample)" });
@@ -34,5 +41,4 @@ export async function createLocalDb(demo = false) {
   ]);
   if (demo) await db.insert(s.applications).values({ campaignId: "00000000-0000-4000-8000-000000000202", creatorId: ids.arun!, quotePaise: 300000, status: "Selected" });
   if (demo) await db.insert(s.notifications).values({ userId: ids.priya!, kind: "application.Selected", entityId: ids.application! });
-  return { db, close: () => client.close() };
 }

@@ -64,6 +64,13 @@
       "when": 1798450645127,
       "tag": "0008_useful_morph",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798452696436,
+      "tag": "0009_grant_app_user",
+      "breakpoints": true
     }
   ]
 }

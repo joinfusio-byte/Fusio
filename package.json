@@ -8,6 +8,8 @@
     "typecheck": "turbo typecheck",
     "test": "turbo test",
     "lint": "eslint .",
+    "db:setup": "turbo build --filter=api && pnpm --filter @fusio/db db:setup",
+    "api:supabase": "turbo build --filter=api && pnpm --filter api start:supabase",
     "e2e": "pnpm build && playwright test"
   },
   "devDependencies": {

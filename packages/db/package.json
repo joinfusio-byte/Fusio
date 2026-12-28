@@ -27,6 +27,10 @@
       "types": "./dist/campaigns.d.ts",
       "default": "./dist/campaigns.js"
     },
+    "./remote": {
+      "types": "./dist/remote.d.ts",
+      "default": "./dist/remote.js"
+    },
     "./local": {
       "types": "./dist/local.d.ts",
       "default": "./dist/local.js"
@@ -36,14 +40,17 @@
     "typecheck": "tsc -p .",
     "test": "node --test test/db.test.js test/applications.test.js test/workflow.test.js test/read-rules.test.js test/spots.test.js",
     "generate": "drizzle-kit generate",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "db:setup": "node --env-file-if-exists=../../.env dist/setup.js"
   },
   "dependencies": {
-    "drizzle-orm": "^0.45.4"
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.11"
   }
 }

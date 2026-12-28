@@ -31,3 +31,5 @@ Checked against Supabase documentation on 28 December 2026.
 Local `.env` (repo root): `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`. The secret key, legacy `anon` and `service_role` keys and the legacy JWT secret are not needed.
 
 Use the session pooler: the direct database host is IPv6 only on the Free plan. Port 5432 must be reachable; an HTTP proxy does not carry database connections.
+
+The database connection also needs Supabase's CA certificate, saved as `supabase-ca.crt` in the project folder (not yet checked against a real project). On 28 December 2026 the owner's work laptop could not resolve the database host, so nothing has been connected to Supabase yet.

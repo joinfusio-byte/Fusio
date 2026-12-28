@@ -23,5 +23,13 @@ Send `x-dev-user` as one of `priya`, `arun`, `meena` (creators), `owner`, `viewe
 
 Run the API (above, after `pnpm build`) in one window and `pnpm dev` in another. Pick the test user at the top of the screen. `/api/*` is forwarded to port 4000. Stop the API before `pnpm e2e`, which starts its own.
 
+### API on Supabase (development database)
+Needs a computer that can reach port 5432. In `.env`: the Supabase values (docs/13), `NODE_ENV=development`, `DEV_LOGIN=1`. Put `supabase-ca.crt` (Database settings, SSL) in the project folder.
+
+    pnpm db:setup        # tables, plus sample data if the database is empty
+    pnpm api:supabase    # stand-in login, changes are saved
+
+Never use this on a database that holds real people's data.
+
 Environment: see `.env.example`. Deployment: not set up.
 Source-of-truth rules: `docs/README.md`.

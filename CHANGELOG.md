@@ -1,6 +1,9 @@
 # Changelog
 
 ## 2026-12-28
+- Step 5b: the API can save to the database in `DATABASE_URL` (`pnpm db:setup`, `pnpm api:supabase`), still with the stand-in login. Tested on local PostgreSQL 16, not yet on Supabase.
+- Fixed (migration 0009): a non-superuser database owner could not switch to `app_user`.
+- Step 4f confirmed on Windows by the owner (104 browser tests, 2 skipped).
 - Step 5a: documented the Supabase settings and listed them in `.env.example`. The app does not read them yet.
 - Creators submit content links through the API. Agencies approve or request changes with a note, then mark payments as paid (record only).
 - Fixed: a resubmitted link could never move an application to Approved.
