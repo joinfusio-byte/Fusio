@@ -13,7 +13,7 @@ const load = async () => {
   const own = agency ? (await api<Page<Own>>("agency", `/agencies/${agency.agencyId}/campaigns`)).items : [];
   return { agency, own };
 };
-const empty = { title: "", area: "", min: "3000", max: "5000", spots: "2", deadline: "" };
+const empty = { title: "", area: "", min: "3000", max: "5000", spots: "2", deadline: "", category: "Food", work: "", followers: "0" };
 
 export default function NewCampaign() {
   const { data, error, reload } = useLoad(load);
@@ -37,12 +37,12 @@ export default function NewCampaign() {
     if (badRange) return;
     setBusy(true);
     setResult(undefined);
-    api("agency", `/agencies/${agency!.agencyId}/campaigns`, "POST", { title: f.title, area: f.area, minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline })
+    api("agency", `/agencies/${agency!.agencyId}/campaigns`, "POST", { title: f.title, area: f.area, minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline, category: f.category, deliverables: f.work, minFollowers: Number(f.followers) })
       .then(() => { setF(empty); setResult({ ok: true, text: canPublish ? "Draft saved. Publish it below." : "Draft saved. An owner or admin can publish it." }); return reload(); }, failed)
       .finally(() => setBusy(false));
   }
   const publish = (id: string) => { setResult(undefined); api("agency", `/campaigns/${id}/publish`, "POST").then(() => { setResult({ ok: true, text: "Campaign published." }); return reload(); }, failed); };
-  const preview = toCard({ id: "preview", agencyId: agency.agencyId, agencyName: agency.name, title: f.title || "Your campaign title", area: f.area || "Area", minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline || new Date().toISOString().slice(0, 10) });
+  const preview = toCard({ id: "preview", agencyId: agency.agencyId, agencyName: agency.name, title: f.title || "Your campaign title", area: f.area || "Area", minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline || new Date().toISOString().slice(0, 10), category: f.category, deliverables: f.work, minFollowers: Number(f.followers) });
 
   return (<>
     <h1>Create campaign</h1>
@@ -52,6 +52,9 @@ export default function NewCampaign() {
     {canCreate && <div className="grid g2" style={{ alignItems: "start" }}>
       <form className="card col" onSubmit={save}>
         {field("title", "Title", { maxLength: 120 })}
+        <label>Category<select className="input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{["Food", "Beauty", "Fashion", "Lifestyle", "Other"].map((x) => <option key={x}>{x}</option>)}</select></label>
+        {field("work", "Deliverables", { maxLength: 200 })}
+        {field("followers", "Minimum followers", { type: "number", min: 0 })}
         {field("area", "Area in Coimbatore", { maxLength: 80 })}
         {field("min", "Minimum pay (₹)", { type: "number", min: 1, max: 10_000_000 })}
         {field("max", "Maximum pay (₹)", { type: "number", min: 1, max: 10_000_000 })}

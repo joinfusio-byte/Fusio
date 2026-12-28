@@ -28,6 +28,10 @@ export const campaigns = pgTable("campaigns", {
   spots: integer().notNull(),
   deadline: date().notNull(),
   status: campaignStatus().notNull().default("draft"),
+  category: text().notNull().default("Other"),
+  deliverables: text().notNull().default(""),
+  minFollowers: integer("min_followers").notNull().default(0),
+  maxFollowers: integer("max_followers"),
 }, (t) => [check("pay_range", sql`${t.minPaise} > 0 and ${t.maxPaise} >= ${t.minPaise}`), check("spots_positive", sql`${t.spots} > 0`), index("campaigns_status_deadline").on(t.status, t.deadline)]);
 export const applications = pgTable("applications", {
   id: id(),
@@ -66,3 +70,4 @@ export const reports = pgTable("reports", { id: id(), reporterId: userRef("repor
 export const deliverables = pgTable("deliverables", { id: id(), applicationId: applicationRef(), url: text().notNull(), status: text({ enum: ["submitted", "changes_requested", "approved"] }).notNull().default("submitted"), note: text(), createdAt: created() });
 export const payments = pgTable("payments", { applicationId: applicationRef().primaryKey(), amountPaise: integer("amount_paise").notNull(), markedBy: userRef("marked_by"), paidAt: created() });
 export const notifications = pgTable("notifications", { id: id(), userId: userRef("user_id"), kind: text().notNull(), entityId: uuid("entity_id").notNull(), readAt: timestamp({ withTimezone: true }), createdAt: created() }, (t) => [index("notifications_user").on(t.userId, t.createdAt)]);
+export const savedCampaigns = pgTable("saved_campaigns", { userId: userRef("user_id"), campaignId: campaignRef(), createdAt: created() }, (t) => [primaryKey({ columns: [t.userId, t.campaignId] })]);

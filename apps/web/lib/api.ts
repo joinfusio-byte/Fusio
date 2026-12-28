@@ -32,17 +32,18 @@ export function useLoad<T>(load: () => Promise<T>) {
 }
 
 export type Me = { name: string; phone: string | null; creatorProfile: { area: string; niche: string; followers: number } | null };
-export type ApiCampaign = { id: string; agencyId: string; agencyName: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string };
+export type ApiCampaign = { id: string; agencyId: string; agencyName: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null };
 export type Application = { id: string; status: string; quotePaise: number; campaignId: string; campaignTitle: string; agencyName: string };
 export type Page<T> = { items: T[] };
 export const inr = (paise: number) => `\u20b9${(paise / 100).toLocaleString("en-IN")}`;
 
 /** The API has no category, deliverables or follower range yet, so those come from the matching sample. */
-export function toCard(c: ApiCampaign): Campaign {
+export function toCard(c: ApiCampaign): Campaign & { id: string } {
   const s = samples.find((x) => x.title === c.title);
   return {
-    slug: s?.slug ?? c.id, title: c.title, area: c.area, agency: c.agencyName, pay: `${inr(c.minPaise)}-${inr(c.maxPaise)}`,
+    id: c.id, slug: s?.slug ?? c.id, title: c.title, area: c.area, agency: c.agencyName, pay: `${inr(c.minPaise)}-${inr(c.maxPaise)}`,
     deadline: new Date(c.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }),
-    category: s?.category ?? "Other", work: s?.work ?? "Deliverables not listed", followers: s?.followers ?? "Any follower count", cover: s?.cover ?? "",
+    category: c.category && c.category !== "Other" ? c.category : s?.category ?? "Other", work: c.deliverables || s?.work || "Deliverables not listed",
+    followers: c.minFollowers || c.maxFollowers ? `${(c.minFollowers ?? 0).toLocaleString("en-IN")}${c.maxFollowers ? ` to ${c.maxFollowers.toLocaleString("en-IN")}` : "+"} followers` : s?.followers ?? "Any follower count", cover: s?.cover ?? "",
   };
 }

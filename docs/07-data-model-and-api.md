@@ -424,3 +424,4 @@ Step 4f: GET /me/deliverables, GET /agencies/:agencyId/deliverables, POST /appli
 Step 5c: with `SUPABASE_URL` set and `DEV_LOGIN` off, the API takes `Authorization: Bearer <Supabase access token>` (ES256 or RS256, audience `authenticated`, anonymous users refused). The token's `sub` is `users.id`; the row is created on first sign-in. The name comes from `user_metadata.full_name`, otherwise "New user"; the email is not used. A new user has no creator profile or agency.
 
 Step 5d part 1: `PUT /me/creator-profile` (signed in) takes `name`, `area`, `niche`, `followers` and `phone`, and creates or replaces the caller's own profile. `GET /me` also returns the caller's own `phone`. No new migration.
+Step 5d part 3: campaigns have category, deliverables, minFollowers and maxFollowers (migration 0010). GET /me/saved; PUT and DELETE /me/saved/:campaignId (signed in, own rows only).

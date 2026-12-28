@@ -1,8 +1,10 @@
 # Changelog
 
 ## 2026-12-28
+- Step 5d, part 3: campaigns store category, deliverables and follower range; saved campaigns are stored per user. New migration 0010 (SQL file for Supabase: fusio-supabase-0010.sql), not yet run on Supabase.
 - Step 5d, part 2: `/agency/new` saves drafts, lists the agency's campaigns and publishes drafts through the API. Category, deliverables and follower range were removed from the form because the database does not store them.
 - Step 5d, part 1 confirmed on Windows by the owner (109 browser tests, 3 skipped).
+- Step 5d, part 3: campaigns store category, deliverables and follower range; saved campaigns are stored per user. New migration 0010 (SQL file for Supabase: fusio-supabase-0010.sql), not yet run on Supabase.
 - Step 5d, part 2: agencies save campaign drafts and publish them from the new campaign screen. Category, deliverables and follower range were removed from that form until the database stores them. Added docs/HANDOFF.md.
 - Step 5d, part 1: onboarding and profile save the creator profile (`PUT /me/creator-profile`), so a signed-in user can apply. The demo bio, languages, rate and statistics were removed from the profile screen. With `DATABASE_URL` empty, saved profiles are lost when the API restarts.
 - Database tables (migrations 0000-0009) created on Supabase by the owner through the SQL Editor.

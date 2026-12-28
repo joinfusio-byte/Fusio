@@ -71,6 +71,13 @@
       "when": 1798452696436,
       "tag": "0009_grant_app_user",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798455740391,
+      "tag": "0010_sticky_retro_girl",
+      "breakpoints": true
     }
   ]
 }

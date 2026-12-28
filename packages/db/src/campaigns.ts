@@ -8,7 +8,7 @@ import * as s from "./schema.ts";
 
 type Db = PgDatabase<PgQueryResultHKT>;
 type Page = { cursor?: string; limit: number };
-type Fields = { title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string };
+type Fields = { title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number };
 
 const EDITORS: AgencyRole[] = ["owner", "admin", "member"];
 const MANAGERS: AgencyRole[] = ["owner", "admin"];
@@ -35,6 +35,7 @@ const paged = <T extends { id: string }>(rows: T[], limit: number) => ({
 const campaignColumns = {
   id: s.campaigns.id, agencyId: s.campaigns.agencyId, agencyName: s.agencies.name, title: s.campaigns.title, area: s.campaigns.area,
   minPaise: s.campaigns.minPaise, maxPaise: s.campaigns.maxPaise, spots: s.campaigns.spots, deadline: s.campaigns.deadline, status: s.campaigns.status,
+  category: s.campaigns.category, deliverables: s.campaigns.deliverables, minFollowers: s.campaigns.minFollowers, maxFollowers: s.campaigns.maxFollowers,
 };
 
 export function listCampaigns(db: Db, page: Page & { area?: string }, today = todayIn()) {
@@ -238,5 +239,27 @@ export function myNotifications(db: Db, userId: string) {
 }
 export async function readNotifications(db: Db, userId: string) {
   await db.update(s.notifications).set({ readAt: new Date() }).where(eq(s.notifications.userId, userId));
+  return { ok: true };
+}
+
+// Saved campaigns have no row rules, so every query filters on the signed-in user.
+/** Only campaigns that are still open are listed. */
+export function savedList(db: Db, userId: string, today = todayIn()) {
+  return db.transaction(async (tx) => {
+    const items = await tx.select(campaignColumns).from(s.savedCampaigns)
+      .innerJoin(s.campaigns, eq(s.campaigns.id, s.savedCampaigns.campaignId))
+      .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
+      .where(and(eq(s.savedCampaigns.userId, userId), eq(s.campaigns.status, "published"), gte(s.campaigns.deadline, today)))
+      .orderBy(desc(s.savedCampaigns.createdAt)).limit(50);
+    return { items };
+  });
+}
+export async function setSaved(db: Db, userId: string, campaignId: string, on: boolean) {
+  if (!on) await db.delete(s.savedCampaigns).where(and(eq(s.savedCampaigns.userId, userId), eq(s.savedCampaigns.campaignId, campaignId)));
+  else {
+    const [campaign] = await db.select({ status: s.campaigns.status }).from(s.campaigns).where(eq(s.campaigns.id, campaignId));
+    if (!campaign || campaign.status !== "published") throw new StatusError("NOT_FOUND");
+    await db.insert(s.savedCampaigns).values({ userId, campaignId }).onConflictDoNothing();
+  }
   return { ok: true };
 }

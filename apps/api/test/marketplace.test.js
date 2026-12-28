@@ -161,3 +161,13 @@ test("a user saves their own creator profile and can then apply", () => withApi(
   assert.deepEqual([me.name, me.phone, me.creatorProfile.followers], ["Outsider Creator", "9876543210", 950]);
   assert.equal((await call("outsider", "POST", `/campaigns/${seeded}/applications`, { quotePaise: 1000 })).status, 201);
 }));
+
+test("saved campaigns belong to the person who saved them", () => withApi(async (call, fails) => {
+  await fails(404, "NOT_FOUND", "meena", "PUT", `/me/saved/${draft}`);
+  await call("meena", "PUT", `/me/saved/${seeded}`);
+  await call("meena", "PUT", `/me/saved/${seeded}`);
+  assert.deepEqual((await call("meena", "GET", "/me/saved")).body.items.map((c) => c.category), ["Food"]);
+  assert.equal((await call("arun", "GET", "/me/saved")).body.items.length, 0);
+  await call("meena", "DELETE", `/me/saved/${seeded}`);
+  assert.equal((await call("meena", "GET", "/me/saved")).body.items.length, 0);
+}));

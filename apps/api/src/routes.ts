@@ -1,5 +1,5 @@
 // Thin controllers: validate input, identify the user, call the domain service.
-import { Body, Controller, Get, HttpCode, Inject, Param, Patch, Post, Put, Query, Req } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Put, Query, Req } from "@nestjs/common";
 import type { IncomingMessage } from "node:http";
 import { changeStatus } from "@fusio/db/applications";
 import * as service from "@fusio/db/campaigns";
@@ -44,6 +44,18 @@ export class MeController {
   @Put("creator-profile") profile(@Req() req: IncomingMessage, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
     return service.saveProfile(db, userId, parse(profileInput, body));
+  }
+  @Get("saved") saved(@Req() req: IncomingMessage) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.savedList(db, userId);
+  }
+  @Put("saved/:campaignId") save(@Req() req: IncomingMessage, @Param("campaignId") campaignId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.setSaved(db, userId, id(campaignId), true);
+  }
+  @Delete("saved/:campaignId") unsave(@Req() req: IncomingMessage, @Param("campaignId") campaignId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.setSaved(db, userId, id(campaignId), false);
   }
   @Get("deliverables") deliverables(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);

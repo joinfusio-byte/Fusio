@@ -36,8 +36,8 @@ export async function seedSample(db: Pick<PgDatabase<PgQueryResultHKT>, "insert"
   for (const id of [localIds.campaign, localIds.draft]) await db.update(s.campaigns).set({ deadline }).where(eq(s.campaigns.id, id));
   const more = { area: "Race Course", spots: 2, deadline, status: "published" as const };
   if (demo) await db.insert(s.campaigns).values([
-    { ...more, id: "00000000-0000-4000-8000-000000000201", agencyId: ids.other!, title: "Salon Makeover Series", minPaise: 400000, maxPaise: 600000 },
-    { ...more, id: "00000000-0000-4000-8000-000000000202", agencyId: ids.agency!, title: "Weekend Fashion Edit", area: "Peelamedu", minPaise: 200000, maxPaise: 350000 },
+    { ...more, id: "00000000-0000-4000-8000-000000000201", agencyId: ids.other!, title: "Salon Makeover Series", category: "Beauty", deliverables: "2 Reels", minPaise: 400000, maxPaise: 600000 },
+    { ...more, id: "00000000-0000-4000-8000-000000000202", agencyId: ids.agency!, title: "Weekend Fashion Edit", category: "Fashion", deliverables: "1 Reel + 1 Post", area: "Peelamedu", minPaise: 200000, maxPaise: 350000 },
   ]);
   if (demo) await db.insert(s.applications).values({ campaignId: "00000000-0000-4000-8000-000000000202", creatorId: ids.arun!, quotePaise: 300000, status: "Selected" });
   if (demo) await db.insert(s.notifications).values({ userId: ids.priya!, kind: "application.Selected", entityId: ids.application! });

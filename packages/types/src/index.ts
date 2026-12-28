@@ -15,6 +15,10 @@ const campaignFields = z.strictObject({
   maxPaise: paise,
   spots: z.number().int().min(1).max(1000),
   deadline: z.iso.date(),
+  category: z.enum(["Food", "Beauty", "Fashion", "Lifestyle", "Other"]).optional(),
+  deliverables: z.string().trim().max(200).optional(),
+  minFollowers: z.number().int().min(0).max(1_000_000_000).optional(),
+  maxFollowers: z.number().int().min(1).max(1_000_000_000).optional(),
 });
 export const campaignInput = campaignFields.refine((c) => c.maxPaise >= c.minPaise, { path: ["maxPaise"], message: "maxPaise must be at least minPaise" });
 export const campaignPatch = campaignFields.partial().refine((c) => Object.keys(c).length > 0, { message: "Send at least one field" });

@@ -214,3 +214,5 @@ Update (28 December 2026): 4f passed on Windows. 5b code done: migration 0009, `
 Update (28 December 2026): 5b passed on Windows. 5c code done: sign-in, sign-out, token checks. Not done: sign-up screen, password reset, Google sign-in, redirect of signed-out visitors, and any use of it on Supabase. Next: 5d, profile saving so a new user can apply.
 
 Update: tables created on Supabase through the SQL Editor (the app has not connected to them yet). 5d part 1 done: creator profile saving. Left in 5d: agency new campaign, saved, communities, admin.
+
+Update: 5d part 2 done: agencies create and publish campaigns from the screen. Left in 5d: saved, communities, admin. Still missing: creating an agency and adding its members; storing category, deliverables and follower range; editing and closing from the screen.
