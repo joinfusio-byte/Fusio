@@ -1,4 +1,4 @@
-// Fill these in before inviting real users. They appear on the privacy notice and terms.
-export const BUSINESS = "[business name]";
-export const CONTACT = "[contact email]";
+// These appear on the privacy notice and terms.
+export const BUSINESS = "Fusio";
+export const CONTACT = "joinfusio@gmail.com";
 export const UPDATED = "28 December 2026";

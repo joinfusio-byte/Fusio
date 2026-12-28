@@ -2,7 +2,7 @@
 
 ## 28 December 2026 - account deletion, legal pages, CSP (not run or tested)
 - Delete account on the profile page (`DELETE /me`). Migration 0014 adds `users.deleted_at`.
-- Draft privacy notice and terms at /privacy and /terms. Business name and contact are blanks in `apps/web/app/legal.ts`.
+- Draft privacy notice and terms at /privacy and /terms. Business name and contact are in `apps/web/app/legal.ts`.
 - Content-Security-Policy on the web app in production.
 
 ## 2026-12-28

@@ -13,7 +13,7 @@ Confirmed by the owner on the live app: sign-in, save profile, platform admin, a
 
 ## Left to build
 1. Domain, Resend (custom SMTP in Supabase), shared rate limit.
-2. Owner: business name and contact in `apps/web/app/legal.ts`, and a legal check of /privacy and /terms. Then backups and OpenAPI. Also closing an agency (an owner cannot delete their account yet).
+2. Owner: a legal check of /privacy and /terms. Then backups and OpenAPI. Also closing an agency (an owner cannot delete their account yet).
 
 ## Test later (owner)
 - Account deletion, CSP, /privacy, /terms and migration 0014: written but never run. Delete a spare account first and check that its Supabase user is gone.
