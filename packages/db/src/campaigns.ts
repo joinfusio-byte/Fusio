@@ -283,10 +283,15 @@ export function listApplicants(db: Db, actorId: string, agencyId: string, campai
   });
 }
 
+// Counts for the agency dashboard. Column names are written out so each subquery refers to the outer row.
+const inStatus = (statuses: ReturnType<typeof sql>) => sql<number>`(select count(*)::int from applications a where a.campaign_id = "campaigns"."id" and a.status in (${statuses}))`;
+
 export function listAgencyCampaigns(db: Db, actorId: string, agencyId: string) {
   return db.transaction(async (tx) => {
     await requireRole(tx, actorId, agencyId, [...EDITORS, "viewer"]);
-    const items = await tx.select({ id: s.campaigns.id, title: s.campaigns.title, status: s.campaigns.status, spots: s.campaigns.spots }).from(s.campaigns)
+    const items = await tx.select({ id: s.campaigns.id, title: s.campaigns.title, status: s.campaigns.status, spots: s.campaigns.spots,
+      waiting: inStatus(sql`'Applied', 'Shortlisted'`), filled: inStatus(sql`'Selected', 'Content Submitted', 'Approved', 'Paid'`),
+      toReview: inStatus(sql`'Content Submitted'`), toPay: inStatus(sql`'Approved'`) }).from(s.campaigns)
       .where(eq(s.campaigns.agencyId, agencyId)).orderBy(asc(s.campaigns.deadline), asc(s.campaigns.id)).limit(50);
     return { items };
   });

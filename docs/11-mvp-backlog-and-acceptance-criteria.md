@@ -231,7 +231,7 @@ Found by reading the code, updated as items were built. Adds to section 11. Acco
 | Campaign | City, visit date and posting date built (untested). No barter or mixed pay, usage rights and payment days built (untested) |
 | Discovery | Main, saved, notification and deliverable lists load up to 500 (the last three untested); filtering is in the browser. Home feed puts profile matches first (untested). No Discover page, applicant count and agency paid count built (untested) |
 | Applications | Delivery time and terms acceptance built (untested). Bulk shortlist and reject built (untested). Filters and comparison cover up to 500 applicants |
-| Agency | Team invite links built (untested). No agency profile or dashboard |
+| Agency | Team invite links built (untested). Agency dashboard built (untested). No agency profile |
 | Community | Reply reporting and removal, and announcement and reply notifications, built 29 December 2026 (untested) |
 | Trust and admin | Review reporting and removal built (untested). No payment reputation. Suspension from reports built (untested). Admin lists the last 50 actions (untested). No catalogue views |
 | Platform | No OpenAPI, idempotency keys, file uploads, error monitoring, analytics, `packages/config`, or tested backups. Rate limit is per instance |

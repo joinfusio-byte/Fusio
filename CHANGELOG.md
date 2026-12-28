@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Agency dashboard
+- /agency shows waiting applicants, content to review and payments to mark, per campaign. "For agencies" opens it. No migration. Not yet tested.
+
 ## 2026-12-29 - Bulk shortlist and reject
 - Up to 30 ticked applicants at a time. No migration. Not yet tested.
 

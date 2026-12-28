@@ -27,6 +27,10 @@ Home feed puts matching campaigns first (followers, niche, area), sorted in the 
 
 Bulk shortlist and reject (up to 30, one request each, stops at the first refusal) built, untested. Run results for the home feed order were not reported.
 
+Paging, activity log, home feed order and bulk actions are committed and pushed (7058fa2). Test results for them were not reported.
+
+Agency dashboard at /agency (up to 50 campaigns) built, untested. No migration.
+
 ## Left to build
 Built, untested: application count and agency paid count on the campaign page (self-marked payments, not verified). No migration.
 

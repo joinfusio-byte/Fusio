@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { closeAgency, exportAccount } from "../src/account.ts";
-import { adminQueue, apply, ensureUser, getCampaign, liftSuspension, myNotifications, suspendReported, resolveReport } from "../src/campaigns.ts";
+import { adminQueue, apply, ensureUser, getCampaign, liftSuspension, listAgencyCampaigns, myNotifications, suspendReported, resolveReport } from "../src/campaigns.ts";
 import { addComment, addPost, join, removeComment, reportComment, room } from "../src/community.ts";
 import * as s from "../src/schema.ts";
 import { ids, seed } from "../src/seed.ts";
@@ -104,4 +104,9 @@ test("admin sees recent activity", async () => {
   const { activity } = await adminQueue(db, outsider);
   assert.ok(activity.some((a) => a.action === "report.content_removed" && a.actorName));
   await assert.rejects(adminQueue(db, priya), code("FORBIDDEN"));
+});
+
+test("agency campaigns carry dashboard counts", async () => {
+  const { items } = await listAgencyCampaigns(db, owner, agency);
+  assert.ok(items.length && items.every((c) => [c.waiting, c.filled, c.toReview, c.toPay].every(Number.isInteger)));
 });
