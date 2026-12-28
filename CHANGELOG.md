@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Payment record live checks
+- The owner reported browser tests 123 passed, 5 skipped, pushed 054da27, saw /health ok and replied done to the due date and barter cancel checks.
+
 ## 2026-12-29 - Payment record
 - Approved cash work on a campaign with payment days shows a due date to both sides.
 - Campaign pages show how many of the agency's payments were marked on time, and how many are overdue. It appears after 3 results; unpaid ones count 7 days after the due date.

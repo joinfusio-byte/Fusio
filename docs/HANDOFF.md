@@ -44,10 +44,9 @@ Agency profiles can be reported and cleared, built, untested. **Migration 0025: 
 Creator languages built, untested. **Migration 0026: run packages/db/supabase/0026.sql before pushing.** The owner replied "done" to the agency report steps.
 
 ## Next
-29 December 2026: the owner replied "done" to the barter steps (0027, tests, push). Results were not listed.
-Payment due dates and agency payment record built, not yet run. No migration.
-Payment record and barter decisions are recorded in docs/10 (owner asked Claude to decide). Owner to do: make the public GitHub repository private.
-Remaining in docs/11 section 12: photos (needs Cloudflare R2, ask first), public profile, engagement, Discover page, idempotency keys, error monitoring, analytics, tested backups.
+29 December 2026: main at 054da27, /health ok, migrations up to 0027 (owner replied done). Browser tests 123 passed, 5 skipped. The owner replied done to the live checks for payment due date and barter cancel. The payment record with 3 results was not tried live.
+Owner to do: make the public GitHub repository private.
+Remaining in docs/11 section 12: photos (needs Cloudflare R2, ask first), Discover page, public profile, engagement, idempotency keys, error monitoring, analytics, tested backups.
 
 ## Left to build
 Built, untested: application count and agency paid count on the campaign page (self-marked payments, not verified). No migration.
