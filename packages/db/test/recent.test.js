@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { closeAgency, exportAccount } from "../src/account.ts";
-import { adminQueue, apply, ensureUser, getCampaign, liftSuspension, listAgencyCampaigns, myNotifications, suspendReported, resolveReport, saveAgencyProfile } from "../src/campaigns.ts";
+import { adminQueue, apply, ensureUser, getCampaign, liftSuspension, listAgencyCampaigns, myNotifications, reportAgency, suspendReported, resolveReport, saveAgencyProfile } from "../src/campaigns.ts";
 import { addComment, addPost, join, removeComment, reportComment, room } from "../src/community.ts";
 import * as s from "../src/schema.ts";
 import { ids, seed } from "../src/seed.ts";
@@ -115,4 +115,13 @@ test("an owner sets the agency profile and others cannot", async () => {
   await saveAgencyProfile(db, owner, agency, { about: "We run food campaigns", website: "" });
   assert.equal((await getCampaign(db, priya, campaign)).agencyAbout, "We run food campaigns");
   await assert.rejects(saveAgencyProfile(db, viewer, agency, { about: "", website: "" }), code("FORBIDDEN"));
+});
+
+test("a reported agency profile can be cleared", async () => {
+  await assert.rejects(reportAgency(db, owner, agency, "Spam"), code("FORBIDDEN"));
+  await reportAgency(db, priya, agency, "Spam");
+  const report = (await adminQueue(db, outsider)).reports.find((r) => r.kind === "agency profile");
+  await assert.rejects(suspendReported(db, outsider, report.id), code("FORBIDDEN"));
+  await resolveReport(db, outsider, report.id, true);
+  assert.equal((await getCampaign(db, priya, campaign)).agencyAbout, "");
 });

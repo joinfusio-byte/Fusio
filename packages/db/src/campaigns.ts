@@ -131,6 +131,15 @@ export function saveAgencyProfile(db: Db, actorId: string, agencyId: string, fie
   });
 }
 
+/** Members cannot report their own agency, and an empty profile has nothing to report. */
+export async function reportAgency(db: Db, userId: string, agencyId: string, reason: string) {
+  const [agency] = await db.select({ about: s.agencies.about, website: s.agencies.website }).from(s.agencies).where(eq(s.agencies.id, agencyId));
+  if (!agency || !(agency.about || agency.website)) throw new StatusError("NOT_FOUND");
+  const [member] = await db.select({ role: s.agencyMembers.role }).from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, agencyId), eq(s.agencyMembers.userId, userId)));
+  if (member) throw new StatusError("FORBIDDEN");
+  await db.insert(s.reports).values({ reporterId: userId, agencyId, reason }).onConflictDoNothing();
+}
+
 /** Non-members get the same answer as a missing record. */
 async function requireRole(tx: Db, actorId: string, agencyId: string, roles: AgencyRole[]) {
   const [member] = await tx.select({ role: s.agencyMembers.role }).from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, agencyId), eq(s.agencyMembers.userId, actorId)));
@@ -373,15 +382,16 @@ async function requireAdmin(db: Db, userId: string) {
 export async function adminQueue(db: Db, userId: string) {
   await requireAdmin(db, userId);
   const agencies = await db.select({ id: s.agencies.id, name: s.agencies.name }).from(s.agencies).where(and(isNull(s.agencies.verifiedAt), sql`exists (select 1 from agency_members m where m.agency_id = "agencies"."id")`)).limit(50);
-  const rows = await db.select({ id: s.reports.id, reason: s.reports.reason, post: s.communityPosts.body, reply: s.communityComments.body, rating: s.reviews.rating, review: s.reviews.comment }).from(s.reports)
+  const rows = await db.select({ id: s.reports.id, reason: s.reports.reason, post: s.communityPosts.body, reply: s.communityComments.body, rating: s.reviews.rating, review: s.reviews.comment, agencyName: s.agencies.name, about: s.agencies.about, website: s.agencies.website }).from(s.reports)
+    .leftJoin(s.agencies, eq(s.agencies.id, s.reports.agencyId))
     .leftJoin(s.communityPosts, eq(s.communityPosts.id, s.reports.postId))
     .leftJoin(s.communityComments, eq(s.communityComments.id, s.reports.commentId))
     .leftJoin(s.reviews, and(eq(s.reviews.applicationId, s.reports.reviewApplicationId), eq(s.reviews.byAgency, s.reports.reviewByAgency)))
     .where(isNull(s.reports.resolvedAt)).orderBy(asc(s.reports.createdAt)).limit(50);
   const reports = rows.map((r) => ({
     id: r.id, reason: r.reason,
-    kind: r.post !== null ? "post" : r.reply !== null ? "reply" : "review",
-    body: r.post ?? r.reply ?? `${r.rating} out of 5. ${r.review ?? ""}`,
+    kind: r.agencyName !== null ? "agency profile" : r.post !== null ? "post" : r.reply !== null ? "reply" : "review",
+    body: r.agencyName !== null ? `${r.agencyName}: ${r.about} ${r.website}` : r.post ?? r.reply ?? `${r.rating} out of 5. ${r.review ?? ""}`,
   }));
   const activity = await db.select({ id: s.auditLogs.id, action: s.auditLogs.action, actorName: s.users.name, entityId: s.auditLogs.entityId, createdAt: s.auditLogs.createdAt }).from(s.auditLogs)
     .innerJoin(s.users, eq(s.users.id, s.auditLogs.actorId))
@@ -405,7 +415,8 @@ export function resolveReport(db: Db, userId: string, reportId: string, remove: 
     if (!report) throw new StatusError("NOT_FOUND");
     if (remove) {
       const removedAt = new Date();
-      if (report.postId) await tx.update(s.communityPosts).set({ removedAt }).where(eq(s.communityPosts.id, report.postId));
+      if (report.agencyId) await tx.update(s.agencies).set({ about: "", website: "" }).where(eq(s.agencies.id, report.agencyId));
+      else if (report.postId) await tx.update(s.communityPosts).set({ removedAt }).where(eq(s.communityPosts.id, report.postId));
       else if (report.commentId) await tx.update(s.communityComments).set({ removedAt, accepted: false }).where(eq(s.communityComments.id, report.commentId));
       else await tx.update(s.reviews).set({ removedAt }).where(and(eq(s.reviews.applicationId, report.reviewApplicationId!), eq(s.reviews.byAgency, report.reviewByAgency!)));
     }
@@ -419,6 +430,8 @@ export async function suspendReported(db: Db, userId: string, reportId: string) 
   await requireAdmin(db, userId);
   const [report] = await db.select().from(s.reports).where(eq(s.reports.id, reportId));
   if (!report) throw new StatusError("NOT_FOUND");
+  // A profile belongs to the whole agency, so there is no single author to suspend.
+  if (report.agencyId) throw new StatusError("FORBIDDEN");
   const [target] = report.postId ? await db.select({ id: s.communityPosts.authorId }).from(s.communityPosts).where(eq(s.communityPosts.id, report.postId))
     : report.commentId ? await db.select({ id: s.communityComments.authorId }).from(s.communityComments).where(eq(s.communityComments.id, report.commentId))
     : await db.select({ id: s.reviews.authorId }).from(s.reviews).where(and(eq(s.reviews.applicationId, report.reviewApplicationId!), eq(s.reviews.byAgency, report.reviewByAgency!)));

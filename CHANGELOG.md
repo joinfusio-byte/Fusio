@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Report agency profiles
+- Signed-in non-members can report a profile; admins can clear it or dismiss. Migration 0025. Not yet tested.
+
 ## 2026-12-29 - Agency profile
 - Owners and admins set an About text and website, shown on campaign pages. Migration 0024. Not yet tested.
 

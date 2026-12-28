@@ -26,7 +26,7 @@ export default function Admin() {
         <div className="row">
           <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/admin/reports/${r.id}`, { remove: true })}>Remove {r.kind}</button>
           <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/reports/${r.id}`, { remove: false })}>Dismiss</button>
-          <ConfirmDialog trigger="Suspend author" title="Suspend this person?" onConfirm={() => act(`/admin/reports/${r.id}/suspend`)}>The content is removed and they can no longer change anything.</ConfirmDialog>
+          {r.kind !== "agency profile" && <ConfirmDialog trigger="Suspend author" title="Suspend this person?" onConfirm={() => act(`/admin/reports/${r.id}/suspend`)}>The content is removed and they can no longer change anything.</ConfirmDialog>}
         </div>
       </article>
     ))}

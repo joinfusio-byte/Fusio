@@ -33,6 +33,8 @@ Agency dashboard at /agency (up to 50 campaigns) built, untested. No migration.
 
 Agency profile (About and website) built, untested. **Migration 0024: run packages/db/supabase/0024.sql before pushing.** The text is not reviewed before it shows and cannot be reported. The owner replied "done" to the dashboard steps.
 
+Agency profiles can be reported and cleared, built, untested. **Migration 0025: run packages/db/supabase/0025.sql before pushing.** Profiles still show without prior review. The owner replied "done" to the agency profile steps.
+
 ## Left to build
 Built, untested: application count and agency paid count on the campaign page (self-marked payments, not verified). No migration.
 

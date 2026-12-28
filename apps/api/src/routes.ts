@@ -306,6 +306,11 @@ export class AdminController {
     const { db, userId } = signedIn(this.context, req);
     return service.saveAgencyProfile(db, userId, id(agencyId), parse(agencyProfileInput, body));
   }
+  @Post("agencies/:id/report") @HttpCode(200) async reportAgency(@Req() req: IncomingMessage, @Param("id") agencyId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    await service.reportAgency(db, userId, id(agencyId), parse(reportInput, body).reason);
+    return { ok: true };
+  }
   @Get("admin/queue") queue(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
     return service.adminQueue(db, userId);

@@ -463,3 +463,4 @@ Migration 0022 `users.suspended_at`: POST /admin/reports/:id/suspend and /admin/
 Migration 0023: `campaigns.usage_rights`, `pay_within_days`; `applications.delivery_days`, `terms_accepted_at`. Applying to a campaign with terms needs `acceptedTerms`, else TERMS_REQUIRED.
 
 PUT /agencies/:id/profile (owner, admin): about and website, shown on GET /campaigns/:id. Migration 0024.
+POST /agencies/:id/report (signed in, not a member). reports.agency_id, migration 0025.
