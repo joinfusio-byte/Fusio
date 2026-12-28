@@ -1,6 +1,6 @@
-import { createApp } from "./app";
-import { authContext, devContext, noContext } from "./context";
-import { readEnv } from "./env";
+import { createApp } from "./app.js";
+import { authContext, devContext, noContext } from "./context.js";
+import { readEnv } from "./env.js";
 
 async function main() {
   const { NODE_ENV, PORT, DEV_LOGIN, SUPABASE_URL } = readEnv(process.env);

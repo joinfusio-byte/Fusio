@@ -1,8 +1,8 @@
 import type { IncomingHttpHeaders } from "node:http";
 import type { me } from "@fusio/db/campaigns";
 import { ensureUser } from "@fusio/db/campaigns";
-import { tokenVerifier } from "./auth";
-import { readEnv } from "./env";
+import { tokenVerifier } from "./auth.js";
+import { readEnv } from "./env.js";
 
 export interface Context {
   /** null until a database is configured. */

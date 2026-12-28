@@ -3,10 +3,10 @@ import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { ArgumentsHost, Catch, Controller, ExceptionFilter, Get, HttpException, HttpStatus, Module } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
-import { type Context, noContext } from "./context";
-import { asApiError } from "./errors";
-import { rateLimit } from "./limit";
-import { AdminController, AgencyCampaignsController, ApplicationsController, CampaignsController, CommunityController, CONTEXT, DeliverablesController, MeController } from "./routes";
+import { type Context, noContext } from "./context.js";
+import { asApiError } from "./errors.js";
+import { rateLimit } from "./limit.js";
+import { AdminController, AgencyCampaignsController, ApplicationsController, CampaignsController, CommunityController, CONTEXT, DeliverablesController, MeController } from "./routes.js";
 
 @Controller("health")
 class HealthController {

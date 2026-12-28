@@ -7,7 +7,7 @@ keep this file current, and keep replies short with PowerShell commands (Windows
 
 ## Done
 Steps 2 to 5c, 5d (profile, agency, campaigns, communities, admin), 6 part 1 (rate limits, headers, review).
-Pause and resume, question votes, accepted answers, blocking: written, NOT run (no dependencies in the session).
+Pause and resume, question votes, accepted answers, blocking: automated checks passed (lint, typecheck, tests, build, browser tests). Not tried by hand or on Supabase.
 Supabase: SQL up to 0011 applied. 0012 and 0013 not confirmed.
 
 ## Left to build

@@ -6,8 +6,8 @@ import * as service from "@fusio/db/campaigns";
 import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
 import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput } from "@fusio/types";
-import type { Context } from "./context";
-import { ApiError } from "./errors";
+import type { Context } from "./context.js";
+import { ApiError } from "./errors.js";
 
 export const CONTEXT = "CONTEXT";
 

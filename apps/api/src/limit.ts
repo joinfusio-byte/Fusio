@@ -1,6 +1,6 @@
 // Fixed one-minute window, kept in memory: it covers one API process only.
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { Context } from "./context";
+import type { Context } from "./context.js";
 
 // Vercel sets x-forwarded-for itself. Elsewhere a caller could fake it, so it is ignored.
 const address = (req: IncomingMessage) => (process.env.VERCEL && String(req.headers["x-forwarded-for"] ?? "").split(",")[0]!.trim()) || req.socket.remoteAddress;
