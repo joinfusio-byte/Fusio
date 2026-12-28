@@ -123,4 +123,8 @@ test("agency saves a draft, publishes it, and creators see it", async ({ page },
   await expect(page.getByRole("status")).toHaveText("Campaign published.");
   await page.goto("/home");
   await expect(page.getByRole("heading", { name: "Bakery opening week" })).toBeVisible();
+  await page.goto("/agency/new");
+  await page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Bakery opening week" }) }).getByRole("button", { name: "Close" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /confirm|close/i }).last().click();
+  await expect(page.getByRole("status")).toHaveText("Campaign closed.");
 });

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog, EmptyState } from "@fusio/ui";
 import { CampaignCard } from "../../../card";
-import { api, toCard, useLoad, type Page } from "../../../../lib/api";
+import { api, toCard, useLoad, type ApiCampaign, type Page } from "../../../../lib/api";
 import { Pending } from "../../load";
 
 type Agency = { agencyId: string; name: string; role: string };
@@ -20,6 +20,7 @@ export default function NewCampaign() {
   const [f, setF] = useState(empty);
   const [result, setResult] = useState<{ ok: boolean; text: string }>();
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState("");
   if (!data) return <Pending error={error} retry={reload} />;
   const { agency, own } = data;
   if (!agency) return (
@@ -45,11 +46,13 @@ export default function NewCampaign() {
     if (badRange) return;
     setBusy(true);
     setResult(undefined);
-    api("agency", `/agencies/${agency!.agencyId}/campaigns`, "POST", { title: f.title, area: f.area, minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline, category: f.category, deliverables: f.work, minFollowers: Number(f.followers) })
-      .then(() => { setF(empty); setResult({ ok: true, text: canPublish ? "Draft saved. Publish it below." : "Draft saved. An owner or admin can publish it." }); return reload(); }, failed)
+    api("agency", editing ? `/campaigns/${editing}` : `/agencies/${agency!.agencyId}/campaigns`, editing ? "PATCH" : "POST", { title: f.title, area: f.area, minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline, category: f.category, deliverables: f.work, minFollowers: Number(f.followers) })
+      .then(() => { setF(empty); setEditing(""); setResult({ ok: true, text: canPublish ? "Draft saved. Publish it below." : "Draft saved. An owner or admin can publish it." }); return reload(); }, failed)
       .finally(() => setBusy(false));
   }
   const publish = (id: string) => { setResult(undefined); api("agency", `/campaigns/${id}/publish`, "POST").then(() => { setResult({ ok: true, text: "Campaign published." }); return reload(); }, failed); };
+  const close = (id: string) => { setResult(undefined); api("agency", `/campaigns/${id}/close`, "POST").then(() => { setResult({ ok: true, text: "Campaign closed." }); return reload(); }, failed); };
+  const edit = (id: string) => { setResult(undefined); api<ApiCampaign>("agency", `/campaigns/${id}`).then((c) => { setEditing(id); setF({ title: c.title, area: c.area, min: String(c.minPaise / 100), max: String(c.maxPaise / 100), spots: String(c.spots), deadline: c.deadline, category: c.category ?? "Other", work: c.deliverables ?? "", followers: String(c.minFollowers ?? 0) }); window.scrollTo(0, 0); }, failed); };
   const preview = toCard({ id: "preview", agencyId: agency.agencyId, agencyName: agency.name, title: f.title || "Your campaign title", area: f.area || "Area", minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline || new Date().toISOString().slice(0, 10), category: f.category, deliverables: f.work, minFollowers: Number(f.followers) });
 
   return (<>
@@ -69,7 +72,8 @@ export default function NewCampaign() {
         {badRange && <p role="alert" className="msg err">Maximum pay must be at least the minimum.</p>}
         {field("spots", "Creator spots", { type: "number", min: 1, max: 1000 })}
         {field("deadline", "Apply by", { type: "date", min: new Date().toLocaleDateString("en-CA") })}
-        <button className="btn btn-primary" disabled={busy}>{busy ? "Saving" : "Save draft"}</button>
+        <button className="btn btn-primary" disabled={busy}>{busy ? "Saving" : editing ? "Save changes" : "Save draft"}</button>
+        {editing && <button type="button" className="btn btn-ghost" onClick={() => { setEditing(""); setF(empty); }}>Cancel editing</button>}
       </form>
       <section aria-label="Creator preview"><CampaignCard action={false} c={preview} /></section>
     </div>}
@@ -78,6 +82,8 @@ export default function NewCampaign() {
       <article key={c.id} className="card col">
         <div className="row" style={{ justifyContent: "space-between" }}><h3>{c.title}</h3><span className="badge b-applied">{c.status === "draft" ? "Draft" : c.status === "published" ? "Published" : "Closed"}</span></div>
         {c.status === "draft" && canPublish && <ConfirmDialog trigger="Publish" title={`Publish ${c.title}?`} onConfirm={() => publish(c.id)}>Creators will be able to see it and apply. A published campaign cannot be edited.</ConfirmDialog>}
+        {c.status === "draft" && canCreate && <button type="button" className="btn btn-outline" onClick={() => edit(c.id)}>Edit</button>}
+        {c.status === "published" && canPublish && <ConfirmDialog trigger="Close" title={`Close ${c.title}?`} onConfirm={() => close(c.id)}>No one else can apply. Waiting applications are marked Closed. This cannot be undone.</ConfirmDialog>}
         {c.status === "published" && <Link className="btn btn-outline" href={`/campaigns/${c.id}`}>View campaign</Link>}
       </article>
     ))}

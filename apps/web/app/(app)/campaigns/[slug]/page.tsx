@@ -12,7 +12,7 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
   const load = useCallback(async () => {
     const [list, mine] = await Promise.all([api<Page<ApiCampaign>>("creator", "/campaigns?limit=50"), api<Page<Application>>("creator", "/me/applications?limit=50")]);
     const found = list.items.find((x) => toCard(x).slug === slug);
-    return { found, application: mine.items.find((a) => a.campaignId === found?.id && a.status !== "Withdrawn") };
+    return { found, application: mine.items.find((a) => a.campaignId === found?.id && !["Withdrawn", "Closed", "Cancelled"].includes(a.status)) };
   }, [slug]);
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;

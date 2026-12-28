@@ -6,14 +6,14 @@ Work through "Left to build" in order. Testing by me comes later. Give a ZIP of 
 keep this file current, and keep replies short with PowerShell commands (Windows PowerShell 5.1).
 
 ## Done
-Steps 2 to 5c, and 5d: creator profile, agency draft and publish, campaign details, saved campaigns, communities, agency sign-up, admin.
+Steps 2 to 5c, and 5d: creator profile, agency draft and publish, campaign details, saved campaigns, communities, agency sign-up, admin, draft editing, close, reapply, filters.
 Tables (migrations 0000-0009) exist on Supabase. 0010 and 0011 are applied. 0012 waits for the owner to run packages/db/supabase/0012.sql.
 
 ## Left to build
 1. Database (new migration plus SQL file for the Supabase editor): (0010 done);
    votes, accepted answers, blocks; (0012 done).
 2. API and screens:
-   draft editing, close campaign, reapply after closed, pause, filters.
+   pause.
 3. Security: rate limits, review, OpenAPI.
 4. Deployment: host for the API, replace the local /api rewrite, Cloudflare/Vercel, backups.
 
