@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 - Stricter Content-Security-Policy
+- Scripts now run only with a per-page random value (nonce). script-src no longer allows inline scripts. The policy moved from next.config.mjs to apps/web/proxy.ts. Styles still allow inline ones.
+- Every page is now rendered on request, not built once. This uses more of the Vercel function allowance and can make first loads slower.
+- New browser tests in e2e/csp.spec.mjs. Not yet built or run. No migration.
+- The owner replied "next" after the applicant test ZIP; no results were listed.
+
 ## 2026-12-29 - Tests for applicant filters and comparison
 - The filter, sort, comparison and bulk-selection rules moved from the applicants page to apps/web/lib/applicants.ts. The page should behave as before.
 - New tests: apps/web/lib/applicants.test.mjs (7) and one browser test in e2e/journeys.spec.mjs (desktop and phone). Not yet run. No migration.
