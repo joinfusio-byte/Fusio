@@ -416,3 +416,5 @@ Status codes: 400 invalid input (`details.fields`), 401 not signed in, 403 role 
 Not built: `GET /campaigns/:slug`, category/city/paidOnly filters, pause, save, agency dashboard, idempotency keys, rate limits, OpenAPI.
 
 Step 4d: /home, /campaigns/[slug], /my-campaigns and /agency/applicants call these endpoints. Missing for them: category, deliverables, follower range, engagement, availability, message and an agency campaign list.
+
+Step 4e: `applications.available_on` and `message`; GET `/me/notifications`; POST `/me/notifications/read`; GET `/agencies/:id/campaigns`. Deliverable and payment changes notify only through application status.

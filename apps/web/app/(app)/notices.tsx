@@ -1,0 +1,28 @@
+"use client";
+import Link from "next/link";
+import { useCallback } from "react";
+import { EmptyState } from "@fusio/ui";
+import { api, useLoad, type Page } from "../../lib/api";
+import { Icon } from "./glyph";
+import { Pending } from "./load";
+
+type Notice = { id: string; kind: string; readAt: string | null; campaignTitle: string; creatorName: string };
+
+function describe(n: Notice, side: "creator" | "agency") {
+  const status = n.kind.replace("application.", "");
+  if (side === "agency") return `${n.creatorName} ${status === "Withdrawn" ? "withdrew from" : "applied to"} ${n.campaignTitle}`;
+  return status === "Selected" ? `You were selected for ${n.campaignTitle}` : `${n.campaignTitle}: ${status}`;
+}
+
+export function Notices({ side }: { side: "creator" | "agency" }) {
+  const load = useCallback(() => api<Page<Notice>>(side, "/me/notifications"), [side]);
+  const { data, error, reload } = useLoad(load);
+  if (!data) return <Pending error={error} retry={reload} />;
+  const href = (n: Notice) => side === "agency" ? "/agency/applicants" : n.kind === "application.Selected" ? "/deliverables" : "/my-campaigns";
+  return (<>
+    <h1>Notifications</h1>
+    {!data.items.length && <EmptyState title="No notifications yet" />}
+    {data.items.some((n) => !n.readAt) && <button type="button" className="btn btn-outline" onClick={() => void api(side, "/me/notifications/read", "POST").then(reload)}>Mark all as read</button>}
+    {data.items.map((n) => <Link key={n.id} href={href(n)} className={`notif${n.readAt ? "" : " unread"}`}><span className="ic av-a"><Icon name="check" /></span><span style={{ flex: 1 }}>{describe(n, side)}</span>{!n.readAt && <span className="badge b-applied">New</span>}</Link>)}
+  </>);
+}

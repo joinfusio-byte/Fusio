@@ -40,6 +40,14 @@ export class MeController {
     const { db, userId } = signedIn(this.context, req);
     return service.me(db, userId);
   }
+  @Get("notifications") notifications(@Req() req: IncomingMessage) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.myNotifications(db, userId);
+  }
+  @Post("notifications/read") @HttpCode(200) read(@Req() req: IncomingMessage) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.readNotifications(db, userId);
+  }
   @Get("applications") applications(@Req() req: IncomingMessage, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);
     return service.myApplications(db, userId, parse(pageQuery, query));
@@ -70,7 +78,8 @@ export class CampaignsController {
   }
   @Post(":id/applications") apply(@Req() req: IncomingMessage, @Param("id") campaignId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return service.apply(db, userId, id(campaignId), parse(applyInput, body).quotePaise);
+    const { quotePaise, ...extra } = parse(applyInput, body);
+    return service.apply(db, userId, id(campaignId), quotePaise, undefined, extra);
   }
 }
 
@@ -78,6 +87,10 @@ export class CampaignsController {
 export class AgencyCampaignsController {
   constructor(@Inject(CONTEXT) private context: Context) {}
 
+  @Get() list(@Req() req: IncomingMessage, @Param("agencyId") agencyId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.listAgencyCampaigns(db, userId, id(agencyId));
+  }
   @Post() create(@Req() req: IncomingMessage, @Param("agencyId") agencyId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
     return service.createCampaign(db, userId, id(agencyId), parse(campaignInput, body));

@@ -2,7 +2,7 @@
 // actorId must come from the verified login, never from the request body.
 import { and, asc, count, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { FILLED, record, StatusError } from "./applications.ts";
+import { FILLED, notifyAgency, record, StatusError } from "./applications.ts";
 import type { AgencyRole } from "./rules.ts";
 import * as s from "./schema.ts";
 
@@ -131,10 +131,11 @@ export function closeCampaign(db: Db, actorId: string, campaignId: string) {
   });
 }
 
-export function apply(db: Db, actorId: string, campaignId: string, quotePaise: number, today = todayIn()) {
+export function apply(db: Db, actorId: string, campaignId: string, quotePaise: number, today = todayIn(), extra: { availableOn?: string; message?: string } = {}) {
   return db.transaction(async (tx) => {
     const [profile] = await tx.select().from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, actorId));
     if (!profile) throw new StatusError("PROFILE_REQUIRED");
+    if (extra.availableOn && extra.availableOn < today) throw new StatusError("DATE_IN_PAST");
     // The lock makes applying, closing and selecting run one after the other.
     const [campaign] = await tx.select().from(s.campaigns).where(eq(s.campaigns.id, campaignId)).for("update");
     if (!campaign || campaign.status === "draft") throw new StatusError("NOT_FOUND");
@@ -148,9 +149,10 @@ export function apply(db: Db, actorId: string, campaignId: string, quotePaise: n
     if (filled!.n >= campaign.spots) throw new StatusError("NO_SPOTS");
     // Insert as the restricted role so the database rule checks the row too.
     await becomeUser(tx, actorId);
-    const [created] = await tx.insert(s.applications).values({ campaignId, creatorId: actorId, quotePaise }).returning();
+    const [created] = await tx.insert(s.applications).values({ campaignId, creatorId: actorId, quotePaise, ...extra }).returning();
     await tx.execute(sql`reset role`);
     await audit(tx, actorId, "application.Applied", created!.id);
+    await notifyAgency(tx, campaignId, created!.id, "application.Applied");
     return created!;
   });
 }
@@ -179,6 +181,7 @@ export function listApplicants(db: Db, actorId: string, agencyId: string, campai
     if (!campaign) throw new StatusError("NOT_FOUND");
     const rows = await tx.select({
       id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, createdAt: s.applications.createdAt,
+      availableOn: s.applications.availableOn, message: s.applications.message,
       name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers,
       phone: s.userContacts.phone,
     }).from(s.applications)
@@ -193,4 +196,30 @@ export function listApplicants(db: Db, actorId: string, agencyId: string, campai
       .orderBy(asc(s.applications.createdAt), asc(s.applications.id)).limit(page.limit + 1);
     return paged(rows.map(({ phone, ...row }) => (phone && FILLED.includes(row.status) ? { ...row, phone } : row)), page.limit);
   });
+}
+
+export function listAgencyCampaigns(db: Db, actorId: string, agencyId: string) {
+  return db.transaction(async (tx) => {
+    await requireRole(tx, actorId, agencyId, [...EDITORS, "viewer"]);
+    const items = await tx.select({ id: s.campaigns.id, title: s.campaigns.title, status: s.campaigns.status, spots: s.campaigns.spots }).from(s.campaigns)
+      .where(eq(s.campaigns.agencyId, agencyId)).orderBy(asc(s.campaigns.deadline), asc(s.campaigns.id)).limit(50);
+    return { items };
+  });
+}
+
+// Notifications have no row rules, so every query here must filter on the signed-in user.
+export function myNotifications(db: Db, userId: string) {
+  return db.transaction(async (tx) => {
+    const items = await tx.select({ id: s.notifications.id, kind: s.notifications.kind, readAt: s.notifications.readAt, campaignTitle: s.campaigns.title, creatorName: s.users.name })
+      .from(s.notifications)
+      .innerJoin(s.applications, eq(s.applications.id, s.notifications.entityId))
+      .innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
+      .innerJoin(s.users, eq(s.users.id, s.applications.creatorId))
+      .where(eq(s.notifications.userId, userId)).orderBy(desc(s.notifications.createdAt), desc(s.notifications.id)).limit(50);
+    return { items };
+  });
+}
+export async function readNotifications(db: Db, userId: string) {
+  await db.update(s.notifications).set({ readAt: new Date() }).where(eq(s.notifications.userId, userId));
+  return { ok: true };
 }

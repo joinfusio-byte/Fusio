@@ -19,7 +19,7 @@ const campaignFields = z.strictObject({
 export const campaignInput = campaignFields.refine((c) => c.maxPaise >= c.minPaise, { path: ["maxPaise"], message: "maxPaise must be at least minPaise" });
 export const campaignPatch = campaignFields.partial().refine((c) => Object.keys(c).length > 0, { message: "Send at least one field" });
 
-export const applyInput = z.strictObject({ quotePaise: paise });
+export const applyInput = z.strictObject({ quotePaise: paise, availableOn: z.iso.date().optional(), message: z.string().trim().max(500).optional() });
 export const statusInput = z.strictObject({
   status: z.enum(["Shortlisted", "Selected", "Rejected", "Cancelled"]),
   reason: text(500).optional(),

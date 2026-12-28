@@ -1,6 +1,9 @@
 # Changelog
 
 ## 2026-12-28
+- Applications have an optional availability date and message.
+- Filling the last spot closes the other waiting applications.
+- Notifications now come from the API, including agency notifications for new and withdrawn applications. Applicants has a campaign picker.
 - Renamed the product from CreatorHub to Fusio, including package names (@fusio/*) and the UI kit file.
 
 ## 2026-12-27

@@ -35,6 +35,8 @@ export const applications = pgTable("applications", {
   creatorId: uuid("creator_id").notNull().references(() => creatorProfiles.userId),
   quotePaise: integer("quote_paise").notNull(),
   status: applicationStatus().notNull().default("Applied"),
+  availableOn: date("available_on"),
+  message: text(),
   createdAt: created(),
 }, (t) => [
   check("quote_positive", sql`${t.quotePaise} > 0`),

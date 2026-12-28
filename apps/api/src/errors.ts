@@ -17,6 +17,7 @@ const domain: Record<StatusError["code"], [number, string]> = {
   REAPPLY_NOT_ALLOWED: [409, "You cannot apply to this campaign again."],
   REASON_REQUIRED: [422, "Give a reason."],
   DEADLINE_PASSED: [422, "The deadline is in the past."],
+  DATE_IN_PAST: [422, "Choose today or a later date."],
   INVALID_PAY_RANGE: [422, "Maximum pay must be at least the minimum."],
 };
 

@@ -5,7 +5,7 @@ import * as s from "./schema.ts";
 
 export class StatusError extends Error {
   code: | "NOT_FOUND" | "INVALID_TRANSITION" | "REASON_REQUIRED" | "NO_SPOTS"
-    | "FORBIDDEN" | "PROFILE_REQUIRED" | "CAMPAIGN_CLOSED" | "APPLICATION_ALREADY_EXISTS" | "REAPPLY_NOT_ALLOWED" | "DEADLINE_PASSED" | "INVALID_PAY_RANGE";
+    | "FORBIDDEN" | "PROFILE_REQUIRED" | "CAMPAIGN_CLOSED" | "APPLICATION_ALREADY_EXISTS" | "REAPPLY_NOT_ALLOWED" | "DEADLINE_PASSED" | "DATE_IN_PAST" | "INVALID_PAY_RANGE";
   constructor(code: StatusError["code"]) {
     super(code);
     this.code = code;
@@ -31,11 +31,19 @@ export async function changeStatus(db: PgDatabase<PgQueryResultHKT>, actorId: st
     // These three happen only through deliverables.ts, together with their records.
     if (!allowed || ["Content Submitted", "Approved", "Paid"].includes(to)) throw new StatusError("INVALID_TRANSITION");
     if (to === "Cancelled" && !reason?.trim()) throw new StatusError("REASON_REQUIRED");
+    let fillsLastSpot = false;
     if (to === "Selected") {
       const [filled] = await tx.select({ n: count() }).from(s.applications).where(and(eq(s.applications.campaignId, campaign!.id), inArray(s.applications.status, FILLED)));
       if (filled!.n >= campaign!.spots) throw new StatusError("NO_SPOTS");
+      fillsLastSpot = filled!.n + 1 >= campaign!.spots;
     }
     await record(tx, current!, to, actorId, reason);
+    if (to === "Withdrawn") await notifyAgency(tx, campaign!.id, applicationId, "application.Withdrawn");
+    // No waiting list: everyone still waiting is closed and told.
+    if (fillsLastSpot) {
+      const waiting = await tx.select().from(s.applications).where(and(eq(s.applications.campaignId, campaign!.id), inArray(s.applications.status, ["Applied", "Shortlisted"]))).for("update");
+      for (const app of waiting) await record(tx, app, "Closed", actorId);
+    }
   });
 }
 
@@ -46,4 +54,12 @@ export async function record(tx: Tx, app: typeof s.applications.$inferSelect, to
   await tx.insert(s.applicationStatusHistory).values({ applicationId: app.id, fromStatus: app.status, toStatus: to, actorId, reason: reason?.trim() || null });
   await tx.insert(s.auditLogs).values({ actorId, action: `application.${to}`, entityId: app.id });
   if (app.creatorId !== actorId) await tx.insert(s.notifications).values({ userId: app.creatorId, kind: `application.${to}`, entityId: app.id });
+}
+
+/** Tells everyone at the agency who can act on applications. Viewers are left out. */
+export async function notifyAgency(tx: Tx, campaignId: string, applicationId: string, kind: string) {
+  const members = await tx.select({ userId: s.agencyMembers.userId }).from(s.agencyMembers)
+    .innerJoin(s.campaigns, eq(s.campaigns.agencyId, s.agencyMembers.agencyId))
+    .where(and(eq(s.campaigns.id, campaignId), inArray(s.agencyMembers.role, ["owner", "admin", "member"])));
+  if (members.length) await tx.insert(s.notifications).values(members.map((m) => ({ userId: m.userId, kind, entityId: applicationId })));
 }

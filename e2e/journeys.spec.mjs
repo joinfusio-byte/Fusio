@@ -8,10 +8,14 @@ test("apply, shortlist, and see the new status", async ({ page }, info) => {
   await page.getByLabel("Search campaigns").fill("restaurant");
   await page.getByRole("link", { name: "View and apply" }).click();
   await page.getByLabel("Your quote").fill("4000");
+  await page.getByLabel("Message").fill("Happy to visit on Saturday");
   await page.getByRole("button", { name: "Submit application" }).click();
   await expect(page.getByRole("status")).toContainText("You applied");
+  await page.goto("/agency/notifications");
+  await expect(page.getByRole("link", { name: /Meena .* applied to/ })).toBeVisible();
   await page.goto("/agency/applicants");
   const card = page.getByRole("article").filter({ hasText: "Meena" });
+  await expect(card.getByText("Happy to visit on Saturday")).toBeVisible();
   await card.getByRole("button", { name: "Shortlist" }).click();
   await expect(card.getByText("Shortlisted", { exact: true })).toBeVisible();
   await page.goto("/my-campaigns");

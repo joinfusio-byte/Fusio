@@ -202,3 +202,5 @@ Update: axe (WCAG A/AA rules) passes on 14 screens in light and dark, and one ke
 Update: step 4c done (components the current screens use). Next: step 5, real login and hosted database (needs Supabase).
 
 Update: step 4d done (four screens on the API, stand-in login). Next: 4e missing marketplace rules and fields, 4f deliverable review, then step 5.
+
+Update: step 4e done. Next: 4f deliverable review for agencies, then step 5.
