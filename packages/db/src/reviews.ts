@@ -1,4 +1,4 @@
-// Reviews: one from each side, after the work is paid.
+// Reviews: one from each side, after the work is paid, or approved if it was barter.
 import { and, eq } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { StatusError } from "./applications.ts";
@@ -18,7 +18,8 @@ export function addReview(db: Db, actorId: string, applicationId: string, rating
       if (!member) throw new StatusError("NOT_FOUND");
       if (member.role === "viewer") throw new StatusError("FORBIDDEN");
     }
-    if (application.status !== "Paid") throw new StatusError("INVALID_TRANSITION");
+    const finished = application.status === "Paid" || (application.status === "Approved" && application.quotePaise === 0);
+    if (!finished) throw new StatusError("INVALID_TRANSITION");
     const [earlier] = await tx.select({ rating: s.reviews.rating }).from(s.reviews).where(and(eq(s.reviews.applicationId, applicationId), eq(s.reviews.byAgency, byAgency)));
     if (earlier) throw new StatusError("ALREADY_REVIEWED");
     await tx.insert(s.reviews).values({ applicationId, byAgency, agencyId: campaign!.agencyId, creatorId: application.creatorId, authorId: actorId, rating, comment });

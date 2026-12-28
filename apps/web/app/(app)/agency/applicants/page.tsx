@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog, EmptyState } from "@fusio/ui";
-import { api, inr, ratingText, useLoad, apiAll } from "../../../../lib/api";
+import { api, inr, quoteText, ratingText, useLoad, apiAll } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { Review, type ReviewState } from "../../review";
 
@@ -95,7 +95,7 @@ export default function Applicants() {
         <div key={a.id} className="col">
           <h3>{a.name}</h3>
           <dl className="col">
-          {([["Quote", inr(a.quotePaise)], ["Followers (self-reported)", a.followers.toLocaleString("en-IN")], ["Rates from", a.fromPaise === null ? "Not given" : inr(a.fromPaise)], ["Rating", ratingText(a.creatorRating, a.creatorReviews)], ["Niche", a.niche], ["Area", a.area], ["Languages", a.languages || "Not given"], ["Available from", a.availableOn ?? "Not given"], ["Instagram", a.instagram ? `@${a.instagram}` : "Not given"], ["Status", a.status]] as const).map(([label, value]) => (
+          {([["Quote", quoteText(a.quotePaise)], ["Followers (self-reported)", a.followers.toLocaleString("en-IN")], ["Rates from", a.fromPaise === null ? "Not given" : inr(a.fromPaise)], ["Rating", ratingText(a.creatorRating, a.creatorReviews)], ["Niche", a.niche], ["Area", a.area], ["Languages", a.languages || "Not given"], ["Available from", a.availableOn ?? "Not given"], ["Instagram", a.instagram ? `@${a.instagram}` : "Not given"], ["Status", a.status]] as const).map(([label, value]) => (
             <div key={label}><dt className="muted small">{label}</dt><dd>{value}</dd></div>
           ))}
         </dl>
@@ -107,7 +107,7 @@ export default function Applicants() {
     <div className="grid g2">{shown.map((a) => (
       <article key={a.id} className="card col">
         <div className="row" style={{ justifyContent: "space-between" }}><h2>{a.name}</h2><span className={`badge ${badge[a.status] ?? "b-closed"}`}>{a.status}</span></div>
-        <p>{a.followers.toLocaleString("en-IN")} followers · {a.niche} · {a.area} · Quote {inr(a.quotePaise)}</p>
+        <p>{a.followers.toLocaleString("en-IN")} followers · {a.niche} · {a.area} · Quote {quoteText(a.quotePaise)}</p>
         <p className="muted small">{ratingText(a.creatorRating, a.creatorReviews)}</p>
         {a.instagram && <p><a href={`https://www.instagram.com/${a.instagram}/`} target="_blank" rel="noreferrer">@{a.instagram} on Instagram</a></p>}
         {a.languages && <p style={{ overflowWrap: "anywhere" }}>Languages: {a.languages}</p>}
@@ -118,7 +118,7 @@ export default function Applicants() {
         {a.availableOn && <p>Available from {a.availableOn}</p>}
         {a.deliveryDays && <p>Delivers in {a.deliveryDays} days</p>}
         {a.message && <p style={{ overflowWrap: "anywhere" }}>{a.message}</p>}
-        {a.status === "Paid" && <Review side="agency" applicationId={a.id} about={a.name} review={a} onSaved={reload} />}
+        {(a.status === "Paid" || (a.status === "Approved" && !a.quotePaise)) && <Review side="agency" applicationId={a.id} about={a.name} review={a} onSaved={reload} />}
         <label className="check"><input type="checkbox" checked={picked.includes(a.id)} disabled={!picked.includes(a.id) && picked.length >= 3} onChange={(e) => setPicked(e.target.checked ? [...picked, a.id] : picked.filter((id) => id !== a.id))} />Compare</label>
         {open(a) && <label className="check"><input type="checkbox" checked={ticked.includes(a.id)} disabled={busy || (!ticked.includes(a.id) && ticked.length >= BULK_MAX)} onChange={(e) => setTicked(e.target.checked ? [...ticked, a.id] : ticked.filter((id) => id !== a.id))} />Bulk action</label>}
         <div className="row">

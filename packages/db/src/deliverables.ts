@@ -51,7 +51,8 @@ export async function markPaid(db: Db, actorId: string, applicationId: string) {
   await db.transaction(async (tx) => {
     const app = await lock(tx, applicationId);
     await requireManager(tx, actorId, app.campaignId);
-    if (app.status !== "Approved") throw new StatusError("INVALID_TRANSITION");
+    // Barter work ends at Approved.
+    if (app.status !== "Approved" || app.quotePaise === 0) throw new StatusError("INVALID_TRANSITION");
     await tx.insert(s.payments).values({ applicationId, amountPaise: app.quotePaise, markedBy: actorId });
     await record(tx, app, "Paid", actorId);
   });

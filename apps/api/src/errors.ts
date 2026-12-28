@@ -26,7 +26,9 @@ const domain: Record<StatusError["code"], [number, string]> = {
   AGENCY_UNPAID: [409, "Some approved work is not marked as paid. Record those payments before closing."],
   NOT_ELIGIBLE: [403, "Your follower count is outside the range for this campaign."],
   ALREADY_REVIEWED: [409, "You have already reviewed this work."],
-  INVALID_PAY_RANGE: [422, "Maximum pay must be at least the minimum."],
+  INVALID_PAY_RANGE: [422, "Check the pay: paid and mixed need amounts with maximum at least minimum, and barter takes none."],
+  BARTER_DETAILS: [422, "Say what the creator receives."],
+  QUOTE_REQUIRED: [422, "Enter your quote."],
 };
 
 export function asApiError(error: unknown): ApiError | null {

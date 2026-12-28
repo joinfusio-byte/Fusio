@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { EmptyState } from "@fusio/ui";
-import { api, apiAll, inr, useLoad } from "../../../lib/api";
+import { api, apiAll, quoteText, useLoad } from "../../../lib/api";
 import { workLabel, type Work } from "../../../lib/work";
 import { Pending } from "../load";
 
@@ -19,7 +19,7 @@ export default function Deliverables() {
       <article key={w.id} className="card col">
         <h2>{w.campaignTitle}</h2>
         <span className="badge b-applied">{workLabel(w)}</span>
-        <p className="muted">Your quote {inr(w.quotePaise)}</p>
+        <p className="muted">Your quote: {quoteText(w.quotePaise)}</p>
         {w.latest && <a href={w.latest.url} target="_blank" rel="noreferrer noopener" style={{ overflowWrap: "anywhere" }}>{w.latest.url}</a>}
         {w.latest?.status === "changes_requested" && <p><b>Agency note:</b> {w.latest.note}</p>}
         {(w.status === "Selected" || w.latest?.status === "changes_requested") && (

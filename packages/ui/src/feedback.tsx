@@ -14,9 +14,11 @@ export function Skeleton() {
   return <div role="status" aria-label="Loading" className="col">{[40, 100, 70].map((w) => <div key={w} className="skel" style={{ height: 18, width: `${w}%` }} />)}</div>;
 }
 export const APPLICATION_STEPS = ["Applied", "Shortlisted", "Selected", "Content Submitted", "Approved", "Paid"] as const;
-export function StatusTracker({ current }: { current: (typeof APPLICATION_STEPS)[number] }) {
-  const at = APPLICATION_STEPS.indexOf(current);
-  return <ol aria-label="Application status" className="step-flow">{APPLICATION_STEPS.map((s, i) => (
+export function StatusTracker({ current, unpaid }: { current: (typeof APPLICATION_STEPS)[number]; unpaid?: boolean }) {
+  // Barter work has no payment step.
+  const steps = APPLICATION_STEPS.filter((s) => !unpaid || s !== "Paid");
+  const at = steps.indexOf(current);
+  return <ol aria-label="Application status" className="step-flow">{steps.map((s, i) => (
     <li key={s} aria-current={i === at ? "step" : undefined} className={`st${i < at ? " done" : i === at ? " now" : ""}`}>
       <span className="bubble" aria-hidden>{i < at ? <Check /> : i + 1}</span><span>{s}<span className="sr-only">: {i < at ? "Done" : i === at ? "Current" : "Pending"}</span></span>
     </li>

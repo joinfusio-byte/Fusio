@@ -464,3 +464,5 @@ Migration 0023: `campaigns.usage_rights`, `pay_within_days`; `applications.deliv
 
 PUT /agencies/:id/profile (owner, admin): about and website, shown on GET /campaigns/:id. Migration 0024.
 POST /agencies/:id/report (signed in, not a member). reports.agency_id, migration 0025.
+
+Migration 0027: `campaigns.pay_type` (paid, barter, mixed) and `barter` (what the creator receives, required unless paid). Barter has zero `min_paise` and `max_paise`, and its applications have `quote_paise` 0 (`QUOTE_REQUIRED` for others). Barter work ends at Approved: no mark-as-paid, reviews allowed then.

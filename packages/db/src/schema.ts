@@ -20,6 +20,8 @@ export const agencyMembers = pgTable("agency_members", {
 }, (t) => [primaryKey({ columns: [t.agencyId, t.userId] })]);
 export const campaigns = pgTable("campaigns", {
   city: text().notNull().default(""),
+  payType: text("pay_type", { enum: ["paid", "barter", "mixed"] }).notNull().default("paid"),
+  barter: text().notNull().default(""),
   usageRights: text("usage_rights").notNull().default(""),
   payWithinDays: integer("pay_within_days"),
   visitOn: date("visit_on"),
@@ -38,7 +40,7 @@ export const campaigns = pgTable("campaigns", {
   minFollowers: integer("min_followers").notNull().default(0),
   maxFollowers: integer("max_followers"),
   description: text().notNull().default(""),
-}, (t) => [check("pay_range", sql`${t.minPaise} > 0 and ${t.maxPaise} >= ${t.minPaise}`), check("spots_positive", sql`${t.spots} > 0`), index("campaigns_status_deadline").on(t.status, t.deadline)]);
+}, (t) => [check("pay_range", sql`case when ${t.payType} = 'barter' then ${t.minPaise} = 0 and ${t.maxPaise} = 0 else ${t.minPaise} > 0 and ${t.maxPaise} >= ${t.minPaise} end`), check("pay_type_known", sql`${t.payType} in ('paid', 'barter', 'mixed')`), check("spots_positive", sql`${t.spots} > 0`), index("campaigns_status_deadline").on(t.status, t.deadline)]);
 export const applications = pgTable("applications", {
   deliveryDays: integer("delivery_days"),
   termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
@@ -51,7 +53,7 @@ export const applications = pgTable("applications", {
   message: text(),
   createdAt: created(),
 }, (t) => [
-  check("quote_positive", sql`${t.quotePaise} > 0`),
+  check("quote_not_negative", sql`${t.quotePaise} >= 0`),
   uniqueIndex("one_active_application").on(t.campaignId, t.creatorId).where(sql`${t.status} not in ('Rejected','Withdrawn','Closed','Cancelled')`),
 ]);
 

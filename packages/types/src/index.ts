@@ -2,6 +2,8 @@
 import { z } from "zod";
 
 const paise = z.number().int().positive().max(2_147_483_647);
+// Barter work has no cash, so zero is allowed here.
+const cash = z.number().int().min(0).max(2_147_483_647);
 const text = (max: number) => z.string().trim().min(1).max(max);
 
 export const idSchema = z.uuid();
@@ -11,8 +13,11 @@ export const campaignQuery = pageQuery.extend({ area: text(80).optional() });
 const campaignFields = z.strictObject({
   title: text(120),
   area: text(80),
-  minPaise: paise,
-  maxPaise: paise,
+  // Zero only for barter, which the service checks against the pay type.
+  minPaise: cash,
+  maxPaise: cash,
+  payType: z.enum(["paid", "barter", "mixed"]).optional(),
+  barter: z.string().trim().max(300).optional(),
   spots: z.number().int().min(1).max(1000),
   deadline: z.iso.date(),
   category: z.enum(["Food", "Beauty", "Fashion", "Lifestyle", "Other"]).optional(),
@@ -33,7 +38,7 @@ const rangeError = { path: ["maxFollowers"], message: "Maximum followers must be
 export const campaignInput = campaignFields.refine((c) => c.maxPaise >= c.minPaise, { path: ["maxPaise"], message: "maxPaise must be at least minPaise" }).refine(followerRange, rangeError).refine(dateOrder, dateError);
 export const campaignPatch = campaignFields.partial().refine((c) => Object.keys(c).length > 0, { message: "Send at least one field" }).refine(followerRange, rangeError).refine(dateOrder, dateError);
 
-export const applyInput = z.strictObject({ quotePaise: paise, availableOn: z.iso.date().optional(), message: z.string().trim().max(500).optional(), deliveryDays: z.number().int().min(1).max(90).optional(), acceptedTerms: z.boolean().optional() });
+export const applyInput = z.strictObject({ quotePaise: cash, availableOn: z.iso.date().optional(), message: z.string().trim().max(500).optional(), deliveryDays: z.number().int().min(1).max(90).optional(), acceptedTerms: z.boolean().optional() });
 export const statusInput = z.strictObject({
   status: z.enum(["Shortlisted", "Selected", "Rejected", "Cancelled"]),
   reason: text(500).optional(),

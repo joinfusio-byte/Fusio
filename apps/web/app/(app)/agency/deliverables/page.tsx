@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ConfirmDialog, EmptyState } from "@fusio/ui";
-import { api, apiAll, inr, useLoad } from "../../../../lib/api";
+import { api, apiAll, inr, quoteText, useLoad } from "../../../../lib/api";
 import { workLabel, type Work } from "../../../../lib/work";
 import { Pending } from "../../load";
 
@@ -16,7 +16,7 @@ function Card({ w, send }: { w: Work; send: (path: string, method: string, body?
   return (
     <article className="card col">
       <h2>{w.creatorName}</h2>
-      <p className="muted">{w.campaignTitle} · Quote {inr(w.quotePaise)}</p>
+      <p className="muted">{w.campaignTitle} · Quote {quoteText(w.quotePaise)}</p>
       <span className="badge b-applied">{workLabel(w)}</span>
       {w.latest && <a href={w.latest.url} target="_blank" rel="noreferrer noopener" style={{ overflowWrap: "anywhere" }}>{w.latest.url}</a>}
       {w.latest?.status === "submitted" && <>
@@ -26,7 +26,7 @@ function Card({ w, send }: { w: Work; send: (path: string, method: string, body?
           <button className="btn btn-outline" disabled={!note.trim()} onClick={() => review("changes_requested")}>Request changes</button>
         </div>
       </>}
-      {w.status === "Approved" && <ConfirmDialog trigger="Mark as paid" title={`Mark ${inr(w.quotePaise)} as paid?`} onConfirm={() => send(`/applications/${w.id}/paid`, "POST")}>This only records that you paid {w.creatorName}. No money moves through Fusio.</ConfirmDialog>}
+      {w.status === "Approved" && w.quotePaise > 0 && <ConfirmDialog trigger="Mark as paid" title={`Mark ${inr(w.quotePaise)} as paid?`} onConfirm={() => send(`/applications/${w.id}/paid`, "POST")}>This only records that you paid {w.creatorName}. No money moves through Fusio.</ConfirmDialog>}
     </article>
   );
 }

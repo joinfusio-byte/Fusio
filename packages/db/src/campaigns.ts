@@ -9,7 +9,7 @@ import * as s from "./schema.ts";
 
 type Db = PgDatabase<PgQueryResultHKT>;
 type Page = { cursor?: string; limit: number };
-type Fields = { title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string; city?: string; visitOn?: string | null; postBy?: string | null; usageRights?: string; payWithinDays?: number | null };
+type Fields = { payType?: "paid" | "barter" | "mixed"; barter?: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string; city?: string; visitOn?: string | null; postBy?: string | null; usageRights?: string; payWithinDays?: number | null };
 
 const EDITORS: AgencyRole[] = ["owner", "admin", "member"];
 const MANAGERS: AgencyRole[] = ["owner", "admin"];
@@ -57,6 +57,7 @@ const campaignColumns = {
   category: s.campaigns.category, deliverables: s.campaigns.deliverables, minFollowers: s.campaigns.minFollowers, maxFollowers: s.campaigns.maxFollowers, description: s.campaigns.description,
   city: s.campaigns.city, visitOn: s.campaigns.visitOn, postBy: s.campaigns.postBy,
   usageRights: s.campaigns.usageRights, payWithinDays: s.campaigns.payWithinDays,
+  payType: s.campaigns.payType, barter: s.campaigns.barter,
 };
 
 export function listCampaigns(db: Db, page: Page & { area?: string }, today = todayIn()) {
@@ -154,11 +155,20 @@ async function lockOwnCampaign(tx: Db, actorId: string, campaignId: string, role
 }
 const audit = (tx: Db, actorId: string, action: string, entityId: string) => tx.insert(s.auditLogs).values({ actorId, action, entityId });
 
+/** Barter has no cash and no payment date. Cash-only campaigns carry no barter text. */
+function withPay<T extends Pick<Fields, "payType" | "barter" | "minPaise" | "maxPaise" | "payWithinDays">>(c: T) {
+  const type = c.payType ?? "paid";
+  const cashOk = type === "barter" ? c.minPaise === 0 && c.maxPaise === 0 : c.minPaise > 0 && c.maxPaise >= c.minPaise;
+  if (!cashOk) throw new StatusError("INVALID_PAY_RANGE");
+  if (type !== "paid" && !c.barter?.trim()) throw new StatusError("BARTER_DETAILS");
+  return { barter: type === "paid" ? "" : c.barter!.trim(), ...(type === "barter" ? { payWithinDays: null } : {}) };
+}
+
 export function createCampaign(db: Db, actorId: string, agencyId: string, fields: Fields, today = todayIn()) {
   return db.transaction(async (tx) => {
     await requireRole(tx, actorId, agencyId, EDITORS);
     if (fields.deadline < today) throw new StatusError("DEADLINE_PASSED");
-    const [campaign] = await tx.insert(s.campaigns).values({ ...fields, agencyId }).returning();
+    const [campaign] = await tx.insert(s.campaigns).values({ ...fields, ...withPay(fields), agencyId }).returning();
     await audit(tx, actorId, "campaign.created", campaign!.id);
     return campaign!;
   });
@@ -169,9 +179,9 @@ export function updateDraft(db: Db, actorId: string, campaignId: string, fields:
     const current = await lockOwnCampaign(tx, actorId, campaignId, EDITORS);
     if (current.status !== "draft") throw new StatusError("INVALID_TRANSITION");
     const next = { ...current, ...fields };
-    if (next.maxPaise < next.minPaise) throw new StatusError("INVALID_PAY_RANGE");
+    const pay = withPay(next);
     if (fields.deadline && fields.deadline < today) throw new StatusError("DEADLINE_PASSED");
-    const [campaign] = await tx.update(s.campaigns).set(fields).where(eq(s.campaigns.id, campaignId)).returning();
+    const [campaign] = await tx.update(s.campaigns).set({ ...fields, ...pay }).where(eq(s.campaigns.id, campaignId)).returning();
     await audit(tx, actorId, "campaign.updated", campaignId);
     return campaign!;
   });
@@ -245,9 +255,12 @@ export function apply(db: Db, actorId: string, campaignId: string, quotePaise: n
     if (filled!.n >= campaign.spots) throw new StatusError("NO_SPOTS");
     // Terms cannot change after publishing, so what was accepted is what the campaign still says.
     if ((campaign.usageRights || campaign.payWithinDays !== null) && !acceptedTerms) throw new StatusError("TERMS_REQUIRED");
+    // A barter application carries no quote, which is how later steps know there is nothing to pay.
+    const barterOnly = campaign.payType === "barter";
+    if (!barterOnly && quotePaise <= 0) throw new StatusError("QUOTE_REQUIRED");
     // Insert as the restricted role so the database rule checks the row too.
     await becomeUser(tx, actorId);
-    const [created] = await tx.insert(s.applications).values({ campaignId, creatorId: actorId, quotePaise, ...fields, termsAcceptedAt: acceptedTerms ? new Date() : null }).returning();
+    const [created] = await tx.insert(s.applications).values({ campaignId, creatorId: actorId, quotePaise: barterOnly ? 0 : quotePaise, ...fields, termsAcceptedAt: acceptedTerms ? new Date() : null }).returning();
     await tx.execute(sql`reset role`);
     await audit(tx, actorId, "application.Applied", created!.id);
     await notifyAgency(tx, campaignId, created!.id, "application.Applied");
@@ -310,7 +323,7 @@ export function listAgencyCampaigns(db: Db, actorId: string, agencyId: string) {
     await requireRole(tx, actorId, agencyId, [...EDITORS, "viewer"]);
     const items = await tx.select({ id: s.campaigns.id, title: s.campaigns.title, status: s.campaigns.status, spots: s.campaigns.spots,
       waiting: inStatus(sql`'Applied', 'Shortlisted'`), filled: inStatus(sql`'Selected', 'Content Submitted', 'Approved', 'Paid'`),
-      toReview: inStatus(sql`'Content Submitted'`), toPay: inStatus(sql`'Approved'`) }).from(s.campaigns)
+      toReview: inStatus(sql`'Content Submitted'`), toPay: sql<number>`(select count(*)::int from applications a where a.campaign_id = "campaigns"."id" and a.status = 'Approved' and a.quote_paise > 0)` }).from(s.campaigns)
       .where(eq(s.campaigns.agencyId, agencyId)).orderBy(asc(s.campaigns.deadline), asc(s.campaigns.id)).limit(50);
     return { items };
   });

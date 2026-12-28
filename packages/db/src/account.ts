@@ -63,8 +63,8 @@ export function closeAgency(db: Db, userId: string, agencyId: string) {
     const campaigns = await tx.select().from(s.campaigns).where(eq(s.campaigns.agencyId, agencyId)).for("update");
     const ids = campaigns.map((c) => c.id);
     const applications = await tx.select().from(s.applications).where(inArray(s.applications.campaignId, ids)).for("update");
-    // Approved work is still owed to the creator.
-    if (applications.some((a) => a.status === "Approved")) throw new StatusError("AGENCY_UNPAID");
+    // Approved cash work is still owed to the creator. Barter work ends at Approved.
+    if (applications.some((a) => a.status === "Approved" && a.quotePaise > 0)) throw new StatusError("AGENCY_UNPAID");
     for (const application of applications) {
       const to = application.status === "Applied" || application.status === "Shortlisted" ? "Rejected" as const
         : application.status === "Selected" || application.status === "Content Submitted" ? "Cancelled" as const : null;

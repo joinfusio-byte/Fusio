@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 - Barter and mixed pay
+- Campaigns are paid, barter/product only, or both. The card and home filter show which.
+- Barter-only work takes no quote, ends at Approved, can be reviewed then, and cannot be marked paid.
+- Migration 0027. New test packages/db/test/barter.test.js. Not yet run or tried.
+
+## 2026-12-29 - Live checklist
+- The owner replied "done" to the live-test checklist and reported no failures. Individual results were not listed.
+
 ## 2026-12-29 - Database check for 0024 to 0026
 - Added packages/db/supabase/check-0024-0026.sql (read only). The owner ran it on 29 December 2026: all six values true, API health ok, main at 4a66643. Migrations 0024 to 0026 are applied.
 

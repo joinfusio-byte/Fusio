@@ -228,7 +228,7 @@ Found by reading the code, updated as items were built. Adds to section 11. Acco
 | Area | Gap against docs 01-07 |
 |---|---|
 | Creator profile | Languages built (untested). No photo or engagement; portfolio is links only; no public profile |
-| Campaign | City, visit date and posting date built (untested). No barter or mixed pay, usage rights and payment days built (untested) |
+| Campaign | City, visit date and posting date built (untested). Barter and mixed pay built (untested), usage rights and payment days built (untested) |
 | Discovery | Main, saved, notification and deliverable lists load up to 500 (the last three untested); filtering is in the browser. Home feed puts profile matches first (untested). No Discover page, applicant count and agency paid count built (untested) |
 | Applications | Delivery time and terms acceptance built (untested). Bulk shortlist and reject built (untested). Filters and comparison cover up to 500 applicants |
 | Agency | Team invite links built (untested). Agency dashboard and agency profile built (untested) |
