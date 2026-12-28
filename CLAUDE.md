@@ -46,3 +46,5 @@ Markdown docs are the living source of truth. Every meaningful code change must 
 - Test domain rules, authorization, invalid status transitions and critical Playwright journeys.
 - Run lint, typecheck, tests and production build; report exact results and screenshots/routes for UI work.
 - A feature is done only when acceptance criteria, tests, responsive/theme checks and documentation updates are complete, with mocks/limitations stated plainly.
+
+Accounts and hosting services: see docs/13-services-and-accounts.md. Never store secrets in the repo.

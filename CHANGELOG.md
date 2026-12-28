@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-28
+- Recorded the service accounts in docs/13. No service is connected to the app yet.
 - Applications have an optional availability date and message.
 - Filling the last spot closes the other waiting applications.
 - Notifications now come from the API, including agency notifications for new and withdrawn applications. Applicants has a campaign picker.

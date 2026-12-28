@@ -1,0 +1,18 @@
+# Services and accounts
+
+All accounts are registered with joinfusio@gmail.com (as stated by the owner, 28 December 2026).
+Never put passwords, keys, tokens or connection strings in this file, in Git or in chat.
+
+| Service | Planned use (docs/05) | Status on 28 December 2026 | Connected in |
+|---|---|---|---|
+| GitHub | Source code and CI. Repo `joinfusio-byte/Fusio` (SHA-256), branch `main` | In use | Done |
+| Supabase | PostgreSQL, login, realtime. Organisation `Fusio`, region Mumbai | Account ready. Project creation not confirmed | Step 5 |
+| Cloudflare | DNS, CDN and firewall; R2 for media | Account ready. Nothing configured | R2 when uploads are built, the rest at deployment |
+| Vercel | Web app hosting. Team `Fusio` (Hobby) | Account ready. No project created | Step 6 |
+
+## Notes
+- The API also needs a host (docs/05 lists options). Not chosen yet.
+- Vercel Hobby is for non-commercial use. A business launch needs a paid plan or another host.
+- Never set `DEV_LOGIN` on a hosted server.
+- Turn on two-factor authentication for the Gmail account and every service, and keep recovery codes safe.
+- Secrets go in a local `.env` file (ignored by Git) and, later, in each host's environment settings.
