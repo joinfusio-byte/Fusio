@@ -43,6 +43,10 @@ Agency profiles can be reported and cleared, built, untested. **Migration 0025: 
 
 Creator languages built, untested. **Migration 0026: run packages/db/supabase/0026.sql before pushing.** The owner replied "done" to the agency report steps.
 
+## Next
+Confirmed 29 December 2026: main at 4a66643, migrations up to 0026 applied, API health ok. Now: owner is running the live-test checklist and reporting failures. Then docs/11 section 12.
+The GitHub repository could be cloned without signing in on 29 December 2026, so it is public. Owner to decide whether to make it private.
+
 ## Left to build
 Built, untested: application count and agency paid count on the campaign page (self-marked payments, not verified). No migration.
 

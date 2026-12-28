@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Database check for 0024 to 0026
+- Added packages/db/supabase/check-0024-0026.sql (read only). The owner ran it on 29 December 2026: all six values true, API health ok, main at 4a66643. Migrations 0024 to 0026 are applied.
+
 ## 2026-12-29 - Creator languages
 - Optional on the profile, shown to agencies on applicants and comparison. Migration 0026. Not yet tested.
 
