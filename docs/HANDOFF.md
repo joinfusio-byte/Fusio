@@ -13,6 +13,8 @@ On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed
 Confirmed by the owner on the live app: sign-in, save profile, platform admin, agency sign-up, verification, publish a campaign and see it on home.
 
 ## Left to build
+Built, untested (migration 0019): shared write limit, server error list in Admin (no alerts), manual backup script (no restore yet). Still open: restore, alerts, OpenAPI, docs/11 section 12.
+
 1. (Built, untested: report and remove replies and reviews.)
 2. (Built, untested: closing an agency, data export.) Backups, error monitoring, shared rate limit, OpenAPI.
 3. Remaining gaps against the product docs: docs/11 section 12.
@@ -24,6 +26,7 @@ Confirmed by the owner on the live app: sign-in, save profile, platform admin, a
 - Supabase settings: Data API off, public sign-ups off, GitHub integration disconnected.
 
 ## Test later (owner, on the live app)
+- Run 0019.sql before pushing. Run scripts/backup.ps1 and open the file. Admin shows Recent server errors. More than 60 writes in a minute gives 429.
 - Download my data; close a spare agency (blocked while approved work is unpaid), then delete that account.
 - Report a reply and a review; remove one and dismiss one in Admin; agency removes a reply. Removed reviews leave the average.
 - Delete a spare account and check that its Supabase user is gone.

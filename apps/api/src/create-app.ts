@@ -26,13 +26,20 @@ class AppModule {
 // Error shape from docs/07. Client messages never include exception text or stack traces.
 @Catch()
 export class ErrorFilter implements ExceptionFilter {
-  catch(error: unknown, host: ArgumentsHost) {
+  constructor(private report?: Context["report"]) {}
+  async catch(error: unknown, host: ArgumentsHost) {
     const res = host.switchToHttp().getResponse();
     const known = asApiError(error);
     const status = known?.status ?? (error instanceof HttpException ? error.getStatus() : 500);
     const requestId = res.getHeader("x-request-id");
     // Name only: messages can carry personal data.
-    if (status >= 500 && !known) console.error(JSON.stringify({ level: "error", requestId, name: error instanceof Error ? error.name : "unknown" }));
+    if (status >= 500 && !known) {
+      const name = error instanceof Error ? error.name : "unknown";
+      console.error(JSON.stringify({ level: "error", requestId, name }));
+      // Awaited so a serverless instance is not frozen before the write. A failed write is ignored.
+      const path = String(host.switchToHttp().getRequest().originalUrl ?? "").split("?")[0]!;
+      await this.report?.({ requestId: String(requestId), name, path }).catch(() => {});
+    }
     const code = known?.code ?? HttpStatus[status] ?? "ERROR";
     const message = known?.message ?? (status === 404 ? "Not found." : status >= 500 ? "Something went wrong." : "Request could not be processed.");
     res.status(status).json({ error: { code, message, details: { requestId, ...(known?.fields && { fields: known.fields }) } } });
@@ -56,7 +63,7 @@ export async function createApp(log = true, context: Context = noContext) {
     if (!context.prepare) return next();
     context.prepare(req.headers).then(() => next(), next);
   });
-  app.use(rateLimit(context.userFor));
-  app.useGlobalFilters(new ErrorFilter());
+  app.use(rateLimit(context.userFor, 600, 60, Date.now, context.hit));
+  app.useGlobalFilters(new ErrorFilter(context.report));
   return app;
 }

@@ -4,7 +4,7 @@ import { EmptyState } from "@fusio/ui";
 import { api, useLoad } from "../../../lib/api";
 import { Pending } from "../load";
 
-type Queue = { agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string }[] };
+type Queue = { agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[] };
 const load = () => api<Queue>("admin", "/admin/queue");
 
 export default function Admin() {
@@ -29,5 +29,8 @@ export default function Admin() {
         </div>
       </article>
     ))}
+    <h2>Recent server errors</h2>
+    {!data.errors.length && <EmptyState title="No errors recorded" />}
+    {data.errors.map((e) => <p key={e.id} className="small" style={{ overflowWrap: "anywhere" }}>{new Date(e.createdAt).toLocaleString()} - {e.name} on {e.path} (request {e.requestId})</p>)}
   </>);
 }

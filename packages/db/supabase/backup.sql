@@ -1,0 +1,25 @@
+-- Read only. One row holding every app table as JSON. Sign-in passwords are not included.
+select json_build_object(
+  'users', (select coalesce(json_agg(t), '[]'::json) from public.users t),
+  'user_contacts', (select coalesce(json_agg(t), '[]'::json) from public.user_contacts t),
+  'creator_profiles', (select coalesce(json_agg(t), '[]'::json) from public.creator_profiles t),
+  'agencies', (select coalesce(json_agg(t), '[]'::json) from public.agencies t),
+  'agency_members', (select coalesce(json_agg(t), '[]'::json) from public.agency_members t),
+  'campaigns', (select coalesce(json_agg(t), '[]'::json) from public.campaigns t),
+  'applications', (select coalesce(json_agg(t), '[]'::json) from public.applications t),
+  'application_status_history', (select coalesce(json_agg(t), '[]'::json) from public.application_status_history t),
+  'audit_logs', (select coalesce(json_agg(t), '[]'::json) from public.audit_logs t),
+  'campaign_members', (select coalesce(json_agg(t), '[]'::json) from public.campaign_members t),
+  'community_posts', (select coalesce(json_agg(t), '[]'::json) from public.community_posts t),
+  'community_comments', (select coalesce(json_agg(t), '[]'::json) from public.community_comments t),
+  'reports', (select coalesce(json_agg(t), '[]'::json) from public.reports t),
+  'deliverables', (select coalesce(json_agg(t), '[]'::json) from public.deliverables t),
+  'payments', (select coalesce(json_agg(t), '[]'::json) from public.payments t),
+  'notifications', (select coalesce(json_agg(t), '[]'::json) from public.notifications t),
+  'saved_campaigns', (select coalesce(json_agg(t), '[]'::json) from public.saved_campaigns t),
+  'platform_admins', (select coalesce(json_agg(t), '[]'::json) from public.platform_admins t),
+  'post_votes', (select coalesce(json_agg(t), '[]'::json) from public.post_votes t),
+  'user_blocks', (select coalesce(json_agg(t), '[]'::json) from public.user_blocks t),
+  'reviews', (select coalesce(json_agg(t), '[]'::json) from public.reviews t),
+  'sign_ins', (select coalesce(json_agg(t), '[]'::json) from (select id, email, created_at from auth.users) t)
+) as backup;

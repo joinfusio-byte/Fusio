@@ -4,6 +4,7 @@ import { and, asc, count, desc, eq, gte, inArray, isNull, sql } from "drizzle-or
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { FILLED, notifyAgency, record, StatusError } from "./applications.ts";
 import type { AgencyRole } from "./rules.ts";
+import { recentErrors } from "./ops.ts";
 import * as s from "./schema.ts";
 
 type Db = PgDatabase<PgQueryResultHKT>;
@@ -349,7 +350,7 @@ export async function adminQueue(db: Db, userId: string) {
     kind: r.post !== null ? "post" : r.reply !== null ? "reply" : "review",
     body: r.post ?? r.reply ?? `${r.rating} out of 5. ${r.review ?? ""}`,
   }));
-  return { agencies, reports };
+  return { agencies, reports, errors: await recentErrors(db) };
 }
 export function verifyAgency(db: Db, userId: string, agencyId: string) {
   return db.transaction(async (tx) => {

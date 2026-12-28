@@ -78,3 +78,7 @@ export const postVotes = pgTable("post_votes", { postId: uuid("post_id").notNull
 export const userBlocks = pgTable("user_blocks", { blockerId: userRef("blocker_id"), blockedId: userRef("blocked_id"), createdAt: created() }, (t) => [primaryKey({ columns: [t.blockerId, t.blockedId] })]);
 // One review from each side once the work is paid. The ids are copied so ratings can be read without reading applications.
 export const reviews = pgTable("reviews", { applicationId: applicationRef(), byAgency: boolean("by_agency").notNull(), agencyId: uuid("agency_id").notNull().references(() => agencies.id), creatorId: userRef("creator_id"), authorId: userRef("author_id"), rating: smallint().notNull(), comment: text().notNull().default(""), removedAt: timestamp("removed_at", { withTimezone: true }), createdAt: created() }, (t) => [primaryKey({ columns: [t.applicationId, t.byAgency] }), check("review_rating", sql`${t.rating} between 1 and 5`), index("reviews_agency").on(t.agencyId), index("reviews_creator").on(t.creatorId)]);
+
+// Operations: request counts shared by every API instance, and server errors without messages or personal data.
+export const rateHits = pgTable("rate_hits", { key: text().notNull(), window: integer("time_window").notNull(), count: integer().notNull() }, (t) => [primaryKey({ columns: [t.key, t.window] })]).enableRLS();
+export const errorEvents = pgTable("error_events", { id: id(), requestId: text("request_id").notNull(), name: text().notNull(), path: text().notNull(), createdAt: created() }).enableRLS();

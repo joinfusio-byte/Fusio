@@ -1,6 +1,7 @@
 import type { IncomingHttpHeaders } from "node:http";
 import type { me } from "@fusio/db/campaigns";
 import { ensureUser } from "@fusio/db/campaigns";
+import { hit, saveError } from "@fusio/db/ops";
 import { tokenVerifier } from "./auth.js";
 import { readEnv } from "./env.js";
 
@@ -10,6 +11,10 @@ export interface Context {
   /** The signed-in user, from a verified source only. */
   userFor(headers: IncomingHttpHeaders): string | null;
   close(): Promise<void>;
+  /** Shared request count for the rate limit. */
+  hit?(key: string, window: number): Promise<number>;
+  /** Keeps a record of a server error. */
+  report?(event: { requestId: string; name: string; path: string }): Promise<void>;
   /** Checks the request's token before userFor is asked. */
   prepare?(headers: IncomingHttpHeaders): Promise<void>;
 }
@@ -45,6 +50,8 @@ export async function authContext(source: Record<string, string | undefined>, de
   return {
     db,
     close,
+    hit: (key, window) => hit(db, key, window),
+    report: (event) => saveError(db, event),
     userFor: (headers) => signedIn.get(headers) ?? null,
     prepare: async (headers) => {
       const token = /^Bearer (\S+)$/.exec(headers.authorization ?? "")?.[1];

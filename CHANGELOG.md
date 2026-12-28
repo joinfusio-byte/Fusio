@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Operations
+- Shared write rate limit, server error list, manual backup script. Migration 0019. Not yet tested.
+
 ## 2026-12-29 - Agency closing and data export
 - Owners can close an agency; people can download their data. No migration. Not yet tested.
 
