@@ -25,6 +25,8 @@ Admin activity log (last 50 actions, no filters or paging) built, untested. No m
 
 Home feed puts matching campaigns first (followers, niche, area), sorted in the browser over up to 500 items. Untested. Run results for the activity log were not reported.
 
+Bulk shortlist and reject (up to 30, one request each, stops at the first refusal) built, untested. Run results for the home feed order were not reported.
+
 ## Left to build
 Built, untested: application count and agency paid count on the campaign page (self-marked payments, not verified). No migration.
 

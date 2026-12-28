@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Bulk shortlist and reject
+- Up to 30 ticked applicants at a time. No migration. Not yet tested.
+
 ## 2026-12-29 - Home feed order
 - Campaigns matching the creator's followers, niche and area come first. No migration. Not yet tested.
 
