@@ -1,14 +1,14 @@
 "use client";
 import { use, useCallback } from "react";
 import { EmptyState } from "@fusio/ui";
-import { api, toCard, useLoad, type ApiCampaign, type Page } from "../../../../lib/api";
+import { api, toCard, useLoad, type ApiCampaign, type Page, apiAll } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { Room } from "./room";
 
 export default function CommunityPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const load = useCallback(async () => {
-    const [mine, open] = await Promise.all([api<Page<ApiCampaign>>("creator", "/me/communities"), api<Page<ApiCampaign>>("creator", "/campaigns?limit=50")]);
+    const [mine, open] = await Promise.all([api<Page<ApiCampaign>>("creator", "/me/communities"), apiAll<ApiCampaign>("creator", "/campaigns")]);
     // Closed campaigns are only in the user's own list, which has no deadline or pay.
     const found = open.items.find((c) => toCard(c).slug === slug) ?? mine.items.find((c) => c.id === slug);
     return { id: found?.id };

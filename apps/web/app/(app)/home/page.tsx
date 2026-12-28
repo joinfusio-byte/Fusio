@@ -2,10 +2,10 @@
 import { useState } from "react";
 import { EmptyState } from "@fusio/ui";
 import { CampaignCard } from "../../card";
-import { api, toCard, useLoad, type ApiCampaign, type Page } from "../../../lib/api";
+import { toCard, useLoad, type ApiCampaign, apiAll } from "../../../lib/api";
 import { Pending } from "../load";
 
-const load = () => api<Page<ApiCampaign>>("creator", "/campaigns?limit=50");
+const load = () => apiAll<ApiCampaign>("creator", "/campaigns");
 
 export default function Home() {
   const [q, setQ] = useState("");

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog, EmptyState } from "@fusio/ui";
-import { api, inr, ratingText, useLoad, type Page } from "../../../../lib/api";
+import { api, inr, ratingText, useLoad, apiAll } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { Review, type ReviewState } from "../../review";
 
@@ -14,10 +14,10 @@ const noFilters = { status: "", niche: "", followers: "", quote: "", sort: "" };
 const load = async () => {
   const me = await api<{ agencies: { agencyId: string }[] }>("agency", "/me");
   const agencyId = me.agencies[0]?.agencyId;
-  const campaigns = agencyId ? (await api<Page<Own>>("agency", `/agencies/${agencyId}/campaigns`)).items.filter((c) => c.status !== "draft") : [];
+  const campaigns = agencyId ? (await apiAll<Own>("agency", `/agencies/${agencyId}/campaigns`)).items.filter((c) => c.status !== "draft") : [];
   const wanted = sessionStorage.getItem("agency-campaign");
   const campaign = campaigns.find((c) => c.id === wanted) ?? campaigns.find((c) => c.title === "New Restaurant Launch") ?? campaigns[0];
-  const list = campaign ? await api<Page<Applicant>>("agency", `/agencies/${agencyId}/campaigns/${campaign.id}/applications?limit=50`) : { items: [] };
+  const list = campaign ? await apiAll<Applicant>("agency", `/agencies/${agencyId}/campaigns/${campaign.id}/applications`) : { items: [] };
   return { campaigns, campaign, list: list.items };
 };
 

@@ -13,6 +13,8 @@ On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed
 Confirmed by the owner on the live app: sign-in, save profile, platform admin, agency sign-up, verification, publish a campaign and see it on home.
 
 ## Left to build
+Built, untested: campaign, application and applicant lists now load every page, up to 500 items. Saved, notifications and deliverables lists still stop at their first page.
+
 Built, untested (migration 0020, run before pushing): campaign city, visit date and posting date. City is shown only, not filtered.
 
 29 December 2026: owner applied 0018 and 0019, pushed (17eacdd) and saw /health ok. Browser tests for these were not reported.

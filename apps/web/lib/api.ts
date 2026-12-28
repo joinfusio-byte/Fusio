@@ -37,6 +37,18 @@ export type Application = { id: string; status: string; quotePaise: number; camp
 /** "4.5 out of 5 (2 reviews)", or a note that there are none. */
 export const ratingText = (rating?: number | null, count?: number) => (count ? `${rating} out of 5 (${count} ${count === 1 ? "review" : "reviews"})` : "No reviews yet");
 export type Page<T> = { items: T[] };
+/** Follows the cursor, so filters and counts cover the whole list. Stops at 10 pages (500 items). */
+export async function apiAll<T>(side: Parameters<typeof api>[0], path: string): Promise<Page<T>> {
+  const items: T[] = [];
+  const url = `${path}${path.includes("?") ? "&" : "?"}limit=50`;
+  let cursor: string | null | undefined;
+  for (let page = 0; page < 10 && (page === 0 || cursor); page++) {
+    const next: Page<T> & { nextCursor?: string | null } = await api(side, cursor ? `${url}&cursor=${cursor}` : url);
+    items.push(...next.items);
+    cursor = next.nextCursor;
+  }
+  return { items };
+}
 export const inr = (paise: number) => `\u20b9${(paise / 100).toLocaleString("en-IN")}`;
 
 /** The API has no category, deliverables or follower range yet, so those come from the matching sample. */

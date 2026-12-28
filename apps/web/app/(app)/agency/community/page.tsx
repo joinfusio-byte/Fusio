@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
 import { EmptyState } from "@fusio/ui";
-import { api, useLoad, type Page } from "../../../../lib/api";
+import { api, useLoad, apiAll } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { Room } from "../../communities/[slug]/room";
 
 const load = async () => {
   const agencyId = (await api<{ agencies: { agencyId: string }[] }>("agency", "/me")).agencies[0]?.agencyId;
-  const all = agencyId ? (await api<Page<{ id: string; title: string; status: string }>>("agency", `/agencies/${agencyId}/campaigns`)).items : [];
+  const all = agencyId ? (await apiAll<{ id: string; title: string; status: string }>("agency", `/agencies/${agencyId}/campaigns`)).items : [];
   return all.filter((c) => c.status !== "draft");
 };
 

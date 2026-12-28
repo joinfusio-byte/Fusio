@@ -2,13 +2,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { APPLICATION_STEPS, ConfirmDialog, EmptyState, StatusTracker } from "@fusio/ui";
-import { api, inr, toCard, useLoad, type ApiCampaign, type Application, type Page } from "../../../lib/api";
+import { api, inr, toCard, useLoad, type ApiCampaign, type Application, apiAll } from "../../../lib/api";
 import { Pending } from "../load";
 import { Review } from "../review";
 
 const PAST = ["Paid", "Rejected", "Withdrawn", "Closed", "Cancelled"];
 const load = async () => {
-  const [mine, open] = await Promise.all([api<Page<Application>>("creator", "/me/applications?limit=50"), api<Page<ApiCampaign>>("creator", "/campaigns?limit=50")]);
+  const [mine, open] = await Promise.all([apiAll<Application>("creator", "/me/applications"), apiAll<ApiCampaign>("creator", "/campaigns")]);
   return { items: mine.items, open: new Map(open.items.map((c) => [c.id, toCard(c).slug])) };
 };
 

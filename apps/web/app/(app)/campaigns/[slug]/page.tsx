@@ -3,7 +3,7 @@ import Link from "next/link";
 import { use, useCallback } from "react";
 import { EmptyState } from "@fusio/ui";
 import { CampaignCard } from "../../../card";
-import { api, toCard, useLoad, type ApiCampaign, type Application, type Page } from "../../../../lib/api";
+import { toCard, useLoad, type ApiCampaign, type Application, apiAll } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { Apply } from "./apply";
 
@@ -12,7 +12,7 @@ const day = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("en-IN",
 export default function CampaignPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const load = useCallback(async () => {
-    const [list, mine] = await Promise.all([api<Page<ApiCampaign>>("creator", "/campaigns?limit=50"), api<Page<Application>>("creator", "/me/applications?limit=50")]);
+    const [list, mine] = await Promise.all([apiAll<ApiCampaign>("creator", "/campaigns"), apiAll<Application>("creator", "/me/applications")]);
     const found = list.items.find((x) => toCard(x).slug === slug);
     return { found, application: mine.items.find((a) => a.campaignId === found?.id && !["Withdrawn", "Closed", "Cancelled"].includes(a.status)) };
   }, [slug]);

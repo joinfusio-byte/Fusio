@@ -3,14 +3,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog, EmptyState } from "@fusio/ui";
 import { CampaignCard } from "../../../card";
-import { api, toCard, useLoad, type ApiCampaign, type Page } from "../../../../lib/api";
+import { api, toCard, useLoad, type ApiCampaign, apiAll } from "../../../../lib/api";
 import { Pending } from "../../load";
 
 type Agency = { agencyId: string; name: string; role: string };
 type Own = { id: string; title: string; status: string; spots: number };
 const load = async () => {
   const agency = (await api<{ agencies: Agency[] }>("agency", "/me")).agencies[0];
-  const own = agency ? (await api<Page<Own>>("agency", `/agencies/${agency.agencyId}/campaigns`)).items : [];
+  const own = agency ? (await apiAll<Own>("agency", `/agencies/${agency.agencyId}/campaigns`)).items : [];
   return { agency, own };
 };
 const empty = { title: "", area: "", min: "3000", max: "5000", spots: "2", deadline: "", category: "Food", work: "", followers: "0", followersMax: "", about: "", city: "", visitOn: "", postBy: "" };
