@@ -42,7 +42,7 @@ export function deleteAccount(db: Db, userId: string) {
     await tx.delete(s.platformAdmins).where(eq(s.platformAdmins.userId, userId));
     await tx.delete(s.userContacts).where(eq(s.userContacts.userId, userId));
     // Applications point at the profile, so it is blanked rather than removed.
-    await tx.update(s.creatorProfiles).set({ area: "Removed", niche: "Removed", followers: 0, instagram: "", bio: "", portfolio: "", reelPaise: null, storyPaise: null, postPaise: null }).where(eq(s.creatorProfiles.userId, userId));
+    await tx.update(s.creatorProfiles).set({ area: "Removed", niche: "Removed", followers: 0, instagram: "", bio: "", portfolio: "", languages: "", reelPaise: null, storyPaise: null, postPaise: null }).where(eq(s.creatorProfiles.userId, userId));
     await tx.update(s.users).set({ name: "Deleted user", deletedAt: new Date() }).where(eq(s.users.id, userId));
     await tx.insert(s.auditLogs).values({ actorId: userId, action: "account.deleted", entityId: userId });
 

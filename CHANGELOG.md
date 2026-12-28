@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Creator languages
+- Optional on the profile, shown to agencies on applicants and comparison. Migration 0026. Not yet tested.
+
 ## 2026-12-29 - Report agency profiles
 - Signed-in non-members can report a profile; admins can clear it or dismiss. Migration 0025. Not yet tested.
 

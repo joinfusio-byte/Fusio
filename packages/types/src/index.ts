@@ -51,6 +51,7 @@ const rate = paise.nullable().optional();
 const link = z.url({ protocol: /^https$/ }).max(300).regex(/^\S+$/, "Remove spaces from the link");
 export const profileInput = z.strictObject({
   bio: z.string().trim().max(300).optional(),
+  languages: z.string().trim().max(100).optional(),
   portfolio: z.array(link).max(5).optional(),
   reelPaise: rate, storyPaise: rate, postPaise: rate,
   name: text(80),

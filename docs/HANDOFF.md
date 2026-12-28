@@ -1,9 +1,15 @@
 # Handoff
 
 ## Continuation prompt (paste into a new session with the project ZIP)
-Continue my Fusio app from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md first.
-Work through "Left to build" in order. Testing by me comes later. Give a ZIP of only new or edited files,
-keep this file current, and keep replies short with PowerShell commands (Windows PowerShell 5.1).
+Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
+State (29 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app), every push to main deploys.
+Sign-up, reset, apply to review, moderation, suspension, invites and export were confirmed on the live app.
+Later work (paging, activity log, home order, bulk actions, dashboard, agency profile and reports, languages) is not confirmed tested.
+Check git log and that SQL up to 0026 is applied. Then continue docs/11 section 12. Photos need Cloudflare R2, so ask first.
+Just edit files, do not run tests (I run them). ZIP of only new or edited files. SQL in packages/db/supabase/, run before pushing.
+Update docs, CHANGELOG.md and HANDOFF.md. Say what is untested. Plain hyphens in code. Short replies, PowerShell 5.1 commands.
+Company laptop, proxy 127.0.0.1:3128, folder C:\Users\bxe1cob\Desktop\fusio. No direct database access:
+npx supabase@latest db query --remote -f packages\db\supabase\<file>.sql
 
 ## Done
 Steps 2 to 5c, 5d, 6 part 1, pause, votes, accepted answers, blocking. Then: sign-up and password reset screens, account deletion, privacy notice and terms (drafts), Content-Security-Policy, Instagram username, campaign description, follower limit, applicant filters and comparison, reviews, portfolio and rate card.
@@ -34,6 +40,8 @@ Agency dashboard at /agency (up to 50 campaigns) built, untested. No migration.
 Agency profile (About and website) built, untested. **Migration 0024: run packages/db/supabase/0024.sql before pushing.** The text is not reviewed before it shows and cannot be reported. The owner replied "done" to the dashboard steps.
 
 Agency profiles can be reported and cleared, built, untested. **Migration 0025: run packages/db/supabase/0025.sql before pushing.** Profiles still show without prior review. The owner replied "done" to the agency profile steps.
+
+Creator languages built, untested. **Migration 0026: run packages/db/supabase/0026.sql before pushing.** The owner replied "done" to the agency report steps.
 
 ## Left to build
 Built, untested: application count and agency paid count on the campaign page (self-marked payments, not verified). No migration.
