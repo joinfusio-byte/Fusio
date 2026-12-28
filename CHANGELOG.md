@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Community notifications
+- Authors hear about replies; members hear about announcements. No migration. Not yet tested.
+
 ## 2026-12-29 - Operations
 - Shared write rate limit, server error list, manual backup script. Migration 0019. Not yet tested.
 

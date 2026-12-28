@@ -232,8 +232,8 @@ Found by reading the code, updated as items were built. Adds to section 11. Acco
 | Discovery | Lists load the first 50 only and filter in the browser. No personalised feed, Discover page, applicant count or agency trust signal |
 | Applications | No delivery time or terms acknowledgement. No bulk actions. Filters and comparison work on the first 50 applicants |
 | Agency | No team invites, agency profile or dashboard |
-| Community | Replies cannot be reported or removed. No announcement or reply notifications |
-| Trust and admin | No review reporting or removal, no payment reputation, suspension, catalogue or audit views |
+| Community | Reply reporting and removal, and announcement and reply notifications, built 29 December 2026 (untested) |
+| Trust and admin | Review reporting and removal built (untested). No payment reputation, suspension, catalogue or audit views |
 | Platform | No OpenAPI, idempotency keys, file uploads, error monitoring, analytics, `packages/config`, or tested backups. Rate limit is per instance |
 
 On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed), build and browser tests (119 passed, 5 skipped). No automated test covers account deletion, reviews, portfolio and rates, applicant filters and comparison, or the Instagram and description fields. The follower limit is covered by an API test.

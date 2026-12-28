@@ -13,6 +13,9 @@ On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed
 Confirmed by the owner on the live app: sign-in, save profile, platform admin, agency sign-up, verification, publish a campaign and see it on home.
 
 ## Left to build
+29 December 2026: owner applied 0018 and 0019, pushed (17eacdd) and saw /health ok. Browser tests for these were not reported.
+Built, untested: reply and announcement notifications (no migration). OpenAPI is skipped until something other than our web app uses the API.
+
 Built, untested (migration 0019): shared write limit, server error list in Admin (no alerts), manual backup script (no restore yet). Still open: restore, alerts, OpenAPI, docs/11 section 12.
 
 1. (Built, untested: report and remove replies and reviews.)

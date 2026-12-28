@@ -1,6 +1,6 @@
 // Campaign and application reads and writes used by the API.
 // actorId must come from the verified login, never from the request body.
-import { and, asc, count, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNull, sql, or } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { FILLED, notifyAgency, record, StatusError } from "./applications.ts";
 import type { AgencyRole } from "./rules.ts";
@@ -284,11 +284,13 @@ export function listAgencyCampaigns(db: Db, actorId: string, agencyId: string) {
 // Notifications have no row rules, so every query here must filter on the signed-in user.
 export function myNotifications(db: Db, userId: string) {
   return db.transaction(async (tx) => {
-    const items = await tx.select({ id: s.notifications.id, kind: s.notifications.kind, readAt: s.notifications.readAt, campaignTitle: s.campaigns.title, creatorName: s.users.name })
+    const items = await tx.select({ id: s.notifications.id, kind: s.notifications.kind, readAt: s.notifications.readAt, campaignTitle: s.campaigns.title, creatorName: s.users.name, campaignId: s.campaigns.id })
       .from(s.notifications)
-      .innerJoin(s.applications, eq(s.applications.id, s.notifications.entityId))
-      .innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
-      .innerJoin(s.users, eq(s.users.id, s.applications.creatorId))
+      // A notification points at an application or at a community post.
+      .leftJoin(s.applications, eq(s.applications.id, s.notifications.entityId))
+      .leftJoin(s.communityPosts, and(eq(s.communityPosts.id, s.notifications.entityId), isNull(s.communityPosts.removedAt)))
+      .innerJoin(s.campaigns, or(eq(s.campaigns.id, s.applications.campaignId), eq(s.campaigns.id, s.communityPosts.campaignId)))
+      .leftJoin(s.users, eq(s.users.id, s.applications.creatorId))
       .where(eq(s.notifications.userId, userId)).orderBy(desc(s.notifications.createdAt), desc(s.notifications.id)).limit(50);
     return { items };
   });

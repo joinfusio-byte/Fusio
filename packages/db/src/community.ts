@@ -53,11 +53,20 @@ export async function addPost(db: Db, userId: string, campaignId: string, type: 
   if (!canRead(role, type)) throw new StatusError("NOT_FOUND");
   if (role === "reader" || (type === "announcement" && role !== "agency")) throw new StatusError("INVALID_TRANSITION");
   const [post] = await db.insert(s.communityPosts).values({ campaignId, authorId: userId, type, body: clean(text) }).returning();
+  if (type === "announcement") {
+    // Everyone who joined or was selected, once each.
+    const joined = await db.select({ id: s.campaignMembers.userId }).from(s.campaignMembers).where(eq(s.campaignMembers.campaignId, campaignId));
+    const selected = await db.select({ id: s.applications.creatorId }).from(s.applications).where(and(eq(s.applications.campaignId, campaignId), inArray(s.applications.status, ["Selected", "Content Submitted", "Approved", "Paid"])));
+    const to = [...new Set([...joined, ...selected].map((r) => r.id))].filter((id) => id !== userId);
+    if (to.length) await db.insert(s.notifications).values(to.map((id) => ({ userId: id, kind: "community.announcement", entityId: post!.id })));
+  }
   return post!;
 }
 export async function addComment(db: Db, userId: string, postId: string, text: string) {
-  if ((await readablePost(db, userId, postId)).role === "reader") throw new StatusError("INVALID_TRANSITION");
+  const { role, post } = await readablePost(db, userId, postId);
+  if (role === "reader") throw new StatusError("INVALID_TRANSITION");
   await db.insert(s.communityComments).values({ postId, authorId: userId, body: clean(text) });
+  if (post.authorId !== userId) await db.insert(s.notifications).values({ userId: post.authorId, kind: "community.reply", entityId: postId });
 }
 export async function report(db: Db, userId: string, postId: string, reason: string) {
   await readablePost(db, userId, postId);
