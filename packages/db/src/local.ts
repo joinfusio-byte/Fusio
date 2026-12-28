@@ -30,7 +30,7 @@ export async function seedSample(db: Pick<PgDatabase<PgQueryResultHKT>, "insert"
   // A creator with no application yet, so applying can be tried.
   await db.insert(s.users).values({ id: localUsers.meena!, name: "Meena (sample)" });
   await db.insert(s.userContacts).values({ userId: localUsers.meena!, phone: "0000000003" });
-  await db.insert(s.creatorProfiles).values({ userId: localUsers.meena!, area: "Saibaba Colony", niche: "Beauty", followers: 8300 });
+  await db.insert(s.creatorProfiles).values({ userId: localUsers.meena!, area: "Saibaba Colony", niche: "Beauty", followers: 8300, instagram: "meena.sample" });
   await db.insert(s.users).values({ id: localUsers.admin!, name: "Sample Admin" });
   await db.insert(s.platformAdmins).values({ userId: localUsers.admin! });
   // Keep sample deadlines in the future whenever this is run.

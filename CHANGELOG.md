@@ -1,5 +1,10 @@
 # Changelog
 
+## 29 December 2026 - Instagram, description, follower limit (not run or tested)
+- Creators add an Instagram username; applicants show a link to it.
+- Campaigns have a description and an optional maximum follower count.
+- Applying is refused when the follower count is outside the range (`NOT_ELIGIBLE`). Migration 0015.
+
 ## 29 December 2026 - docs check (not run or tested)
 - Removed the leftover "Sample" labels on campaign cards and applicant phone numbers.
 - docs/11: gaps between the code and the docs.

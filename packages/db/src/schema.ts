@@ -11,7 +11,7 @@ const created = () => timestamp({ withTimezone: true }).notNull().defaultNow();
 export const users = pgTable("users", { id: id(), name: text().notNull(), createdAt: created(), deletedAt: timestamp("deleted_at", { withTimezone: true }) });
 // Kept apart from users so that row rules can protect contact details.
 export const userContacts = pgTable("user_contacts", { userId: uuid("user_id").primaryKey().references(() => users.id), phone: text().notNull() });
-export const creatorProfiles = pgTable("creator_profiles", { userId: uuid("user_id").primaryKey().references(() => users.id), area: text().notNull(), niche: text().notNull(), followers: integer().notNull() });
+export const creatorProfiles = pgTable("creator_profiles", { userId: uuid("user_id").primaryKey().references(() => users.id), area: text().notNull(), niche: text().notNull(), followers: integer().notNull(), instagram: text().notNull().default("") });
 export const agencies = pgTable("agencies", { id: id(), name: text().notNull(), verifiedAt: timestamp("verified_at", { withTimezone: true }) });
 export const agencyMembers = pgTable("agency_members", {
   agencyId: uuid("agency_id").notNull().references(() => agencies.id),
@@ -32,6 +32,7 @@ export const campaigns = pgTable("campaigns", {
   deliverables: text().notNull().default(""),
   minFollowers: integer("min_followers").notNull().default(0),
   maxFollowers: integer("max_followers"),
+  description: text().notNull().default(""),
 }, (t) => [check("pay_range", sql`${t.minPaise} > 0 and ${t.maxPaise} >= ${t.minPaise}`), check("spots_positive", sql`${t.spots} > 0`), index("campaigns_status_deadline").on(t.status, t.deadline)]);
 export const applications = pgTable("applications", {
   id: id(),

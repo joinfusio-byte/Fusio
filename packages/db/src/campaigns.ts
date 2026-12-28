@@ -8,7 +8,7 @@ import * as s from "./schema.ts";
 
 type Db = PgDatabase<PgQueryResultHKT>;
 type Page = { cursor?: string; limit: number };
-type Fields = { title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number };
+type Fields = { title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string };
 
 const EDITORS: AgencyRole[] = ["owner", "admin", "member"];
 const MANAGERS: AgencyRole[] = ["owner", "admin"];
@@ -35,7 +35,7 @@ const paged = <T extends { id: string }>(rows: T[], limit: number) => ({
 const campaignColumns = {
   id: s.campaigns.id, agencyId: s.campaigns.agencyId, agencyName: s.agencies.name, title: s.campaigns.title, area: s.campaigns.area,
   minPaise: s.campaigns.minPaise, maxPaise: s.campaigns.maxPaise, spots: s.campaigns.spots, deadline: s.campaigns.deadline, status: s.campaigns.status,
-  category: s.campaigns.category, deliverables: s.campaigns.deliverables, minFollowers: s.campaigns.minFollowers, maxFollowers: s.campaigns.maxFollowers,
+  category: s.campaigns.category, deliverables: s.campaigns.deliverables, minFollowers: s.campaigns.minFollowers, maxFollowers: s.campaigns.maxFollowers, description: s.campaigns.description,
 };
 
 export function listCampaigns(db: Db, page: Page & { area?: string }, today = todayIn()) {
@@ -72,7 +72,7 @@ export function me(db: Db, userId: string) {
   return asUser(db, userId, async (tx) => {
     const [user] = await tx.select({ id: s.users.id, name: s.users.name }).from(s.users).where(eq(s.users.id, userId));
     if (!user) throw new StatusError("NOT_FOUND");
-    const [profile] = await tx.select({ area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
+    const [profile] = await tx.select({ area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
     const agencies = await tx.select({ agencyId: s.agencies.id, name: s.agencies.name, role: s.agencyMembers.role }).from(s.agencyMembers)
       .innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId)).where(eq(s.agencyMembers.userId, userId));
     const [contact] = await tx.select({ phone: s.userContacts.phone }).from(s.userContacts).where(eq(s.userContacts.userId, userId));
@@ -81,7 +81,7 @@ export function me(db: Db, userId: string) {
 }
 
 /** Creates or replaces the signed-in user's own creator profile. */
-export function saveProfile(db: Db, userId: string, { name, phone, ...profile }: { name: string; phone: string; area: string; niche: string; followers: number }) {
+export function saveProfile(db: Db, userId: string, { name, phone, ...profile }: { name: string; phone: string; area: string; niche: string; followers: number; instagram?: string }) {
   return db.transaction(async (tx) => {
     await tx.update(s.users).set({ name }).where(eq(s.users.id, userId));
     await tx.insert(s.userContacts).values({ userId, phone }).onConflictDoUpdate({ target: s.userContacts.userId, set: { phone } });
@@ -191,6 +191,7 @@ export function apply(db: Db, actorId: string, campaignId: string, quotePaise: n
     const earlier = await tx.select({ status: s.applications.status }).from(s.applications).where(and(eq(s.applications.campaignId, campaignId), eq(s.applications.creatorId, actorId)));
     if (earlier.some((a) => a.status === "Rejected")) throw new StatusError("REAPPLY_NOT_ALLOWED");
     if (earlier.some((a) => !["Withdrawn", "Closed", "Cancelled"].includes(a.status))) throw new StatusError("APPLICATION_ALREADY_EXISTS");
+    if (profile.followers < campaign.minFollowers || (campaign.maxFollowers !== null && profile.followers > campaign.maxFollowers)) throw new StatusError("NOT_ELIGIBLE");
     if (filled!.n >= campaign.spots) throw new StatusError("NO_SPOTS");
     // Insert as the restricted role so the database rule checks the row too.
     await becomeUser(tx, actorId);
@@ -227,7 +228,7 @@ export function listApplicants(db: Db, actorId: string, agencyId: string, campai
     const rows = await tx.select({
       id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, createdAt: s.applications.createdAt,
       availableOn: s.applications.availableOn, message: s.applications.message,
-      name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers,
+      name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram,
       phone: s.userContacts.phone,
     }).from(s.applications)
       .innerJoin(s.users, eq(s.users.id, s.applications.creatorId))

@@ -8,7 +8,7 @@ export async function seed(db: Pick<PgDatabase<PgQueryResultHKT>, "insert">) {
   const u = (k: string, name: string) => ({ id: ids[k]!, name });
   await db.insert(s.users).values([u("owner", "Sample Owner"), u("viewer", "Sample Viewer"), u("outsider", "Other Agency Owner"), u("priya", "Priya (sample)"), u("arun", "Arun (sample)")]);
   await db.insert(s.userContacts).values([{ userId: ids.priya, phone: "0000000001" }, { userId: ids.arun, phone: "0000000002" }]);
-  await db.insert(s.creatorProfiles).values([{ userId: ids.priya, area: "RS Puram", niche: "Food", followers: 12400 }, { userId: ids.arun, area: "Peelamedu", niche: "Lifestyle", followers: 22100 }]);
+  await db.insert(s.creatorProfiles).values([{ userId: ids.priya, area: "RS Puram", niche: "Food", followers: 12400, instagram: "priya.sample" }, { userId: ids.arun, area: "Peelamedu", niche: "Lifestyle", followers: 22100, instagram: "arun.sample" }]);
   await db.insert(s.agencies).values([{ id: ids.agency, name: "ABC Influencer Agency", verifiedAt: new Date() }, { id: ids.other, name: "Kovai Social", verifiedAt: new Date() }]);
   await db.insert(s.agencyMembers).values([{ agencyId: ids.agency, userId: ids.owner, role: "owner" }, { agencyId: ids.agency, userId: ids.viewer, role: "viewer" }, { agencyId: ids.other, userId: ids.outsider, role: "owner" }]);
   const c = { agencyId: ids.agency, area: "RS Puram", minPaise: 300000, maxPaise: 500000, spots: 2, deadline: "2027-01-10", category: "Food", deliverables: "1 Reel + 2 Stories", minFollowers: 5000, maxFollowers: 30000 };

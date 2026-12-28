@@ -26,3 +26,5 @@ Confirmed by the owner on the live app: sign-in, save profile, platform admin, a
 - Cleanup: unused community demo files (post.tsx, store.ts, joined.ts, community-data.ts, lib/community.ts and its test).
 - Spot limit under load, screen reader, real phone.
 - Supabase settings: Data API off, public sign-ups off, GitHub integration disconnected.
+
+- Run 0015.sql before pushing. Untested: Instagram username, campaign description, follower limit. Existing creators must save their profile again to add a username.

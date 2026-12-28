@@ -20,6 +20,7 @@ const domain: Record<StatusError["code"], [number, string]> = {
   DEADLINE_PASSED: [422, "The deadline is in the past."],
   DATE_IN_PAST: [422, "Choose today or a later date."],
   AGENCY_OWNER: [409, "You own an agency. Ask Fusio support to close it before deleting your account."],
+  NOT_ELIGIBLE: [403, "Your follower count is outside the range for this campaign."],
   INVALID_PAY_RANGE: [422, "Maximum pay must be at least the minimum."],
 };
 

@@ -440,3 +440,6 @@ Added 28 December 2026 (automated tests pass; not yet tried by hand on the live 
 
 ## Account deletion
 `DELETE /me` removes personal details and the sign-in, and keeps the `users` row (`deleted_at`) so shared records stay consistent. Agency owners are refused (`AGENCY_OWNER`).
+
+## Instagram, description, follower limit
+`creator_profiles.instagram` (self-reported, not verified) and `campaigns.description`. Applying outside `min_followers`..`max_followers` returns `NOT_ELIGIBLE`.

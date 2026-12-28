@@ -21,7 +21,7 @@ export function ProfileForm({ title }: { title: string }) {
     const value = (name: string) => String(f.get(name) ?? "");
     setBusy(true);
     setResult(undefined);
-    api("creator", "/me/creator-profile", "PUT", { name: value("name"), area: value("area"), niche: value("niche"), followers: Number(value("followers")), phone: value("phone") })
+    api("creator", "/me/creator-profile", "PUT", { name: value("name"), area: value("area"), niche: value("niche"), followers: Number(value("followers")), instagram: value("instagram"), phone: value("phone") })
       .then(() => setResult({ ok: true, text: "Profile saved." }), (e: Error & { fields?: Record<string, string> }) => setResult({ ok: false, text: e.fields ? Object.entries(e.fields).map(([field, message]) => `${field}: ${message}`).join(". ") : e.message }))
       .finally(() => setBusy(false));
   }
@@ -32,6 +32,7 @@ export function ProfileForm({ title }: { title: string }) {
       <label>Name<input className="input" name="name" required maxLength={80} defaultValue={profile ? data.name : ""} /></label>
       <label>Area in Coimbatore<input className="input" name="area" required maxLength={80} defaultValue={profile?.area} /></label>
       <label>Main niche<select className="input" name="niche" defaultValue={profile?.niche}>{NICHES.map((n) => <option key={n}>{n}</option>)}</select></label>
+      <label>Instagram username<input className="input" name="instagram" required maxLength={100} autoCapitalize="none" spellCheck={false} defaultValue={profile?.instagram} /></label>
       <label>Followers (self-reported)<input className="input" name="followers" type="number" min="0" max="1000000000" required defaultValue={profile?.followers} /></label>
       <label>Phone or WhatsApp<input className="input" name="phone" type="tel" autoComplete="tel" required maxLength={20} defaultValue={data.phone ?? ""} /></label>
       <p className="muted">Shared with an agency only if you are selected.</p>

@@ -227,8 +227,8 @@ Read, not run. Adds to section 11. Account deletion, draft privacy notice and te
 
 | Area | Gap against docs 01-07 |
 |---|---|
-| Creator profile | No photo, Instagram handle, bio, languages, engagement, portfolio or rate card; no public profile |
-| Campaign | No description or brief, city, barter or mixed pay, visit or posting dates, usage rights or payment timeline. Follower range is not enforced on apply and the form sets only the minimum |
+| Creator profile | No photo, bio, languages, engagement, portfolio or rate card; no public profile |
+| Campaign | No city, barter or mixed pay, visit or posting dates, usage rights or payment timeline |
 | Discovery | Lists load the first 50 only and filter in the browser. No personalised feed, Discover page, applicant count or agency trust signal |
 | Applications | No delivery time or terms acknowledgement. No applicant filters, comparison or bulk actions |
 | Agency | No team invites, agency profile or dashboard |

@@ -31,8 +31,8 @@ export function useLoad<T>(load: () => Promise<T>) {
   return { ...state, reload };
 }
 
-export type Me = { name: string; phone: string | null; creatorProfile: { area: string; niche: string; followers: number } | null };
-export type ApiCampaign = { id: string; agencyId: string; agencyName: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null };
+export type Me = { name: string; phone: string | null; creatorProfile: { area: string; niche: string; followers: number; instagram: string } | null };
+export type ApiCampaign = { id: string; agencyId: string; agencyName: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string };
 export type Application = { id: string; status: string; quotePaise: number; campaignId: string; campaignTitle: string; agencyName: string };
 export type Page<T> = { items: T[] };
 export const inr = (paise: number) => `\u20b9${(paise / 100).toLocaleString("en-IN")}`;

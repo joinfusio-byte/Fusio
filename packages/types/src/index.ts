@@ -18,10 +18,13 @@ const campaignFields = z.strictObject({
   category: z.enum(["Food", "Beauty", "Fashion", "Lifestyle", "Other"]).optional(),
   deliverables: z.string().trim().max(200).optional(),
   minFollowers: z.number().int().min(0).max(1_000_000_000).optional(),
-  maxFollowers: z.number().int().min(1).max(1_000_000_000).optional(),
+  maxFollowers: z.number().int().min(1).max(1_000_000_000).nullable().optional(),
+  description: z.string().trim().max(2000).optional(),
 });
-export const campaignInput = campaignFields.refine((c) => c.maxPaise >= c.minPaise, { path: ["maxPaise"], message: "maxPaise must be at least minPaise" });
-export const campaignPatch = campaignFields.partial().refine((c) => Object.keys(c).length > 0, { message: "Send at least one field" });
+const followerRange = (c: { minFollowers?: number; maxFollowers?: number | null }) => c.maxFollowers == null || c.maxFollowers >= (c.minFollowers ?? 0);
+const rangeError = { path: ["maxFollowers"], message: "Maximum followers must be at least the minimum" };
+export const campaignInput = campaignFields.refine((c) => c.maxPaise >= c.minPaise, { path: ["maxPaise"], message: "maxPaise must be at least minPaise" }).refine(followerRange, rangeError);
+export const campaignPatch = campaignFields.partial().refine((c) => Object.keys(c).length > 0, { message: "Send at least one field" }).refine(followerRange, rangeError);
 
 export const applyInput = z.strictObject({ quotePaise: paise, availableOn: z.iso.date().optional(), message: z.string().trim().max(500).optional() });
 export const statusInput = z.strictObject({
@@ -41,6 +44,11 @@ export const profileInput = z.strictObject({
   area: text(80),
   niche: z.enum(NICHES),
   followers: z.number().int().min(0).max(1_000_000_000),
+  // A pasted profile link or a leading @ is reduced to the username.
+  instagram: z.string().trim()
+    .transform((v) => v.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?].*$/, ""))
+    .pipe(z.string().regex(/^[A-Za-z0-9._]{1,30}$/, "Enter your Instagram username"))
+    .optional(),
   // Spaces and hyphens are accepted and removed.
   phone: z.string().transform((v) => v.replace(/[\s-]/g, "")).pipe(z.string().regex(/^\+?\d{10,15}$/, "Enter 10 to 15 digits")),
 });

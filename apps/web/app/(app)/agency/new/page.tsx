@@ -13,7 +13,7 @@ const load = async () => {
   const own = agency ? (await api<Page<Own>>("agency", `/agencies/${agency.agencyId}/campaigns`)).items : [];
   return { agency, own };
 };
-const empty = { title: "", area: "", min: "3000", max: "5000", spots: "2", deadline: "", category: "Food", work: "", followers: "0" };
+const empty = { title: "", area: "", min: "3000", max: "5000", spots: "2", deadline: "", category: "Food", work: "", followers: "0", followersMax: "", about: "" };
 
 export default function NewCampaign() {
   const { data, error, reload } = useLoad(load);
@@ -35,6 +35,8 @@ export default function NewCampaign() {
   const canCreate = agency.role !== "viewer";
   const canPublish = agency.role === "owner" || agency.role === "admin";
   const badRange = Number(f.max) < Number(f.min);
+  const badFollowers = f.followersMax !== "" && Number(f.followersMax) < Number(f.followers);
+  const maxFollowers = f.followersMax === "" ? null : Number(f.followersMax);
   const paise = (rupees: string) => Math.round(Number(rupees) * 100);
   const failed = (e: Error & { fields?: Record<string, string> }) => setResult({ ok: false, text: e.fields ? Object.entries(e.fields).map(([field, message]) => `${field}: ${message}`).join(". ") : e.message });
   const field = (key: keyof typeof f, label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => (
@@ -43,18 +45,18 @@ export default function NewCampaign() {
 
   function save(event: React.FormEvent) {
     event.preventDefault();
-    if (badRange) return;
+    if (badRange || badFollowers) return;
     setBusy(true);
     setResult(undefined);
-    api("agency", editing ? `/campaigns/${editing}` : `/agencies/${agency!.agencyId}/campaigns`, editing ? "PATCH" : "POST", { title: f.title, area: f.area, minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline, category: f.category, deliverables: f.work, minFollowers: Number(f.followers) })
+    api("agency", editing ? `/campaigns/${editing}` : `/agencies/${agency!.agencyId}/campaigns`, editing ? "PATCH" : "POST", { title: f.title, area: f.area, minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline, category: f.category, deliverables: f.work, minFollowers: Number(f.followers), maxFollowers, description: f.about })
       .then(() => { setF(empty); setEditing(""); setResult({ ok: true, text: canPublish ? "Draft saved. Publish it below." : "Draft saved. An owner or admin can publish it." }); return reload(); }, failed)
       .finally(() => setBusy(false));
   }
   const publish = (id: string) => { setResult(undefined); api("agency", `/campaigns/${id}/publish`, "POST").then(() => { setResult({ ok: true, text: "Campaign published." }); return reload(); }, failed); };
   const close = (id: string) => { setResult(undefined); api("agency", `/campaigns/${id}/close`, "POST").then(() => { setResult({ ok: true, text: "Campaign closed." }); return reload(); }, failed); };
   const move = (id: string, action: "pause" | "resume", done: string) => { setResult(undefined); api("agency", `/campaigns/${id}/${action}`, "POST").then(() => { setResult({ ok: true, text: done }); return reload(); }, failed); };
-  const edit = (id: string) => { setResult(undefined); api<ApiCampaign>("agency", `/campaigns/${id}`).then((c) => { setEditing(id); setF({ title: c.title, area: c.area, min: String(c.minPaise / 100), max: String(c.maxPaise / 100), spots: String(c.spots), deadline: c.deadline, category: c.category ?? "Other", work: c.deliverables ?? "", followers: String(c.minFollowers ?? 0) }); window.scrollTo(0, 0); }, failed); };
-  const preview = toCard({ id: "preview", agencyId: agency.agencyId, agencyName: agency.name, title: f.title || "Your campaign title", area: f.area || "Area", minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline || new Date().toISOString().slice(0, 10), category: f.category, deliverables: f.work, minFollowers: Number(f.followers) });
+  const edit = (id: string) => { setResult(undefined); api<ApiCampaign>("agency", `/campaigns/${id}`).then((c) => { setEditing(id); setF({ title: c.title, area: c.area, min: String(c.minPaise / 100), max: String(c.maxPaise / 100), spots: String(c.spots), deadline: c.deadline, category: c.category ?? "Other", work: c.deliverables ?? "", followers: String(c.minFollowers ?? 0), followersMax: c.maxFollowers ? String(c.maxFollowers) : "", about: c.description ?? "" }); window.scrollTo(0, 0); }, failed); };
+  const preview = toCard({ id: "preview", agencyId: agency.agencyId, agencyName: agency.name, title: f.title || "Your campaign title", area: f.area || "Area", minPaise: paise(f.min), maxPaise: paise(f.max), spots: Number(f.spots), deadline: f.deadline || new Date().toISOString().slice(0, 10), category: f.category, deliverables: f.work, minFollowers: Number(f.followers), maxFollowers });
 
   return (<>
     <h1>Create campaign</h1>
@@ -65,8 +67,11 @@ export default function NewCampaign() {
       <form className="card col" onSubmit={save}>
         {field("title", "Title", { maxLength: 120 })}
         <label>Category<select className="input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{["Food", "Beauty", "Fashion", "Lifestyle", "Other"].map((x) => <option key={x}>{x}</option>)}</select></label>
+        <label>Description<textarea className="input" rows={4} maxLength={2000} value={f.about} onChange={(e) => { setF({ ...f, about: e.target.value }); setResult(undefined); }} /></label>
         {field("work", "Deliverables", { maxLength: 200 })}
         {field("followers", "Minimum followers", { type: "number", min: 0 })}
+        {field("followersMax", "Maximum followers (optional)", { type: "number", min: 1, required: false })}
+        {badFollowers && <p role="alert" className="msg err">Maximum followers must be at least the minimum.</p>}
         {field("area", "Area in Coimbatore", { maxLength: 80 })}
         {field("min", "Minimum pay (₹)", { type: "number", min: 1, max: 10_000_000 })}
         {field("max", "Maximum pay (₹)", { type: "number", min: 1, max: 10_000_000 })}
