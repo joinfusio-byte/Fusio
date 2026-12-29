@@ -4,7 +4,7 @@
 - New creator profiles and new agencies are refused once the limit is reached ("Places are full for now"). Existing ones keep working and count. Deleted accounts and closed agencies free their place. Team members joining an agency are not limited.
 - Admin shows places taken and changes each limit.
 - Migration 0038 adds launch_limits. Run packages/db/supabase/0038.sql before pushing.
-- Type check and lint passed on Claude's copy. Tests not run (one new database test); screens not looked at.
+- Type check and lint passed on Claude's copy. The owner ran the tests after a fix to the test file: all tasks passed. Admin > Places not yet checked on the live app.
 
 ## 2026-12-30 - Google sign-in confirmed; notes updated
 - The owner confirmed Google-only sign-in on the laptop and on the live app (admin and agency), and reported the open live checks done.
