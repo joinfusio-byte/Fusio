@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 - Google button missing on the live app
+- turbo.json did not pass GOOGLE_CLIENT_ID to the web build, so Google sign-in stayed off. Also adds EMAIL_SIGNUP, GOOGLE_SITE_VERIFICATION and VERCEL_PROJECT_PRODUCTION_URL.
+- Not built or tried.
+
 ## 2026-12-30 - Google sign-in on our own address (off until set up)
 - "Continue with Google" is now Google's button, giving Supabase an ID token, instead of a redirect through supabase.co. Needs GOOGLE_CLIENT_ID as well as GOOGLE_SIGNIN=1.
 - While Google is on, the email sign-up form is hidden unless EMAIL_SIGNUP=1. packages/db/supabase/google-only-signup.sql blocks non-Google sign-ups on the server (a Supabase hook).
