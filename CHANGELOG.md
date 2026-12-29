@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Browser test results
+- The owner ran pnpm e2e: 162 passed, 14 skipped. This covers link previews, the signed-out campaign view, the Share button, the live post link and admin lists. Lint, typecheck and pnpm test results for this work were not shown.
+
 ## 2026-12-29 - Post-by reminders
 - Deliverables show creators and agencies the campaign's post-by date, and say when it has passed with no live link saved. It is a note on the screen; no email or notification is sent. No migration.
 - New API test. Not yet built, run or tried.

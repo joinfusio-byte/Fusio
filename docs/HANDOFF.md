@@ -12,7 +12,8 @@ The owner replied done to those steps; results were not listed. Share button bui
 Live post link built since, not run; needs 0033.sql run before pushing.
 Admin lists (/admin/lists) built since, not run; no migration.
 Admin lists pushed (5a81d12) untested; the owner will test later. Post-by reminders built since, not run.
-Next: run lint, typecheck, pnpm test and pnpm e2e.
+Latest: pnpm e2e 162 passed, 14 skipped (29 December 2026, owner). Lint, typecheck, pnpm test and the ci run are not confirmed for the work since the review fix.
+Next: ask the owner what to build. Not tried on the live app: link previews in WhatsApp, the Share button on a phone, live post link, post-by reminders, admin lists.
 Before real users: lawyer check of privacy, terms and the public payment record; custom email for sign-up; Supabase Pro or tested backups; Vercel Pro.
 To confirm: creator profiles open to any verified agency. The GitHub repo may still be public.
 Skip for now: OpenAPI, Resend, a domain, running scripts/backup.ps1.
