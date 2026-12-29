@@ -33,5 +33,6 @@ export default function Login() {
     </form>}
     <GoogleSignIn />
     <div className="row"><Link className="btn btn-soft" href={`/signup${query}`}>Create account</Link>{emailOpen && <Link className="btn btn-soft" href="/forgot">Forgot password?</Link>}</div>
+    <Link className="btn btn-ghost" href="/home">Skip for now</Link>
   </div>);
 }

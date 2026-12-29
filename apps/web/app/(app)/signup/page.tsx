@@ -47,5 +47,6 @@ export default function SignUp() {
     </form>}
     <GoogleSignIn />
     <Link className="btn btn-soft" href={`/login${query}`}>I already have an account</Link>
+    <Link className="btn btn-ghost" href="/home">Skip for now</Link>
   </div>);
 }
