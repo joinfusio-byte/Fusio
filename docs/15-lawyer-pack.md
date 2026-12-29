@@ -40,11 +40,6 @@ An online marketplace in India, launching in Coimbatore. Agencies publish campai
 - Users can download their data as a file. It does not include notifications, reports they made, votes or blocks, and the email address is held only by the sign-in service.
 - There is no fixed period after which data, logs or backups are removed.
 
-## Where the drafts and the app differ
-- The privacy notice still lists a password, and the terms ask users to keep it private. Sign-in is now Google only.
-- The privacy notice does not mention agency details, the Instagram check, or that administrators see lists of users.
-- The notice says contact details are removed on deletion but does not list everything that is kept.
-
 ## Questions for the lawyer
 1. What do the Digital Personal Data Protection Act and its rules require of us now, and by which dates?
 2. Must we name a legal entity, a postal address and a grievance officer? Both pages only say "Fusio" and give an email address.

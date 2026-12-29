@@ -13,9 +13,10 @@ export default function Privacy() {
     </section>
     <section className="card col">
       <h2>What we collect</h2>
-      <p>Account: your name, email address and password. The password is handled by our sign-in provider and Fusio never sees it stored.</p>
-      <p>If you continue with Google, we receive your name, email address and profile picture link from your Google account. We use them only to create your account and sign you in. We do not see your Google password or anything else in that account.</p>
+      <p>Account: you sign in with Google. We receive your name, email address and profile picture link from your Google account. We use them only to create your account and sign you in. We do not see your Google password or anything else in that account.</p>
       <p>Verified agencies can open your creator profile (without your phone number) if they have its link, whether or not you applied to them. Creator profile: area, niche, Instagram username, follower count, average reel views and engagement rate (optional), profile photo (optional), about text, portfolio links, rates and phone number.</p>
+      <p>Agencies: name, about text, website, logo and team members with their roles.</p>
+      <p>Instagram check (optional): if you ask for one, an administrator looks for a code in your Instagram bio.</p>
       <p>Activity: applications, quotes, messages, content links, community posts and replies, votes, reports, blocks, saved campaigns and reviews.</p>
       <p>Technical: request logs and your IP address, used for security and rate limits. Your browser keeps your sign-in and theme choice.</p>
     </section>
@@ -26,12 +27,12 @@ export default function Privacy() {
     <section className="card col">
       <h2>Who can see it</h2>
       <p>An agency sees your name, profile, quote and message when you apply to its campaign. It sees your phone number only if it selects you. Average ratings are visible to other users.</p>
-      <p>Members of a campaign community can see what you post there. Fusio administrators can see reported posts.</p>
+      <p>Members of a campaign community can see what you post there. Fusio administrators can see reports and lists of users, agencies and campaigns. These lists do not show phone numbers or email addresses.</p>
       <p>Vercel hosts the service and Supabase stores the database and sign-ins. Cloudflare stores profile photos, agency logos and campaign cover photos. They process data for us, which may include processing outside India.</p>
     </section>
     <section className="card col">
       <h2>How long we keep it</h2>
-      <p>Until you delete your account. You can do that on your profile page. Your photo, contact details, sign-in and post text are then removed. Records of applications, status changes and payments are kept without your name. Copies in backups and logs remain until they expire.</p>
+      <p>Until you delete your account. You can do that on your profile page. Your photo, contact details, sign-in and post text are then removed. Records of applications with their quotes, status changes, payments, ratings, reports and administrator actions are kept without your name. Copies in backups and logs remain until they expire.</p>
     </section>
     <section className="card col">
       <h2>Your choices</h2>

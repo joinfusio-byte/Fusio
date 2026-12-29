@@ -13,7 +13,7 @@ export default function Terms() {
     </section>
     <section className="card col">
       <h2>Your account</h2>
-      <p>Give accurate information, keep your password private and do not use another person&apos;s account.</p>
+      <p>Give accurate information, keep the Google account you sign in with secure and do not use another person&apos;s account.</p>
     </section>
     <section className="card col">
       <h2>Work and payment</h2>

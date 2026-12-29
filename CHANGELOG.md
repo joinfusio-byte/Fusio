@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 - Privacy notice and terms match Google-only sign-in
+- Removed the password wording. The privacy notice now also covers agency details, the Instagram check, administrator lists and what is kept after deletion. Still a draft for the lawyer.
+- Removed the list of differences from docs/15. Not built, run or tried.
+
 ## 2026-12-30 - Visitor address check, lawyer pack, docs cleanup
 - New GET /health/address returns the caller's own address as the rate limit sees it, to check whether signed-out visitors are counted apart (docs/14). No migration. No test added. Not built, run or tried.
 - New docs/15-lawyer-pack.md.
