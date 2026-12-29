@@ -86,8 +86,9 @@ Free. Uses Google's button with an ID token, so no redirect goes through supabas
 
 Logo and app name (optional): verify `https://fusio-web.vercel.app/` in Search Console (URL prefix, HTML tag) with the same Google account, set the tag's content value as `GOOGLE_SITE_VERIFICATION` in `fusio-web` and redeploy. Then upload a 120x120 logo under Branding and submit for verification. Google may refuse a vercel.app address; a domain of our own is then needed.
 
-To open email sign-up later: custom email first, set `EMAIL_SIGNUP=1`, remove the hook.
-To switch Google off: turn off "Allow new users to sign up", remove `GOOGLE_SIGNIN` and redeploy.
+While Google is on, the email sign-up and sign-in forms are hidden. To also refuse password sign-in on the server: Supabase > Authentication > Providers > Email, turn it off. Do this only after the admin and agency accounts work with Google.
+To open email again: custom email first, turn the Email provider on, set `EMAIL_SIGNUP=1`, remove the hook.
+To switch Google off: turn the Email provider back on, turn off "Allow new users to sign up", remove `GOOGLE_SIGNIN` and redeploy.
 
 ## Search engines (off until launch)
 Public pages (home, discover, campaign, privacy, terms) ask not to be listed. All other pages always do.

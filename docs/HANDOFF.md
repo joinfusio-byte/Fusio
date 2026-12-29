@@ -3,7 +3,7 @@
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (30 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app). Every push to main deploys both.
-Latest batch: turbo.json fix so the web build gets GOOGLE_CLIENT_ID (not built or tried). Google button was missing on the live app. Setup steps are in docs/13: [which steps are done]. I run all tests: Claude does not.
+Latest batch: Google only for sign-in as well as sign-up (not built or tried). The Google button shows on the live app and the sign-up hook is enabled. Email provider in Supabase not yet turned off. Setup steps are in docs/13: [which steps are done]. I run all tests: Claude does not.
 SQL up to 0037 applied. 0032 check closed.
 Not built: payments, store mobile app, AI matching, advanced analytics (later). Featured listings are free; paid ones wait for payments.
 Skipped by my choice: email notifications and settings, local backup and restore check. Do not build them.

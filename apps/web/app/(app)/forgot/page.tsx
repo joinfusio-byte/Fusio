@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { supabase } from "../../../lib/auth";
+import { emailOpen } from "../google";
 
 export default function Forgot() {
   const [failed, setFailed] = useState("");
@@ -18,6 +19,7 @@ export default function Forgot() {
     setFailed(error.status === 429 ? "Too many attempts. Wait a few minutes and try again." : "Cannot send the email right now. Try again.");
   }
   if (!supabase) return (<><h1>Reset password</h1><p className="muted">Sign-in is not set up here. Pick a test user at the top of the screen.</p></>);
+  if (!emailOpen) return (<><h1>Sign in with Google</h1><p className="muted">Fusio uses Google sign-in, so there is no password to reset.</p><Link className="btn btn-primary" href="/login">Go to sign in</Link></>);
   if (sent) return (<><h1>Check your email</h1><p role="status">If this address has an account, we have sent it a link to set a new password.</p><Link className="btn btn-soft" href="/login">Back to sign in</Link></>);
   return (<>
     <h1>Reset password</h1>

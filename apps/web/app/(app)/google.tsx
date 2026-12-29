@@ -8,6 +8,8 @@ declare global { interface Window { google?: { accounts: { id: GoogleId } } } }
 
 const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 export const googleOn = process.env.NEXT_PUBLIC_GOOGLE_SIGNIN === "1" && !!clientId;
+// While Google is on, it is the only way to sign up or in. EMAIL_SIGNUP=1 brings the email forms back (docs/13).
+export const emailOpen = !googleOn || process.env.NEXT_PUBLIC_EMAIL_SIGNUP === "1";
 
 let script: Promise<void> | undefined;
 const loadGoogle = () => (script ??= new Promise<void>((done, fail) => {

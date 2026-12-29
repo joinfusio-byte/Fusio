@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30 - Google only for sign-in
+- While Google is on, the sign-in page no longer shows the email form or "Forgot password?", and /forgot points to sign-in. EMAIL_SIGNUP=1 brings them back.
+- Turning off the Email provider in Supabase (docs/13) is a separate step.
+- Not built or tried.
+
 ## 2026-12-30 - Google button missing on the live app
 - turbo.json did not pass GOOGLE_CLIENT_ID to the web build, so Google sign-in stayed off. Also adds EMAIL_SIGNUP, GOOGLE_SITE_VERIFICATION and VERCEL_PROJECT_PRODUCTION_URL.
 - Not built or tried.

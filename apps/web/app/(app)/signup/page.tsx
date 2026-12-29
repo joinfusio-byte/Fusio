@@ -2,10 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { supabase } from "../../../lib/auth";
-import { GoogleSignIn, googleOn } from "../google";
-
-// While Google is the only way to join, the email form is hidden. EMAIL_SIGNUP=1 brings it back (docs/13).
-const emailOpen = !googleOn || process.env.NEXT_PUBLIC_EMAIL_SIGNUP === "1";
+import { GoogleSignIn, emailOpen } from "../google";
 
 export default function SignUp() {
   const [failed, setFailed] = useState("");
