@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30 - Visitor address check, lawyer pack, docs cleanup
+- New GET /health/address returns the caller's own address as the rate limit sees it, to check whether signed-out visitors are counted apart (docs/14). No migration. No test added. Not built, run or tried.
+- New docs/15-lawyer-pack.md.
+- Out-of-date status notes replaced in docs/11, 13 and 14.
+
 ## 2026-12-30 - Launch limit: 50 creators and 50 agencies
 - New creator profiles and new agencies are refused once the limit is reached ("Places are full for now"). Existing ones keep working and count. Deleted accounts and closed agencies free their place. Team members joining an agency are not limited.
 - Admin shows places taken and changes each limit.

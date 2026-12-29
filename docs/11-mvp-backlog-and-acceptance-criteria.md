@@ -59,8 +59,6 @@
 - Feed uses cursor pagination.
 - Campaign status transitions are validated.
 
-**Status (27 Dec 2026): partly met in the API on sample data.** Drafts are hidden, lists use cursor pagination and campaign status changes are checked. Area filter only; screens are not connected.
-
 ## 4. Epic: Applications
 
 ### Stories
@@ -81,8 +79,6 @@
 - Invalid status transitions are rejected.
 - Every status change is audited and notified.
 
-**Status (27 Dec 2026): partly met in the API on sample data.** Duplicate applications, contact reveal and invalid transitions are enforced and tested. Status changes are audited; creators get a notification record, agencies do not. No availability or message field; screens are not connected.
-
 ## 5. Epic: Campaign community
 
 ### Stories
@@ -102,8 +98,6 @@
 - Agency announcements are visually distinct.
 - Reports enter the moderation queue.
 - Rate limits reduce spam.
-
-**Status (27 Dec 2026): UI demo only; no criterion is met.** Join, private areas, announcement styling and report are shown with sample data; enforcement, moderation queue and rate limits need the API.
 
 ## 6. Epic: Deliverables and payment status
 
@@ -206,34 +200,24 @@ A feature is done only when:
 9. Documentation is updated.
 10. Known limitations are reported honestly.
 
-## 11. Status (28 December 2026)
+## 11. Status (30 December 2026)
 
-This replaces the dated status notes above. "Built" means code exists, not that every criterion is verified.
+"Built" means code exists. It does not mean every criterion above was checked one by one. The owner reported tests passed, GitHub ci green and the live checks done on 30 December 2026.
 
-| Epic | Built | Missing |
+| Epic | Built | Not built |
 |---|---|---|
 | Foundation and UI kit | Shared shell, themes, components in use, `/ui-kit` | Complete component set, `packages/config` |
-| Sign-in and profiles | Email sign-up, sign-in and password reset (not yet tried live), creator profile, agency registration and verification | Google sign-in, social accounts, portfolio, rate card, team invites, creator verification |
-| Campaigns | Draft, edit, publish, pause, close, save, search and filters | Server-side filters, share previews and SEO, preview before publishing to be re-checked |
-| Applications | Apply, withdraw, track, shortlist, select, reject, in-app notifications | Agency compare and filters |
-| Community | Join, posts, replies, announcements, votes, accepted answer, report, block | Removing or reporting replies, private selected area to be re-checked |
-| Deliverables and payment status | Submit, ask for changes, approve, mark paid | Mark content live, due dates, reviews |
-| Notifications | In-app list and read state | Email, preferences |
-| Admin | Verify agencies, handle reports | Suspend users, manage cities and categories, view audit logs |
+| Sign-in and profiles | Google-only sign-up and sign-in, creator profile with photo, languages, portfolio links and rates, Instagram check by an admin, agency registration, verification and team invites | Email sign-up (off), team role changes |
+| Campaigns | Draft, edit, publish, pause, close, featured, save, Discover filters, cities and categories, link previews | Discover filtering on the server, paid featured listings |
+| Applications | Apply, withdraw, track, shortlist, select, reject, compare, filter, bulk actions | - |
+| Community | Posts, replies, announcements, votes, accepted answer, report, remove, block | - |
+| Deliverables and payment status | Submit, ask for changes, approve, live post link, post-by note, mark paid, reviews | Real payments |
+| Notifications | In-app list and read state | Email and preferences (skipped by the owner) |
+| Admin | Verify, reports, suspend, take down, lists, totals, activity log, launch limits, server errors | Second factor for admins |
+| Platform | Retry keys, hourly error alert, search engine setup (off) | OpenAPI, tested backups (skipped by the owner), shared read limit, store app, AI matching, advanced analytics |
 
-## 12. Code checked against the docs (29 December 2026)
+## 12. Open before real users
 
-Found by reading the code, updated as items were built. Adds to section 11. Account deletion, draft privacy notice and terms, and a Content-Security-Policy are now built.
-
-| Area | Gap against docs 01-07 |
-|---|---|
-| Creator profile | Languages built (untested). Photo built and tried live; photo reporting built (untested). Campaign cover and agency logo built (untested). Engagement built, self-reported (untested); portfolio is links only; agency-only profile built (untested) |
-| Campaign | City, visit date and posting date built (untested). Barter and mixed pay built (untested), usage rights and payment days built (untested) |
-| Discovery | Main, saved, notification and deliverable lists load up to 500 (the last three untested); filtering is in the browser. Home feed puts profile matches first (untested). Discover page built (untested), with a filter sheet on phones (untested), applicant count and agency paid count built (untested) |
-| Applications | Delivery time and terms acceptance built (untested). Bulk shortlist and reject built (untested). Filters and comparison cover up to 500 applicants |
-| Agency | Team invite links built (untested). Agency dashboard and agency profile built (untested) |
-| Community | Reply reporting and removal, and announcement and reply notifications, built 29 December 2026 (untested) |
-| Trust and admin | Review reporting and removal built (untested). Payment record built (untested). Suspension from reports built (untested). Admin lists the last 50 actions (untested). No catalogue views |
-| Platform | Retry keys on creates built (untested). Hourly error alert and Admin totals built (untested). No OpenAPI, general file uploads, visitor analytics, `packages/config`, or tested backups. Rate limit is per instance |
-
-On 29 December 2026 the owner ran, on Windows: lint, typecheck, tests (35 passed), build and browser tests (119 passed, 5 skipped). API tests for account deletion, portfolio, rates and reviews are written (not yet run). Applicant filters and comparison have tests (browser test passed). No automated test covers the Instagram and description fields. The follower limit is covered by an API test.
+- Lawyer check of the privacy notice and terms (docs/15).
+- Vercel Pro, as the free plan is for non-commercial use.
+- Supabase Pro, for daily backups.

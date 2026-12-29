@@ -3,12 +3,14 @@
 All accounts are registered with joinfusio@gmail.com (as stated by the owner, 28 December 2026).
 Never put passwords, keys, tokens or connection strings in this file, in Git or in chat.
 
-| Service | Planned use (docs/05) | Status on 28 December 2026 | Connected in |
-|---|---|---|---|
-| GitHub | Source code and CI. Repo `joinfusio-byte/Fusio` (SHA-256), branch `main` | In use | Done |
-| Supabase | PostgreSQL, login, realtime. Project `fusio`, region Mumbai | In use. Migrations up to 0031 confirmed applied 29 December 2026 (SQL Editor or `npx supabase@latest db query --remote -f <file>`) | Done |
-| Cloudflare | DNS, CDN and firewall; R2 for media | Account ready. Not configured for the app | R2 when uploads are built, DNS with the domain |
-| Vercel | Web app and API. Team `Fusio` (Hobby) | Projects `fusio` (API) and `fusio-web` deployed | Done |
+| Service | Use | Status on 30 December 2026 |
+|---|---|---|
+| GitHub | Source code, CI and error alerts. Repo `joinfusio-byte/Fusio` (SHA-256), branch `main`, private | In use |
+| Supabase | PostgreSQL and sign-in. Project `fusio`, region Mumbai, Free plan | In use. SQL up to 0038 applied |
+| Google Cloud | Google sign-in | In use |
+| Cloudflare | R2 for photos, logos and covers. DNS later, with a domain | R2 in use |
+| Vercel | Web app and API. Team `Fusio` (Hobby) | Projects `fusio` (API) and `fusio-web` deployed |
+| Resend | Email | Not set up |
 
 ## Notes
 - Vercel Hobby is for non-commercial use. A business launch needs a paid plan or another host.
@@ -17,7 +19,7 @@ Never put passwords, keys, tokens or connection strings in this file, in Git or 
 - Secrets go in a local `.env` file (ignored by Git) and, later, in each host's environment settings.
 
 ## Hosting (approved 28 December 2026)
-Vercel for web and API, Supabase for database and sign-in, Resend for email (later), Cloudflare R2 for uploads (later). Deployed 28 December 2026; API at https://fusio-two.vercel.app. Check settings and prices in each dashboard.
+Vercel for web and API, Supabase for database and sign-in, Cloudflare R2 for uploads, Resend for email (later). Deployed 28 December 2026; API at https://fusio-two.vercel.app. Check settings and prices in each dashboard.
 
 Two Vercel projects from the one repository, both in Mumbai (`vercel.json` in each app). Set variables for Production only. Set Node.js to 24.x, and `ENABLE_EXPERIMENTAL_COREPACK=1` so the pinned pnpm is used.
 
@@ -52,11 +54,11 @@ Use the session pooler: the direct database host is IPv6 only on the Free plan. 
 
 The deployed API takes the CA certificate from `DATABASE_CA` and connects through the transaction pooler. The owner's work laptop cannot reach the database, so SQL is run in the SQL Editor or with the Supabase CLI over HTTPS (`db query --remote`). Do not use `db push` or `db reset`. SSL is enforced.
 
-Still to confirm in the dashboard: GitHub integration disconnected, public sign-ups off, Data API off, two-factor authentication on each account.
+Sign-ups are on and limited to Google by the Before User Created hook. The Email provider is off. Still to confirm in the dashboard: GitHub integration disconnected, Data API off, two-factor authentication on each account.
 
-## Sign-up and password reset
-In Supabase, Authentication > URL Configuration: set Site URL to the web app's address, and add `<address>/onboarding` and `<address>/reset` to Redirect URLs.
-Supabase's built-in email sender is for trials: it is tightly limited and, without custom SMTP, delivers only to the project team's addresses. Set up Resend with a verified domain before opening sign-up. Keep "Allow new users to sign up" off until then and until the privacy notice is published.
+## Email sign-up and password reset (off)
+Only needed if email sign-up opens again. In Supabase, Authentication > URL Configuration: set Site URL to the web app's address, and add `<address>/onboarding` and `<address>/reset` to Redirect URLs.
+Supabase's built-in email sender is for trials. Set up Resend with a verified domain first (a new service, so ask before).
 
 ## Photo storage (Cloudflare R2, approved 29 December 2026)
 Free allowance checked 29 December 2026: 10 GB-month of Standard storage, 1 million writes and 10 million reads a month. Check the pricing page for current figures.

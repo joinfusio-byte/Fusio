@@ -1,12 +1,12 @@
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { ArgumentsHost, Catch, Controller, ExceptionFilter, Get, HttpException, HttpStatus, Inject, Module } from "@nestjs/common";
+import { ArgumentsHost, Catch, Controller, ExceptionFilter, Get, HttpException, HttpStatus, Inject, Module, Req } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { type Context, noContext } from "./context.js";
 import { errorsSince } from "@fusio/db/ops";
 import { ApiError, asApiError } from "./errors.js";
-import { rateLimit } from "./limit.js";
+import { address, rateLimit } from "./limit.js";
 import { AdminController, AgencyCampaignsController, ApplicationsController, CampaignsController, CommunityController, CONTEXT, DeliverablesController, MeController } from "./routes.js";
 
 @Controller("health")
@@ -19,6 +19,9 @@ class HealthController {
     if (this.context.db && (await errorsSince(this.context.db, since))) throw new ApiError(503, "RECENT_ERRORS", "Server errors were recorded in the last 2 hours.");
     return { status: "ok" };
   }
+  // The caller's own address, as the rate limit sees it. Opened through the web app and directly,
+  // the two answers show whether signed-out visitors are counted apart (docs/14).
+  @Get("address") seen(@Req() req: IncomingMessage) { return { address: address(req) ?? null }; }
 }
 @Module({})
 class AppModule {

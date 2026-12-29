@@ -4,7 +4,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Context } from "./context.js";
 
 // Vercel sets x-forwarded-for itself. Elsewhere a caller could fake it, so it is ignored.
-const address = (req: IncomingMessage) => (process.env.VERCEL && String(req.headers["x-forwarded-for"] ?? "").split(",")[0]!.trim()) || req.socket.remoteAddress;
+export const address = (req: IncomingMessage) => (process.env.VERCEL && String(req.headers["x-forwarded-for"] ?? "").split(",")[0]!.trim()) || req.socket.remoteAddress;
 
 export function rateLimit(userFor: Context["userFor"], reads = 600, writes = 60, now = Date.now, store?: (key: string, window: number) => Promise<number>) {
   const hits = new Map<string, number>();

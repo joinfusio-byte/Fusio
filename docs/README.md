@@ -24,6 +24,7 @@ Fusio connects influencers/content creators, PR and influencer-marketing agencie
 12. [UIkit Reference Gap Analysis](12-uikit-reference-gap-analysis.md)
 13. [Services and accounts](13-services-and-accounts.md)
 14. [Security review](14-security-review.md)
+15. [Lawyer pack](15-lawyer-pack.md)
 - [Handoff](HANDOFF.md)
 - [Phase 0 Plan (approved)](PHASE-0-PLAN.md)
 

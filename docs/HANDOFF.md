@@ -3,7 +3,8 @@
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (30 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app). Every push to main deploys both.
-Latest batch: launch limit of 50 creators and 50 agencies, changeable in Admin. Tests passed, pushed, and the owner checked Admin > Places on the live app (30 December 2026).
+Newest change (not built, run or tried): GET /health/address, docs/15 lawyer pack, cleanup of docs/11, 13 and 14. Next: the owner opens both address links (docs/14), then fix the visitor limit only if the addresses differ. The privacy and terms pages still mention passwords.
+Before that: launch limit of 50 creators and 50 agencies, changeable in Admin. Tests passed, pushed, and the owner checked Admin > Places on the live app (30 December 2026).
 Earlier: Google-only sign-up and sign-in. The owner confirmed it on the laptop, and on the live app for the admin and agency accounts. Sign-up hook enabled. Only platform admin: joinfusio@gmail.com.
 Confirmed by the owner: Supabase Email provider is off; GitHub ci is green.
 The database password was exposed in a chat on 30 December 2026, then reset; Vercel `fusio` DATABASE_URL updated.
