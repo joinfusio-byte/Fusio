@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 - Google sign-in on our own address (off until set up)
+- "Continue with Google" is now Google's button, giving Supabase an ID token, instead of a redirect through supabase.co. Needs GOOGLE_CLIENT_ID as well as GOOGLE_SIGNIN=1.
+- While Google is on, the email sign-up form is hidden unless EMAIL_SIGNUP=1. packages/db/supabase/google-only-signup.sql blocks non-Google sign-ups on the server (a Supabase hook).
+- Security policy allows accounts.google.com only when Google is on. Privacy notice says what Google sends us. Home says what Fusio does. Optional GOOGLE_SITE_VERIFICATION tag.
+- Nothing built, run or tried.
+
 ## 2026-12-30 - Accessibility test waits for the page to load
 - GitHub ci: 166 passed, 2 failed (colour contrast on the Save button, phone). Likely cause: the check ran while the page was still loading. Not reproduced.
 - e2e/a11y.spec.mjs now waits for the network to be quiet before checking each page. No app change. Not run after the change.

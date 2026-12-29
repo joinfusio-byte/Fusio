@@ -76,13 +76,18 @@ Never paste the keys into chat or Git. If some but not all four are set, the API
 ## Error alerts
 The `alerts` workflow checks the live app each hour. GitHub sends the failure email to whoever last changed its schedule, if failed-workflow emails are on. A private repository draws on the free Actions minutes (about 720 a month for this check, plus CI); check Billing in GitHub for the current allowance. GitHub switches off schedules in a public repository after 60 days without activity.
 
-## Google sign-in (not set up)
-The button is hidden until this is done. It is free.
-1. Google Cloud console: create an OAuth client of type "Web application". Authorised redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`.
-2. Supabase > Authentication > Providers > Google: paste the client ID and secret there (never into chat or the repo).
-3. Supabase > Authentication > URL configuration: allow `https://fusio-web.vercel.app/**`.
-4. Vercel project `fusio-web`: set `GOOGLE_SIGNIN=1` and redeploy.
-While "Allow new users to sign up" is off, Google can only sign in accounts that already exist.
+## Google sign-in
+Free. Uses Google's button with an ID token, so no redirect goes through supabase.co.
+1. Google Cloud console > Google Auth Platform: new project, External audience. Branding: app name Fusio, support email, home page `https://fusio-web.vercel.app/home`, privacy `https://fusio-web.vercel.app/privacy`, terms `https://fusio-web.vercel.app/terms`, authorised domain `fusio-web.vercel.app`. Data access: only openid, email, profile. Audience: Publish app.
+2. Clients > Create client > Web application. Authorised JavaScript origin `https://fusio-web.vercel.app`. No redirect URI.
+3. Supabase > Authentication > Providers > Google: enable and paste the client ID. If it also asks for the secret, paste it there only.
+4. Run `packages/db/supabase/google-only-signup.sql`. Then Authentication > Hooks > Before User Created > Postgres function `public.before_user_created`. Only after the hook is on, turn on "Allow new users to sign up".
+5. Vercel project `fusio-web`: `GOOGLE_CLIENT_ID` (the client ID, which is public) and `GOOGLE_SIGNIN=1`, then redeploy.
+
+Logo and app name (optional): verify `https://fusio-web.vercel.app/` in Search Console (URL prefix, HTML tag) with the same Google account, set the tag's content value as `GOOGLE_SITE_VERIFICATION` in `fusio-web` and redeploy. Then upload a 120x120 logo under Branding and submit for verification. Google may refuse a vercel.app address; a domain of our own is then needed.
+
+To open email sign-up later: custom email first, set `EMAIL_SIGNUP=1`, remove the hook.
+To switch Google off: turn off "Allow new users to sign up", remove `GOOGLE_SIGNIN` and redeploy.
 
 ## Search engines (off until launch)
 Public pages (home, discover, campaign, privacy, terms) ask not to be listed. All other pages always do.

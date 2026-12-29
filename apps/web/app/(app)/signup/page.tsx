@@ -2,7 +2,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { supabase } from "../../../lib/auth";
-import { GoogleSignIn } from "../google";
+import { GoogleSignIn, googleOn } from "../google";
+
+// While Google is the only way to join, the email form is hidden. EMAIL_SIGNUP=1 brings it back (docs/13).
+const emailOpen = !googleOn || process.env.NEXT_PUBLIC_EMAIL_SIGNUP === "1";
 
 export default function SignUp() {
   const [failed, setFailed] = useState("");
@@ -32,14 +35,14 @@ export default function SignUp() {
   if (sent) return (<><h1>Check your email</h1><p role="status">If this address can be registered, we have sent it a link to confirm the account.</p><Link className="btn btn-soft" href="/login">Back to sign in</Link></>);
   return (<>
     <h1>Create account</h1>
-    <form className="card col" onSubmit={create}>
+    {emailOpen && <form className="card col" onSubmit={create}>
       <label>Name<input className="input" name="name" autoComplete="name" maxLength={80} required /></label>
       <label>Email<input className="input" name="email" type="email" autoComplete="email" required /></label>
       <label>Password (8 characters or more)<input className="input" name="password" type="password" autoComplete="new-password" minLength={8} required /></label>
       <p className="muted">By creating an account you confirm that you are 18 or over and accept the <Link href="/terms">terms</Link> and <Link href="/privacy">privacy notice</Link>.</p>
       {failed && <p role="alert" className="msg err">{failed}</p>}
       <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Creating account" : "Create account"}</button>
-    </form>
+    </form>}
     <GoogleSignIn to="/onboarding" />
     <Link className="btn btn-soft" href="/login">I already have an account</Link>
   </>);
