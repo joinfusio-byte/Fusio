@@ -38,7 +38,7 @@ export function Review({ side, applicationId, about, review, onSaved }: { side: 
       <label>Comment (optional)<textarea className="input" name="comment" rows={2} maxLength={500} /></label>
       <p className="muted small">A review cannot be changed. You see theirs after sending yours.</p>
       {failed && <p role="alert" className="msg err">{failed}</p>}
-      <button className="btn btn-outline" disabled={busy}>{busy ? "Sending" : "Send review"}</button>
+      <button className="btn btn-outline" disabled={busy} aria-busy={busy}>{busy ? "Sending" : "Send review"}</button>
     </form>
   );
 }

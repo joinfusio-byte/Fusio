@@ -786,3 +786,39 @@ input[type=checkbox]:disabled,input[type=radio]:disabled{opacity:.45;cursor:not-
 /* Wide controls move less, so the edges do not jump. */
 .fx-trigger:active:not(:disabled),.role:active{transform:scale(.985)}
 @media(prefers-reduced-motion:reduce){.btn:active,.chip:active,.icon-btn:active,.fx-trigger:active,.fx-nav:active,.fx-day:active,.seg-role button:active,.tabs button:active,.role:active,.bottom-nav a:active{transform:none!important}}
+
+/* ============ Polish details ============ */
+/* Loading cards */
+.skel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+/* Spinner inside a busy button */
+.btn[aria-busy="true"]::before{content:"";width:14px;height:14px;flex:none;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:rot .7s linear infinite}
+/* Messages slide in */
+.shell p[role=status]:not(.muted),.sheet p[role=status]{justify-self:start;padding:7px 12px;border-radius:10px;background:var(--ch-surface-2);border:1px solid var(--ch-border);animation:fx-in var(--dur) var(--ease)}
+/* Tick after a successful save */
+p.done[role=status]::before{content:"";display:inline-block;width:6px;height:11px;margin:0 10px 1px 2px;border:solid var(--ch-success);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);animation:fx-tick 360ms var(--ease) both}
+/* Sheets, dialogs and lists open smoothly */
+.fx-pop:popover-open,.fx-error:popover-open,dialog.modal[open]{animation:fx-in var(--dur) var(--ease)}
+dialog.sheet[open]{animation:fx-up var(--dur-slow) var(--ease)}
+dialog[open]::backdrop{animation:fx-fade var(--dur) ease}
+/* Cards lift under a mouse */
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .campaign,.role{transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease),border-color var(--dur)}
+ .campaign:hover,.role:hover{transform:translateY(-3px);box-shadow:var(--sh-md);border-color:var(--ch-border-strong)}
+}
+/* Pictures fade in */
+.shell img{animation:fx-fade 420ms ease}
+/* Highlight slides between Creator and Agency; tab underline grows in */
+.seg-role{position:relative}
+.seg-role::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 6px);border-radius:9px;background:var(--ch-surface);box-shadow:var(--sh-xs);opacity:0;transition:transform var(--dur) var(--ease),opacity var(--dur)}
+.seg-role:has([aria-pressed="true"])::before{opacity:1}
+.seg-role:has(button:last-child[aria-pressed="true"])::before{transform:translateX(calc(100% + 4px))}
+.seg-role button{position:relative}
+.seg-role button[aria-pressed="true"]{background:none;box-shadow:none}
+.tabs button.on{animation:fx-line var(--dur) var(--ease);background:linear-gradient(var(--ch-primary),var(--ch-primary)) center bottom/100% 3px no-repeat;border-bottom-color:transparent}
+/* Numbers line up */
+body{font-variant-numeric:tabular-nums}
+@keyframes fx-in{from{opacity:0;transform:translateY(-6px)}}
+@keyframes fx-up{from{opacity:0;transform:translateY(40px)}}
+@keyframes fx-fade{from{opacity:0}}
+@keyframes fx-line{from{background-size:0 3px}}
+@keyframes fx-tick{from{opacity:0;transform:rotate(45deg) scale(.2)}}

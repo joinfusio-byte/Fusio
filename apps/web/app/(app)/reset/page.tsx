@@ -33,7 +33,7 @@ export default function Reset() {
     <form className="card col" onSubmit={save}>
       <label>New password (8 characters or more)<input className="input" name="password" type="password" autoComplete="new-password" minLength={8} required /></label>
       {failed && <p role="alert" className="msg err">{failed}</p>}
-      <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Saving" : "Save password"}</button>
+      <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Saving" : "Save password"}</button>
     </form>
   </>);
 }

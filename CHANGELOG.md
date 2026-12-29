@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30 - Polish details
+- Card-shaped loading placeholders, spinner in busy buttons, messages that slide in with a tick on save, smooth sheets and lists, card lift on hover, pictures fade in, sliding Creator/Agency highlight, growing tab underline, aligned numbers. Motion is cut by reduced motion. No migration. Not built, run or tried.
+
 ## 2026-12-30 - Button squeeze
 - Buttons, chips, tabs, menu items and pickers shrink slightly while pressed. Off with reduced motion. CSS only. Not tried.
 

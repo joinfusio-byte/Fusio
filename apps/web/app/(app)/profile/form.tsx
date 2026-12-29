@@ -52,8 +52,8 @@ export function ProfileForm({ title }: { title: string }) {
       <p className="muted small span">Agencies you apply to see your lowest rate. The full list shows once they shortlist you.</p>
       <label>Phone or WhatsApp<input className="input" name="phone" type="tel" autoComplete="tel" required maxLength={20} defaultValue={data.phone ?? ""} /></label>
       <p className="muted">Shared with an agency only if you are selected.</p>
-      <button className="btn btn-primary span" disabled={busy}>{busy ? "Saving" : "Save profile"}</button>
-      {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? "span" : "msg err span"}>{result.text}</p>}
+      <button className="btn btn-primary span" disabled={busy} aria-busy={busy}>{busy ? "Saving" : "Save profile"}</button>
+      {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? "done span" : "msg err span"}>{result.text}</p>}
       {result?.ok && <Link className="btn btn-outline span" href="/home">Browse campaigns</Link>}
     </form>
   );

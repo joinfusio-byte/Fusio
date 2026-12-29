@@ -74,7 +74,7 @@ export default function NewCampaign() {
     <h1>Create campaign</h1>
     <Link className="btn btn-outline" href="/agency/team">Team</Link>
     <p className="muted">{agency.name}</p>
-    {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? undefined : "msg err"}>{result.text}</p>}
+    {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? "done" : "msg err"}>{result.text}</p>}
     {!canCreate && <EmptyState title="Viewers cannot create campaigns" />}
     {canCreate && <div className="grid g-form">
       <form className="card form-grid" onSubmit={save}>
@@ -98,7 +98,7 @@ export default function NewCampaign() {
         {date("postBy", "Post by (optional)", false, f.visitOn || undefined)}
         {field("rights", "Usage rights (optional), for example: we may repost for 3 months", { required: false, maxLength: 500 })}
         {!isBarter && count("payDays", "Pay within how many days of approval (optional)", 0, 180, false)}
-        <button className="btn btn-primary span" disabled={busy}>{busy ? "Saving" : editing ? "Save changes" : "Save draft"}</button>
+        <button className="btn btn-primary span" disabled={busy} aria-busy={busy}>{busy ? "Saving" : editing ? "Save changes" : "Save draft"}</button>
         {editing && <button type="button" className="btn btn-ghost span" onClick={() => { setEditing(""); setF(empty); }}>Cancel editing</button>}
       </form>
       <section aria-label="Creator preview"><CampaignCard action={false} c={preview} /></section>

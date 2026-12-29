@@ -26,7 +26,7 @@ export default function Forgot() {
     <form className="card col" onSubmit={send}>
       <label>Email<input className="input" name="email" type="email" autoComplete="email" required /></label>
       {failed && <p role="alert" className="msg err">{failed}</p>}
-      <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Sending" : "Send reset link"}</button>
+      <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Sending" : "Send reset link"}</button>
     </form>
     <Link className="btn btn-soft" href="/login">Back to sign in</Link>
   </>);

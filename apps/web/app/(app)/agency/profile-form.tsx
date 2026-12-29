@@ -21,8 +21,8 @@ export function ProfileForm({ agencyId, about, website }: { agencyId: string; ab
       <label>About the agency (optional)<textarea className="input" name="about" rows={3} maxLength={500} defaultValue={about} /></label>
       <label>Website (optional, starting with https://)<input className="input" name="website" type="url" maxLength={300} placeholder="https://" defaultValue={website} /></label>
       <p className="muted small">Creators see this on your campaign pages.</p>
-      <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Saving" : "Save agency profile"}</button>
-      {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? undefined : "msg err"}>{result.text}</p>}
+      <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Saving" : "Save agency profile"}</button>
+      {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? "done" : "msg err"}>{result.text}</p>}
     </form>
   );
 }

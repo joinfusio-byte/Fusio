@@ -29,7 +29,7 @@ export default function Login() {
       <label>Email<input className="input" name="email" type="email" autoComplete="email" required /></label>
       <label>Password<input className="input" name="password" type="password" autoComplete="current-password" required /></label>
       {failed && <p role="alert" className="msg err">{failed}</p>}
-      <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Signing in" : "Sign in"}</button>
+      <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Signing in" : "Sign in"}</button>
     </form>}
     <GoogleSignIn />
     <div className="row"><Link className="btn btn-soft" href={`/signup${query}`}>Create account</Link>{emailOpen && <Link className="btn btn-soft" href="/forgot">Forgot password?</Link>}</div>
