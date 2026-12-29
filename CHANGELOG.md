@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30 - New look removed
+- The owner did not like the new colours and asked to go back. The other fixes in that change were removed with it, including the font names in kit.css. No migration.
+
 ## 2026-12-30 - Choose creator or agency after sign-in
 - New page /welcome. After sign-in, a person with no profile and no agency chooses creator or agency. Agency members go to /agency and creators to /home. A link back to a campaign still wins.
 - The choice is a starting point, not a lock: one account can still do both. No migration. Not built, run or tried.
