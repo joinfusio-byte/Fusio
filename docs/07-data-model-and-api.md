@@ -498,3 +498,7 @@ Admin lists also take `q` (up to 80 characters): user or agency name, or campaig
 Campaign take-down (30 December 2026, migration 0036 `campaigns.removed_at`): `POST /admin/campaigns/:id/remove`, platform admins only, for any campaign that is not a draft. It closes the campaign and waiting applications, notifies the agency and agreed creators (`campaign.removed`), and stops new community posts and replies. There is no undo.
 
 Featured campaigns (30 December 2026, migration 0037 `campaigns.featured_at`): `POST /admin/campaigns/:id/feature` with `{ featured }`, platform admins only. Only a published campaign can be featured. Campaign responses carry `featured`; Home lists featured campaigns first and cards show a "Featured" label. No end date and no payment. The `featured_campaigns` table planned above is not used.
+
+Launch limits (30 December 2026, migration 0038 `launch_limits`): `POST /admin/limits` with `{ kind, max }`, platform admins only. `GET /admin/queue` also returns `limits`. A first creator profile or a new agency is refused with `PLACES_FULL` when the limit is reached.
+
+Launch limits (30 December 2026, migration 0038 `launch_limits`): `POST /admin/limits` with `{ kind, max }`, platform admins only; `GET /admin/queue` returns `limits`. A new creator profile or agency beyond the limit gets `PLACES_FULL` (409).

@@ -30,6 +30,7 @@ const domain: Record<StatusError["code"], [number, string]> = {
   BARTER_DETAILS: [422, "Say what the creator receives."],
   UNKNOWN_CATEGORY: [422, "Choose a category from the list."],
   UNKNOWN_CITY: [422, "Choose a city from the list."],
+  PLACES_FULL: [409, "Places are full for now. You can still browse campaigns."],
   QUOTE_REQUIRED: [422, "Enter your quote."],
 };
 

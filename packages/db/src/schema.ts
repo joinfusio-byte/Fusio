@@ -104,3 +104,5 @@ export const idempotencyKeys = pgTable("idempotency_keys", { userId: uuid("user_
 
 // Single-use team invite links. Only a hash of the token is stored.
 export const agencyInvites = pgTable("agency_invites", { id: id(), agencyId: uuid("agency_id").notNull().references(() => agencies.id), tokenHash: text("token_hash").notNull().unique(), role: text({ enum: ["admin", "member", "viewer"] }).notNull(), createdBy: userRef("created_by"), expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(), usedAt: timestamp("used_at", { withTimezone: true }), createdAt: created() }).enableRLS();
+// How many creators and agencies may join. A missing row means no limit.
+export const launchLimits = pgTable("launch_limits", { kind: text({ enum: ["creator", "agency"] }).primaryKey(), max: integer().notNull() }, (t) => [check("launch_limits_values", sql`${t.kind} in ('creator', 'agency') and ${t.max} >= 0`)]).enableRLS();

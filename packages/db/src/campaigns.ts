@@ -187,6 +187,19 @@ export async function decideInstagram(db: Db, adminId: string, creatorId: string
   });
 }
 
+/** How many places are taken. Accounts that were deleted and agencies that were closed free theirs. */
+async function taken(db: Db, kind: "creator" | "agency") {
+  const [row] = kind === "creator"
+    ? await db.select({ total: count() }).from(s.creatorProfiles).innerJoin(s.users, eq(s.users.id, s.creatorProfiles.userId)).where(isNull(s.users.deletedAt))
+    : await db.select({ total: count() }).from(s.agencies).where(sql`exists (select 1 from agency_members m where m.agency_id = "agencies"."id")`);
+  return row!.total;
+}
+/** Call inside the transaction that adds the creator or agency. Locking the limit row stops two people taking the last place. */
+async function requirePlace(db: Db, kind: "creator" | "agency") {
+  const [limit] = await db.select().from(s.launchLimits).where(eq(s.launchLimits.kind, kind)).for("update");
+  if (limit && (await taken(db, kind)) >= limit.max) throw new StatusError("PLACES_FULL");
+}
+
 /** Creates or replaces the signed-in user's own creator profile. */
 export function saveProfile(db: Db, userId: string, { name, phone, ...profile }: { name: string; phone: string; area: string; niche: string; followers: number; instagram?: string; bio?: string; languages?: string; portfolio?: string[]; reelPaise?: number | null; storyPaise?: number | null; postPaise?: number | null; avgViews?: number | null; engagementRate?: number | null }) {
   const { portfolio: links, ...rest } = profile;
@@ -194,6 +207,7 @@ export function saveProfile(db: Db, userId: string, { name, phone, ...profile }:
   const fields = { ...rest, portfolio: links?.join("\n") };
   return db.transaction(async (tx) => {
     const [current] = await tx.select({ niche: s.creatorProfiles.niche }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
+    if (!current) await requirePlace(tx, "creator");
     if (profile.niche !== current?.niche && !(await listOptions(tx)).categories.includes(profile.niche)) throw new StatusError("UNKNOWN_CATEGORY");
     await tx.update(s.users).set({ name }).where(eq(s.users.id, userId));
     await tx.insert(s.userContacts).values({ userId, phone }).onConflictDoUpdate({ target: s.userContacts.userId, set: { phone } });
@@ -614,6 +628,7 @@ export function createAgency(db: Db, userId: string, name: string) {
   return db.transaction(async (tx) => {
     const [member] = await tx.select().from(s.agencyMembers).where(eq(s.agencyMembers.userId, userId));
     if (member) throw new StatusError("FORBIDDEN");
+    await requirePlace(tx, "agency");
     const [agency] = await tx.insert(s.agencies).values({ name }).returning();
     await tx.insert(s.agencyMembers).values({ agencyId: agency!.id, userId, role: "owner" });
     await audit(tx, userId, "agency.created", agency!.id);
@@ -702,8 +717,18 @@ export async function adminQueue(db: Db, userId: string) {
     .innerJoin(s.users, eq(s.users.id, s.creatorProfiles.userId))
     .where(and(isNull(s.users.deletedAt), isNull(s.users.suspendedAt), sql`"creator_profiles"."ig_requested" = "creator_profiles"."instagram"`, sql`"creator_profiles"."instagram" <> ''`))
     .orderBy(asc(s.users.name)).limit(50)).map((r) => ({ ...r, code: instagramCode(r.userId) }));
-  return { instagram, agencies, reports, activity, counts: await counts(db), errors: await recentErrors(db),
+  const limits = Object.fromEntries((await db.select().from(s.launchLimits)).map((l) => [l.kind, l.max])) as Partial<Record<"creator" | "agency", number>>;
+  return { instagram, agencies, reports, activity, limits, counts: await counts(db), errors: await recentErrors(db),
     suspended: await db.select({ id: s.users.id, name: s.users.name }).from(s.users).where(and(isNotNull(s.users.suspendedAt), isNull(s.users.deletedAt))).limit(50) };
+}
+/** A lower number than the places already taken removes nobody. It only stops new ones. */
+export async function setLimit(db: Db, adminId: string, kind: "creator" | "agency", max: number) {
+  await requireAdmin(db, adminId);
+  return db.transaction(async (tx) => {
+    await tx.insert(s.launchLimits).values({ kind, max }).onConflictDoUpdate({ target: s.launchLimits.kind, set: { max } });
+    await audit(tx, adminId, `limit.${kind}_changed`, adminId);
+    return { ok: true };
+  });
 }
 export function verifyAgency(db: Db, userId: string, agencyId: string) {
   return db.transaction(async (tx) => {

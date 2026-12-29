@@ -91,4 +91,5 @@ export const joinInput = z.strictObject({ token: z.string().min(20).max(100) });
 
 export const adminListQuery = pageQuery.extend({ q: z.string().trim().max(80).optional() });
 export const optionInput = z.strictObject({ kind: z.enum(["category", "city"]), name: text(40).refine((n) => n.toLowerCase() !== "other", "Other is always there") });
+export const limitInput = z.strictObject({ kind: z.enum(["creator", "agency"]), max: z.number().int().min(0).max(1_000_000) });
 export const instagramDecision = z.strictObject({ handle: z.string().min(1).max(30), approve: z.boolean() });

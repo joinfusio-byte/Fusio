@@ -9,7 +9,7 @@ import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
 import { claimRequest, finishRequest, releaseRequest } from "@fusio/db/ops";
 import { addReview, reportReview } from "@fusio/db/reviews";
-import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, agencyProfileInput, resolveInput, pageQuery, commentInput, featureInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, instagramDecision, adminListQuery, optionInput, inviteInput, joinInput, photoInput } from "@fusio/types";
+import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, agencyProfileInput, resolveInput, pageQuery, commentInput, featureInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, instagramDecision, adminListQuery, optionInput, limitInput, inviteInput, joinInput, photoInput } from "@fusio/types";
 import { acceptInvite, createInvite, removeMember, team } from "@fusio/db/team";
 import type { Context } from "./context.js";
 import { PHOTO_MAX_BYTES } from "./storage.js";
@@ -468,6 +468,11 @@ export class AdminController {
     const { db, userId } = signedIn(this.context, req);
     const { kind, name } = parse(optionInput, body);
     return service.removeOption(db, userId, kind, name);
+  }
+  @Post("admin/limits") @HttpCode(200) setLimit(@Req() req: IncomingMessage, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    const { kind, max } = parse(limitInput, body);
+    return service.setLimit(db, userId, kind, max);
   }
   @Get("admin/users") users(@Req() req: IncomingMessage, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);

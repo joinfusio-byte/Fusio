@@ -5,7 +5,7 @@ import { ConfirmDialog, EmptyState } from "@fusio/ui";
 import { api, useLoad } from "../../../lib/api";
 import { Pending } from "../load";
 
-type Queue = { instagram?: { userId: string; name: string; handle: string; code: string }[]; counts?: Record<"people" | "newPeople" | "creators" | "agencies" | "verifiedAgencies" | "publishedCampaigns" | "applications" | "finishedWork", number>; agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string; imageUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
+type Queue = { limits?: Partial<Record<"creator" | "agency", number>>; instagram?: { userId: string; name: string; handle: string; code: string }[]; counts?: Record<"people" | "newPeople" | "creators" | "agencies" | "verifiedAgencies" | "publishedCampaigns" | "applications" | "finishedWork", number>; agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string; imageUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
 const load = () => api<Queue>("admin", "/admin/queue");
 
 export default function Admin() {
@@ -27,6 +27,16 @@ export default function Admin() {
         <p>Published campaigns: {data.counts.publishedCampaigns}</p>
         <p>Applications: {data.counts.applications} ({data.counts.finishedWork} approved or paid)</p>
       </article>
+    </>)}
+    {data.limits && data.counts && (<>
+      <h2>Places</h2>
+      {([["creator", "Creator", data.counts.creators], ["agency", "Agency", data.counts.agencies]] as const).map(([kind, label, used]) => (
+        <form key={`${kind}-${data.limits![kind]}`} className="card col" onSubmit={(e) => { e.preventDefault(); act("/admin/limits", { kind, max: Number(new FormData(e.currentTarget).get("max")) }); }}>
+          <p>{label} places taken: {used}{data.limits![kind] === undefined ? ". No limit set." : ` of ${data.limits![kind]}`}</p>
+          <label>{label} limit<input className="input" name="max" type="number" min={0} max={1000000} step={1} required defaultValue={data.limits![kind]} /></label>
+          <button className="btn btn-outline">Save {label.toLowerCase()} limit</button>
+        </form>
+      ))}
     </>)}
     <h2>Instagram checks</h2>
     {!data.instagram?.length && <EmptyState title="No checks waiting" />}
