@@ -79,7 +79,7 @@ The `alerts` workflow checks the live app each hour. GitHub sends the failure em
 ## Google sign-in
 Free. Uses Google's button with an ID token, so no redirect goes through supabase.co.
 1. Google Cloud console > Google Auth Platform: new project, External audience. Branding: app name Fusio, support email, home page `https://fusio-web.vercel.app/home`, privacy `https://fusio-web.vercel.app/privacy`, terms `https://fusio-web.vercel.app/terms`, authorised domain `fusio-web.vercel.app`. Data access: only openid, email, profile. Audience: Publish app.
-2. Clients > Create client > Web application. Authorised JavaScript origin `https://fusio-web.vercel.app`. No redirect URI.
+2. Clients > Create client > Web application. Authorised JavaScript origin `https://fusio-web.vercel.app`. No redirect URI. For local testing also add `http://localhost` and `http://localhost:3000`.
 3. Supabase > Authentication > Providers > Google: enable and paste the client ID. If it also asks for the secret, paste it there only.
 4. Run `packages/db/supabase/google-only-signup.sql`. Then Authentication > Hooks > Before User Created > Postgres function `public.before_user_created`. Only after the hook is on, turn on "Allow new users to sign up".
 5. Vercel project `fusio-web`: `GOOGLE_CLIENT_ID` (the client ID, which is public) and `GOOGLE_SIGNIN=1`, then redeploy.
@@ -89,6 +89,16 @@ Logo and app name (optional): verify `https://fusio-web.vercel.app/` in Search C
 While Google is on, the email sign-up and sign-in forms are hidden. To also refuse password sign-in on the server: Supabase > Authentication > Providers > Email, turn it off. Do this only after the admin and agency accounts work with Google.
 To open email again: custom email first, turn the Email provider on, set `EMAIL_SIGNUP=1`, remove the hook.
 To switch Google off: turn the Email provider back on, turn off "Allow new users to sign up", remove `GOOGLE_SIGNIN` and redeploy.
+
+## Local testing
+The owner's work laptop cannot reach the database, so local data is test data in memory and resets on restart.
+- Test users (no Google): in one window set `$env:NODE_ENV="development"` and `$env:DEV_LOGIN="1"`, run `pnpm build`, then `pnpm --filter api start`; in another run `pnpm dev`. Pick `admin` to see admin screens.
+- Google sign-in: in the root `.env` set `NODE_ENV=development`, `DEV_LOGIN=0`, empty `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `GOOGLE_SIGNIN=1`, `GOOGLE_CLIENT_ID`. Run `pnpm api:supabase` and `pnpm web:supabase` in two windows. Behind the proxy, the API window also needs `$env:NODE_USE_ENV_PROXY="1"`, `$env:HTTPS_PROXY="http://127.0.0.1:3128"` and `$env:NO_PROXY="localhost,127.0.0.1"`.
+- These sign-ins use the live Supabase project, so a new Google account is a real user there. Live admin rights do not apply locally.
+- Stop old servers (Ctrl+C) after changing `.env`, and before `pnpm e2e`.
+
+## Database password
+After resetting it in Supabase, put the new one in `DATABASE_URL` in Vercel project `fusio` (transaction pooler, port 6543) and redeploy. The live app cannot reach the database in between.
 
 ## Search engines (off until launch)
 Public pages (home, discover, campaign, privacy, terms) ask not to be listed. All other pages always do.

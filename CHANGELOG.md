@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30 - Google sign-in confirmed; notes updated
+- The owner confirmed Google-only sign-in on the laptop and on the live app (admin and agency), and reported the open live checks done.
+- The database password was reset after being exposed in a chat.
+- Docs only: local testing and database password notes in docs/13, HANDOFF.md brought up to date.
+
 ## 2026-12-30 - Google only for sign-in
 - While Google is on, the sign-in page no longer shows the email form or "Forgot password?", and /forgot points to sign-in. EMAIL_SIGNUP=1 brings them back.
 - Turning off the Email provider in Supabase (docs/13) is a separate step.

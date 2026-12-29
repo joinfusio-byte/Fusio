@@ -3,15 +3,17 @@
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (30 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app). Every push to main deploys both.
-Latest batch: Google only for sign-in as well as sign-up (not built or tried). The Google button shows on the live app and the sign-up hook is enabled. Email provider in Supabase not yet turned off. Setup steps are in docs/13: [which steps are done]. I run all tests: Claude does not.
+Latest batch: Google-only sign-up and sign-in. The owner confirmed it on the laptop, and on the live app for the admin and agency accounts. Sign-up hook enabled. Only platform admin: joinfusio@gmail.com.
+To confirm: Supabase Email provider is off; GitHub ci is green.
+The database password was exposed in a chat on 30 December 2026, then reset; Vercel `fusio` DATABASE_URL updated.
 SQL up to 0037 applied. 0032 check closed.
 Not built: payments, store mobile app, AI matching, advanced analytics (later). Featured listings are free; paid ones wait for payments.
 Skipped by my choice: email notifications and settings, local backup and restore check. Do not build them.
-Also open: live checks (featured, take-down, cities and categories, Instagram check, WhatsApp preview, Share on phone, live post link, post-by reminders).
-Switched off until set up: GOOGLE_SIGNIN (with GOOGLE_CLIENT_ID), SEARCH_INDEXING (docs/13).
-Before real users: lawyer check, custom sign-up email, Supabase Pro for backups, Vercel Pro. The repo is private.
+Live checks (featured, take-down, cities and categories, Instagram check, WhatsApp preview, Share on phone, live post link, post-by reminders): the owner reported them done on 30 December 2026.
+On: GOOGLE_SIGNIN (with GOOGLE_CLIENT_ID). Off: SEARCH_INDEXING (docs/13). Leave EMAIL_SIGNUP unset.
+Before real users: lawyer check, Vercel Pro (Hobby is for non-commercial use), Supabase Pro (daily backups, no pausing). Custom email is needed only if email sign-up opens again. The repo is private.
 How to work: just edit files, I run the tests, only for what changed. ZIP of only new or edited files with a new name. SQL in packages/db/supabase/, run before pushing. Update docs, CHANGELOG.md and HANDOFF.md. Say what is untested. Plain hyphens in code. Short replies, PowerShell 5.1 commands. Ask before any new service or cost. Keep undo commands separate. Give me the next-session prompt in every reply.
-Company laptop, proxy 127.0.0.1:3128, folder C:\Users\bxe1cob\Desktop\fusio. I never paste passwords or keys. No direct database access: npx supabase@latest db query --remote -f packages\db\supabase\<file>.sql
+Company laptop, proxy 127.0.0.1:3128, folder C:\Users\bxe1cob\Desktop\fusio. Never ask me to paste passwords, keys or connection strings. This laptop cannot reach the database, so local testing uses test users or in-memory data (docs/13). No direct database access: npx supabase@latest db query --remote -f packages\db\supabase\<file>.sql
 
 ## Done
 Steps 2 to 5c, 5d, 6 part 1, pause, votes, accepted answers, blocking. Then: sign-up and password reset screens, account deletion, privacy notice and terms (drafts), Content-Security-Policy, Instagram username, campaign description, follower limit, applicant filters and comparison, reviews, portfolio and rate card.
@@ -79,9 +81,10 @@ Built, untested (migration 0019): shared write limit, server error list in Admin
 ## Owner to do
 - Legal check of /privacy and /terms.
 - Confirm the proposed decisions in docs/10.
-- Supabase settings: Data API off, public sign-ups off, GitHub integration disconnected.
+- Supabase settings: Data API off, GitHub integration disconnected. Sign-ups stay on, limited to Google by the Before User Created hook.
 
 ## Test later (owner, on the live app)
+Older list. Items here were not confirmed one by one; the email sign-up and password reset items no longer apply.
 - Security policy: sign out and in, and open Admin, with the Console open. (Photo removal on Profile showed no errors.)
 - On a phone, Discover: open Filters, scroll the sheet, type a pay amount with the keyboard up, close by button and by tapping outside.
 - Admin shows Numbers, and they match what you know.
