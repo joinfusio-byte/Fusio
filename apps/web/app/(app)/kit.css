@@ -903,3 +903,20 @@ textarea.input[data-ok]{background-position:right 10px top 10px}
  .shell .bottom-nav a svg{transition:fill 250ms ease,color 250ms ease}
  .shell .bottom-nav.flat::before{display:none}
 }
+/* Profile: one column with collapsible sections on phones, two columns on wide screens. */
+.profile-grid,.profile-main,.profile-side{display:grid;gap:12px;align-content:start;min-width:0}
+.profile-side progress{width:100%;accent-color:var(--ch-primary)}
+.sec>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:space-between}
+.sec>summary::after{content:"+";font-size:20px;color:var(--ch-text-3)}
+.sec[open]>summary::after{content:"\2212"}
+.profile-form .sec{border-top:1px solid var(--ch-border)}
+.sec>div{padding:6px 0 10px}
+.save-bar{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:5;display:grid}
+.danger-zone{display:grid}
+.danger-zone>button{color:var(--ch-danger);border-color:var(--ch-danger)}
+@media(min-width:768px){.save-bar{bottom:12px}}
+@media(min-width:1024px){
+ .profile-grid{grid-template-columns:minmax(0,1fr) 300px;align-items:start}
+ .profile-main{grid-column:1;grid-row:1}
+ .profile-side{grid-column:2;grid-row:1;position:sticky;top:76px}
+}
