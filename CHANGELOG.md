@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 - Accessibility test waits for the page to load
+- GitHub ci: 166 passed, 2 failed (colour contrast on the Save button, phone). Likely cause: the check ran while the page was still loading. Not reproduced.
+- e2e/a11y.spec.mjs now waits for the network to be quiet before checking each page. No app change. Not run after the change.
+
 ## 2026-12-30 - CI checkout fix
 - GitHub ci failed at its first step: the repository uses SHA-256 commit ids, which actions/checkout@v4 cannot fetch. Now actions/checkout@v7. No app change.
 - Not yet run on GitHub. No successful ci run was found, so later steps may still fail there.
