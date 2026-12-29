@@ -15,7 +15,7 @@ export default function Login() {
     const { error } = await supabase!.auth.signInWithPassword({ email: String(fields.get("email")), password: String(fields.get("password")) });
     // Only back to a campaign page, so a link cannot send someone to another site after signing in.
     const next = new URLSearchParams(location.search).get("next") ?? "";
-    if (!error) return location.assign(/^\/campaigns\/[a-z0-9-]+$/i.test(next) ? next : "/home");
+    if (!error) return location.assign(/^\/campaigns\/[a-z0-9-]+$/i.test(next) ? next : "/welcome");
     setBusy(false);
     setFailed(error.status === 400 ? "Wrong email or password." : "Cannot sign in right now. Try again.");
   }
@@ -28,7 +28,7 @@ export default function Login() {
       {failed && <p role="alert" className="msg err">{failed}</p>}
       <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Signing in" : "Sign in"}</button>
     </form>}
-    <GoogleSignIn to="/home" />
+    <GoogleSignIn />
     <div className="row"><Link className="btn btn-soft" href="/signup">Create account</Link>{emailOpen && <Link className="btn btn-soft" href="/forgot">Forgot password?</Link>}</div>
   </>);
 }

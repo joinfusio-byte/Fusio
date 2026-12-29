@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 - Choose creator or agency after sign-in
+- New page /welcome. After sign-in, a person with no profile and no agency chooses creator or agency. Agency members go to /agency and creators to /home. A link back to a campaign still wins.
+- The choice is a starting point, not a lock: one account can still do both. No migration. Not built, run or tried.
+
 ## 2026-12-30 - Visitor limit check result
 - The owner saw the same address through the web app and directly, so signed-out visitors are counted apart. No change needed. Docs only.
 

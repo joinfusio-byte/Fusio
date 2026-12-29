@@ -19,7 +19,7 @@ export default function SignUp() {
       options: { data: { full_name: String(fields.get("name")).trim() }, emailRedirectTo: `${location.origin}/onboarding` },
     });
     // Signed in straight away only when email confirmation is off.
-    if (data.session) return location.assign("/onboarding");
+    if (data.session) return location.assign("/welcome");
     setBusy(false);
     if (!error) return setSent(true);
     setFailed(error.code === "signup_disabled" ? "New accounts are not open yet."
@@ -40,7 +40,7 @@ export default function SignUp() {
       {failed && <p role="alert" className="msg err">{failed}</p>}
       <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Creating account" : "Create account"}</button>
     </form>}
-    <GoogleSignIn to="/onboarding" />
+    <GoogleSignIn />
     <Link className="btn btn-soft" href="/login">I already have an account</Link>
   </>);
 }

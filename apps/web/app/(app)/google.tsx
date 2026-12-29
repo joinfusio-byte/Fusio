@@ -24,7 +24,7 @@ const loadGoogle = () => (script ??= new Promise<void>((done, fail) => {
  * Google's own button. It hands this page a signed token, which goes to Supabase, so people never leave our address.
  * Shown only when GOOGLE_SIGNIN=1 and GOOGLE_CLIENT_ID are set in the web project (docs/13).
  */
-export function GoogleSignIn({ to }: { to: "/home" | "/onboarding" }) {
+export function GoogleSignIn() {
   const box = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState("");
   useEffect(() => {
@@ -46,14 +46,14 @@ export function GoogleSignIn({ to }: { to: "/home" | "/onboarding" }) {
           if (error) return setFailed("Cannot sign in with Google right now. Reload and try again.");
           // Only back to a campaign page, as with password sign-in.
           const next = new URLSearchParams(location.search).get("next") ?? "";
-          location.assign(/^\/campaigns\/[a-z0-9-]+$/i.test(next) ? next : to);
+          location.assign(/^\/campaigns\/[a-z0-9-]+$/i.test(next) ? next : "/welcome");
         },
       });
       window.google!.accounts.id.renderButton(box.current, { theme: "outline", size: "large", text: "continue_with", width: Math.min(box.current.clientWidth, 400) });
     };
     show().catch(() => setFailed("Cannot use Google right now. Reload and try again."));
     return () => { gone = true; };
-  }, [to]);
+  }, []);
   if (!supabase || !googleOn) return null;
   return (<>
     <div ref={box} style={{ minHeight: 44 }} />
