@@ -10,6 +10,7 @@ export const readRole = (): Role | "" => {
 export const afterSignIn = () => {
   const next = new URLSearchParams(location.search).get("next") ?? "";
   if (/^\/campaigns\/[a-z0-9-]+$/i.test(next)) return next;
+  if (next === "/admin") return next;
   const role = readRole();
   return role ? `/welcome?as=${role}` : "/welcome";
 };

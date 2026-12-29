@@ -11,12 +11,13 @@ export function Who() {
 }
 
 function Account() {
+  const admin = usePathname().startsWith("/admin");
   const [email, setEmail] = useState<string | null>(null);
   useEffect(() => {
     const { data } = supabase!.auth.onAuthStateChange((_event, session) => setEmail(session?.user.email ?? null));
     return () => data.subscription.unsubscribe();
   }, []);
-  if (!email) return <Link className="btn btn-soft" href="/login">Sign in</Link>;
+  if (!email) return <Link className="btn btn-soft" href={admin ? "/login?next=/admin" : "/login"}>Sign in</Link>;
   return <button type="button" className="btn btn-outline" onClick={() => supabase!.auth.signOut().then(() => location.assign("/login"))}>Sign out</button>;
 }
 
