@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ConfirmDialog, EmptyState, NumberField } from "@fusio/ui";
+import { ConfirmDialog, CountUp, EmptyState, NumberField, Tabs } from "@fusio/ui";
 import { api, useLoad } from "../../../lib/api";
 import { Pending } from "../load";
 
@@ -19,20 +19,16 @@ export default function Admin() {
     <Link className="btn btn-outline" href="/admin/lists">Users, agencies and campaigns</Link>
     <Link className="btn btn-outline" href="/admin/options">Cities and categories</Link>
     {failed && <p role="alert" className="msg err">{failed}</p>}
-    <div className="tabs" role="group" aria-label="Admin sections">
-      {([["overview", "Overview", 0], ["checks", "Checks", (data.instagram?.length ?? 0) + data.agencies.length], ["reports", "Reports", data.reports.length], ["logs", "Logs", 0]] as const).map(([key, label, waiting]) => (
-        <button key={key} type="button" className={key === tab ? "on" : ""} aria-pressed={key === tab} onClick={() => setTab(key)}>{label}{waiting > 0 && <span className="count">{waiting}</span>}</button>
-      ))}
-    </div>
+    <Tabs label="Admin sections" value={tab} onChange={setTab} tabs={[{ key: "overview", label: "Overview" }, { key: "checks", label: "Checks", count: (data.instagram?.length ?? 0) + data.agencies.length }, { key: "reports", label: "Reports", count: data.reports.length }, { key: "logs", label: "Logs" }]} />
     {tab === "overview" && (<>
     {data.counts && (<>
       <h2>Numbers</h2>
       <article className="card col">
-        <p>Accounts: {data.counts.people} ({data.counts.newPeople} new in the last 7 days)</p>
-        <p>Creator profiles: {data.counts.creators}</p>
-        <p>Agencies: {data.counts.agencies} ({data.counts.verifiedAgencies} verified)</p>
-        <p>Published campaigns: {data.counts.publishedCampaigns}</p>
-        <p>Applications: {data.counts.applications} ({data.counts.finishedWork} approved or paid)</p>
+        <p>Accounts: <CountUp value={data.counts.people} /> (<CountUp value={data.counts.newPeople} /> new in the last 7 days)</p>
+        <p>Creator profiles: <CountUp value={data.counts.creators} /></p>
+        <p>Agencies: <CountUp value={data.counts.agencies} /> (<CountUp value={data.counts.verifiedAgencies} /> verified)</p>
+        <p>Published campaigns: <CountUp value={data.counts.publishedCampaigns} /></p>
+        <p>Applications: <CountUp value={data.counts.applications} /> (<CountUp value={data.counts.finishedWork} /> approved or paid)</p>
       </article>
     </>)}
     {data.limits && data.counts && (<>

@@ -1,5 +1,6 @@
 // Icon paths in the UI kit's stroke style.
 const paths = {
+  home: "M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1Z",
   campaigns: "M3 11l15-6v14L3 13zM7 14v5h3v-4",
   community: "M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z",
   mine: "M4 7h16v13H4zM9 7V4h6v3",

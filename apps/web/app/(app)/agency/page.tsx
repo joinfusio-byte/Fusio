@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { EmptyState } from "@fusio/ui";
+import { CountUp, EmptyState } from "@fusio/ui";
 import { api, useLoad } from "../../../lib/api";
 import { Pending } from "../load";
 import { ShareButton } from "../share";
@@ -29,7 +29,7 @@ export default function Dashboard() {
     </div>
     <div className="grid g3">
       {([["Applicants waiting", total("waiting")], ["Content to review", total("toReview")], ["Approved, not marked paid", total("toPay")]] as const).map(([label, value]) => (
-        <div key={label} className="card col"><p className="muted small">{label}</p><h2>{value}</h2></div>
+        <div key={label} className="card col"><p className="muted small">{label}</p><h2><CountUp value={value} /></h2></div>
       ))}
     </div>
     {!campaigns.length && <EmptyState title="No campaigns yet" />}

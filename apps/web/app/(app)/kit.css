@@ -822,3 +822,59 @@ body{font-variant-numeric:tabular-nums}
 @keyframes fx-fade{from{opacity:0}}
 @keyframes fx-line{from{background-size:0 3px}}
 @keyframes fx-tick{from{opacity:0;transform:rotate(45deg) scale(.2)}}
+
+/* Sliding tabs */
+.tabs.glide{position:relative}
+.tabs.glide button.on{animation:none;background:none}
+.glide-line{position:absolute;height:3px;background:var(--ch-primary);border-radius:3px;pointer-events:none;transition:left var(--dur-slow) var(--ease),top var(--dur-slow) var(--ease),width var(--dur-slow) var(--ease)}
+/* Instant tick */
+.input[data-ok]{border-color:var(--ch-success);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312B76A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5 9.5-10'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;padding-right:34px}
+textarea.input[data-ok]{background-position:right 10px top 10px}
+/* Filling heart */
+.btn svg.heart{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
+.heart .fill{fill:var(--ch-accent);stroke:var(--ch-accent);clip-path:inset(100% 0 0 0);transition:clip-path 600ms var(--ease)}
+[aria-pressed="true"]>.heart .fill{clip-path:inset(0 0 0 0)}
+.fly{position:fixed;z-index:60;font-size:22px;line-height:1;color:var(--ch-accent);pointer-events:none}
+/* Send, progress, sent */
+.btn.send{position:relative;overflow:hidden}
+.btn.send.going::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:90%;background:var(--ch-accent);animation:fx-progress 2.5s var(--ease) both}
+.btn.send.sent,.btn.send.sent[disabled]{opacity:1;background:var(--ch-green-600);color:#fff;animation:fx-in var(--dur) var(--ease)}
+@keyframes fx-progress{from{width:0}}
+/* Sticky apply bar, phones only */
+.sticky-bar{display:none}
+@media(max-width:767px){.sticky-bar{display:flex;position:fixed;left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:25;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;background:var(--ch-surface);border:1px solid var(--ch-border);border-radius:14px;box-shadow:var(--sh-md);animation:fx-up var(--dur) var(--ease)}}
+/* Sections rise as you scroll (browsers that support it). Uses translate, so card hover still works. */
+@supports (animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference){
+  .shell .grid>.card,.shell>main>.card{animation:fx-rise linear both;animation-timeline:view();animation-range:entry 0% entry 70px}
+  @keyframes fx-rise{from{opacity:.2;translate:0 18px}}
+ }
+}
+
+/* Floating bottom bar on phones: icons, raised centre button, dot under the current page */
+@media(max-width:767px){
+ .shell .bottom-nav{--bar:#fff;--ink:#26222F;--pad:8px;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:0 var(--pad);height:66px;border:0;border-radius:33px;background:var(--bar);grid-auto-columns:minmax(0,1fr);align-items:center;filter:drop-shadow(0 6px 16px rgba(24,18,43,.16))}
+ /* The bump behind the centre button */
+ .shell .bottom-nav::before{content:"";position:absolute;left:50%;bottom:calc(100% - 1px);width:112px;height:15px;transform:translateX(-50%);background:var(--bar);-webkit-mask:var(--bump) center/100% 100% no-repeat;mask:var(--bump) center/100% 100% no-repeat;--bump:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 20C22 20 26 0 50 0S78 20 100 20Z'/%3E%3C/svg%3E")}
+ .shell .bottom-nav a{position:relative;display:grid;place-items:center;align-content:center;min-height:52px;padding:0;color:var(--ink);text-decoration:none;border-radius:18px;transition:transform 120ms var(--ease)}
+ .shell .bottom-nav a svg{width:24px;height:24px;stroke-width:1.8}
+ .shell .bottom-nav a.on{color:var(--ink)}
+ .shell .bottom-nav a.on:not(.mid) svg{fill:currentColor}
+ .shell .bottom-nav a.mid{justify-self:center;width:54px;height:54px;border-radius:50%;margin-top:-12px;color:#fff;background:linear-gradient(145deg,#8B5CF6,#5B45F0);box-shadow:0 6px 16px rgba(108,60,233,.45);outline:2px dotted rgba(108,60,233,.35);outline-offset:6px}
+ .shell .bottom-nav a.mid:focus-visible{outline:3px solid var(--ch-focus)}
+ .nav-glide{position:absolute;bottom:7px;left:var(--pad);width:calc((100% - 2 * var(--pad)) / var(--n));height:6px;transform:translateX(calc(var(--i) * 100%));transition:transform var(--dur-slow) var(--ease);pointer-events:none}
+ .nav-glide::after{content:"";display:block;width:6px;height:6px;margin:0 auto;border-radius:50%;background:#7C4DFF}
+ [data-theme="dark"] .shell .bottom-nav{--bar:#222127;--ink:#F8F7FF;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
+ [data-theme="dark"] .shell .bottom-nav a:not(.on):not(.mid){color:#B8B2CC}
+ [data-theme="dark"] .shell .bottom-nav a.mid{color:#A98BFF;border:2.5px solid transparent;background:linear-gradient(#222127,#222127) padding-box,linear-gradient(145deg,#A855F7,#5B8CFF) border-box;outline:0;box-shadow:0 6px 18px rgba(108,60,233,.35)}
+ .shell>main{padding-bottom:106px}
+ .sticky-bar{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+}
+
+/* The page is a column, not a grid: a header inside a grid row cannot stay at the top while scrolling. */
+.shell>main{display:flex;flex-direction:column}
+.shell>main>*{flex:none}
+.shell>main>.btn,.shell>main>a:not([class]){align-self:flex-start}
+.shell>main>.auth{align-self:center}
+/* The footer sits at the bottom even when the page is short. */
+.shell>main>footer{margin-top:auto;justify-content:center}

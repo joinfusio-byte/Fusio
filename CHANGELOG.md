@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-30 - Header stays put, footer at the bottom
+- The top bar stays at the top while scrolling, and the Privacy and Terms footer sits at the bottom of short pages. CSS only. Not tried.
+
+## 2026-12-30 - Floating phone menu
+- The phone bottom menu is floating and icon-only, with a raised centre button (Discover for creators, New campaign for agencies) and a dot under the current page. White in the light theme, dark in the dark theme. Not built, run or tried.
+
+## 2026-12-30 - More motion
+- Heart on Save that fills and flies to Profile, sticky apply bar on phones, tick while typing, gliding tabs, count-up numbers, sections rise on scroll, Apply button shows progress then "Sent". Loading shimmer was already there. No migration. Not built, run or tried.
+
 ## 2026-12-30 - Polish details
 - Card-shaped loading placeholders, spinner in busy buttons, messages that slide in with a tick on save, smooth sheets and lists, card lift on hover, pictures fade in, sliding Creator/Agency highlight, growing tab underline, aligned numbers. Motion is cut by reduced motion. No migration. Not built, run or tried.
 

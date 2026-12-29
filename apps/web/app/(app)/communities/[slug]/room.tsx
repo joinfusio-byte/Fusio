@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useState } from "react";
-import { ConfirmDialog, EmptyState } from "@fusio/ui";
+import { ConfirmDialog, EmptyState, Tabs } from "@fusio/ui";
 import { api, useLoad } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { Icon } from "../../glyph";
@@ -36,7 +36,7 @@ export function Room({ campaignId, side }: { campaignId: string; side: "creator"
     <div className="room col">
       <header className="card col" style={{ padding: 16 }}>
         <h1>{data.title}</h1><p className="muted small">{data.agencyName}</p>
-        {role !== "visitor" && <div className="tabs" role="group" aria-label="Community sections">{tabs.map(([key, label]) => <button key={key} className={key === tab ? "on" : ""} aria-pressed={key === tab} onClick={() => { setTab(key); setText(""); }}>{label}</button>)}</div>}
+        {role !== "visitor" && <Tabs label="Community sections" tabs={tabs.map(([key, label]) => ({ key: key as string, label }))} value={tab} onChange={(key) => { setTab(key); setText(""); }} />}
       </header>
       {note && <p role="status">{note}</p>}
       {role === "visitor" ? (

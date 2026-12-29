@@ -13,13 +13,14 @@ export function Apply({ campaignId, onSent, rights, payDays, barterOnly }: { bar
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
   const [needsProfile, setNeedsProfile] = useState(false);
   return (
-    <form className="card col" onSubmit={(e) => {
+    <form id="apply" className="card col" onSubmit={(e) => {
       e.preventDefault();
       setBusy(true); setError("");
       api("creator", `/campaigns/${campaignId}/applications`, "POST", { quotePaise: barterOnly ? 0 : Math.round(Number(quote) * 100), availableOn: availableOn || undefined, message: message || undefined, deliveryDays: days ? Number(days) : undefined, acceptedTerms: hasTerms ? accepted : undefined })
-        .then(onSent, (x: Error & { code?: string }) => { setError(x.message); setNeedsProfile(x.code === "PROFILE_REQUIRED"); }).finally(() => setBusy(false));
+        .then(() => { setSent(true); setTimeout(onSent, 900); }, (x: Error & { code?: string }) => { setError(x.message); setNeedsProfile(x.code === "PROFILE_REQUIRED"); }).finally(() => setBusy(false));
     }}>
       <h2>Apply</h2>
       {barterOnly ? <p>This is a barter campaign. No cash is paid, so there is no quote to give.</p>
@@ -35,7 +36,7 @@ export function Apply({ campaignId, onSent, rights, payDays, barterOnly }: { bar
       <p className="muted">Phone and WhatsApp are shared only if you are selected.</p>
       {error && <p role="alert" className="msg err">{error}</p>}
       {needsProfile && <Link className="btn btn-outline" href="/onboarding">Set up profile</Link>}
-      <button className="btn btn-primary" disabled={busy}>Submit application</button>
+      <button className={`btn btn-primary send${busy ? " going" : ""}${sent ? " sent" : ""}`} disabled={busy || sent} aria-busy={busy}>{sent ? "\u2713 Sent" : busy ? "Sending" : "Submit application"}</button>
     </form>
   );
 }

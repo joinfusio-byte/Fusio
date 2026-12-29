@@ -245,12 +245,20 @@ export function FormGuard(): ReactNode {
       requestAnimationFrame(place);
     };
     const edited = () => clear();
+    // A tick as soon as what is typed is right. Read a moment later, after custom checks have run.
+    const ticked = (e: Event) => {
+      const el = e.target as Field;
+      if (!el.matches?.("input.input, textarea.input")) return;
+      setTimeout(() => el.toggleAttribute("data-ok", el.value.trim() !== "" && el.validity.valid && (el.required || el.type === "url" || el.type === "email")));
+    };
+    document.addEventListener("input", ticked, true);
     document.addEventListener("invalid", invalid, true);
     document.addEventListener("input", edited, true);
     document.addEventListener("click", edited, true);
     window.addEventListener("scroll", place, true);
     return () => {
       document.removeEventListener("invalid", invalid, true);
+      document.removeEventListener("input", ticked, true);
       document.removeEventListener("input", edited, true);
       document.removeEventListener("click", edited, true);
       window.removeEventListener("scroll", place, true);
