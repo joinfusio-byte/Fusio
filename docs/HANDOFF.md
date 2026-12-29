@@ -6,7 +6,6 @@ State (30 December 2026): live on Vercel (API https://fusio-two.vercel.app, web 
 Latest batch: launch limit of 50 creators and 50 agencies, changeable in Admin (migration 0038, run before pushing; not tested).
 Earlier: Google-only sign-up and sign-in. The owner confirmed it on the laptop, and on the live app for the admin and agency accounts. Sign-up hook enabled. Only platform admin: joinfusio@gmail.com.
 To confirm: Supabase Email provider is off; GitHub ci is green.
-Newest: launch limits (50 creators, 50 agencies, changeable in Admin). Run packages/db/supabase/0038.sql before pushing. Tests and screens not run.
 The database password was exposed in a chat on 30 December 2026, then reset; Vercel `fusio` DATABASE_URL updated.
 SQL up to 0037 applied; 0038 to run. 0032 check closed.
 Not built: payments, store mobile app, AI matching, advanced analytics (later). Featured listings are free; paid ones wait for payments.

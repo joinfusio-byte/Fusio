@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { closeAgency, exportAccount } from "../src/account.ts";
-import { adminQueue, apply, createAgency, saveProfile, setLimit, ensureUser, getCampaign, liftSuspension, listAgencyCampaigns, myNotifications, publicProfile, reportCover, setImage, reportAgency, reportPhoto, createAgency, saveProfile, setLimit, suspendReported, resolveReport, saveAgencyProfile } from "../src/campaigns.ts";
+import { adminQueue, apply, createAgency, saveProfile, setLimit, ensureUser, getCampaign, liftSuspension, listAgencyCampaigns, myNotifications, publicProfile, reportCover, setImage, reportAgency, reportPhoto, suspendReported, resolveReport, saveAgencyProfile } from "../src/campaigns.ts";
 import { addComment, addPost, join, removeComment, reportComment, room } from "../src/community.ts";
 import * as s from "../src/schema.ts";
 import { ids, seed } from "../src/seed.ts";
@@ -188,21 +188,4 @@ test("the launch limits stop new creators and agencies only", async () => {
   await setLimit(db, outsider, "agency", 50);
   await saveProfile(db, newcomer, profile);
   await createAgency(db, newcomer, "Late agency");
-});
-
-test("places are limited, and people already in are not affected", async () => {
-  const fresh = "00000000-0000-4000-8000-000000000999";
-  await ensureUser(db, fresh, "Fresh");
-  await db.insert(s.platformAdmins).values({ userId: outsider }).onConflictDoNothing();
-  const profile = { name: "Fresh", phone: "9876543210", area: "RS Puram", niche: "Food", followers: 100 };
-  await assert.rejects(setLimit(db, fresh, "creator", 100), code("FORBIDDEN"));
-  await setLimit(db, outsider, "creator", 0);
-  await setLimit(db, outsider, "agency", 0);
-  await assert.rejects(saveProfile(db, fresh, profile), code("PLACES_FULL"));
-  await assert.rejects(createAgency(db, fresh, "New agency"), code("PLACES_FULL"));
-  await saveProfile(db, priya, { ...profile, name: "Priya" });
-  await setLimit(db, outsider, "creator", 50);
-  await setLimit(db, outsider, "agency", 50);
-  await saveProfile(db, fresh, profile);
-  await createAgency(db, fresh, "New agency");
 });

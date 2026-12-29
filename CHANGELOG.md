@@ -6,12 +6,6 @@
 - Migration 0038 adds launch_limits. Run packages/db/supabase/0038.sql before pushing.
 - Type check and lint passed on Claude's copy. Tests not run (one new database test); screens not looked at.
 
-## 2026-12-30 - Launch limits for creators and agencies
-- New creator profiles and new agencies stop at a limit, 50 each to start. Checked on the server. Existing ones keep working and count. Deleted accounts and closed agencies free their place. Team members do not count as agencies.
-- Admin has "Places": how many are taken, and the two limits, which can be changed.
-- Migration 0038 adds launch_limits. Run packages/db/supabase/0038.sql before pushing.
-- Claude ran typecheck and lint (clean). One new database test, not run. Screens not looked at.
-
 ## 2026-12-30 - Google sign-in confirmed; notes updated
 - The owner confirmed Google-only sign-in on the laptop and on the live app (admin and agency), and reported the open live checks done.
 - The database password was reset after being exposed in a chat.
