@@ -6,6 +6,8 @@ test.use({ serviceWorkers: "block" });
 test.skip(({ isMobile }) => isMobile);
 
 const as = (user) => ({ "x-dev-user": user });
+import { pickDate } from "./pick-date.mjs";
+
 const later = () => new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
 // The creator preview beside the form is an article too, so it is left out.
 const campaign = (page, title) => page.locator("article:not(.campaign)").filter({ has: page.getByRole("heading", { name: title, exact: true }) });
@@ -13,7 +15,7 @@ const campaign = (page, title) => page.locator("article:not(.campaign)").filter(
 async function saveDraft(page, title) {
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("Area in Coimbatore").fill("Gandhipuram");
-  await page.getByLabel("Apply by").fill(later());
+  await pickDate(page, "Apply by", later());
   await page.getByLabel("Deliverables").fill("1 Reel");
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(campaign(page, title)).toBeVisible();

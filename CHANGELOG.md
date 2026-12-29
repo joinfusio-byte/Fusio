@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 - Themed controls, role choice before sign-in, compact layout
+- Browser lists, date pickers, number boxes, tick boxes, file buttons, form error bubbles and the phone share menu are replaced by Fusio's own (packages/ui/src/controls.tsx). Google's sign-in button and the device's file chooser and keyboard stay.
+- "/" now asks new visitors to choose creator or agency before sign-in (it used to redirect to /home). The choice travels as ?as= and decides where sign-in lands. The installed app now opens at "/".
+- Compact layout with sizing taken from UIkit (not added as a dependency). Agency menu has a Dashboard item.
+- Browser tests updated for the new list and date controls. No migration. Not built, run or tried.
+
 ## 2026-12-30 - New look removed
 - The owner did not like the new colours and asked to go back. The other fixes in that change were removed with it, including the font names in kit.css. No migration.
 

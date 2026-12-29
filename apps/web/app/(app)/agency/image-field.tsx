@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { FileButton } from "@fusio/ui";
 import { api } from "../../../lib/api";
 import { shrink } from "../../../lib/image";
 
@@ -31,8 +32,7 @@ export function ImageField({ path, url, name, width, height, onDone }: Props) {
   return (
     <div className="col">
       {url && <img src={url} alt={`Current ${name}`} style={{ width: "100%", maxWidth: width > height ? 320 : 96, aspectRatio: `${width} / ${height}`, objectFit: "cover", borderRadius: 12 }} />}
-      <label>{url ? "Change" : "Add"} {name}<input className="input" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy}
-        onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void upload(file); }} /></label>
+      <FileButton label={`${url ? "Change" : "Add"} ${name}`} accept="image/jpeg,image/png,image/webp" disabled={busy} onFile={(file) => void upload(file)} />
       {url && <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => void run(async () => { await api("agency", path, "DELETE"); return "Removed."; })}>Remove {name}</button>}
       {(busy || note) && <p role="status" className="small">{busy ? "Working" : note}</p>}
     </div>

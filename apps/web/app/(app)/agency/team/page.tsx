@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ConfirmDialog, EmptyState } from "@fusio/ui";
+import { ConfirmDialog, EmptyState, Select } from "@fusio/ui";
 import { api, useLoad } from "../../../../lib/api";
 import { Pending } from "../../load";
 
@@ -35,7 +35,7 @@ export default function Team() {
     {(agency.role === "owner" || agency.role === "admin") && (
       <div className="card col">
         <h2>Invite someone</h2>
-        <label>Role<select className="input" value={role} onChange={(e) => { setRole(e.target.value); setLink(""); }}>{agency.role === "owner" && <option value="admin">admin</option>}<option value="member">member</option><option value="viewer">viewer</option></select></label>
+        <Select label="Role" value={role} onChange={(v) => { setRole(v); setLink(""); }} options={[...(agency.role === "owner" ? ["admin"] : []), "member", "viewer"]} />
         <button type="button" className="btn btn-primary" onClick={invite}>Create invite link</button>
         {link && <label>Send this link. It works once, for 7 days.<input className="input" readOnly value={link} onFocus={(e) => e.target.select()} /></label>}
       </div>

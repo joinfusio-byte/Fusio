@@ -3,11 +3,15 @@ import Link from "next/link";
 import { useState } from "react";
 import { supabase } from "../../../lib/auth";
 import { GoogleSignIn, emailOpen } from "../google";
+import { RoleSwitch, useRole } from "../role-switch";
+import { afterSignIn, readRole } from "../../../lib/role";
 
 export default function SignUp() {
   const [failed, setFailed] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [role, setRole] = useRole();
+  const query = role ? `?as=${role}` : "";
   async function create(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -16,10 +20,10 @@ export default function SignUp() {
     const { data, error } = await supabase!.auth.signUp({
       email: String(fields.get("email")),
       password: String(fields.get("password")),
-      options: { data: { full_name: String(fields.get("name")).trim() }, emailRedirectTo: `${location.origin}/onboarding` },
+      options: { data: { full_name: String(fields.get("name")).trim() }, emailRedirectTo: `${location.origin}${readRole() === "agency" ? "/agency/new" : "/onboarding"}` },
     });
     // Signed in straight away only when email confirmation is off.
-    if (data.session) return location.assign("/welcome");
+    if (data.session) return location.assign(afterSignIn());
     setBusy(false);
     if (!error) return setSent(true);
     setFailed(error.code === "signup_disabled" ? "New accounts are not open yet."
@@ -30,8 +34,9 @@ export default function SignUp() {
   if (!supabase) return (<><h1>Create account</h1><p className="muted">Sign-in is not set up here. Pick a test user at the top of the screen.</p></>);
   // The same words for a new and an existing address, so nobody can check who has an account.
   if (sent) return (<><h1>Check your email</h1><p role="status">If this address can be registered, we have sent it a link to confirm the account.</p><Link className="btn btn-soft" href="/login">Back to sign in</Link></>);
-  return (<>
+  return (<div className="auth">
     <h1>Create account</h1>
+    <RoleSwitch role={role} onChange={setRole} />
     {emailOpen && <form className="card col" onSubmit={create}>
       <label>Name<input className="input" name="name" autoComplete="name" maxLength={80} required /></label>
       <label>Email<input className="input" name="email" type="email" autoComplete="email" required /></label>
@@ -41,6 +46,6 @@ export default function SignUp() {
       <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Creating account" : "Create account"}</button>
     </form>}
     <GoogleSignIn />
-    <Link className="btn btn-soft" href="/login">I already have an account</Link>
-  </>);
+    <Link className="btn btn-soft" href={`/login${query}`}>I already have an account</Link>
+  </div>);
 }

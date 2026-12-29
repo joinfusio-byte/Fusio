@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { FileButton } from "@fusio/ui";
 import { api, useLoad, type Me } from "../../../lib/api";
 import { shrink } from "../../../lib/image";
 
@@ -42,8 +43,7 @@ export function PhotoField() {
       <h2>Your photo</h2>
       {photoUrl && <img className="avatar xl" src={photoUrl} alt="Your profile photo" style={{ objectFit: "cover" }} />}
       <p className="muted small">Shown to agencies when you apply.</p>
-      <label>{photoUrl ? "Change photo" : "Add a photo"}<input className="input" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy}
-        onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void upload(file); }} /></label>
+      <FileButton label={photoUrl ? "Change photo" : "Add a photo"} accept="image/jpeg,image/png,image/webp" disabled={busy} onFile={(file) => void upload(file)} />
       {photoUrl && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void run(async () => { await api("creator", "/me/photo", "DELETE"); return "Photo removed."; })}>Remove photo</button>}
       {(busy || note) && <p role="status" className="small">{busy ? "Working" : note}</p>}
     </div>

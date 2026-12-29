@@ -1,25 +1,36 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { campaigns as samples } from "../data";
 
-/** Opens the share menu on touch screens, which includes WhatsApp, and copies the link elsewhere. */
+/** Our own share sheet: WhatsApp, Telegram or copy the link. */
 export function ShareButton({ id, title }: { id: string; title: string }) {
+  const sheet = useRef<HTMLDialogElement>(null);
+  const [url, setUrl] = useState("");
   const [note, setNote] = useState("");
-  const share = async () => {
+  const open = () => {
     setNote("");
     // A campaign named like a sample one has a word address instead of its id.
-    const url = `${location.origin}/campaigns/${samples.find((s) => s.title === title)?.slug ?? id}`;
-    try {
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ title: `${title} - Fusio`, url });
-      await navigator.clipboard.writeText(url);
-      setNote("Link copied.");
-    } catch (e) {
-      // Closing the share menu is not a failure.
-      if ((e as Error).name !== "AbortError") setNote(`Copy this link: ${url}`);
-    }
+    setUrl(`${location.origin}/campaigns/${samples.find((s) => s.title === title)?.slug ?? id}`);
+    sheet.current?.showModal();
   };
+  const copy = () => navigator.clipboard.writeText(url).then(() => setNote("Link copied."), () => setNote("Select the link above and copy it."));
+  const text = `${title} - Fusio`;
   return (<>
-    <button type="button" className="btn btn-outline" onClick={() => void share()}>Share</button>
-    {note && <p role="status" className="muted small" style={{ overflowWrap: "anywhere" }}>{note}</p>}
+    <button type="button" className="btn btn-outline" aria-haspopup="dialog" onClick={open}>Share</button>
+    <dialog ref={sheet} className="sheet" aria-label={`Share ${title}`} onClick={(e) => e.target === e.currentTarget && sheet.current?.close()}>
+      <div className="sheet-body">
+        <div className="grab" aria-hidden="true" />
+        <h2>Share campaign</h2>
+        <p className="muted small">{title}</p>
+        <input className="input" aria-label="Campaign link" readOnly value={url} onFocus={(e) => e.target.select()} />
+        <div className="grid g2">
+          <a className="btn btn-soft" href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`} target="_blank" rel="noreferrer">WhatsApp</a>
+          <a className="btn btn-soft" href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">Telegram</a>
+        </div>
+        <button type="button" className="btn btn-primary" onClick={() => void copy()}>Copy link</button>
+        {note && <p role="status" className="muted small">{note}</p>}
+        <button type="button" className="btn btn-ghost" onClick={() => sheet.current?.close()}>Close</button>
+      </div>
+    </dialog>
   </>);
 }

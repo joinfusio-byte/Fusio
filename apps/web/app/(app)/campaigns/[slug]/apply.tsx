@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { DateField, NumberField } from "@fusio/ui";
 import { api } from "../../../../lib/api";
 
 export function Apply({ campaignId, onSent, rights, payDays, barterOnly }: { barterOnly?: boolean; campaignId: string; onSent: () => void; rights?: string; payDays?: number | null }) {
@@ -22,10 +23,10 @@ export function Apply({ campaignId, onSent, rights, payDays, barterOnly }: { bar
     }}>
       <h2>Apply</h2>
       {barterOnly ? <p>This is a barter campaign. No cash is paid, so there is no quote to give.</p>
-        : <label>Your quote (₹)<input className="input" type="number" min="1" max="10000000" required value={quote} onChange={(e) => setQuote(e.target.value)} /></label>}
-      <label>Available date (optional)<input className="input" type="date" min={new Date().toLocaleDateString("en-CA")} value={availableOn} onChange={(e) => setDate(e.target.value)} /></label>
+        : <label>Your quote (₹)<NumberField min={1} max={10_000_000} required value={quote} onChange={setQuote} /></label>}
+      <DateField label="Available date (optional)" min={new Date().toLocaleDateString("en-CA")} value={availableOn} onChange={setDate} />
       <label>Message (optional)<textarea className="input" maxLength={500} rows={3} value={message} onChange={(e) => setMessage(e.target.value)} /></label>
-      <label>Days you need to deliver (optional)<input className="input" type="number" min="1" max="90" value={days} onChange={(e) => setDays(e.target.value)} /></label>
+      <label>Days you need to deliver (optional)<NumberField min={1} max={90} value={days} onChange={setDays} /></label>
       {hasTerms && <>
         {rights && <p style={{ overflowWrap: "anywhere" }}>Usage rights: {rights}</p>}
         {payDays != null && <p>Payment within {payDays} days of approval.</p>}

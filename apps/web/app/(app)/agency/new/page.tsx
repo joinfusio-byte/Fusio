@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ConfirmDialog, EmptyState } from "@fusio/ui";
+import { ConfirmDialog, DateField, EmptyState, NumberField, Select } from "@fusio/ui";
 import { CampaignCard } from "../../../card";
 import { api, toCard, useLoad, type ApiCampaign, type Options, apiAll } from "../../../../lib/api";
 import { Pending } from "../../load";
@@ -46,6 +46,11 @@ export default function NewCampaign() {
   const paise = (rupees: string) => Math.round(Number(rupees) * 100);
   const payFields = { payType: f.payType as "paid" | "barter" | "mixed", barter: f.payType === "paid" ? "" : f.barter, minPaise: isBarter ? 0 : paise(f.min), maxPaise: isBarter ? 0 : paise(f.max) };
   const failed = (e: Error & { fields?: Record<string, string> }) => setResult({ ok: false, text: e.fields ? Object.entries(e.fields).map(([field, message]) => `${field}: ${message}`).join(". ") : e.message });
+  const set = (key: keyof typeof f) => (value: string) => { setF((old) => ({ ...old, [key]: value })); setResult(undefined); };
+  const count = (key: keyof typeof f, label: string, min: number, max?: number, required = true) => (
+    <label>{label}<NumberField required={required} min={min} max={max} value={f[key]} onChange={set(key)} /></label>
+  );
+  const date = (key: keyof typeof f, label: string, required: boolean, min?: string) => <DateField label={label} required={required} min={min} value={f[key]} onChange={set(key)} />;
   const field = (key: keyof typeof f, label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <label>{label}<input className="input" required {...props} value={f[key]} onChange={(e) => { setF({ ...f, [key]: e.target.value }); setResult(undefined); }} /></label>
   );
@@ -71,30 +76,30 @@ export default function NewCampaign() {
     <p className="muted">{agency.name}</p>
     {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? undefined : "msg err"}>{result.text}</p>}
     {!canCreate && <EmptyState title="Viewers cannot create campaigns" />}
-    {canCreate && <div className="grid g2" style={{ alignItems: "start" }}>
-      <form className="card col" onSubmit={save}>
+    {canCreate && <div className="grid g-form">
+      <form className="card form-grid" onSubmit={save}>
         {field("title", "Title", { maxLength: 120 })}
-        <label>Category<select className="input" value={category} onChange={(e) => setF({ ...f, category: e.target.value })}>{choices([...options.categories, "Other"], category).map((x) => <option key={x}>{x}</option>)}</select></label>
-        <label>Description<textarea className="input" rows={4} maxLength={2000} value={f.about} onChange={(e) => { setF({ ...f, about: e.target.value }); setResult(undefined); }} /></label>
+        <Select label="Category" value={category} onChange={set("category")} options={choices([...options.categories, "Other"], category)} />
+        <label className="span">Description<textarea className="input" rows={4} maxLength={2000} value={f.about} onChange={(e) => { setF({ ...f, about: e.target.value }); setResult(undefined); }} /></label>
         {field("work", "Deliverables", { maxLength: 200 })}
-        {field("followers", "Minimum followers", { type: "number", min: 0 })}
-        {field("followersMax", "Maximum followers (optional)", { type: "number", min: 1, required: false })}
+        {count("followers", "Minimum followers", 0)}
+        {count("followersMax", "Maximum followers (optional)", 1, undefined, false)}
         {badFollowers && <p role="alert" className="msg err">Maximum followers must be at least the minimum.</p>}
         {field("area", "Area in Coimbatore", { maxLength: 80 })}
-        <label>Compensation<select className="input" value={f.payType} onChange={(e) => { setF({ ...f, payType: e.target.value }); setResult(undefined); }}><option value="paid">Paid</option><option value="barter">Barter / product only</option><option value="mixed">Paid + barter</option></select></label>
-        {!isBarter && field("min", "Minimum pay (₹)", { type: "number", min: 1, max: 10_000_000 })}
-        {!isBarter && field("max", "Maximum pay (₹)", { type: "number", min: 1, max: 10_000_000 })}
+        <Select label="Compensation" value={f.payType} onChange={set("payType")} options={[["paid", "Paid"], ["barter", "Barter / product only"], ["mixed", "Paid + barter"]]} />
+        {!isBarter && count("min", "Minimum pay (₹)", 1, 10_000_000)}
+        {!isBarter && count("max", "Maximum pay (₹)", 1, 10_000_000)}
         {f.payType !== "paid" && field("barter", "What the creator receives, for example: dinner for two", { maxLength: 300 })}
         {badRange && <p role="alert" className="msg err">Maximum pay must be at least the minimum.</p>}
-        {field("spots", "Creator spots", { type: "number", min: 1, max: 1000 })}
-        {field("deadline", "Apply by", { type: "date", min: new Date().toLocaleDateString("en-CA") })}
-        <label>City (optional)<select className="input" value={f.city} onChange={(e) => { setF({ ...f, city: e.target.value }); setResult(undefined); }}><option value="">Not set</option>{choices(options.cities, f.city).map((x) => <option key={x}>{x}</option>)}</select></label>
-        {field("visitOn", "Visit date (optional)", { type: "date", required: false })}
-        {field("postBy", "Post by (optional)", { type: "date", required: false, min: f.visitOn || undefined })}
+        {count("spots", "Creator spots", 1, 1000)}
+        {date("deadline", "Apply by", true, new Date().toLocaleDateString("en-CA"))}
+        <Select label="City (optional)" value={f.city} onChange={set("city")} options={[["", "Not set"], ...choices(options.cities, f.city)]} />
+        {date("visitOn", "Visit date (optional)", false)}
+        {date("postBy", "Post by (optional)", false, f.visitOn || undefined)}
         {field("rights", "Usage rights (optional), for example: we may repost for 3 months", { required: false, maxLength: 500 })}
-        {!isBarter && field("payDays", "Pay within how many days of approval (optional)", { type: "number", required: false, min: 0, max: 180 })}
-        <button className="btn btn-primary" disabled={busy}>{busy ? "Saving" : editing ? "Save changes" : "Save draft"}</button>
-        {editing && <button type="button" className="btn btn-ghost" onClick={() => { setEditing(""); setF(empty); }}>Cancel editing</button>}
+        {!isBarter && count("payDays", "Pay within how many days of approval (optional)", 0, 180, false)}
+        <button className="btn btn-primary span" disabled={busy}>{busy ? "Saving" : editing ? "Save changes" : "Save draft"}</button>
+        {editing && <button type="button" className="btn btn-ghost span" onClick={() => { setEditing(""); setF(empty); }}>Cancel editing</button>}
       </form>
       <section aria-label="Creator preview"><CampaignCard action={false} c={preview} /></section>
     </div>}

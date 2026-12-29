@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pickDate } from "./pick-date.mjs";
 
 // Changes API data, so it runs once per server start: desktop only.
 test("apply, shortlist, and see the new status", async ({ page }, info) => {
@@ -160,7 +161,7 @@ test("agency saves a draft, publishes it, and creators see it", async ({ page },
   await page.goto("/agency/new");
   await page.getByLabel("Title").fill("Bakery opening week");
   await page.getByLabel("Area in Coimbatore").fill("Gandhipuram");
-  await page.getByLabel("Apply by").fill(new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10));
+  await pickDate(page, "Apply by", new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10));
   await page.getByLabel("Deliverables").fill("1 Reel");
   await page.getByRole("button", { name: "Save draft" }).click();
   const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Bakery opening week" }) }).filter({ hasText: "Draft" });

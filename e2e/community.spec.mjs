@@ -31,7 +31,8 @@ async function post(page, text) {
 
 async function asAgency(page, title) {
   await page.goto("/agency/community");
-  await page.getByRole("combobox", { name: /^Campaign/ }).selectOption({ label: title });
+  await page.getByRole("combobox", { name: /^Campaign/ }).click();
+  await page.getByRole("option", { name: title, exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 }
 

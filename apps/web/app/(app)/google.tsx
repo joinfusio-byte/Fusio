@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/auth";
+import { afterSignIn } from "../../lib/role";
 
 type GoogleId = { initialize(options: object): void; renderButton(box: HTMLElement, options: object): void };
 declare global { interface Window { google?: { accounts: { id: GoogleId } } } }
@@ -44,9 +45,7 @@ export function GoogleSignIn() {
           setFailed("");
           const { error } = await supabase!.auth.signInWithIdToken({ provider: "google", token: credential, nonce });
           if (error) return setFailed("Cannot sign in with Google right now. Reload and try again.");
-          // Only back to a campaign page, as with password sign-in.
-          const next = new URLSearchParams(location.search).get("next") ?? "";
-          location.assign(/^\/campaigns\/[a-z0-9-]+$/i.test(next) ? next : "/welcome");
+          location.assign(afterSignIn());
         },
       });
       window.google!.accounts.id.renderButton(box.current, { theme: "outline", size: "large", text: "continue_with", width: Math.min(box.current.clientWidth, 400) });

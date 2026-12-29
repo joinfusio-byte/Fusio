@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ConfirmDialog, EmptyState } from "@fusio/ui";
+import { ConfirmDialog, EmptyState, NumberField, Select } from "@fusio/ui";
 import { api, engagementText, inr, quoteText, ratingText, useLoad, apiAll } from "../../../../lib/api";
 import { BULK_MAX, canPick, comparedApplicants, isOpen, markedApplicants, noFilters, shownApplicants } from "../../../../lib/applicants";
 import { Pending } from "../../load";
@@ -52,16 +52,16 @@ export default function Applicants() {
   };
   const compared = comparedApplicants(list, picked);
   const pick = (key: keyof typeof noFilters, label: string, values: string[]) => (
-    <label>{label}<select className="input" value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })}><option value="">All</option>{values.map((v) => <option key={v}>{v}</option>)}</select></label>
+    <Select label={label} value={f[key]} onChange={(v) => setF({ ...f, [key]: v })} options={[["", "All"], ...values]} />
   );
   const number = (key: "followers" | "engagement" | "quote", label: string) => (
-    <label>{label}<input className="input" type="number" min="0" value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })} /></label>
+    <label>{label}<NumberField min={0} decimal value={f[key]} onChange={(v) => setF({ ...f, [key]: v })} /></label>
   );
   return (<>
     <h1>Applicants · {campaign.title}</h1>
     <Link className="btn btn-soft" href="/agency/notifications">Agency notifications</Link>
     <Link className="btn btn-outline" href="/agency/deliverables">Review deliverables</Link>
-    <label>Campaign<select className="input" value={campaign.id} onChange={(e) => { sessionStorage.setItem("agency-campaign", e.target.value); setF(noFilters); setPicked([]); setTicked([]); void reload(); }}>{campaigns.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
+    <Select label="Campaign" value={campaign.id} onChange={(v) => { sessionStorage.setItem("agency-campaign", v); setF(noFilters); setPicked([]); setTicked([]); void reload(); }} options={campaigns.map((c) => [c.id, c.title] as const)} />
     <p role="status">{list.filter((a) => FILLED.includes(a.status)).length} of {campaign.spots} spots filled</p>
     {failed && <p role="alert" className="msg err">{failed}</p>}
     {!list.length && <EmptyState title="No applicants yet" />}
@@ -72,7 +72,7 @@ export default function Applicants() {
         {number("followers", "Followers at least")}
         {number("engagement", "Engagement at least (%)")}
         {number("quote", "Quote up to (₹)")}
-        <label>Sort by<select className="input" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value })}><option value="">Default order</option><option value="quote">Lowest quote</option><option value="followers">Most followers</option><option value="views">Most reel views</option><option value="engagement">Highest engagement</option></select></label>
+        <Select label="Sort by" value={f.sort} onChange={(sort) => setF({ ...f, sort })} options={[["", "Default order"], ["quote", "Lowest quote"], ["followers", "Most followers"], ["views", "Most reel views"], ["engagement", "Highest engagement"]]} />
       </div>
       <p className="muted small">Showing {shown.length} of {list.length}. Tick two or three applicants to compare them.</p>
     </section>}

@@ -44,7 +44,7 @@ function List({ kind }: { kind: Kind }) {
   });
   return (<>
     <form role="search" className="col" onSubmit={(e) => { e.preventDefault(); setQ(typed.trim()); }}>
-      <label>{kind === "campaigns" ? "Title or agency" : "Name"}<input className="input" type="search" maxLength={80} value={typed} onChange={(e) => setTyped(e.target.value)} /></label>
+      <label>{kind === "campaigns" ? "Title or agency" : "Name"}<input className="input" type="text" inputMode="search" enterKeyHint="search" maxLength={80} value={typed} onChange={(e) => setTyped(e.target.value)} /></label>
       <button className="btn btn-outline">Search</button>
     </form>
     {error && <p role="alert" className="msg err">{error}</p>}

@@ -24,6 +24,7 @@ export function Card({ children }: { children: ReactNode }) {
 }
 export * from "./shell";
 export * from "./forms";
+export * from "./controls";
 export * from "./feedback";
 export function ButtonLink({ href, variant = "primary", children }: { href: string; variant?: "primary" | "outline"; children: ReactNode }) {
   return <a href={href} className={`grid min-h-11 place-items-center rounded-xl px-4 font-bold ${focus} ${variants[variant]}`}>{children}</a>;

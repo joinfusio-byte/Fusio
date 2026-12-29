@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { StarRating } from "@fusio/ui";
 import { api } from "../../lib/api";
 
 export type ReviewState = { reviewed?: boolean; receivedRating?: number | null; receivedComment?: string | null };
@@ -33,7 +34,7 @@ export function Review({ side, applicationId, about, review, onSaved }: { side: 
   }
   return (
     <form className="col" onSubmit={save}>
-      <label>Rate {about}<select className="input" name="rating" required defaultValue=""><option value="" disabled>Choose 1 to 5</option>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+      <StarRating label={`Rate ${about}`} name="rating" />
       <label>Comment (optional)<textarea className="input" name="comment" rows={2} maxLength={500} /></label>
       <p className="muted small">A review cannot be changed. You see theirs after sending yours.</p>
       {failed && <p role="alert" className="msg err">{failed}</p>}

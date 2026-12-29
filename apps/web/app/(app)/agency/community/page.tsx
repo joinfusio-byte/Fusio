@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { EmptyState } from "@fusio/ui";
+import { EmptyState, Select } from "@fusio/ui";
 import { api, useLoad, apiAll } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { Room } from "../../communities/[slug]/room";
@@ -18,7 +18,7 @@ export default function AgencyCommunity() {
   const current = data.find((c) => c.id === picked) ?? data[0];
   if (!current) return <EmptyState title="No published campaign" />;
   return (<>
-    <label>Campaign<select className="input" value={current.id} onChange={(e) => setPicked(e.target.value)}>{data.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
+    <Select label="Campaign" value={current.id} onChange={setPicked} options={data.map((c) => [c.id, c.title] as const)} />
     <Room key={current.id} campaignId={current.id} side="agency" />
   </>);
 }

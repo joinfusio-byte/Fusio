@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
-import { EmptyState } from "@fusio/ui";
+import { EmptyState, NumberField, Select } from "@fusio/ui";
 import { CampaignCard } from "../../card";
 import { api, toCard, useLoad, type ApiCampaign, type Me, apiAll } from "../../../lib/api";
 import { Pending } from "../load";
@@ -51,10 +51,10 @@ export default function Discover() {
   const suggestions = shown.length ? [] : (Object.keys(none) as (keyof Filters)[]).filter((key) => f[key] !== none[key])
     .map((key) => ({ key, count: items.filter((i) => matches(i, { ...f, [key]: none[key] }, followers)).length })).filter((s) => s.count);
   const select = (key: "city" | "category" | "pay", label: string, options: [string, string][]) => (
-    <label>{label}<select className="input" value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })}><option value="">All</option>{options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}</select></label>
+    <Select label={label} value={f[key]} onChange={(v) => setF({ ...f, [key]: v })} options={[["", "All"], ...options]} />
   );
   const amount = (key: "min" | "max", label: string) => (
-    <label>{label}<input className="input" type="number" min="0" inputMode="numeric" value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })} /></label>
+    <label>{label}<NumberField min={0} value={f[key]} onChange={(v) => setF({ ...f, [key]: v })} /></label>
   );
   const same = (values: string[]) => [...new Set(values)].sort().map((v): [string, string] => [v, v]);
   // Search words stay on the page, so they are not counted on the Filters button.
@@ -67,7 +67,7 @@ export default function Discover() {
       {select("pay", "Compensation", [["cash", "Includes cash"], ["barter", "Includes barter or product"]])}
       {amount("min", "Pays at least (₹)")}
       {amount("max", "Pays up to (₹)")}
-      <label>Sort by<select className="input" value={sort} onChange={(e) => setSort(e.target.value)}><option value="soon">Closing soonest</option><option value="late">Closing latest</option><option value="pay">Highest pay</option></select></label>
+      <Select label="Sort by" value={sort} onChange={setSort} options={[["soon", "Closing soonest"], ["late", "Closing latest"], ["pay", "Highest pay"]]} />
     </div>
     {followers !== undefined && <label className="check"><input type="checkbox" checked={f.fits} onChange={(e) => setF({ ...f, fits: e.target.checked })} />Only campaigns my follower count fits</label>}
   </>);

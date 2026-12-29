@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ConfirmDialog, EmptyState } from "@fusio/ui";
+import { ConfirmDialog, EmptyState, NumberField } from "@fusio/ui";
 import { api, useLoad } from "../../../lib/api";
 import { Pending } from "../load";
 
@@ -33,7 +33,7 @@ export default function Admin() {
       {([["creator", "Creator", data.counts.creators], ["agency", "Agency", data.counts.agencies]] as const).map(([kind, label, used]) => (
         <form key={`${kind}-${data.limits![kind]}`} className="card col" onSubmit={(e) => { e.preventDefault(); act("/admin/limits", { kind, max: Number(new FormData(e.currentTarget).get("max")) }); }}>
           <p>{label} places taken: {used}{data.limits![kind] === undefined ? ". No limit set." : ` of ${data.limits![kind]}`}</p>
-          <label>{label} limit<input className="input" name="max" type="number" min={0} max={1000000} step={1} required defaultValue={data.limits![kind]} /></label>
+          <label>{label} limit<NumberField name="max" min={0} max={1000000} required defaultValue={data.limits![kind]} /></label>
           <button className="btn btn-outline">Save {label.toLowerCase()} limit</button>
         </form>
       ))}
