@@ -157,3 +157,24 @@ test("the creator adds the live post link after approval", () => withApi(async (
   await ok("priya", "POST", live, { url: `${url}-2` });
   assert.deepEqual([await seen(), await told()], [`${url}-2`, 2]);
 }));
+
+test("only an admin can list users, agencies and campaigns, without contact details", () => withApi(async (ok, fails) => {
+  for (const kind of ["users", "agencies", "campaigns"]) {
+    await fails(403, "FORBIDDEN", "owner", "GET", `/admin/${kind}`);
+    const all = await ok("admin", "GET", `/admin/${kind}?limit=50`);
+    assert.ok(all.items.length);
+    assert.doesNotMatch(JSON.stringify(all), /phone|email|"0{9}\d"/i);
+
+    // One row at a time gives the same rows in the same order.
+    const ids = [];
+    let cursor = "";
+    do {
+      const page = await ok("admin", "GET", `/admin/${kind}?limit=1${cursor}`);
+      ids.push(...page.items.map((row) => row.id));
+      cursor = page.nextCursor ? `&cursor=${page.nextCursor}` : "";
+    } while (cursor && ids.length <= all.items.length);
+    assert.deepEqual(ids, all.items.map((row) => row.id));
+  }
+  const found = (await ok("admin", "GET", "/admin/campaigns?limit=50")).items.find((c) => c.id === seeded);
+  assert.ok(found.agencyName && found.applications >= 1);
+}));

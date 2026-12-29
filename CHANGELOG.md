@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 - Admin lists
+- New page /admin/lists with users, agencies and campaigns: names, states, dates and counts. No phone numbers or email addresses. Up to 500 of each.
+- New API routes GET /admin/users, /admin/agencies and /admin/campaigns, for platform admins only. No migration.
+- New API test, browser test and accessibility check. Not yet built, run or tried.
+
 ## 2026-12-29 - Live post link
 - After content is approved, the creator can save the link to the published post, and change it. The agency sees it under Deliverables and is notified.
 - Migration 0033 adds deliverables.live_url and live_at. Run packages/db/supabase/0033.sql before pushing.

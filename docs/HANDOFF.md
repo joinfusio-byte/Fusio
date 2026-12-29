@@ -10,6 +10,7 @@ The ci run on GitHub is not confirmed. The review fix has not been tried on the 
 Built since, not run: link previews for campaigns (e2e/preview.spec.mjs). Also built, not run: signed-out visitors see the campaign with a sign-in button. Public sign-up was last noted as off, so new creators may not be able to join from a shared link.
 The owner replied done to those steps; results were not listed. Share button built since, not run.
 Live post link built since, not run; needs 0033.sql run before pushing.
+Admin lists (/admin/lists) built since, not run; no migration.
 Next: get test results, then ask what to build.
 Before real users: lawyer check of privacy, terms and the public payment record; custom email for sign-up; Supabase Pro or tested backups; Vercel Pro.
 To confirm: creator profiles open to any verified agency. The GitHub repo may still be public.

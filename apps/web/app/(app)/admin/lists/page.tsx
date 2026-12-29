@@ -1,0 +1,55 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useState } from "react";
+import { EmptyState } from "@fusio/ui";
+import { apiAll, useLoad } from "../../../../lib/api";
+import { Pending } from "../../load";
+
+type User = { id: string; name: string; createdAt: string; suspended: boolean; creator: boolean; agency: boolean };
+type Agency = { id: string; name: string; verifiedAt: string | null; members: number; campaigns: number };
+type Campaign = { id: string; title: string; agencyName: string; status: string; deadline: string; applications: number };
+type Kind = "users" | "agencies" | "campaigns";
+
+const names: Record<Kind, string> = { users: "Users", agencies: "Agencies", campaigns: "Campaigns" };
+const day = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const many = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+
+function describe(kind: Kind, row: User | Agency | Campaign) {
+  if (kind === "users") {
+    const u = row as User;
+    return { title: u.name, detail: [`Joined ${day(u.createdAt)}`, u.creator && "Creator", u.agency && "Agency member", u.suspended && "Suspended"] };
+  }
+  if (kind === "agencies") {
+    const a = row as Agency;
+    // A closed agency keeps its row but has no members.
+    return { title: a.name, detail: [!a.members ? "Closed" : a.verifiedAt ? `Verified ${day(a.verifiedAt)}` : "Not verified", many(a.members, "member"), many(a.campaigns, "campaign")] };
+  }
+  const c = row as Campaign;
+  return { title: c.title, detail: [c.agencyName, c.status, `Apply by ${day(c.deadline)}`, many(c.applications, "application")] };
+}
+
+function List({ kind }: { kind: Kind }) {
+  const load = useCallback(() => apiAll<User | Agency | Campaign>("admin", `/admin/${kind}`), [kind]);
+  const { data, error, reload } = useLoad(load);
+  if (!data) return <Pending error={error} retry={reload} />;
+  if (!data.items.length) return <EmptyState title={`No ${kind} yet`} />;
+  return (<>
+    {data.items.map((row) => {
+      const { title, detail } = describe(kind, row);
+      return <article key={row.id} className="card col" style={{ overflowWrap: "anywhere" }}><h3>{title}</h3><p className="muted small">{detail.filter(Boolean).join(" · ")}</p></article>;
+    })}
+    {data.items.length >= 500 && <p className="muted small">Only the first 500 are shown.</p>}
+  </>);
+}
+
+export default function AdminLists() {
+  const [kind, setKind] = useState<Kind>("users");
+  return (<>
+    <h1>Admin lists</h1>
+    <Link href="/admin">Back to Admin</Link>
+    <div className="row">{(Object.keys(names) as Kind[]).map((k) => <button key={k} type="button" className={`btn btn-sm ${k === kind ? "btn-primary" : "btn-outline"}`} aria-pressed={k === kind} onClick={() => setKind(k)}>{names[k]}</button>)}</div>
+    <h2>{names[kind]}</h2>
+    {/* A new key drops the old rows, so one kind is never read as another. */}
+    <List key={kind} kind={kind} />
+  </>);
+}

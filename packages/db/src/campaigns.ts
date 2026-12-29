@@ -530,6 +530,44 @@ async function counts(db: Db, now = Date.now()) {
   const [applications] = await db.select({ total: count(), done: sql<number>`count(*) filter (where ${s.applications.status} in ('Approved', 'Paid'))`.mapWith(Number) }).from(s.applications);
   return { people: people!.total, newPeople: people!.week, creators: creators!.total, agencies: agencies!.total, verifiedAgencies: agencies!.verified, publishedCampaigns: campaigns!.published, applications: applications!.total, finishedWork: applications!.done };
 }
+// Admin lists. Names, states and dates only: no phone numbers, email addresses or profile details.
+export async function adminUsers(db: Db, userId: string, page: Page) {
+  await requireAdmin(db, userId);
+  const rows = await db.select({
+    id: s.users.id, name: s.users.name, createdAt: s.users.createdAt,
+    suspended: sql<boolean>`"users"."suspended_at" is not null`,
+    creator: sql<boolean>`exists (select 1 from creator_profiles p where p.user_id = "users"."id")`,
+    agency: sql<boolean>`exists (select 1 from agency_members m where m.user_id = "users"."id")`,
+  }).from(s.users)
+    .where(and(isNull(s.users.deletedAt), page.cursor ? sql`(${s.users.createdAt}, ${s.users.id}) < (select "createdAt", id from users where id = ${page.cursor})` : undefined))
+    .orderBy(desc(s.users.createdAt), desc(s.users.id)).limit(page.limit + 1);
+  return paged(rows, page.limit);
+}
+
+export async function adminAgencies(db: Db, userId: string, page: Page) {
+  await requireAdmin(db, userId);
+  const rows = await db.select({
+    id: s.agencies.id, name: s.agencies.name, verifiedAt: s.agencies.verifiedAt,
+    members: sql<number>`(select count(*)::int from agency_members m where m.agency_id = "agencies"."id")`,
+    campaigns: sql<number>`(select count(*)::int from campaigns c where c.agency_id = "agencies"."id")`,
+  }).from(s.agencies)
+    .where(page.cursor ? sql`(${s.agencies.name}, ${s.agencies.id}) > (select name, id from agencies where id = ${page.cursor})` : undefined)
+    .orderBy(asc(s.agencies.name), asc(s.agencies.id)).limit(page.limit + 1);
+  return paged(rows, page.limit);
+}
+
+export async function adminCampaigns(db: Db, userId: string, page: Page) {
+  await requireAdmin(db, userId);
+  const rows = await db.select({
+    id: s.campaigns.id, title: s.campaigns.title, agencyName: s.agencies.name, status: s.campaigns.status, deadline: s.campaigns.deadline,
+    applications: sql<number>`(select count(*)::int from applications a where a.campaign_id = "campaigns"."id" and a.status <> 'Withdrawn')`,
+  }).from(s.campaigns)
+    .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
+    .where(page.cursor ? sql`(${s.campaigns.deadline}, ${s.campaigns.id}) < (select deadline, id from campaigns where id = ${page.cursor})` : undefined)
+    .orderBy(desc(s.campaigns.deadline), desc(s.campaigns.id)).limit(page.limit + 1);
+  return paged(rows, page.limit);
+}
+
 export async function adminQueue(db: Db, userId: string) {
   await requireAdmin(db, userId);
   const agencies = await db.select({ id: s.agencies.id, name: s.agencies.name }).from(s.agencies).where(and(isNull(s.agencies.verifiedAt), sql`exists (select 1 from agency_members m where m.agency_id = "agencies"."id")`)).limit(50);

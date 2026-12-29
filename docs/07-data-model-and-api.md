@@ -486,3 +486,5 @@ Retry protection (migration 0032, `idempotency_keys`): `POST /agencies`, `/agenc
 `GET /admin/queue` also returns `counts` (platform admins only). `GET /health/errors` returns 503 if a server error was recorded in the last 2 hours.
 
 Live post link (29 December 2026): `POST /applications/:id/live` with `{ url }`, by the creator once the latest deliverable is approved (status Approved or Paid). Stored in `deliverables.live_url` and `live_at`.
+
+Admin lists (29 December 2026): `GET /admin/users`, `/admin/agencies`, `/admin/campaigns`, platform admins only, with `cursor` and `limit`. No contact details.

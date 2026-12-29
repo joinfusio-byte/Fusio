@@ -41,3 +41,12 @@ test("the share button gives the campaign link", async ({ page }, info) => {
   await expect.poll(() => page.evaluate(() => window.shared)).toBe("http://localhost:3111/campaigns/salon-makeover");
   if (info.project.name === "desktop") await expect(page.getByRole("status").filter({ hasText: "Link copied." })).toBeVisible();
 });
+
+test("the admin lists show campaigns and users", async ({ page }) => {
+  await page.goto("/admin");
+  await page.getByRole("link", { name: "Users, agencies and campaigns" }).click();
+  await expect(page.getByRole("heading", { name: "Users", exact: true })).toBeVisible();
+  await expect(page.getByRole("article").first()).toBeVisible();
+  await page.getByRole("button", { name: "Campaigns" }).click();
+  await expect(page.getByRole("heading", { name: "Salon Makeover Series" })).toBeVisible();
+});

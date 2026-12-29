@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog, EmptyState } from "@fusio/ui";
 import { api, useLoad } from "../../../lib/api";
@@ -14,6 +15,7 @@ export default function Admin() {
   const act = (path: string, body?: object) => { setFailed(""); api("admin", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   return (<>
     <h1>Admin</h1>
+    <Link className="btn btn-outline" href="/admin/lists">Users, agencies and campaigns</Link>
     {failed && <p role="alert" className="msg err">{failed}</p>}
     {data.counts && (<>
       <h2>Numbers</h2>

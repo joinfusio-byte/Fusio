@@ -452,6 +452,18 @@ export class AdminController {
     await service.reportAgency(db, userId, id(agencyId), parse(reportInput, body).reason);
     return { ok: true };
   }
+  @Get("admin/users") users(@Req() req: IncomingMessage, @Query() query: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.adminUsers(db, userId, parse(pageQuery, query));
+  }
+  @Get("admin/agencies") adminAgencies(@Req() req: IncomingMessage, @Query() query: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.adminAgencies(db, userId, parse(pageQuery, query));
+  }
+  @Get("admin/campaigns") adminCampaigns(@Req() req: IncomingMessage, @Query() query: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.adminCampaigns(db, userId, parse(pageQuery, query));
+  }
   @Get("admin/queue") async queue(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
     const queue = await service.adminQueue(db, userId);
