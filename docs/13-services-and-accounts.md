@@ -75,3 +75,11 @@ Never paste the keys into chat or Git. If some but not all four are set, the API
 
 ## Error alerts
 The `alerts` workflow checks the live app each hour. GitHub sends the failure email to whoever last changed its schedule, if failed-workflow emails are on. A private repository draws on the free Actions minutes (about 720 a month for this check, plus CI); check Billing in GitHub for the current allowance. GitHub switches off schedules in a public repository after 60 days without activity.
+
+## Google sign-in (not set up)
+The button is hidden until this is done. It is free.
+1. Google Cloud console: create an OAuth client of type "Web application". Authorised redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`.
+2. Supabase > Authentication > Providers > Google: paste the client ID and secret there (never into chat or the repo).
+3. Supabase > Authentication > URL configuration: allow `https://fusio-web.vercel.app/**`.
+4. Vercel project `fusio-web`: set `GOOGLE_SIGNIN=1` and redeploy.
+While "Allow new users to sign up" is off, Google can only sign in accounts that already exist.

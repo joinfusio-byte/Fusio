@@ -88,3 +88,5 @@ export const ratingInput = z.strictObject({ rating: z.number().int().min(1).max(
 
 export const inviteInput = z.strictObject({ role: z.enum(["admin", "member", "viewer"]) });
 export const joinInput = z.strictObject({ token: z.string().min(20).max(100) });
+
+export const instagramDecision = z.strictObject({ handle: z.string().min(1).max(30), approve: z.boolean() });

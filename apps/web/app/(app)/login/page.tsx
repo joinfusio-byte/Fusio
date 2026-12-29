@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { supabase } from "../../../lib/auth";
+import { GoogleSignIn } from "../google";
 
 export default function Login() {
   const [failed, setFailed] = useState("");
@@ -27,6 +28,7 @@ export default function Login() {
       {failed && <p role="alert" className="msg err">{failed}</p>}
       <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Signing in" : "Sign in"}</button>
     </form>
+    <GoogleSignIn to="/home" />
     <div className="row"><Link className="btn btn-soft" href="/signup">Create account</Link><Link className="btn btn-soft" href="/forgot">Forgot password?</Link></div>
   </>);
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29 - Instagram verification, Google sign-in, Admin search
+- Creators can ask for an Instagram check: they put a code in their bio and an admin verifies it in Admin. Agencies see "Verified" until the username changes. Migration 0034: run packages/db/supabase/0034.sql before pushing.
+- "Continue with Google" is built but hidden until Google is set up (docs/13) and GOOGLE_SIGNIN=1.
+- Admin lists have a search box over the loaded rows.
+- One new API test. Nothing here has been built, run or tried. The owner chose to build first and test at the end.
+
 ## 2026-12-29 - Browser test results
 - The owner ran pnpm e2e: 162 passed, 14 skipped. This covers link previews, the signed-out campaign view, the Share button, the live post link and admin lists. Lint, typecheck and pnpm test results for this work were not shown.
 

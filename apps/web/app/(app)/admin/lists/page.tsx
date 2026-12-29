@@ -29,14 +29,19 @@ function describe(kind: Kind, row: User | Agency | Campaign) {
 }
 
 function List({ kind }: { kind: Kind }) {
+  const [search, setSearch] = useState("");
   const load = useCallback(() => apiAll<User | Agency | Campaign>("admin", `/admin/${kind}`), [kind]);
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;
   if (!data.items.length) return <EmptyState title={`No ${kind} yet`} />;
+  const wanted = search.trim().toLowerCase();
+  // Searches what each row shows, within the rows loaded here.
+  const shown = data.items.map((row) => ({ id: row.id, ...describe(kind, row) })).filter((r) => `${r.title} ${r.detail.filter(Boolean).join(" ")}`.toLowerCase().includes(wanted));
   return (<>
-    {data.items.map((row) => {
-      const { title, detail } = describe(kind, row);
-      return <article key={row.id} className="card col" style={{ overflowWrap: "anywhere" }}><h3>{title}</h3><p className="muted small">{detail.filter(Boolean).join(" · ")}</p></article>;
+    <label>Search<input className="input" type="search" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
+    <p role="status" className="muted small">{many(shown.length, "result")}</p>
+    {shown.map(({ id, title, detail }) => {
+      return <article key={id} className="card col" style={{ overflowWrap: "anywhere" }}><h3>{title}</h3><p className="muted small">{detail.filter(Boolean).join(" · ")}</p></article>;
     })}
     {data.items.length >= 500 && <p className="muted small">Only the first 500 are shown.</p>}
   </>);

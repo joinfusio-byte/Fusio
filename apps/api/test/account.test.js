@@ -191,3 +191,27 @@ test("deliverables carry the campaign's post-by date to both sides", () => withA
     assert.equal((await ok(who, "GET", path)).items.find((w) => w.id === applied).postBy, day(20));
   }
 }));
+
+test("an admin verifies an Instagram username, and changing it removes the badge", () => withApi(async (ok, fails) => {
+  const save = { name: "Arun", area: "Peelamedu", niche: "Lifestyle", followers: 22100, phone: "0000000002", instagram: "arun.real" };
+  await ok("arun", "PUT", "/me/creator-profile", save);
+  const status = async () => (await ok("arun", "GET", "/me")).creatorProfile.instagramStatus;
+  const waiting = async () => (await ok("admin", "GET", "/admin/queue")).instagram;
+  assert.equal(await status(), "none");
+
+  await ok("arun", "POST", "/me/instagram-check");
+  assert.equal(await status(), "waiting");
+  const [ask] = await waiting();
+  assert.equal(ask.handle, "arun.real");
+  assert.equal(ask.code, (await ok("arun", "GET", "/me")).creatorProfile.instagramCode);
+  const decide = `/admin/instagram/${ask.userId}`;
+  await fails(403, "FORBIDDEN", "owner", "POST", decide, { handle: "arun.real", approve: true });
+  await fails(404, "NOT_FOUND", "admin", "POST", decide, { handle: "someone.else", approve: true });
+  await ok("admin", "POST", decide, { handle: "arun.real", approve: true });
+  assert.deepEqual([await status(), await waiting()], ["verified", []]);
+  const seen = async () => (await ok("owner", "GET", applicants)).items.find((a) => a.id !== priyaApplication).instagramVerified;
+  assert.equal(await seen(), true);
+
+  await ok("arun", "PUT", "/me/creator-profile", { ...save, instagram: "arun.other" });
+  assert.deepEqual([await status(), await seen()], ["none", false]);
+}));

@@ -9,7 +9,7 @@ import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
 import { claimRequest, finishRequest, releaseRequest } from "@fusio/db/ops";
 import { addReview, reportReview } from "@fusio/db/reviews";
-import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, agencyProfileInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, inviteInput, joinInput, photoInput } from "@fusio/types";
+import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, agencyProfileInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, instagramDecision, inviteInput, joinInput, photoInput } from "@fusio/types";
 import { acceptInvite, createInvite, removeMember, team } from "@fusio/db/team";
 import type { Context } from "./context.js";
 import { PHOTO_MAX_BYTES } from "./storage.js";
@@ -117,6 +117,10 @@ export class MeController {
   @Get("export") export(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
     return exportAccount(db, userId);
+  }
+  @Post("instagram-check") @HttpCode(200) instagramCheck(@Req() req: IncomingMessage) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.requestInstagramCheck(db, userId);
   }
   @Put("creator-profile") profile(@Req() req: IncomingMessage, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
@@ -473,6 +477,11 @@ export class AdminController {
   @Post("admin/agencies/:id/verify") @HttpCode(200) verify(@Req() req: IncomingMessage, @Param("id") agencyId: string) {
     const { db, userId } = signedIn(this.context, req);
     return service.verifyAgency(db, userId, id(agencyId));
+  }
+  @Post("admin/instagram/:id") @HttpCode(200) instagram(@Req() req: IncomingMessage, @Param("id") creatorId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    const { handle, approve } = parse(instagramDecision, body);
+    return service.decideInstagram(db, userId, id(creatorId), handle, approve);
   }
   @Post("admin/reports/:id/suspend") @HttpCode(200) async suspend(@Req() req: IncomingMessage, @Param("id") reportId: string) {
     const { db, userId } = signedIn(this.context, req);

@@ -2,23 +2,18 @@
 
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
-State (29 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app), every push to main deploys.
-Last push: the removed review fix and its tests (hash not reported). On 29 December 2026 the owner ran: lint clean; typecheck passed; pnpm test passed (database 31, UI 2, web 7, API 27); pnpm e2e 148 passed, 14 skipped. Migrations up to 0031 confirmed applied; owner said done for 0032 (column check not confirmed).
-Pushed on 29 December 2026: Discover filter sheet, applicant filter tests, script nonces (live), community tests and draft, agency and admin tests. The live header has a nonce and the Console on Profile showed no errors. Sign-in under the new security policy is not confirmed.
-Not confirmed: ci and alerts runs on GitHub, Admin numbers on the live app, 0032 column check. Tested backups: owner chose to skip for now; no restore has ever been tried. Ask before any new service or cost.
-The ci run on GitHub is not confirmed. The review fix has not been tried on the live app.
-Built since, not run: link previews for campaigns (e2e/preview.spec.mjs). Also built, not run: signed-out visitors see the campaign with a sign-in button. Public sign-up was last noted as off, so new creators may not be able to join from a shared link.
-The owner replied done to those steps; results were not listed. Share button built since, not run.
-Live post link built since, not run; needs 0033.sql run before pushing.
-Admin lists (/admin/lists) built since, not run; no migration.
-Admin lists pushed (5a81d12) untested; the owner will test later. Post-by reminders built since, not run.
-Latest: pnpm e2e 162 passed, 14 skipped (29 December 2026, owner). Lint, typecheck, pnpm test and the ci run are not confirmed for the work since the review fix.
-Next: ask the owner what to build. Not tried on the live app: link previews in WhatsApp, the Share button on a phone, live post link, post-by reminders, admin lists.
+State (29 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app). Every push to main deploys both.
+How I want to work now: build the rest of the app first, test at the end. Tell me when to save a next-session prompt (I will say when usage is near 90%).
+Last full results (owner, 29 December 2026): pnpm e2e 162 passed, 14 skipped. pnpm test last passed before the live post link, admin lists, post-by and Instagram work (API 27). Lint and typecheck not rerun since the share button.
+Pushed, per the owner: up to admin lists (5a81d12). Not confirmed pushed: post-by reminders, the Instagram, Google and search batch.
+SQL: 0033 confirmed applied (2 columns). 0034 NOT confirmed: run it before pushing the Instagram code. 0032 column check never confirmed.
+Built, not run: post-by reminders, Instagram verification, Google sign-in (hidden until set up, docs/13), Admin search.
+Not tried on the live app: link previews in WhatsApp, Share on a phone, live post link, post-by reminders, admin lists, Instagram check, the removed review fix, sign-in under the new security policy, ci and alerts runs on GitHub.
+Still to build: email notifications and settings (needs an email service: ask first), admin management of cities and categories, server-side filtering for long lists, search engine setup (pages are noindex on purpose until launch). Later by plan: payments, mobile app, AI matching.
 Before real users: lawyer check of privacy, terms and the public payment record; custom email for sign-up; Supabase Pro or tested backups; Vercel Pro.
 To confirm: creator profiles open to any verified agency. The GitHub repo may still be public.
-Skip for now: OpenAPI, Resend, a domain, running scripts/backup.ps1.
-Just edit files, do not run tests (I run them). ZIP of only new or edited files. SQL in packages/db/supabase/, run before pushing.
-Update docs, CHANGELOG.md and HANDOFF.md. Say what is untested. Plain hyphens in code. Short replies, PowerShell 5.1 commands.
+Just edit files, do not run tests (I run them). ZIP of only new or edited files, with a new name each time. SQL in packages/db/supabase/, run before pushing.
+Update docs, CHANGELOG.md and HANDOFF.md. Say what is untested. Plain hyphens in code. Short replies, PowerShell 5.1 commands. Ask before any new service or cost. Keep undo commands separate.
 Company laptop, proxy 127.0.0.1:3128, folder C:\Users\bxe1cob\Desktop\fusio. No direct database access:
 npx supabase@latest db query --remote -f packages\db\supabase\<file>.sql
 

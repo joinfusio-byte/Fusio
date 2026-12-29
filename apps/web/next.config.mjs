@@ -8,7 +8,7 @@ const apiUrl = (process.env.API_URL || "http://127.0.0.1:4000").replace(/\/+$/, 
 if (process.env.VERCEL && !(process.env.API_URL && supabaseUrl && supabaseKey)) throw new Error("Set API_URL, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in the Vercel project.");
 
 export default {
-  env: { NEXT_PUBLIC_SUPABASE_URL: supabaseUrl, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: supabaseKey },
+  env: { NEXT_PUBLIC_SUPABASE_URL: supabaseUrl, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: supabaseKey, NEXT_PUBLIC_GOOGLE_SIGNIN: process.env.GOOGLE_SIGNIN ?? "" },
   transpilePackages: ["@fusio/ui"],
   poweredByHeader: false,
   // The Content-Security-Policy is set in proxy.ts.

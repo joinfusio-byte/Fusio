@@ -5,7 +5,7 @@ import { ConfirmDialog, EmptyState } from "@fusio/ui";
 import { api, useLoad } from "../../../lib/api";
 import { Pending } from "../load";
 
-type Queue = { counts?: Record<"people" | "newPeople" | "creators" | "agencies" | "verifiedAgencies" | "publishedCampaigns" | "applications" | "finishedWork", number>; agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string; imageUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
+type Queue = { instagram?: { userId: string; name: string; handle: string; code: string }[]; counts?: Record<"people" | "newPeople" | "creators" | "agencies" | "verifiedAgencies" | "publishedCampaigns" | "applications" | "finishedWork", number>; agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string; imageUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
 const load = () => api<Queue>("admin", "/admin/queue");
 
 export default function Admin() {
@@ -27,6 +27,19 @@ export default function Admin() {
         <p>Applications: {data.counts.applications} ({data.counts.finishedWork} approved or paid)</p>
       </article>
     </>)}
+    <h2>Instagram checks</h2>
+    {!data.instagram?.length && <EmptyState title="No checks waiting" />}
+    {data.instagram?.map((i) => (
+      <article key={i.userId} className="card col" style={{ overflowWrap: "anywhere" }}>
+        <h3>{i.name}</h3>
+        <p><a href={`https://www.instagram.com/${i.handle}/`} target="_blank" rel="noreferrer">@{i.handle}</a></p>
+        <p>Look for <b>{i.code}</b> in the bio.</p>
+        <div className="row">
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/admin/instagram/${i.userId}`, { handle: i.handle, approve: true })}>Code is there, verify</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/instagram/${i.userId}`, { handle: i.handle, approve: false })}>Decline</button>
+        </div>
+      </article>
+    ))}
     <h2>Agencies to verify</h2>
     {!data.agencies.length && <EmptyState title="No agencies waiting" />}
     {data.agencies.map((a) => <article key={a.id} className="card col"><h3>{a.name}</h3><button type="button" className="btn btn-primary" onClick={() => act(`/admin/agencies/${a.id}/verify`)}>Verify</button></article>)}

@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { api, engagementText, inr, ratingText, useLoad } from "../../lib/api";
 import { Pending } from "./load";
 
-type Profile = { avgViews?: number | null; engagementRate?: number | null; name: string; area: string; niche: string; followers: number; instagram: string; bio: string; languages?: string; portfolio: string; fromPaise: number | null; photoUrl: string | null; rating?: number | null; reviews?: number };
+type Profile = { avgViews?: number | null; engagementRate?: number | null; name: string; area: string; niche: string; followers: number; instagram: string; instagramVerified?: boolean; bio: string; languages?: string; portfolio: string; fromPaise: number | null; photoUrl: string | null; rating?: number | null; reviews?: number };
 
 /** A creator's profile as verified agencies see it. The id "me" is the creator's own preview. */
 export function CreatorView({ id }: { id: string }) {
@@ -22,7 +22,7 @@ export function CreatorView({ id }: { id: string }) {
       {engagementText(data) && <p>{engagementText(data)} (self-reported)</p>}
       {data.reviews !== undefined && <p className="muted small">{ratingText(data.rating, data.reviews)}</p>}
       {data.fromPaise !== null && <p>Rates from {inr(data.fromPaise)}</p>}
-      {data.instagram && <p><a href={`https://www.instagram.com/${data.instagram}/`} target="_blank" rel="noreferrer">@{data.instagram} on Instagram</a></p>}
+      {data.instagram && <p><a href={`https://www.instagram.com/${data.instagram}/`} target="_blank" rel="noreferrer">@{data.instagram} on Instagram</a>{data.instagramVerified && <> <span className="badge b-selected">Verified</span></>}</p>}
       {data.languages && <p style={{ overflowWrap: "anywhere" }}>Languages: {data.languages}</p>}
       {data.bio && <p style={{ overflowWrap: "anywhere" }}>{data.bio}</p>}
       {data.portfolio && <><h2>Portfolio</h2><ul className="col">{data.portfolio.split("\n").map((url) => <li key={url} style={{ overflowWrap: "anywhere" }}><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ul></>}

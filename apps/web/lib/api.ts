@@ -51,7 +51,7 @@ export function useLoad<T>(load: () => Promise<T>) {
   return { ...state, reload };
 }
 
-export type Me = { id?: string; photos?: boolean; name: string; phone: string | null; creatorProfile: { photoUrl?: string | null; area: string; niche: string; followers: number; avgViews?: number | null; engagementRate?: number | null; instagram: string; bio: string; languages?: string; portfolio: string; reelPaise: number | null; storyPaise: number | null; postPaise: number | null } | null };
+export type Me = { id?: string; photos?: boolean; name: string; phone: string | null; creatorProfile: { photoUrl?: string | null; area: string; niche: string; followers: number; avgViews?: number | null; engagementRate?: number | null; instagram: string; instagramStatus?: "none" | "waiting" | "verified"; instagramCode?: string; bio: string; languages?: string; portfolio: string; reelPaise: number | null; storyPaise: number | null; postPaise: number | null } | null };
 /** Both numbers are typed in by the creator, so screens say so. */
 export const engagementText = (p: { avgViews?: number | null; engagementRate?: number | null }) =>
   [p.avgViews != null ? `${p.avgViews.toLocaleString("en-IN")} average reel views` : "", p.engagementRate != null ? `${p.engagementRate}% engagement` : ""].filter(Boolean).join(" · ");

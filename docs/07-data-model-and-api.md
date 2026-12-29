@@ -488,3 +488,5 @@ Retry protection (migration 0032, `idempotency_keys`): `POST /agencies`, `/agenc
 Live post link (29 December 2026): `POST /applications/:id/live` with `{ url }`, by the creator once the latest deliverable is approved (status Approved or Paid). Stored in `deliverables.live_url` and `live_at`.
 
 Admin lists (29 December 2026): `GET /admin/users`, `/admin/agencies`, `/admin/campaigns`, platform admins only, with `cursor` and `limit`. No contact details.
+
+Instagram check (29 December 2026): `POST /me/instagram-check` by the creator, `POST /admin/instagram/:userId` with `{ handle, approve }` by a platform admin. `creator_profiles.ig_requested` and `ig_verified` hold usernames; a creator is verified only while `ig_verified` equals `instagram`.
