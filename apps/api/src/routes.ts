@@ -481,6 +481,10 @@ export class AdminController {
     const { db, userId } = signedIn(this.context, req);
     return service.adminCampaigns(db, userId, parse(adminListQuery, query));
   }
+  @Post("admin/campaigns/:id/remove") @HttpCode(200) removeCampaign(@Req() req: IncomingMessage, @Param("id") campaignId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.removeCampaign(db, userId, id(campaignId));
+  }
   @Get("admin/queue") async queue(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
     const queue = await service.adminQueue(db, userId);

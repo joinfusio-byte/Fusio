@@ -7,7 +7,7 @@ import { ShareButton } from "../share";
 import { ProfileForm } from "./profile-form";
 import { ImageField } from "./image-field";
 
-type Row = { id: string; title: string; status: string; spots: number; waiting: number; filled: number; toReview: number; toPay: number; coverUrl?: string | null };
+type Row = { id: string; title: string; status: string; removed?: boolean; spots: number; waiting: number; filled: number; toReview: number; toPay: number; coverUrl?: string | null };
 const load = async () => {
   const me = await api<{ photos?: boolean; agencies: { agencyId: string; name: string; role: string; about: string; website: string; logoUrl?: string | null }[] }>("agency", "/me");
   const agency = me.agencies[0];
@@ -36,7 +36,7 @@ export default function Dashboard() {
     <div className="grid g2">{campaigns.map((c) => (
       <article key={c.id} className="card col">
         <h2>{c.title}</h2>
-        <p className="muted small">{c.status}</p>
+        <p className="muted small">{c.removed ? "Removed by Fusio" : c.status}</p>
         <p>{c.filled} of {c.spots} spots filled · {c.waiting} waiting · {c.toReview} to review · {c.toPay} to pay</p>
         {photos && agency.role !== "viewer" && c.status !== "closed" && <ImageField path={`/campaigns/${c.id}/cover`} url={c.coverUrl} name="cover photo" width={1200} height={675} onDone={reload} />}
         {c.status === "published" && <ShareButton id={c.id} title={c.title} />}

@@ -253,6 +253,13 @@
       "when": 1798500021000,
       "tag": "0035_list_options",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798500022000,
+      "tag": "0036_campaign_removed",
+      "breakpoints": true
     }
   ]
 }

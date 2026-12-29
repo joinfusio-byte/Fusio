@@ -240,3 +240,23 @@ test("admins manage cities and categories, and only listed names can be chosen",
   assert.deepEqual(found.items.map((c) => c.title), ["Still editable"]);
   assert.deepEqual((await ok("admin", "GET", "/admin/campaigns?q=%25")).items, []);
 }));
+
+test("an admin takes a campaign down, and everyone involved is told", () => withApi(async (ok, fails) => {
+  const create = `/agencies/${agency}/campaigns`;
+  const { id } = await ok("owner", "POST", create, { title: "Bad one", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 2, deadline: "2099-01-01" });
+  const remove = `/admin/campaigns/${id}/remove`;
+  await fails(409, "INVALID_TRANSITION", "admin", "POST", remove);
+  await ok("owner", "POST", `/campaigns/${id}/publish`);
+  await ok("priya", "POST", `/campaigns/${id}/applications`, { quotePaise: 150000 });
+  await ok("priya", "POST", `/campaigns/${id}/join`);
+  await fails(403, "FORBIDDEN", "owner", "POST", remove);
+  await ok("admin", "POST", remove);
+  await fails(409, "INVALID_TRANSITION", "admin", "POST", remove);
+
+  assert.ok(!(await ok("priya", "GET", "/campaigns?limit=50")).items.some((c) => c.id === id));
+  assert.equal((await ok("priya", "GET", "/me/applications")).items.find((a) => a.campaignId === id).status, "Closed");
+  await fails(409, "CAMPAIGN_CLOSED", "priya", "POST", `/campaigns/${id}/posts`, { type: "discussion", body: "Hello" });
+  const notices = (await ok("owner", "GET", "/me/notifications")).items;
+  assert.ok(notices.some((n) => n.kind === "campaign.removed" && n.campaignTitle === "Bad one"));
+  assert.equal((await ok("owner", "GET", create)).items.find((c) => c.id === id).removed, true);
+}));

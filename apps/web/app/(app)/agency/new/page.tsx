@@ -8,7 +8,7 @@ import { Pending } from "../../load";
 import { ShareButton } from "../../share";
 
 type Agency = { agencyId: string; name: string; role: string };
-type Own = { id: string; title: string; status: string; spots: number };
+type Own = { id: string; title: string; status: string; spots: number; removed?: boolean };
 const load = async () => {
   const [me, options] = await Promise.all([api<{ agencies: Agency[] }>("agency", "/me"), api<Options>("agency", "/options")]);
   const agency = me.agencies[0];
@@ -101,7 +101,7 @@ export default function NewCampaign() {
     {own.length > 0 && <h2>Your campaigns</h2>}
     {own.map((c) => (
       <article key={c.id} className="card col">
-        <div className="row" style={{ justifyContent: "space-between" }}><h3>{c.title}</h3><span className="badge b-applied">{c.status === "draft" ? "Draft" : c.status === "published" ? "Published" : c.status === "paused" ? "Paused" : "Closed"}</span></div>
+        <div className="row" style={{ justifyContent: "space-between" }}><h3>{c.title}</h3><span className="badge b-applied">{c.removed ? "Removed by Fusio" : c.status === "draft" ? "Draft" : c.status === "published" ? "Published" : c.status === "paused" ? "Paused" : "Closed"}</span></div>
         {c.status === "draft" && canPublish && <ConfirmDialog trigger="Publish" title={`Publish ${c.title}?`} onConfirm={() => publish(c.id)}>Creators will be able to see it and apply. A published campaign cannot be edited.</ConfirmDialog>}
         {c.status === "draft" && canCreate && <button type="button" className="btn btn-outline" onClick={() => edit(c.id)}>Edit</button>}
         {c.status === "published" && canPublish && <button type="button" className="btn btn-outline" onClick={() => move(c.id, "pause", "Campaign paused.")}>Pause</button>}

@@ -39,6 +39,12 @@ async function readablePost(db: Db, userId: string, postId: string) {
   return { role, post };
 }
 
+/** A campaign an admin took down keeps its posts to read and report, but takes nothing new. */
+async function requireNotRemoved(db: Db, campaignId: string) {
+  const [campaign] = await db.select({ removedAt: s.campaigns.removedAt }).from(s.campaigns).where(eq(s.campaigns.id, campaignId));
+  if (campaign?.removedAt) throw new StatusError("CAMPAIGN_CLOSED");
+}
+
 export async function join(db: Db, userId: string, campaignId: string) {
   const [campaign] = await db.select().from(s.campaigns).where(and(eq(s.campaigns.id, campaignId), eq(s.campaigns.status, "published")));
   if (!campaign) throw new StatusError("NOT_FOUND");
@@ -51,6 +57,7 @@ export async function listPosts(db: Db, userId: string, campaignId: string, type
 export async function addPost(db: Db, userId: string, campaignId: string, type: Type, text: string) {
   const role = await roleIn(db, userId, campaignId);
   if (!canRead(role, type)) throw new StatusError("NOT_FOUND");
+  await requireNotRemoved(db, campaignId);
   if (role === "reader" || (type === "announcement" && role !== "agency")) throw new StatusError("INVALID_TRANSITION");
   const [post] = await db.insert(s.communityPosts).values({ campaignId, authorId: userId, type, body: clean(text) }).returning();
   if (type === "announcement") {
@@ -65,6 +72,7 @@ export async function addPost(db: Db, userId: string, campaignId: string, type: 
 export async function addComment(db: Db, userId: string, postId: string, text: string) {
   const { role, post } = await readablePost(db, userId, postId);
   if (role === "reader") throw new StatusError("INVALID_TRANSITION");
+  await requireNotRemoved(db, post.campaignId);
   await db.insert(s.communityComments).values({ postId, authorId: userId, body: clean(text) });
   if (post.authorId !== userId) await db.insert(s.notifications).values({ userId: post.authorId, kind: "community.reply", entityId: postId });
 }

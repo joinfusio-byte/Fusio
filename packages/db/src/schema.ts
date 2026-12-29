@@ -26,6 +26,8 @@ export const campaigns = pgTable("campaigns", { coverAt: timestamp("cover_at", {
   payWithinDays: integer("pay_within_days"),
   visitOn: date("visit_on"),
   postBy: date("post_by"),
+  // Set when an admin takes a campaign down. The status is then closed.
+  removedAt: timestamp("removed_at", { withTimezone: true }),
   id: id(),
   agencyId: uuid("agency_id").notNull().references(() => agencies.id),
   title: text().notNull(),

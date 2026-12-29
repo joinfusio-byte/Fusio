@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30 - Admin can take down a campaign
+- Admin lists > Campaigns has "Take down". The campaign closes for good, waiting applications close, and the agency and agreed creators are notified. Community posting stops.
+- Migration 0036 adds campaigns.removed_at. Run packages/db/supabase/0036.sql before pushing.
+- One new API test.
+
 ## 2026-12-30 - Search engine setup (off)
 - Adds robots.txt, a sitemap and titles for the public pages. Nothing is listed until SEARCH_INDEXING=1 is set in the web project (docs/13). No migration.
 - One new browser test, not run. Claude built the web app and checked the page tags and sitemap with the setting off and on.

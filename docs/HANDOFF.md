@@ -3,13 +3,13 @@
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (30 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app). Every push to main deploys both.
-How I want to work: keep building, give me the next-session prompt after every batch. Test only what changed.
+How I want to work: keep building, give me the next-session prompt in every reply. Test only what changed.
 Last results (30 December 2026). Owner: lint, typecheck and build clean; browser tests journeys, agency-admin and a11y 149 passed, 11 skipped; account.test.js 10 of 11 (wrong path in the test, since fixed). Claude's copy: API 32 passed, db 31 passed. Last full pnpm e2e: 162 passed, 14 skipped (29 December).
-Git: pushed up to admin lists (5a81d12) for certain. Push not confirmed: post-by, Instagram, Google and Admin search, cities and categories, test fix, search engine setup. Check with git log origin/main --oneline -5.
-SQL: 0033, 0034 and 0035 confirmed applied. 0032 column check never confirmed. Search engine setup needs no SQL.
+Git: push of search engine setup and earlier not confirmed. Check with git log origin/main --oneline -5. Latest batch: admin campaign take-down.
+SQL: up to 0035 confirmed applied. 0036 NOT confirmed: run it before pushing. 0032 column check never confirmed.
 Not tried by hand on the live app: link previews in WhatsApp, Share on a phone, live post link, post-by reminders, admin lists, Instagram check, cities and categories, search engine setup, the removed review fix, sign-in under the new security policy, ci and alerts runs on GitHub.
 Switched off until set up: Google sign-in (GOOGLE_SIGNIN), search engine listing (SEARCH_INDEXING), see docs/13.
-Still to build: email notifications and settings (needs an email service and a domain: ask first). Discover and Home filter in the browser (up to 500 campaigns). Later by plan: payments, mobile app, AI matching.
+Not built: featured campaigns (can wait). Email notifications and settings, and a local backup restore check, skipped by my choice. Later by plan: payments, store mobile app, AI matching, advanced analytics.
 Before real users: lawyer check of privacy, terms and the public payment record; custom email for sign-up; Supabase Pro or tested backups; Vercel Pro.
 To confirm: creator profiles open to any verified agency. The GitHub repo may still be public.
 Just edit files, I run the tests. ZIP of only new or edited files, with a new name each time. SQL in packages/db/supabase/, run before pushing.

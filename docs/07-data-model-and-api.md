@@ -494,3 +494,5 @@ Instagram check (29 December 2026): `POST /me/instagram-check` by the creator, `
 Cities and categories (30 December 2026, migration 0035 `list_options`): `GET /options` (anyone) returns `{ categories, cities }`. `POST /admin/options` and `/admin/options/remove` take `{ kind, name }`, platform admins only. "Other" is built in. A new choice of a category, niche or city must be listed (`UNKNOWN_CATEGORY`, `UNKNOWN_CITY`); a saved value stays after its name is removed.
 
 Admin lists also take `q` (up to 80 characters): user or agency name, or campaign title or agency name.
+
+Campaign take-down (30 December 2026, migration 0036 `campaigns.removed_at`): `POST /admin/campaigns/:id/remove`, platform admins only, for any campaign that is not a draft. It closes the campaign and waiting applications, notifies the agency and agreed creators (`campaign.removed`), and stops new community posts and replies. There is no undo.

@@ -11,6 +11,7 @@ type Notice = { id: string; kind: string; readAt: string | null; campaignTitle: 
 function describe(n: Notice, side: "creator" | "agency") {
   if (n.kind === "community.reply") return `${n.campaignTitle}: new reply to your post`;
   if (n.kind === "community.announcement") return `${n.campaignTitle}: new announcement`;
+  if (n.kind === "campaign.removed") return `${n.campaignTitle} was removed by Fusio`;
   const status = n.kind.replace("application.", "");
   if (status === "Content Submitted" && side === "agency") return `${n.creatorName} submitted content for ${n.campaignTitle}`;
   if (n.kind === "deliverable.live") return `${n.creatorName} posted their content for ${n.campaignTitle}`;
@@ -23,7 +24,7 @@ export function Notices({ side }: { side: "creator" | "agency" }) {
   const load = useCallback(() => apiAll<Notice>(side, "/me/notifications"), [side]);
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;
-  const href = (n: Notice) => n.kind.startsWith("community.") ? (side === "agency" ? "/agency/community" : `/communities/${n.campaignId}`) : side === "agency" ? (n.kind === "application.Content Submitted" || n.kind === "deliverable.live" ? "/agency/deliverables" : "/agency/applicants") : n.kind === "application.Selected" || n.kind === "deliverable.changes_requested" ? "/deliverables" : "/my-campaigns";
+  const href = (n: Notice) => n.kind === "campaign.removed" ? (side === "agency" ? "/agency" : "/deliverables") : n.kind.startsWith("community.") ? (side === "agency" ? "/agency/community" : `/communities/${n.campaignId}`) : side === "agency" ? (n.kind === "application.Content Submitted" || n.kind === "deliverable.live" ? "/agency/deliverables" : "/agency/applicants") : n.kind === "application.Selected" || n.kind === "deliverable.changes_requested" ? "/deliverables" : "/my-campaigns";
   return (<>
     <h1>Notifications</h1>
     {!data.items.length && <EmptyState title="No notifications yet" />}

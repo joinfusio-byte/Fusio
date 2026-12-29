@@ -430,6 +430,28 @@ export function closeCampaign(db: Db, actorId: string, campaignId: string) {
   });
 }
 
+/**
+ * An admin takes a campaign down. It is closed for good, waiting applications are closed and everyone involved is told.
+ * Work already agreed stays, so a creator who has done it can still be approved and paid, or can cancel.
+ */
+export async function removeCampaign(db: Db, adminId: string, campaignId: string) {
+  await requireAdmin(db, adminId);
+  return db.transaction(async (tx) => {
+    const [current] = await tx.select().from(s.campaigns).where(eq(s.campaigns.id, campaignId)).for("update");
+    if (!current) throw new StatusError("NOT_FOUND");
+    if (current.status === "draft" || current.removedAt) throw new StatusError("INVALID_TRANSITION");
+    await tx.update(s.campaigns).set({ status: "closed", removedAt: new Date() }).where(eq(s.campaigns.id, campaignId));
+    const rows = await tx.select().from(s.applications).where(and(eq(s.applications.campaignId, campaignId), inArray(s.applications.status, ["Applied", "Shortlisted", "Selected", "Content Submitted", "Approved"]))).for("update");
+    for (const app of rows) {
+      if (app.status === "Applied" || app.status === "Shortlisted") await record(tx, app, "Closed", adminId);
+      else await tx.insert(s.notifications).values({ userId: app.creatorId, kind: "campaign.removed", entityId: app.id });
+    }
+    await notifyAgency(tx, campaignId, campaignId, "campaign.removed");
+    await audit(tx, adminId, "campaign.removed", campaignId);
+    return { ok: true };
+  });
+}
+
 export function apply(db: Db, actorId: string, campaignId: string, quotePaise: number, today = todayIn(), extra: { availableOn?: string; message?: string; deliveryDays?: number; acceptedTerms?: boolean } = {}) {
   const { acceptedTerms, ...fields } = extra;
   return db.transaction(async (tx) => {
@@ -519,7 +541,7 @@ const inStatus = (statuses: ReturnType<typeof sql>) => sql<number>`(select count
 export function listAgencyCampaigns(db: Db, actorId: string, agencyId: string) {
   return db.transaction(async (tx) => {
     await requireRole(tx, actorId, agencyId, [...EDITORS, "viewer"]);
-    const items = await tx.select({ id: s.campaigns.id, title: s.campaigns.title, status: s.campaigns.status, spots: s.campaigns.spots, coverAt: s.campaigns.coverAt,
+    const items = await tx.select({ id: s.campaigns.id, title: s.campaigns.title, status: s.campaigns.status, spots: s.campaigns.spots, coverAt: s.campaigns.coverAt, removed: sql<boolean>`"campaigns"."removed_at" is not null`,
       waiting: inStatus(sql`'Applied', 'Shortlisted'`), filled: inStatus(sql`'Selected', 'Content Submitted', 'Approved', 'Paid'`),
       toReview: inStatus(sql`'Content Submitted'`), toPay: sql<number>`(select count(*)::int from applications a where a.campaign_id = "campaigns"."id" and a.status = 'Approved' and a.quote_paise > 0)` }).from(s.campaigns)
       .where(eq(s.campaigns.agencyId, agencyId)).orderBy(asc(s.campaigns.deadline), asc(s.campaigns.id)).limit(50);
@@ -535,7 +557,7 @@ export function myNotifications(db: Db, userId: string, page: Page = { limit: 50
       // A notification points at an application or at a community post.
       .leftJoin(s.applications, eq(s.applications.id, s.notifications.entityId))
       .leftJoin(s.communityPosts, and(eq(s.communityPosts.id, s.notifications.entityId), isNull(s.communityPosts.removedAt)))
-      .innerJoin(s.campaigns, or(eq(s.campaigns.id, s.applications.campaignId), eq(s.campaigns.id, s.communityPosts.campaignId)))
+      .innerJoin(s.campaigns, or(eq(s.campaigns.id, s.applications.campaignId), eq(s.campaigns.id, s.communityPosts.campaignId), eq(s.campaigns.id, s.notifications.entityId)))
       .leftJoin(s.users, eq(s.users.id, s.applications.creatorId))
       .where(and(
         eq(s.notifications.userId, userId),
@@ -631,6 +653,7 @@ export async function adminCampaigns(db: Db, userId: string, page: Search) {
   await requireAdmin(db, userId);
   const rows = await db.select({
     id: s.campaigns.id, title: s.campaigns.title, agencyName: s.agencies.name, status: s.campaigns.status, deadline: s.campaigns.deadline,
+    removed: sql<boolean>`"campaigns"."removed_at" is not null`,
     applications: sql<number>`(select count(*)::int from applications a where a.campaign_id = "campaigns"."id" and a.status <> 'Withdrawn')`,
   }).from(s.campaigns)
     .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
