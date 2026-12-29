@@ -20,6 +20,7 @@ function Card({ w, send }: { w: Work; send: (path: string, method: string, body?
       <span className="badge b-applied">{workLabel(w)}</span>
       {w.payBy && <p>{payNote(w.payBy)}</p>}
       {w.latest && <a href={w.latest.url} target="_blank" rel="noreferrer noopener" style={{ overflowWrap: "anywhere" }}>{w.latest.url}</a>}
+      {w.latest?.liveUrl && <p>Live post: <a href={w.latest.liveUrl} target="_blank" rel="noreferrer noopener" style={{ overflowWrap: "anywhere" }}>{w.latest.liveUrl}</a></p>}
       {w.latest?.status === "submitted" && <>
         <label>What should change?<textarea className="input" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></label>
         <div className="row">

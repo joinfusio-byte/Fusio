@@ -139,3 +139,21 @@ test("a campaign description is saved, edited and shown, up to 2000 characters",
   await ok("owner", "POST", `/campaigns/${id}/publish`);
   assert.equal(await description("priya"), "a".repeat(2000));
 }));
+
+test("the creator adds the live post link after approval", () => withApi(async (ok, fails) => {
+  const live = `/applications/${priyaApplication}/live`;
+  const url = "https://example.com/live";
+  const seen = async () => (await ok("owner", "GET", `/agencies/${agency}/deliverables`)).items.find((w) => w.id === priyaApplication).latest.liveUrl;
+  const told = async () => (await ok("owner", "GET", "/me/notifications")).items.filter((n) => n.kind === "deliverable.live").length;
+
+  await fails(409, "INVALID_TRANSITION", "priya", "POST", live, { url });
+  await payPriya(ok);
+  await fails(404, "NOT_FOUND", "arun", "POST", live, { url });
+  await fails(404, "NOT_FOUND", "owner", "POST", live, { url });
+  await fails(400, "VALIDATION_FAILED", "priya", "POST", live, { url: "http://example.com/live" });
+  await ok("priya", "POST", live, { url });
+  await ok("priya", "POST", live, { url });
+  assert.deepEqual([await seen(), await told()], [url, 1]);
+  await ok("priya", "POST", live, { url: `${url}-2` });
+  assert.deepEqual([await seen(), await told()], [`${url}-2`, 2]);
+}));

@@ -484,3 +484,5 @@ Engagement (migration 0031): `creator_profiles.avg_views`, `engagement_rate` (0 
 Retry protection (migration 0032, `idempotency_keys`): `POST /agencies`, `/agencies/:id/campaigns`, `/campaigns/:id/posts`, `/posts/:id/comments` and `/applications/:id/deliverables` accept an optional `Idempotency-Key` header (a UUID), per user, kept about a day. The same key and body returns the first answer; a different body gives 422 `KEY_REUSED`; a repeat while the first is running gives 409 `REQUEST_IN_PROGRESS`. A failed request frees the key. Other writes rely on database rules; invite links are not covered.
 
 `GET /admin/queue` also returns `counts` (platform admins only). `GET /health/errors` returns 503 if a server error was recorded in the last 2 hours.
+
+Live post link (29 December 2026): `POST /applications/:id/live` with `{ url }`, by the creator once the latest deliverable is approved (status Approved or Paid). Stored in `deliverables.live_url` and `live_at`.

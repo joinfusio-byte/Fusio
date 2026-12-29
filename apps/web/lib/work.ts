@@ -1,4 +1,4 @@
-export type Work = { payBy?: string | null; id: string; status: string; quotePaise: number; campaignTitle: string; creatorName: string; latest: { id: string; url: string; status: string; note: string | null } | null };
+export type Work = { payBy?: string | null; id: string; status: string; quotePaise: number; campaignTitle: string; creatorName: string; latest: { id: string; url: string; status: string; note: string | null; liveUrl: string | null } | null };
 
 export function workLabel(w: Work) {
   if (w.status === "Paid") return "Paid";

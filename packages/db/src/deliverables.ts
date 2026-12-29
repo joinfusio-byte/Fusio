@@ -46,6 +46,21 @@ export async function reviewContent(db: Db, actorId: string, deliverableId: stri
   });
 }
 
+/** The creator's link to the published post. Saving again replaces it, so a wrong link can be put right. */
+export async function markLive(db: Db, actorId: string, applicationId: string, url: string) {
+  await db.transaction(async (tx) => {
+    const app = await lock(tx, applicationId);
+    if (app.creatorId !== actorId) throw new StatusError("NOT_FOUND");
+    if ((app.status !== "Approved" && app.status !== "Paid") || !url.startsWith("https://")) throw new StatusError("INVALID_TRANSITION");
+    const [latest] = await tx.select().from(s.deliverables).where(eq(s.deliverables.applicationId, applicationId)).orderBy(desc(s.deliverables.createdAt)).limit(1);
+    if (latest?.status !== "approved") throw new StatusError("INVALID_TRANSITION");
+    if (latest.liveUrl === url) return;
+    await tx.update(s.deliverables).set({ liveUrl: url, liveAt: new Date() }).where(eq(s.deliverables.id, latest.id));
+    await tx.insert(s.auditLogs).values({ actorId, action: "deliverable.live", entityId: latest.id });
+    await notifyAgency(tx, app.campaignId, applicationId, "deliverable.live");
+  });
+}
+
 /** Records that the agency says it has paid. No money moves through Fusio. */
 export async function markPaid(db: Db, actorId: string, applicationId: string) {
   await db.transaction(async (tx) => {

@@ -230,6 +230,11 @@ export class ApplicationsController {
       return { ok: true };
     });
   }
+  @Post("live") @HttpCode(200) async live(@Req() req: IncomingMessage, @Param("id") applicationId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    await content.markLive(db, userId, id(applicationId), parse(contentInput, body).url);
+    return { ok: true };
+  }
   @Post("photo/report") @HttpCode(200) async reportPhoto(@Req() req: IncomingMessage, @Param("id") applicationId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
     await service.reportPhoto(db, userId, id(applicationId), parse(reportInput, body).reason);

@@ -133,6 +133,13 @@ test("submit content, ask for changes, approve and mark paid", async ({ page }, 
   await card.getByRole("button", { name: "Mark as paid" }).click();
   await page.getByRole("button", { name: "Confirm" }).click();
   await expect(card.getByText("Paid", { exact: true })).toBeVisible();
+  await page.goto("/deliverables");
+  const mine = page.getByRole("article").filter({ hasText: "Weekend Fashion Edit" });
+  await mine.getByLabel("Link to the live post").fill("https://example.com/live");
+  await mine.getByRole("button", { name: "Save live link" }).click();
+  await expect(page.getByRole("link", { name: "https://example.com/live" })).toBeVisible();
+  await page.goto("/agency/deliverables");
+  await expect(card.getByRole("link", { name: "https://example.com/live" })).toBeVisible();
 });
 
 // Changes API data: desktop only.

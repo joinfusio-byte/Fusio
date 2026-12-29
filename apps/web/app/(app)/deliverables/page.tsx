@@ -23,6 +23,17 @@ export default function Deliverables() {
         {w.payBy && <p>{payNote(w.payBy)}</p>}
         {w.latest && <a href={w.latest.url} target="_blank" rel="noreferrer noopener" style={{ overflowWrap: "anywhere" }}>{w.latest.url}</a>}
         {w.latest?.status === "changes_requested" && <p><b>Agency note:</b> {w.latest.note}</p>}
+        {(w.status === "Approved" || w.status === "Paid") && w.latest && (
+          <form className="col" onSubmit={(e) => {
+            e.preventDefault(); setFailed("");
+            const url = new FormData(e.currentTarget).get("url");
+            api("creator", `/applications/${w.id}/live`, "POST", { url }).then(reload, (x: Error) => setFailed(x.message));
+          }}>
+            {w.latest.liveUrl && <p>Live post: <a href={w.latest.liveUrl} target="_blank" rel="noreferrer noopener" style={{ overflowWrap: "anywhere" }}>{w.latest.liveUrl}</a></p>}
+            <label>Link to the live post<input className="input" name="url" type="url" pattern="https://.*" placeholder="https://" maxLength={500} required /></label>
+            <button className="btn btn-outline">{w.latest.liveUrl ? "Change live link" : "Save live link"}</button>
+          </form>
+        )}
         {(w.status === "Selected" || w.latest?.status === "changes_requested") && (
           <form className="col" onSubmit={(e) => {
             e.preventDefault(); setFailed("");

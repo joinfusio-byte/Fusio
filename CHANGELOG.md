@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 - Live post link
+- After content is approved, the creator can save the link to the published post, and change it. The agency sees it under Deliverables and is notified.
+- Migration 0033 adds deliverables.live_url and live_at. Run packages/db/supabase/0033.sql before pushing.
+- New API test and a longer browser test. Not yet built, run or tried. Fusio does not check that the link works or that the post is still up.
+
 ## 2026-12-29 - Share button
 - A Share button on the campaign page and on published campaigns in the agency screens. On touch screens it opens the share menu; elsewhere it copies the link. New file apps/web/app/(app)/share.tsx.
 - New browser test in e2e/preview.spec.mjs. Not yet built, run or tried on a phone. No migration.
