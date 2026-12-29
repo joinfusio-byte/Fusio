@@ -11,6 +11,7 @@ const paths = {
   up: "m5 15 7-7 7 7",
   down: "m5 9 7 7 7-7",
   heart: "M12 20.5S3.5 15.5 3.5 9.3A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.5 3.3c0 6.2-8.5 11.2-8.5 11.2Z",
+  bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
   check: "m4.5 12.5 5 5 10-11",
 };
 export type IconName = keyof typeof paths;

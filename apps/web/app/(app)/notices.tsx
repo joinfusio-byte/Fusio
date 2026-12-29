@@ -28,7 +28,7 @@ export function Notices({ side }: { side: "creator" | "agency" }) {
   return (<>
     <h1>Notifications</h1>
     {!data.items.length && <EmptyState title="No notifications yet" />}
-    {data.items.some((n) => !n.readAt) && <button type="button" className="btn btn-outline" onClick={() => void api(side, "/me/notifications/read", "POST").then(reload)}>Mark all as read</button>}
+    {data.items.some((n) => !n.readAt) && <button type="button" className="btn btn-outline" onClick={() => void api(side, "/me/notifications/read", "POST").then(() => { dispatchEvent(new Event("notices-read")); return reload(); })}>Mark all as read</button>}
     {data.items.map((n) => <Link key={n.id} href={href(n)} className={`notif${n.readAt ? "" : " unread"}`}><span className="ic av-a"><Icon name="check" /></span><span style={{ flex: 1 }}>{describe(n, side)}</span>{!n.readAt && <span className="badge b-applied">New</span>}</Link>)}
   </>);
 }
