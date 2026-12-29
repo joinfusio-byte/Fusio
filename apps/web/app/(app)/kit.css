@@ -853,14 +853,21 @@ textarea.input[data-ok]{background-position:right 10px top 10px}
 
 /* Floating bottom bar on phones: icons, raised centre button, dot under the current page */
 @media(max-width:767px){
- .shell .bottom-nav{display:flex;align-items:center;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:448px;height:60px;margin:0 auto;padding:6px;border:1px solid var(--ch-border);border-radius:999px;background:var(--ch-surface);box-shadow:0 10px 28px rgba(24,18,43,.16);transition:transform 300ms var(--ease)}
- .shell .bottom-nav.away:not(:focus-within){transform:translateY(calc(100% + 40px))}
- .shell .bottom-nav a{flex:1 1 0;min-width:36px;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;border-radius:999px;color:var(--ch-text-3);text-decoration:none}
- .shell .bottom-nav a svg{flex:none;width:24px;height:24px;stroke-width:1.8}
- .shell .bottom-nav a.on{flex:0 1 auto;min-width:0;padding:0 14px 0 10px;background:var(--ch-violet-50);color:var(--ch-primary);font-size:12px;font-weight:700}
- .shell .bottom-nav a.on svg{fill:currentColor;fill-opacity:.28}
- .bottom-nav a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .sticky-bar{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+ .shell .bottom-nav{--bar:#fff;--ink:#26222F;--pad:8px;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:0 var(--pad);height:66px;border:0;border-radius:33px;background:var(--bar);grid-auto-columns:minmax(0,1fr);align-items:center;filter:drop-shadow(0 6px 16px rgba(24,18,43,.16))}
+ /* The bump behind the centre button */
+ .shell .bottom-nav::before{content:"";position:absolute;left:50%;bottom:calc(100% - 1px);width:112px;height:15px;transform:translateX(-50%);background:var(--bar);-webkit-mask:var(--bump) center/100% 100% no-repeat;mask:var(--bump) center/100% 100% no-repeat;--bump:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 20C22 20 26 0 50 0S78 20 100 20Z'/%3E%3C/svg%3E")}
+ .shell .bottom-nav a{position:relative;display:grid;place-items:center;align-content:center;min-height:52px;padding:0;color:var(--ink);text-decoration:none;border-radius:18px;transition:transform 120ms var(--ease)}
+ .shell .bottom-nav a svg{width:24px;height:24px;stroke-width:1.8}
+ .shell .bottom-nav a.on{color:var(--ink)}
+ .shell .bottom-nav a.on:not(.mid) svg{fill:currentColor}
+ .shell .bottom-nav a.mid{justify-self:center;width:54px;height:54px;border-radius:50%;margin-top:-12px;color:#fff;background:linear-gradient(145deg,#8B5CF6,#5B45F0);box-shadow:0 6px 16px rgba(108,60,233,.45);outline:2px dotted rgba(108,60,233,.35);outline-offset:6px}
+ .shell .bottom-nav a.mid:focus-visible{outline:3px solid var(--ch-focus)}
+ .nav-glide{position:absolute;bottom:7px;left:var(--pad);width:calc((100% - 2 * var(--pad)) / var(--n));height:6px;transform:translateX(calc(var(--i) * 100%));transition:transform var(--dur-slow) var(--ease);pointer-events:none}
+ .nav-glide::after{content:"";display:block;width:6px;height:6px;margin:0 auto;border-radius:50%;background:#7C4DFF}
+ [data-theme="dark"] .shell .bottom-nav{--bar:#222127;--ink:#F8F7FF;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
+ [data-theme="dark"] .shell .bottom-nav a:not(.on):not(.mid){color:#B8B2CC}
+ [data-theme="dark"] .shell .bottom-nav a.mid{color:#A98BFF;border:2.5px solid transparent;background:linear-gradient(#222127,#222127) padding-box,linear-gradient(145deg,#A855F7,#5B8CFF) border-box;outline:0;box-shadow:0 6px 18px rgba(108,60,233,.35)}
+ .sticky-bar{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
  .shell>main{padding-bottom:106px}
  .sticky-bar{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 }
@@ -881,9 +888,18 @@ textarea.input[data-ok]{background-position:right 10px top 10px}
 .app-top .btn{border-radius:999px}
 @media(max-width:767px){.app-top .brand{display:flex}}
 /* Install banner, floating above the phone bar. */
-.install{position:fixed;z-index:35;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;padding:14px;background:var(--ch-surface);color:var(--ch-text);border:1px solid var(--ch-border);border-radius:16px;box-shadow:var(--sh-md)}
+.install{position:fixed;z-index:35;left:16px;right:16px;bottom:calc(100px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;padding:14px;background:var(--ch-surface);color:var(--ch-text);border:1px solid var(--ch-border);border-radius:16px;box-shadow:var(--sh-md)}
 .install img{width:40px;height:40px;border-radius:10px}
 .install>div{flex:1;min-width:0;display:grid;gap:6px;justify-items:start}
 .install p{margin:0;font-size:13px}
 .install .x{align-self:start;border:0;background:none;color:inherit;font-size:22px;width:36px;height:36px;cursor:pointer}
 @media(min-width:768px){.install{left:auto;right:24px;bottom:24px;width:340px}}
+/* Smooth movement: only transform and opacity move, on one easing curve. */
+@media(max-width:767px){
+ .shell .bottom-nav{transition:transform 450ms cubic-bezier(.22,1,.36,1)}
+ .shell .bottom-nav.away:not(:focus-within){transform:translateY(calc(100% + 48px))}
+ .shell .bottom-nav .nav-glide{transition:transform 450ms cubic-bezier(.22,1,.36,1),opacity 200ms ease}
+ .shell .bottom-nav .nav-glide.off{opacity:0}
+ .shell .bottom-nav a svg{transition:fill 250ms ease,color 250ms ease}
+ .shell .bottom-nav.flat::before{display:none}
+}
