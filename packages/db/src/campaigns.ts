@@ -77,6 +77,7 @@ const campaignColumns = {
   city: s.campaigns.city, visitOn: s.campaigns.visitOn, postBy: s.campaigns.postBy,
   usageRights: s.campaigns.usageRights, payWithinDays: s.campaigns.payWithinDays,
   payType: s.campaigns.payType, barter: s.campaigns.barter,
+  featured: sql<boolean>`"campaigns"."featured_at" is not null`,
 };
 
 export function listCampaigns(db: Db, page: Page & { area?: string }, today = todayIn()) {
@@ -452,6 +453,19 @@ export async function removeCampaign(db: Db, adminId: string, campaignId: string
   });
 }
 
+/** An admin features a published campaign, or stops featuring it. */
+export async function featureCampaign(db: Db, adminId: string, campaignId: string, featured: boolean) {
+  await requireAdmin(db, adminId);
+  return db.transaction(async (tx) => {
+    const [current] = await tx.select().from(s.campaigns).where(eq(s.campaigns.id, campaignId)).for("update");
+    if (!current) throw new StatusError("NOT_FOUND");
+    if (featured && current.status !== "published") throw new StatusError("INVALID_TRANSITION");
+    await tx.update(s.campaigns).set({ featuredAt: featured ? new Date() : null }).where(eq(s.campaigns.id, campaignId));
+    await audit(tx, adminId, featured ? "campaign.featured" : "campaign.unfeatured", campaignId);
+    return { ok: true };
+  });
+}
+
 export function apply(db: Db, actorId: string, campaignId: string, quotePaise: number, today = todayIn(), extra: { availableOn?: string; message?: string; deliveryDays?: number; acceptedTerms?: boolean } = {}) {
   const { acceptedTerms, ...fields } = extra;
   return db.transaction(async (tx) => {
@@ -654,6 +668,7 @@ export async function adminCampaigns(db: Db, userId: string, page: Search) {
   const rows = await db.select({
     id: s.campaigns.id, title: s.campaigns.title, agencyName: s.agencies.name, status: s.campaigns.status, deadline: s.campaigns.deadline,
     removed: sql<boolean>`"campaigns"."removed_at" is not null`,
+    featured: sql<boolean>`"campaigns"."featured_at" is not null`,
     applications: sql<number>`(select count(*)::int from applications a where a.campaign_id = "campaigns"."id" and a.status <> 'Withdrawn')`,
   }).from(s.campaigns)
     .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))

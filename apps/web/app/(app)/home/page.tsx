@@ -25,15 +25,15 @@ export default function Home() {
   const [kind, setKind] = useState("");
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;
-  // The sort is stable, so equal matches stay in deadline order.
-  const shown = data.items.filter((c) => c.maxPaise >= pay && (!kind || (kind === "cash" ? c.payType !== "barter" : c.payType === "barter" || c.payType === "mixed"))).sort((a, b) => score(b, data.profile) - score(a, data.profile)).map(toCard).filter((c) => (cat === "All" || c.category === cat) && `${c.title} ${c.area}`.toLowerCase().includes(q.toLowerCase()));
+  // Featured campaigns come first. The sort is stable, so equal matches stay in deadline order.
+  const shown = data.items.filter((c) => c.maxPaise >= pay && (!kind || (kind === "cash" ? c.payType !== "barter" : c.payType === "barter" || c.payType === "mixed"))).sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || score(b, data.profile) - score(a, data.profile)).map(toCard).filter((c) => (cat === "All" || c.category === cat) && `${c.title} ${c.area}`.toLowerCase().includes(q.toLowerCase()));
   return (<>
     <h1>Campaigns in Coimbatore</h1>
     <input className="input" aria-label="Search campaigns" placeholder="Search title or area" value={q} onChange={(e) => setQ(e.target.value)} />
     <div className="row">{["All", ...data.categories, "Other"].map((x) => <button key={x} className={`chip${x === cat ? " sel" : ""}`} aria-pressed={x === cat} onClick={() => setCat(x)}>{x}</button>)}</div>
     <label>Pays up to at least<select className="input" value={pay} onChange={(e) => setPay(Number(e.target.value))}><option value={0}>Any amount</option><option value={300000}>₹3,000</option><option value={500000}>₹5,000</option><option value={1000000}>₹10,000</option></select></label>
     <label>Compensation<select className="input" value={kind} onChange={(e) => setKind(e.target.value)}><option value="">All</option><option value="cash">Includes cash</option><option value="barter">Includes barter or product</option></select></label>
-    {data.profile && <p className="muted small">Campaigns that match your followers, niche and area come first.</p>}
+    {data.profile && <p className="muted small">Featured campaigns come first, then those that match your followers, niche and area.</p>}
     <div className="grid g3">{shown.map((c) => <CampaignCard key={c.slug} c={c} />)}</div>
     {!shown.length && <EmptyState title="No campaigns match"><button type="button" className="btn btn-primary" onClick={() => { setQ(""); setCat("All"); setPay(0); setKind(""); }}>Show all campaigns</button></EmptyState>}
   </>);

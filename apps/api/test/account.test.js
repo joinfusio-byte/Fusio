@@ -260,3 +260,17 @@ test("an admin takes a campaign down, and everyone involved is told", () => with
   assert.ok(notices.some((n) => n.kind === "campaign.removed" && n.campaignTitle === "Bad one"));
   assert.equal((await ok("owner", "GET", create)).items.find((c) => c.id === id).removed, true);
 }));
+
+test("an admin features a published campaign, and stops", () => withApi(async (ok, fails) => {
+  const { id } = await ok("owner", "POST", `/agencies/${agency}/campaigns`, { title: "Star one", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 2, deadline: "2099-01-01" });
+  const feature = `/admin/campaigns/${id}/feature`;
+  const listed = async () => (await ok("priya", "GET", "/campaigns?limit=50")).items.find((c) => c.id === id);
+  await fails(409, "INVALID_TRANSITION", "admin", "POST", feature, { featured: true });
+  await ok("owner", "POST", `/campaigns/${id}/publish`);
+  assert.equal((await listed()).featured, false);
+  await fails(403, "FORBIDDEN", "owner", "POST", feature, { featured: true });
+  await ok("admin", "POST", feature, { featured: true });
+  assert.equal((await listed()).featured, true);
+  await ok("admin", "POST", feature, { featured: false });
+  assert.equal((await listed()).featured, false);
+}));

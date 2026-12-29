@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 - Featured campaigns
+- Admin lists > Campaigns has "Feature" and "Stop featuring" for published campaigns. Featured campaigns come first on Home and show a "Featured" label. Free, no end date.
+- Migration 0037 adds campaigns.featured_at. Run packages/db/supabase/0037.sql before pushing.
+- New read-only packages/db/supabase/check-0032.sql for the unconfirmed 0032 columns.
+- Claude's copy: lint, typecheck and build clean; API 34 passed, database 31 passed. Browser tests not run; the screens not looked at.
+
 ## 2026-12-30 - Admin can take down a campaign
 - Admin lists > Campaigns has "Take down". The campaign closes for good, waiting applications close, and the agency and agreed creators are notified. Community posting stops.
 - Migration 0036 adds campaigns.removed_at. Run packages/db/supabase/0036.sql before pushing.

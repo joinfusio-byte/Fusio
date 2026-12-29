@@ -3,19 +3,15 @@
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (30 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app). Every push to main deploys both.
-How I want to work: keep building, give me the next-session prompt in every reply. Test only what changed.
-Last results (30 December 2026). Owner: lint, typecheck and build clean; browser tests journeys, agency-admin and a11y 149 passed, 11 skipped; account.test.js 10 of 11 (wrong path in the test, since fixed). Claude's copy: API 32 passed, db 31 passed. Last full pnpm e2e: 162 passed, 14 skipped (29 December).
-Git: push of search engine setup and earlier not confirmed. Check with git log origin/main --oneline -5. Latest batch: admin campaign take-down.
-SQL: up to 0035 confirmed applied. 0036 NOT confirmed: run it before pushing. 0032 column check never confirmed.
-Not tried by hand on the live app: link previews in WhatsApp, Share on a phone, live post link, post-by reminders, admin lists, Instagram check, cities and categories, search engine setup, the removed review fix, sign-in under the new security policy, ci and alerts runs on GitHub.
-Switched off until set up: Google sign-in (GOOGLE_SIGNIN), search engine listing (SEARCH_INDEXING), see docs/13.
-Not built: featured campaigns (can wait). Email notifications and settings, and a local backup restore check, skipped by my choice. Later by plan: payments, store mobile app, AI matching, advanced analytics.
-Before real users: lawyer check of privacy, terms and the public payment record; custom email for sign-up; Supabase Pro or tested backups; Vercel Pro.
-To confirm: creator profiles open to any verified agency. The GitHub repo may still be public.
-Just edit files, I run the tests. ZIP of only new or edited files, with a new name each time. SQL in packages/db/supabase/, run before pushing.
-Update docs, CHANGELOG.md and HANDOFF.md. Say what is untested. Plain hyphens in code. Short replies, PowerShell 5.1 commands. Ask before any new service or cost. Keep undo commands separate.
-Company laptop, proxy 127.0.0.1:3128, folder C:\Users\bxe1cob\Desktop\fusio. No direct database access:
-npx supabase@latest db query --remote -f packages\db\supabase\<file>.sql
+Latest batch: featured campaigns (migration 0037). My run: [paste results]. Confirm the push with git log origin/main --oneline -5.
+SQL up to 0036 applied. 0037: [applied / not yet]. check-0032.sql: [all true / not run].
+Not built: payments, store mobile app, AI matching, advanced analytics (later). Featured listings are free; paid ones wait for payments.
+Skipped by my choice: email notifications and settings, local backup and restore check. Do not build them.
+Also open: live checks (featured, take-down, cities and categories, Instagram check, WhatsApp preview, Share on phone, live post link, post-by reminders).
+Switched off until set up: GOOGLE_SIGNIN, SEARCH_INDEXING (docs/13).
+Before real users: lawyer check, custom sign-up email, Supabase Pro for backups, Vercel Pro. Make sure the repo is private.
+How to work: just edit files, I run the tests, only for what changed. ZIP of only new or edited files with a new name. SQL in packages/db/supabase/, run before pushing. Update docs, CHANGELOG.md and HANDOFF.md. Say what is untested. Plain hyphens in code. Short replies, PowerShell 5.1 commands. Ask before any new service or cost. Keep undo commands separate. Give me the next-session prompt in every reply.
+Company laptop, proxy 127.0.0.1:3128, folder C:\Users\bxe1cob\Desktop\fusio. I never paste passwords or keys. No direct database access: npx supabase@latest db query --remote -f packages\db\supabase\<file>.sql
 
 ## Done
 Steps 2 to 5c, 5d, 6 part 1, pause, votes, accepted answers, blocking. Then: sign-up and password reset screens, account deletion, privacy notice and terms (drafts), Content-Security-Policy, Instagram username, campaign description, follower limit, applicant filters and comparison, reviews, portfolio and rate card.

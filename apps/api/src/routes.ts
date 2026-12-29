@@ -9,7 +9,7 @@ import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
 import { claimRequest, finishRequest, releaseRequest } from "@fusio/db/ops";
 import { addReview, reportReview } from "@fusio/db/reviews";
-import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, agencyProfileInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, instagramDecision, adminListQuery, optionInput, inviteInput, joinInput, photoInput } from "@fusio/types";
+import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, agencyProfileInput, resolveInput, pageQuery, commentInput, featureInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, instagramDecision, adminListQuery, optionInput, inviteInput, joinInput, photoInput } from "@fusio/types";
 import { acceptInvite, createInvite, removeMember, team } from "@fusio/db/team";
 import type { Context } from "./context.js";
 import { PHOTO_MAX_BYTES } from "./storage.js";
@@ -484,6 +484,10 @@ export class AdminController {
   @Post("admin/campaigns/:id/remove") @HttpCode(200) removeCampaign(@Req() req: IncomingMessage, @Param("id") campaignId: string) {
     const { db, userId } = signedIn(this.context, req);
     return service.removeCampaign(db, userId, id(campaignId));
+  }
+  @Post("admin/campaigns/:id/feature") @HttpCode(200) featureCampaign(@Req() req: IncomingMessage, @Param("id") campaignId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.featureCampaign(db, userId, id(campaignId), parse(featureInput, body).featured);
   }
   @Get("admin/queue") async queue(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);

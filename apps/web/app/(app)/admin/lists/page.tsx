@@ -7,7 +7,7 @@ import { Pending } from "../../load";
 
 type User = { id: string; name: string; createdAt: string; suspended: boolean; creator: boolean; agency: boolean };
 type Agency = { id: string; name: string; verifiedAt: string | null; members: number; campaigns: number };
-type Campaign = { id: string; title: string; agencyName: string; status: string; deadline: string; removed: boolean; applications: number };
+type Campaign = { id: string; title: string; agencyName: string; status: string; deadline: string; removed: boolean; featured: boolean; applications: number };
 type Kind = "users" | "agencies" | "campaigns";
 
 const names: Record<Kind, string> = { users: "Users", agencies: "Agencies", campaigns: "Campaigns" };
@@ -25,7 +25,7 @@ function describe(kind: Kind, row: User | Agency | Campaign) {
     return { title: a.name, detail: [!a.members ? "Closed" : a.verifiedAt ? `Verified ${day(a.verifiedAt)}` : "Not verified", many(a.members, "member"), many(a.campaigns, "campaign")] };
   }
   const c = row as Campaign;
-  return { title: c.title, detail: [c.agencyName, c.removed ? "Taken down" : c.status, `Apply by ${day(c.deadline)}`, many(c.applications, "application")] };
+  return { title: c.title, detail: [c.agencyName, c.removed ? "Taken down" : c.status, c.featured && "Featured", `Apply by ${day(c.deadline)}`, many(c.applications, "application")] };
 }
 
 function List({ kind }: { kind: Kind }) {
@@ -36,10 +36,11 @@ function List({ kind }: { kind: Kind }) {
   const { data, error, reload } = useLoad(load);
   const [failed, setFailed] = useState("");
   const takeDown = (id: string) => { setFailed(""); api("admin", `/admin/campaigns/${id}/remove`, "POST").then(reload, (e: Error) => setFailed(e.message)); };
+  const feature = (id: string, featured: boolean) => { setFailed(""); api("admin", `/admin/campaigns/${id}/feature`, "POST", { featured }).then(reload, (e: Error) => setFailed(e.message)); };
   if (!data) return <Pending error={error} retry={reload} />;
   const shown = data.items.map((row) => {
     const c = row as Campaign;
-    return { id: row.id, ...describe(kind, row), live: kind === "campaigns" && c.status === "published", removable: kind === "campaigns" && c.status !== "draft" && !c.removed };
+    return { id: row.id, ...describe(kind, row), live: kind === "campaigns" && c.status === "published", featured: c.featured, removable: kind === "campaigns" && c.status !== "draft" && !c.removed };
   });
   return (<>
     <form role="search" className="col" onSubmit={(e) => { e.preventDefault(); setQ(typed.trim()); }}>
@@ -50,10 +51,11 @@ function List({ kind }: { kind: Kind }) {
     <p role="status" className="muted small">{many(shown.length, "result")}</p>
     {!shown.length && <EmptyState title={q ? "No matches" : `No ${kind} yet`} />}
     {failed && <p role="alert" className="msg err">{failed}</p>}
-    {shown.map(({ id, title, detail, live, removable }) => (
+    {shown.map(({ id, title, detail, live, featured, removable }) => (
       <article key={id} className="card col" style={{ overflowWrap: "anywhere" }}>
         <h3>{title}</h3><p className="muted small">{detail.filter(Boolean).join(" · ")}</p>
         {live && <Link className="btn btn-outline btn-sm" href={`/campaigns/${id}`}>Open</Link>}
+        {(live || featured) && <button type="button" className="btn btn-outline btn-sm" aria-label={`${featured ? "Stop featuring" : "Feature"} ${title}`} onClick={() => feature(id, !featured)}>{featured ? "Stop featuring" : "Feature"}</button>}
         {removable && <ConfirmDialog trigger={`Take down ${title}`} title={`Take down ${title}?`} onConfirm={() => takeDown(id)}>It is closed for good and waiting applications are closed. The agency and creators are told. Work already agreed can still be finished or cancelled. This cannot be undone.</ConfirmDialog>}
       </article>
     ))}
