@@ -206,8 +206,14 @@ export function saveProfile(db: Db, userId: string, { name, phone, ...profile }:
   // Links cannot contain spaces or line breaks, so one per line is safe to split.
   const fields = { ...rest, portfolio: links?.join("\n") };
   return db.transaction(async (tx) => {
+    // One account, one role. The lock stops two requests creating both at once.
+    await tx.select({ id: s.users.id }).from(s.users).where(eq(s.users.id, userId)).for("update");
     const [current] = await tx.select({ niche: s.creatorProfiles.niche }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
-    if (!current) await requirePlace(tx, "creator");
+    if (!current) {
+      const [member] = await tx.select().from(s.agencyMembers).where(eq(s.agencyMembers.userId, userId));
+      if (member) throw new StatusError("ROLE_TAKEN");
+      await requirePlace(tx, "creator");
+    }
     if (profile.niche !== current?.niche && !(await listOptions(tx)).categories.includes(profile.niche)) throw new StatusError("UNKNOWN_CATEGORY");
     await tx.update(s.users).set({ name }).where(eq(s.users.id, userId));
     await tx.insert(s.userContacts).values({ userId, phone }).onConflictDoUpdate({ target: s.userContacts.userId, set: { phone } });
@@ -628,6 +634,9 @@ export function createAgency(db: Db, userId: string, name: string) {
   return db.transaction(async (tx) => {
     const [member] = await tx.select().from(s.agencyMembers).where(eq(s.agencyMembers.userId, userId));
     if (member) throw new StatusError("FORBIDDEN");
+    await tx.select({ id: s.users.id }).from(s.users).where(eq(s.users.id, userId)).for("update");
+    const [creator] = await tx.select({ userId: s.creatorProfiles.userId }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
+    if (creator) throw new StatusError("ROLE_TAKEN");
     await requirePlace(tx, "agency");
     const [agency] = await tx.insert(s.agencies).values({ name }).returning();
     await tx.insert(s.agencyMembers).values({ agencyId: agency!.id, userId, role: "owner" });

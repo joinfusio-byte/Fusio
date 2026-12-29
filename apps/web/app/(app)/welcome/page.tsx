@@ -12,10 +12,13 @@ export default function Welcome() {
   const { data, error, reload } = useLoad(load);
   // The side picked before sign-in decides first. People already set up skip the question.
   const role = data ? readRole() : "";
+  // An account has one role, so an existing one wins. Older accounts with both keep their pick.
   const to = !data ? ""
-    : role === "agency" ? (data.agencies.length ? "/agency" : "/agency/new")
-    : role === "creator" ? (data.creatorProfile ? "/home" : "/onboarding")
-    : data.agencies.length ? "/agency" : data.creatorProfile ? "/home" : "";
+    : data.agencies.length && !(role === "creator" && data.creatorProfile) ? "/agency"
+    : data.creatorProfile ? "/home"
+    : role === "agency" ? "/agency/new"
+    : role === "creator" ? "/onboarding"
+    : "";
   useEffect(() => { if (to) location.replace(to); }, [to]);
   if (!data || to) return <Pending error={error} retry={reload} />;
   return (<>

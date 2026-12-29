@@ -39,6 +39,9 @@ export function acceptInvite(db: Db, userId: string, token: string) {
     if (!invite || invite.usedAt || invite.expiresAt < new Date() || !manages(await roleOf(tx, invite.createdBy, invite.agencyId), invite.role)) throw new StatusError("INVITE_INVALID");
     const [member] = await tx.select().from(s.agencyMembers).where(eq(s.agencyMembers.userId, userId));
     if (member) throw new StatusError("ALREADY_IN_AGENCY");
+    await tx.select({ id: s.users.id }).from(s.users).where(eq(s.users.id, userId)).for("update");
+    const [creator] = await tx.select({ userId: s.creatorProfiles.userId }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
+    if (creator) throw new StatusError("ROLE_TAKEN");
     await tx.insert(s.agencyMembers).values({ agencyId: invite.agencyId, userId, role: invite.role });
     await tx.update(s.agencyInvites).set({ usedAt: new Date() }).where(eq(s.agencyInvites.id, invite.id));
     await tx.insert(s.auditLogs).values({ actorId: userId, action: "agency.joined", entityId: invite.agencyId });

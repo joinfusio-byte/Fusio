@@ -22,6 +22,7 @@ const domain: Record<StatusError["code"], [number, string]> = {
   AGENCY_OWNER: [409, "You own an agency. Close it on your profile page before deleting your account."],
   TERMS_REQUIRED: [422, "Accept the campaign terms to apply."],
   INVITE_INVALID: [404, "This invite link is used, expired or no longer valid."],
+  ROLE_TAKEN: [409, "This account already has the other role. Use a different account to be both a creator and an agency."],
   ALREADY_IN_AGENCY: [409, "You already belong to an agency."],
   AGENCY_UNPAID: [409, "Some approved work is not marked as paid. Record those payments before closing."],
   NOT_ELIGIBLE: [403, "Your follower count is outside the range for this campaign."],
