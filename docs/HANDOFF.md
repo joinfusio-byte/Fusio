@@ -11,7 +11,8 @@ Built since, not run: link previews for campaigns (e2e/preview.spec.mjs). Also b
 The owner replied done to those steps; results were not listed. Share button built since, not run.
 Live post link built since, not run; needs 0033.sql run before pushing.
 Admin lists (/admin/lists) built since, not run; no migration.
-Next: get test results, then ask what to build.
+Admin lists pushed (5a81d12) untested; the owner will test later. Post-by reminders built since, not run.
+Next: run lint, typecheck, pnpm test and pnpm e2e.
 Before real users: lawyer check of privacy, terms and the public payment record; custom email for sign-up; Supabase Pro or tested backups; Vercel Pro.
 To confirm: creator profiles open to any verified agency. The GitHub repo may still be public.
 Skip for now: OpenAPI, Resend, a domain, running scripts/backup.ps1.

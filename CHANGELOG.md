@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 - Post-by reminders
+- Deliverables show creators and agencies the campaign's post-by date, and say when it has passed with no live link saved. It is a note on the screen; no email or notification is sent. No migration.
+- New API test. Not yet built, run or tried.
+- The owner pushed admin lists (5a81d12) before running tests, to test later.
+
 ## 2026-12-29 - Admin lists
 - New page /admin/lists with users, agencies and campaigns: names, states, dates and counts. No phone numbers or email addresses. Up to 500 of each.
 - New API routes GET /admin/users, /admin/agencies and /admin/campaigns, for platform admins only. No migration.

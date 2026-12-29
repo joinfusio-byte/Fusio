@@ -178,3 +178,16 @@ test("only an admin can list users, agencies and campaigns, without contact deta
   const found = (await ok("admin", "GET", "/admin/campaigns?limit=50")).items.find((c) => c.id === seeded);
   assert.ok(found.agencyName && found.applications >= 1);
 }));
+
+test("deliverables carry the campaign's post-by date to both sides", () => withApi(async (ok) => {
+  const create = `/agencies/${agency}/campaigns`;
+  const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  const { id } = await ok("owner", "POST", create, { title: "Dated", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 1, deadline: day(10), postBy: day(20) });
+  await ok("owner", "POST", `/campaigns/${id}/publish`);
+  await ok("priya", "POST", `/campaigns/${id}/applications`, { quotePaise: 150000, availableOn: day(12), deliveryDays: 3, message: "" });
+  const applied = (await ok("owner", "GET", `${create}/${id}/applicants`)).items[0].id;
+  for (const status of ["Shortlisted", "Selected"]) await ok("owner", "PATCH", `/applications/${applied}/status`, { status });
+  for (const [who, path] of [["priya", "/me/deliverables"], ["owner", `/agencies/${agency}/deliverables`]]) {
+    assert.equal((await ok(who, "GET", path)).items.find((w) => w.id === applied).postBy, day(20));
+  }
+}));

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ConfirmDialog, EmptyState } from "@fusio/ui";
 import { api, apiAll, inr, quoteText, useLoad } from "../../../../lib/api";
-import { payNote, workLabel, type Work } from "../../../../lib/work";
+import { payNote, postNote, workLabel, type Work } from "../../../../lib/work";
 import { Pending } from "../../load";
 
 const load = async () => {
@@ -18,6 +18,7 @@ function Card({ w, send }: { w: Work; send: (path: string, method: string, body?
       <h2>{w.creatorName}</h2>
       <p className="muted">{w.campaignTitle} · Quote {quoteText(w.quotePaise)}</p>
       <span className="badge b-applied">{workLabel(w)}</span>
+      {postNote(w) && <p>{postNote(w)}</p>}
       {w.payBy && <p>{payNote(w.payBy)}</p>}
       {w.latest && <a href={w.latest.url} target="_blank" rel="noreferrer noopener" style={{ overflowWrap: "anywhere" }}>{w.latest.url}</a>}
       {w.latest?.liveUrl && <p>Live post: <a href={w.latest.liveUrl} target="_blank" rel="noreferrer noopener" style={{ overflowWrap: "anywhere" }}>{w.latest.liveUrl}</a></p>}

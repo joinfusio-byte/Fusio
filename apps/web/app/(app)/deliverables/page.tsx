@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { EmptyState } from "@fusio/ui";
 import { api, apiAll, quoteText, useLoad } from "../../../lib/api";
-import { payNote, workLabel, type Work } from "../../../lib/work";
+import { payNote, postNote, workLabel, type Work } from "../../../lib/work";
 import { Pending } from "../load";
 
 const load = () => apiAll<Work>("creator", "/me/deliverables");
@@ -20,6 +20,7 @@ export default function Deliverables() {
         <h2>{w.campaignTitle}</h2>
         <span className="badge b-applied">{workLabel(w)}</span>
         <p className="muted">Your quote: {quoteText(w.quotePaise)}</p>
+        {postNote(w) && <p>{postNote(w)}</p>}
         {w.payBy && <p>{payNote(w.payBy)}</p>}
         {w.latest && <a href={w.latest.url} target="_blank" rel="noreferrer noopener" style={{ overflowWrap: "anywhere" }}>{w.latest.url}</a>}
         {w.latest?.status === "changes_requested" && <p><b>Agency note:</b> {w.latest.note}</p>}

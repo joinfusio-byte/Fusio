@@ -76,7 +76,7 @@ export async function markPaid(db: Db, actorId: string, applicationId: string) {
 // These tables have no row rules, so each list filters by the signed-in user or their agency.
 type Page = { cursor?: string; limit: number };
 async function work(tx: Db, filter: ReturnType<typeof eq>, page: Page) {
-  const found = await tx.select({ id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, campaignTitle: s.campaigns.title, creatorName: s.users.name, payDays: s.campaigns.payWithinDays })
+  const found = await tx.select({ id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, campaignTitle: s.campaigns.title, creatorName: s.users.name, payDays: s.campaigns.payWithinDays, postBy: s.campaigns.postBy })
     .from(s.applications)
     .innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
     .innerJoin(s.users, eq(s.users.id, s.applications.creatorId))
