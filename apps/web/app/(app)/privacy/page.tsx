@@ -1,4 +1,7 @@
 import { BUSINESS, CONTACT, UPDATED } from "../../legal";
+import { indexing } from "../../../lib/site";
+
+export const metadata = { title: "Privacy notice - Fusio", robots: { index: indexing } };
 
 export default function Privacy() {
   return (<>

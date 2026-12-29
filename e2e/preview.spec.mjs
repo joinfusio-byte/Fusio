@@ -50,3 +50,10 @@ test("the admin lists show campaigns and users", async ({ page }) => {
   await page.getByRole("button", { name: "Campaigns" }).click();
   await expect(page.getByRole("heading", { name: "Salon Makeover Series" })).toBeVisible();
 });
+
+// SEARCH_INDEXING is not set for tests.
+test("search engines are asked not to list pages before launch", async ({ page }) => {
+  for (const path of ["/home", "/campaigns/salon-makeover", "/admin"]) expect(await (await page.request.get(path)).text()).toContain('name="robots" content="noindex');
+  expect(await (await page.request.get("/sitemap.xml")).text()).not.toContain("<loc>");
+  expect(await (await page.request.get("/robots.txt")).text()).not.toContain("Sitemap:");
+});

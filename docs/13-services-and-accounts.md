@@ -83,3 +83,7 @@ The button is hidden until this is done. It is free.
 3. Supabase > Authentication > URL configuration: allow `https://fusio-web.vercel.app/**`.
 4. Vercel project `fusio-web`: set `GOOGLE_SIGNIN=1` and redeploy.
 While "Allow new users to sign up" is off, Google can only sign in accounts that already exist.
+
+## Search engines (off until launch)
+Public pages (home, discover, campaign, privacy, terms) ask not to be listed. All other pages always do.
+To switch on, after the lawyer check: Vercel project `fusio-web`, set `SEARCH_INDEXING=1` and redeploy. Then add the site in Google Search Console (free) and submit `/sitemap.xml`. Switching off again does not remove pages already listed at once.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 - Search engine setup (off)
+- Adds robots.txt, a sitemap and titles for the public pages. Nothing is listed until SEARCH_INDEXING=1 is set in the web project (docs/13). No migration.
+- One new browser test, not run. Claude built the web app and checked the page tags and sitemap with the setting off and on.
+
 ## 2026-12-30 - Test results and a test fix
 - The post-by API test called a route that does not exist; fixed. No app code changed.
 - Owner: lint, typecheck and build clean; journeys, agency-admin and accessibility browser tests 149 passed, 11 skipped. Claude's copy after the fix: API 32 passed, database 31 passed.

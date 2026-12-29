@@ -1,12 +1,11 @@
 // Title and summary for link previews (WhatsApp and others). The page itself is a client component, so these live here.
 import type { Metadata } from "next";
 import { campaigns as samples } from "../../../data";
+import { indexing, site } from "../../../../lib/site";
 
 type Shared = { id: string; title: string; agencyName: string; area: string; minPaise: number; maxPaise: number; payType?: "paid" | "barter" | "mixed"; deadline: string };
 
 const api = (process.env.API_URL || "http://127.0.0.1:4000").replace(/\/+$/, "");
-// Preview images need a full address. Vercel provides the production one.
-const site = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3111";
 const rupees = (paise: number) => `\u20b9${(paise / 100).toLocaleString("en-IN")}`;
 
 /** Asks as a signed-out visitor, so only what anyone may see can appear in a preview. */
@@ -34,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const deadline = new Date(c.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
   const title = `${c.title} - Fusio`;
   const description = `${pay} | ${c.area} | ${c.agencyName} | Apply by ${deadline}`;
-  return { metadataBase: new URL(site), title, description, openGraph: { title, description, siteName: "Fusio", type: "website", images: ["/icon-512.png"] } };
+  return { metadataBase: new URL(site), title, description, robots: { index: indexing }, openGraph: { title, description, siteName: "Fusio", type: "website", images: ["/icon-512.png"] } };
 }
 
 export default function CampaignLayout({ children }: { children: React.ReactNode }) {

@@ -1,4 +1,7 @@
 import { BUSINESS, CONTACT, UPDATED } from "../../legal";
+import { indexing } from "../../../lib/site";
+
+export const metadata = { title: "Terms of use - Fusio", robots: { index: indexing } };
 
 export default function Terms() {
   return (<>
