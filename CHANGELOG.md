@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30 - Visitor limit check result
+- The owner saw the same address through the web app and directly, so signed-out visitors are counted apart. No change needed. Docs only.
+
 ## 2026-12-30 - Privacy notice and terms match Google-only sign-in
 - Removed the password wording. The privacy notice now also covers agency details, the Instagram check, administrator lists and what is kept after deletion. Still a draft for the lawyer.
 - Removed the list of differences from docs/15. Not built, run or tried.
