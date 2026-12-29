@@ -680,7 +680,7 @@ body{font-size:14px;line-height:1.5}
 .col{gap:8px}.grid{gap:12px}.row{gap:8px}
 .btn{min-height:var(--control);padding:7px 15px;font-size:13.5px}
 .btn-sm{min-height:var(--control);padding:5px 10px;font-size:13px}
-.btn-primary:hover,.btn-primary:active{transform:none}
+.btn-primary:hover{transform:none}
 .input,.select,textarea.input{min-height:var(--control);padding:7px 10px;border-width:1px;border-color:var(--ch-border-strong);border-radius:10px;font-size:14px;font-weight:400}
 /* 16px on phones stops iOS zooming into a field. */
 @media(max-width:767px){.input,textarea.input{font-size:16px}}
@@ -779,3 +779,10 @@ input[type=checkbox]:disabled,input[type=radio]:disabled{opacity:.45;cursor:not-
 .more{border-top:1px solid var(--ch-border);padding-top:8px}
 .more-toggle{justify-self:start}
 .tabs .count{margin-left:6px;padding:1px 7px;border-radius:var(--r-full);background:var(--ch-violet-50);color:var(--ch-primary);font-size:11px;font-weight:800}
+
+/* Press squeeze: anything you can tap gives a little. */
+.btn,.chip,.icon-btn,.fx-trigger,.fx-nav,.fx-day,.seg-role button,.tabs button,.role,.bottom-nav a{transition:transform 120ms var(--ease),background-color var(--dur-fast),border-color var(--dur-fast),box-shadow var(--dur-fast)}
+.btn:active:not(:disabled,.disabled),.chip:active,.icon-btn:active,.fx-nav:active:not(:disabled),.fx-day:active:not(:disabled),.seg-role button:active,.tabs button:active,.bottom-nav a:active{transform:scale(.96)}
+/* Wide controls move less, so the edges do not jump. */
+.fx-trigger:active:not(:disabled),.role:active{transform:scale(.985)}
+@media(prefers-reduced-motion:reduce){.btn:active,.chip:active,.icon-btn:active,.fx-trigger:active,.fx-nav:active,.fx-day:active,.seg-role button:active,.tabs button:active,.role:active,.bottom-nav a:active{transform:none!important}}

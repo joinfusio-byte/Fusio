@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30 - Button squeeze
+- Buttons, chips, tabs, menu items and pickers shrink slightly while pressed. Off with reduced motion. CSS only. Not tried.
+
 ## 2026-12-30 - Short applicant cards, Admin tabs, choice on Home
 - Applicant cards show name, quote, followers, rating and actions; the rest is behind "Show more". Phone stays visible once unlocked.
 - Admin is split into Overview, Checks, Reports and Logs, with waiting counts.
