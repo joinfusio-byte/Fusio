@@ -185,7 +185,7 @@ test("deliverables carry the campaign's post-by date to both sides", () => withA
   const { id } = await ok("owner", "POST", create, { title: "Dated", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 1, deadline: day(10), postBy: day(20) });
   await ok("owner", "POST", `/campaigns/${id}/publish`);
   await ok("priya", "POST", `/campaigns/${id}/applications`, { quotePaise: 150000, availableOn: day(12), deliveryDays: 3, message: "" });
-  const applied = (await ok("owner", "GET", `${create}/${id}/applicants`)).items[0].id;
+  const applied = (await ok("owner", "GET", `${create}/${id}/applications`)).items[0].id;
   for (const status of ["Shortlisted", "Selected"]) await ok("owner", "PATCH", `/applications/${applied}/status`, { status });
   for (const [who, path] of [["priya", "/me/deliverables"], ["owner", `/agencies/${agency}/deliverables`]]) {
     assert.equal((await ok(who, "GET", path)).items.find((w) => w.id === applied).postBy, day(20));

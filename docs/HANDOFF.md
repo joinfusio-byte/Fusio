@@ -4,10 +4,10 @@
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (30 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app). Every push to main deploys both.
 How I want to work now: build the rest of the app first, test at the end. Tell me when to save a next-session prompt (I will say when usage is near 90%).
-Last full results (owner, 29 December 2026): pnpm e2e 162 passed, 14 skipped. pnpm test last passed before the live post link, admin lists, post-by and Instagram work (API 27). Lint and typecheck not rerun since the share button.
-Pushed, per the owner: up to admin lists (5a81d12). Not confirmed pushed: post-by reminders, the Instagram, Google and search batch (committed locally, e241fce), cities and categories.
-SQL: 0033 and 0034 confirmed applied. 0035 NOT confirmed: run it before pushing. 0032 column check never confirmed.
-Built, not run: post-by reminders, Instagram verification, Google sign-in (hidden until set up, docs/13), cities and categories, Admin server search.
+Last results (30 December 2026). Owner: lint, typecheck and build clean; browser tests journeys, agency-admin and a11y 149 passed, 11 skipped; account.test.js 10 of 11 (the failure was a wrong path in the test, fixed). Claude's copy after the fix: API 32 passed, db 31 passed. Last full pnpm e2e: 162 passed, 14 skipped (29 December).
+Pushed, per the owner: up to admin lists (5a81d12). Committed, push not confirmed: post-by, Instagram, Google and search (e241fce), cities and categories (e0035b8), the test fix.
+SQL: 0033, 0034 and 0035 confirmed applied. 0032 column check never confirmed.
+Built, not tried by hand: post-by reminders, Instagram check, cities and categories, Admin server search. Google sign-in is hidden until set up (docs/13).
 Not tried on the live app: link previews in WhatsApp, Share on a phone, live post link, post-by reminders, admin lists, Instagram check, cities and categories, the removed review fix, sign-in under the new security policy, ci and alerts runs on GitHub.
 Still to build: email notifications and settings (needs an email service: ask first), search engine setup (pages are noindex on purpose until launch). Discover and Home filter in the browser (up to 500 campaigns). Later by plan: payments, mobile app, AI matching.
 Before real users: lawyer check of privacy, terms and the public payment record; custom email for sign-up; Supabase Pro or tested backups; Vercel Pro.

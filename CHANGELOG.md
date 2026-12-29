@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 - Test results and a test fix
+- The post-by API test called a route that does not exist; fixed. No app code changed.
+- Owner: lint, typecheck and build clean; journeys, agency-admin and accessibility browser tests 149 passed, 11 skipped. Claude's copy after the fix: API 32 passed, database 31 passed.
+
 ## 2026-12-30 - Cities and categories, Admin search on the server
 - New page /admin/options: platform admins add and remove cities and categories. The campaign form, the creator's niche and Home use these lists. City on a campaign is now a choice, not typed text.
 - Admin lists search on the server, by name (campaigns: title or agency), so rows beyond the first 500 are found. Search no longer matches status or dates.
