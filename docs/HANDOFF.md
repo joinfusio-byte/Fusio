@@ -3,13 +3,13 @@
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (30 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app). Every push to main deploys both.
-Latest batch: featured campaigns (migration 0037). My run: [paste results]. Confirm the push with git log origin/main --oneline -5.
-SQL up to 0036 applied. 0037: [applied / not yet]. check-0032.sql: [all true / not run].
+Latest batch: CI checkout fix, after featured campaigns (9a4850e, deployed on project fusio; tests passed). Confirm with git log origin/main --oneline -5 and the ci run on GitHub.
+SQL up to 0037 applied. 0032 check closed.
 Not built: payments, store mobile app, AI matching, advanced analytics (later). Featured listings are free; paid ones wait for payments.
 Skipped by my choice: email notifications and settings, local backup and restore check. Do not build them.
 Also open: live checks (featured, take-down, cities and categories, Instagram check, WhatsApp preview, Share on phone, live post link, post-by reminders).
 Switched off until set up: GOOGLE_SIGNIN, SEARCH_INDEXING (docs/13).
-Before real users: lawyer check, custom sign-up email, Supabase Pro for backups, Vercel Pro. Make sure the repo is private.
+Before real users: lawyer check, custom sign-up email, Supabase Pro for backups, Vercel Pro. The repo was still public on 30 December: make it private.
 How to work: just edit files, I run the tests, only for what changed. ZIP of only new or edited files with a new name. SQL in packages/db/supabase/, run before pushing. Update docs, CHANGELOG.md and HANDOFF.md. Say what is untested. Plain hyphens in code. Short replies, PowerShell 5.1 commands. Ask before any new service or cost. Keep undo commands separate. Give me the next-session prompt in every reply.
 Company laptop, proxy 127.0.0.1:3128, folder C:\Users\bxe1cob\Desktop\fusio. I never paste passwords or keys. No direct database access: npx supabase@latest db query --remote -f packages\db\supabase\<file>.sql
 

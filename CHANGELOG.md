@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 - CI checkout fix
+- GitHub ci failed at its first step: the repository uses SHA-256 commit ids, which actions/checkout@v4 cannot fetch. Now actions/checkout@v7. No app change.
+- Not yet run on GitHub. No successful ci run was found, so later steps may still fail there.
+
 ## 2026-12-30 - Featured campaigns
 - Admin lists > Campaigns has "Feature" and "Stop featuring" for published campaigns. Featured campaigns come first on Home and show a "Featured" label. Free, no end date.
 - Migration 0037 adds campaigns.featured_at. Run packages/db/supabase/0037.sql before pushing.
