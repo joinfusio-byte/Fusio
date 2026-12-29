@@ -48,3 +48,6 @@ Markdown docs are the living source of truth. Every meaningful code change must 
 - A feature is done only when acceptance criteria, tests, responsive/theme checks and documentation updates are complete, with mocks/limitations stated plainly.
 
 Accounts and hosting services: see docs/13-services-and-accounts.md. Never store secrets in the repo.
+
+## Design (30 December 2026)
+The owner replaced the UI Kit v1.1 look. apps/web/app/(app)/kit.css and packages/ui/src/tokens.css are now the design source.

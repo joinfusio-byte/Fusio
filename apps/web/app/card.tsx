@@ -5,7 +5,7 @@ import { SaveButton } from "./(app)/save";
 export function CampaignCard({ c, action = true }: { c: Campaign & { id?: string; rating?: string; payType?: "paid" | "barter" | "mixed"; barter?: string; coverUrl?: string | null; logoUrl?: string | null; featured?: boolean }; action?: boolean }) {
   return (
     <article className="card campaign">
-      <div className={`cover ${c.cover}`} style={c.coverUrl ? { backgroundImage: `url("${c.coverUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><span className={`badge ${c.payType === "barter" || c.payType === "mixed" ? "b-barter" : "b-paid"}`}><i />{c.payType === "barter" ? "Barter / product" : c.payType === "mixed" ? "Paid + barter" : "Paid"}</span><span className="badge b-closing">Apply by {c.deadline}</span></div>
+      <div className={`cover ${c.cover}`} style={c.coverUrl ? { backgroundImage: `url("${c.coverUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><span className={`badge ${c.payType === "barter" || c.payType === "mixed" ? "b-barter" : "b-paid"}`}><i />{c.payType === "barter" ? "Barter / product" : c.payType === "mixed" ? "Paid + barter" : "Paid"}</span></div>
       <div className="body">
         <div className="row" style={{ justifyContent: "space-between" }}><span className="pay">{c.pay}</span><span className="row">{c.featured && <span className="badge b-featured">Featured</span>}<span className="tag">{c.category}</span></span></div>
         <h3 style={{ fontSize: 18 }}>{c.title}</h3>

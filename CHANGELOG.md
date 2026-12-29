@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30 - New look and fixes
+- Indigo, turmeric and kumkum colours replace violet and coral, with a woven border at the top of each screen. The owner asked to move away from the old UI kit look.
+- Fixed: the app's fonts did not load because kit.css used the wrong family names. "Apply by" showed twice on campaign cards. The pay filter label read "Pays up to at least".
+- Not built, run or looked at in a browser. ui-kit/fusio-ui-kit.html still shows the old colours.
+
 ## 2026-12-30 - Choose creator or agency after sign-in
 - New page /welcome. After sign-in, a person with no profile and no agency chooses creator or agency. Agency members go to /agency and creators to /home. A link back to a campaign still wins.
 - The choice is a starting point, not a lock: one account can still do both. No migration. Not built, run or tried.
