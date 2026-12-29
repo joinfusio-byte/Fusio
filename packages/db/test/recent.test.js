@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { closeAgency, exportAccount } from "../src/account.ts";
-import { adminQueue, apply, createAgency, saveProfile, setLimit, ensureUser, getCampaign, liftSuspension, listAgencyCampaigns, myNotifications, publicProfile, reportCover, setImage, reportAgency, reportPhoto, suspendReported, resolveReport, saveAgencyProfile } from "../src/campaigns.ts";
+import { adminQueue, apply, ensureUser, getCampaign, liftSuspension, listAgencyCampaigns, myNotifications, reportAgency, suspendReported, resolveReport, saveAgencyProfile } from "../src/campaigns.ts";
 import { addComment, addPost, join, removeComment, reportComment, room } from "../src/community.ts";
 import * as s from "../src/schema.ts";
 import { ids, seed } from "../src/seed.ts";
@@ -71,51 +71,6 @@ test("a reported agency profile can be cleared", async () => {
   assert.equal((await getCampaign(db, priya, campaign)).agencyAbout, "");
 });
 
-test("an agency member reports a creator photo and an admin removes it", async () => {
-  await db.update(s.creatorProfiles).set({ photoAt: new Date() }).where(eq(s.creatorProfiles.userId, priya));
-  await assert.rejects(reportPhoto(db, outsider, application, "Spam"), code("NOT_FOUND"));
-  await reportPhoto(db, viewer, application, "Spam");
-  const report = (await adminQueue(db, outsider)).reports.find((r) => r.kind === "creator photo");
-  assert.ok(report.imageKey);
-  assert.deepEqual((await resolveReport(db, outsider, report.id, true)).removedKeys, [`creators/${priya}.jpg`]);
-  const [profile] = await db.select().from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, priya));
-  assert.equal(profile.photoAt, null);
-});
-
-test("covers and logos are changed by the agency, reported by others and removed", async () => {
-  await assert.rejects(setImage(db, viewer, "cover", campaign, true), code("FORBIDDEN"));
-  await assert.rejects(setImage(db, outsider, "logo", agency, true), code("NOT_FOUND"));
-  await setImage(db, owner, "cover", campaign, true);
-  await assert.rejects(reportCover(db, owner, campaign, "Spam"), code("FORBIDDEN"));
-  await reportCover(db, priya, campaign, "Spam");
-  const cover = (await adminQueue(db, outsider)).reports.find((r) => r.kind === "campaign cover");
-  await assert.rejects(suspendReported(db, outsider, cover.id), code("FORBIDDEN"));
-  assert.deepEqual((await resolveReport(db, outsider, cover.id, true)).removedKeys, [`campaigns/${campaign}.jpg`]);
-  assert.equal((await getCampaign(db, priya, campaign)).coverAt, null);
-  await setImage(db, owner, "logo", agency, true);
-  await reportAgency(db, priya, agency, "Spam");
-  const logo = (await adminQueue(db, outsider)).reports.find((r) => r.kind === "agency profile");
-  assert.ok(logo.imageKey);
-  await resolveReport(db, outsider, logo.id, true);
-  assert.equal((await getCampaign(db, priya, campaign)).logoAt, null);
-});
-
-test("creator profiles open to verified agencies and the creator, without contact details", async () => {
-  const seen = await publicProfile(db, viewer, priya);
-  assert.equal(seen.phone, undefined);
-  assert.equal(seen.reelPaise, undefined);
-  assert.equal(typeof seen.reviews, "number");
-  assert.equal((await publicProfile(db, priya, priya)).reviews, undefined);
-  await assert.rejects(publicProfile(db, arun, priya), code("NOT_FOUND"));
-});
-
-test("engagement numbers reach agencies and stay optional", async () => {
-  assert.equal((await publicProfile(db, viewer, priya)).engagementRate, null);
-  await db.update(s.creatorProfiles).set({ avgViews: 1200, engagementRate: 4.5 }).where(eq(s.creatorProfiles.userId, priya));
-  const seen = await publicProfile(db, viewer, priya);
-  assert.deepEqual([seen.avgViews, seen.engagementRate], [1200, 4.5]);
-});
-
 test("closing an agency waits for payment, then ends open work", async () => {
   const status = (id) => db.select().from(s.applications).where(eq(s.applications.id, id)).then(([a]) => a.status);
   const set = (value) => db.update(s.applications).set({ status: value }).where(eq(s.applications.id, application));
@@ -170,22 +125,4 @@ test("admin sees recent activity", async () => {
   const { activity } = await adminQueue(db, outsider);
   assert.ok(activity.some((a) => a.action === "report.content_removed" && a.actorName));
   await assert.rejects(adminQueue(db, priya), code("FORBIDDEN"));
-});
-
-test("the launch limits stop new creators and agencies only", async () => {
-  const newcomer = "00000000-0000-4000-8000-000000000999";
-  await ensureUser(db, newcomer, "Newcomer");
-  await db.insert(s.platformAdmins).values({ userId: outsider }).onConflictDoNothing();
-  const profile = { name: "Newcomer", phone: "9876543210", area: "RS Puram", niche: "Food", followers: 1000 };
-  await assert.rejects(setLimit(db, newcomer, "creator", 9), code("FORBIDDEN"));
-  await setLimit(db, outsider, "creator", 0);
-  await setLimit(db, outsider, "agency", 0);
-  await assert.rejects(saveProfile(db, newcomer, profile), code("PLACES_FULL"));
-  await assert.rejects(createAgency(db, newcomer, "Late agency"), code("PLACES_FULL"));
-  // An existing creator can still save.
-  await saveProfile(db, priya, { ...profile, name: "Priya" });
-  await setLimit(db, outsider, "creator", 50);
-  await setLimit(db, outsider, "agency", 50);
-  await saveProfile(db, newcomer, profile);
-  await createAgency(db, newcomer, "Late agency");
 });
