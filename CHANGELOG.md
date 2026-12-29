@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 - Short applicant cards, Admin tabs, choice on Home
+- Applicant cards show name, quote, followers, rating and actions; the rest is behind "Show more". Phone stays visible once unlocked.
+- Admin is split into Overview, Checks, Reports and Logs, with waiting counts.
+- Signed-out visitors who open /home see the creator or agency choice until they close it. Campaigns stay readable.
+- docs/04 describes the new controls. Browser tests updated. No migration. Not built, run or tried.
+
 ## 2026-12-30 - Themed controls, role choice before sign-in, compact layout
 - Browser lists, date pickers, number boxes, tick boxes, file buttons, form error bubbles and the phone share menu are replaced by Fusio's own (packages/ui/src/controls.tsx). Google's sign-in button and the device's file chooser and keyboard stay.
 - "/" now asks new visitors to choose creator or agency before sign-in (it used to redirect to /home). The choice travels as ?as= and decides where sign-in lands. The installed app now opens at "/".

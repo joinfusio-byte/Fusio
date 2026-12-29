@@ -11,6 +11,7 @@ const load = () => api<Queue>("admin", "/admin/queue");
 export default function Admin() {
   const { data, error, reload } = useLoad(load);
   const [failed, setFailed] = useState("");
+  const [tab, setTab] = useState<"overview" | "checks" | "reports" | "logs">("overview");
   if (!data) return <><h1>Admin</h1><Pending error={error} retry={reload} /></>;
   const act = (path: string, body?: object) => { setFailed(""); api("admin", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   return (<>
@@ -18,6 +19,12 @@ export default function Admin() {
     <Link className="btn btn-outline" href="/admin/lists">Users, agencies and campaigns</Link>
     <Link className="btn btn-outline" href="/admin/options">Cities and categories</Link>
     {failed && <p role="alert" className="msg err">{failed}</p>}
+    <div className="tabs" role="group" aria-label="Admin sections">
+      {([["overview", "Overview", 0], ["checks", "Checks", (data.instagram?.length ?? 0) + data.agencies.length], ["reports", "Reports", data.reports.length], ["logs", "Logs", 0]] as const).map(([key, label, waiting]) => (
+        <button key={key} type="button" className={key === tab ? "on" : ""} aria-pressed={key === tab} onClick={() => setTab(key)}>{label}{waiting > 0 && <span className="count">{waiting}</span>}</button>
+      ))}
+    </div>
+    {tab === "overview" && (<>
     {data.counts && (<>
       <h2>Numbers</h2>
       <article className="card col">
@@ -38,6 +45,8 @@ export default function Admin() {
         </form>
       ))}
     </>)}
+    </>)}
+    {tab === "checks" && (<>
     <h2>Instagram checks</h2>
     {!data.instagram?.length && <EmptyState title="No checks waiting" />}
     {data.instagram?.map((i) => (
@@ -54,6 +63,8 @@ export default function Admin() {
     <h2>Agencies to verify</h2>
     {!data.agencies.length && <EmptyState title="No agencies waiting" />}
     {data.agencies.map((a) => <article key={a.id} className="card col"><h3>{a.name}</h3><button type="button" className="btn btn-primary" onClick={() => act(`/admin/agencies/${a.id}/verify`)}>Verify</button></article>)}
+    </>)}
+    {tab === "reports" && (<>
     <h2>Reported content</h2>
     {!data.reports.length && <EmptyState title="No open reports" />}
     {data.reports.map((r) => (
@@ -71,11 +82,14 @@ export default function Admin() {
     <h2>Suspended accounts</h2>
     {!data.suspended.length && <EmptyState title="Nobody is suspended" />}
     {data.suspended.map((u) => <article key={u.id} className="card col"><h3>{u.name}</h3><button type="button" className="btn btn-outline" onClick={() => act(`/admin/users/${u.id}/unsuspend`)}>Lift suspension</button></article>)}
+    </>)}
+    {tab === "logs" && (<>
     <h2>Recent activity</h2>
     {!data.activity?.length && <EmptyState title="No activity yet" />}
     {data.activity?.map((a) => <p key={a.id} className="small" style={{ overflowWrap: "anywhere" }}>{new Date(a.createdAt).toLocaleString()} - {a.actorName}: {a.action} ({a.entityId.slice(0, 8)})</p>)}
     <h2>Recent server errors</h2>
     {!data.errors.length && <EmptyState title="No errors recorded" />}
     {data.errors.map((e) => <p key={e.id} className="small" style={{ overflowWrap: "anywhere" }}>{new Date(e.createdAt).toLocaleString()} - {e.name} on {e.path} (request {e.requestId})</p>)}
+    </>)}
   </>);
 }

@@ -16,6 +16,7 @@ test("apply, shortlist, and see the new status", async ({ page }, info) => {
   await expect(page.getByRole("link", { name: /Meena .* applied to/ })).toBeVisible();
   await page.goto("/agency/applicants");
   const card = page.getByRole("article").filter({ hasText: "Meena" });
+  await card.getByRole("button", { name: "Show more" }).click();
   await expect(card.getByText("Happy to visit on Saturday")).toBeVisible();
   await card.getByRole("button", { name: "Shortlist" }).click();
   await expect(card.getByText("Shortlisted", { exact: true })).toBeVisible();

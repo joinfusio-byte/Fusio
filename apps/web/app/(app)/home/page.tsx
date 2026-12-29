@@ -4,6 +4,7 @@ import { EmptyState, Select } from "@fusio/ui";
 import { CampaignCard } from "../../card";
 import { api, toCard, useLoad, type ApiCampaign, type Me, type Options, apiAll } from "../../../lib/api";
 import { Pending } from "../load";
+import { NewHere } from "./new-here";
 
 // Signed-out visitors and accounts without a profile keep the usual order.
 const load = async () => {
@@ -29,6 +30,7 @@ export default function Home() {
   const shown = data.items.filter((c) => c.maxPaise >= pay && (!kind || (kind === "cash" ? c.payType !== "barter" : c.payType === "barter" || c.payType === "mixed"))).sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || score(b, data.profile) - score(a, data.profile)).map(toCard).filter((c) => (cat === "All" || c.category === cat) && `${c.title} ${c.area}`.toLowerCase().includes(q.toLowerCase()));
   return (<>
     <h1>Campaigns in Coimbatore</h1>
+    <NewHere />
     <input className="input" aria-label="Search campaigns" placeholder="Search title or area" value={q} onChange={(e) => setQ(e.target.value)} />
     <div className="chips">{["All", ...data.categories, "Other"].map((x) => <button key={x} className={`chip${x === cat ? " sel" : ""}`} aria-pressed={x === cat} onClick={() => setCat(x)}>{x}</button>)}</div>
     <div className="filters2">

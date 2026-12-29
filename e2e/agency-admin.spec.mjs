@@ -66,6 +66,7 @@ test("a new agency can publish only after an admin verifies it", async ({ page }
   await expect(campaign(page, "E2E first campaign").getByText("Draft", { exact: true })).toBeVisible();
 
   await page.goto("/admin");
+  await page.getByRole("button", { name: /^Checks/ }).click();
   const waiting = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "E2E Meena Media" }) });
   await waiting.getByRole("button", { name: "Verify" }).click();
   await expect(waiting).toHaveCount(0);
@@ -94,6 +95,7 @@ test("an admin dismisses, removes and suspends from reports, and a suspended acc
   for (const post of await inRoom()) await send("meena", `/posts/${post.id}/report`, { reason: "E2E reason" });
 
   await page.goto("/admin");
+  await page.getByRole("button", { name: /^Reports/ }).click();
   const [dismissed, removed, suspended] = bodies.map((body) => page.getByRole("article").filter({ hasText: body }));
   await dismissed.getByRole("button", { name: "Dismiss" }).click();
   await expect(dismissed).toHaveCount(0);

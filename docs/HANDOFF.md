@@ -3,6 +3,7 @@
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 State (30 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app). Every push to main deploys both.
+Also newest: short applicant cards, Admin tabs, creator or agency choice on /home, docs/04 updated (untested).
 Newest (not built, typechecked, run or tried): own controls in place of browser ones, creator or agency choice at "/" before sign-in, compact layout (no migration). Next: owner runs lint, typecheck, build and browser tests, then looks at it on a phone and laptop.
 Before that (not built, run or tried): /welcome asks new people to choose creator or agency after sign-in.
 Before that: /health/address, docs/15 lawyer pack, cleanup of docs/11, 13 and 14, and privacy and terms wording for Google-only sign-in are pushed (3c1b8a8). Test results were not reported. The owner confirmed both address links show the same address (30 December 2026), so the visitor limit needs no fix. Next: lawyer check.

@@ -772,3 +772,10 @@ input[type=checkbox]:disabled,input[type=radio]:disabled{opacity:.45;cursor:not-
  .brand{display:block}
  .form-grid,.g-form{grid-template-columns:minmax(0,1fr)}
 }
+
+.applicants{align-items:start}
+.who-line{display:flex;gap:10px;align-items:center}
+.who-line>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.more{border-top:1px solid var(--ch-border);padding-top:8px}
+.more-toggle{justify-self:start}
+.tabs .count{margin-left:6px;padding:1px 7px;border-radius:var(--r-full);background:var(--ch-violet-50);color:var(--ch-primary);font-size:11px;font-weight:800}

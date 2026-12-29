@@ -28,6 +28,7 @@ export default function Applicants() {
   const [ticked, setTicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [reported, setReported] = useState<string[]>([]);
+  const [opened, setOpened] = useState<string[]>([]);
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;
   const { campaigns, campaign, list } = data;
@@ -100,33 +101,47 @@ export default function Applicants() {
       <button type="button" className="btn btn-ghost" onClick={() => setPicked([])}>Clear comparison</button>
     </section>}
     {list.length > 0 && !shown.length && <EmptyState title="No applicants match"><button type="button" className="btn btn-primary" onClick={() => setF(noFilters)}>Clear filters</button></EmptyState>}
-    <div className="grid g2">{shown.map((a) => (
-      <article key={a.id} className="card col">
-        {a.photoUrl && <img className="avatar lg" src={a.photoUrl} alt={`Photo of ${a.name}`} style={{ objectFit: "cover" }} />}
-        {a.photoUrl && (reported.includes(a.id) ? <p role="status" className="muted small">Photo reported.</p> : <button type="button" className="btn btn-ghost btn-sm" onClick={() => reportPhoto(a.id)}>Report photo</button>)}
-        <div className="row" style={{ justifyContent: "space-between" }}><h2>{a.name}</h2><span className={`badge ${badge[a.status] ?? "b-closed"}`}>{a.status}</span></div>
-        <p>{a.followers.toLocaleString("en-IN")} followers · {a.niche} · {a.area} · Quote {quoteText(a.quotePaise)}</p>
-        {engagementText(a) && <p>{engagementText(a)} (self-reported)</p>}
-        <p className="muted small">{ratingText(a.creatorRating, a.creatorReviews)}</p>
-        <Link className="btn btn-soft btn-sm" href={`/agency/creators/${a.creatorId}`}>View profile</Link>
-        {a.instagram && <p><a href={`https://www.instagram.com/${a.instagram}/`} target="_blank" rel="noreferrer">@{a.instagram} on Instagram</a>{a.instagramVerified && <> <span className="badge b-selected">Verified</span></>}</p>}
-        {a.languages && <p style={{ overflowWrap: "anywhere" }}>Languages: {a.languages}</p>}
-        {a.bio && <p style={{ overflowWrap: "anywhere" }}>{a.bio}</p>}
-        {a.portfolio && <ul className="col">{a.portfolio.split("\n").map((url) => <li key={url} style={{ overflowWrap: "anywhere" }}><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ul>}
-        {a.fromPaise !== null && <p>Rates from {inr(a.fromPaise)}{[["Reel", a.reelPaise], ["Story", a.storyPaise], ["Post", a.postPaise]].map(([label, value]) => (typeof value === "number" ? ` · ${label} ${inr(value)}` : ""))}</p>}
-        <p className="muted">{a.phone ? `Phone: ${a.phone}` : "Contact hidden"}</p>
-        {a.availableOn && <p>Available from {a.availableOn}</p>}
-        {a.deliveryDays && <p>Delivers in {a.deliveryDays} days</p>}
-        {a.message && <p style={{ overflowWrap: "anywhere" }}>{a.message}</p>}
-        {(a.status === "Paid" || (a.status === "Approved" && !a.quotePaise)) && <Review side="agency" applicationId={a.id} about={a.name} review={a} onSaved={reload} />}
-        <label className="check"><input type="checkbox" checked={picked.includes(a.id)} disabled={!canPick(picked, a.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, a.id] : picked.filter((id) => id !== a.id))} />Compare</label>
-        {isOpen(a) && <label className="check"><input type="checkbox" checked={ticked.includes(a.id)} disabled={busy || (!ticked.includes(a.id) && ticked.length >= BULK_MAX)} onChange={(e) => setTicked(e.target.checked ? [...ticked, a.id] : ticked.filter((id) => id !== a.id))} />Bulk action</label>}
-        <div className="row">
-          {a.status === "Applied" && <button className="btn btn-primary" onClick={() => set(a.id, "Shortlisted")}>Shortlist</button>}
-          {a.status === "Shortlisted" && <ConfirmDialog trigger="Select" title={`Select ${a.name}?`} onConfirm={() => set(a.id, "Selected")}>This unlocks their contact details. Filling the last spot closes all other waiting applications.</ConfirmDialog>}
-          {(a.status === "Applied" || a.status === "Shortlisted") && <ConfirmDialog trigger="Reject" title={`Reject ${a.name}?`} onConfirm={() => set(a.id, "Rejected")}>They will see the application as rejected.</ConfirmDialog>}
-        </div>
-      </article>
-    ))}</div>
+    <div className="grid g2 applicants">{shown.map((a) => {
+      const more = opened.includes(a.id);
+      return (
+        <article key={a.id} className="card col">
+          <div className="who-line">
+            {a.photoUrl && <img className="avatar" src={a.photoUrl} alt={`Photo of ${a.name}`} style={{ objectFit: "cover" }} />}
+            <div><h2>{a.name}</h2><p className="muted small">{a.niche} · {a.area}</p></div>
+            <span className={`badge ${badge[a.status] ?? "b-closed"}`}>{a.status}</span>
+          </div>
+          <p><b>{quoteText(a.quotePaise)}</b> · {a.followers.toLocaleString("en-IN")} followers</p>
+          <p className="muted small">{ratingText(a.creatorRating, a.creatorReviews)}</p>
+          {a.phone && <p>Phone: {a.phone}</p>}
+          {(a.status === "Paid" || (a.status === "Approved" && !a.quotePaise)) && <Review side="agency" applicationId={a.id} about={a.name} review={a} onSaved={reload} />}
+          {more && <div className="col more" id={`more-${a.id}`}>
+            {a.message && <p style={{ overflowWrap: "anywhere" }}>{a.message}</p>}
+            {engagementText(a) && <p>{engagementText(a)} (self-reported)</p>}
+            {a.instagram && <p><a href={`https://www.instagram.com/${a.instagram}/`} target="_blank" rel="noreferrer">@{a.instagram} on Instagram</a>{a.instagramVerified && <> <span className="badge b-selected">Verified</span></>}</p>}
+            {a.languages && <p style={{ overflowWrap: "anywhere" }}>Languages: {a.languages}</p>}
+            {a.bio && <p style={{ overflowWrap: "anywhere" }}>{a.bio}</p>}
+            {a.portfolio && <ul className="col">{a.portfolio.split("\n").map((url) => <li key={url} style={{ overflowWrap: "anywhere" }}><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ul>}
+            {a.fromPaise !== null && <p>Rates from {inr(a.fromPaise)}{[["Reel", a.reelPaise], ["Story", a.storyPaise], ["Post", a.postPaise]].map(([label, value]) => (typeof value === "number" ? ` · ${label} ${inr(value)}` : ""))}</p>}
+            {!a.phone && <p className="muted">Contact hidden</p>}
+            {a.availableOn && <p>Available from {a.availableOn}</p>}
+            {a.deliveryDays && <p>Delivers in {a.deliveryDays} days</p>}
+            <div className="row">
+              <Link className="btn btn-soft btn-sm" href={`/agency/creators/${a.creatorId}`}>View profile</Link>
+              {a.photoUrl && (reported.includes(a.id) ? <p role="status" className="muted small">Photo reported.</p> : <button type="button" className="btn btn-ghost btn-sm" onClick={() => reportPhoto(a.id)}>Report photo</button>)}
+            </div>
+          </div>}
+          <button type="button" className="btn btn-ghost btn-sm more-toggle" aria-expanded={more} aria-controls={more ? `more-${a.id}` : undefined} onClick={() => setOpened(more ? opened.filter((id) => id !== a.id) : [...opened, a.id])}>{more ? "Show less" : "Show more"}</button>
+          <div className="row">
+            <label className="check"><input type="checkbox" checked={picked.includes(a.id)} disabled={!canPick(picked, a.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, a.id] : picked.filter((id) => id !== a.id))} />Compare</label>
+            {isOpen(a) && <label className="check"><input type="checkbox" checked={ticked.includes(a.id)} disabled={busy || (!ticked.includes(a.id) && ticked.length >= BULK_MAX)} onChange={(e) => setTicked(e.target.checked ? [...ticked, a.id] : ticked.filter((id) => id !== a.id))} />Bulk action</label>}
+          </div>
+          {isOpen(a) && <div className="row">
+            {a.status === "Applied" && <button type="button" className="btn btn-primary" onClick={() => set(a.id, "Shortlisted")}>Shortlist</button>}
+            {a.status === "Shortlisted" && <ConfirmDialog trigger="Select" title={`Select ${a.name}?`} onConfirm={() => set(a.id, "Selected")}>This unlocks their contact details. Filling the last spot closes all other waiting applications.</ConfirmDialog>}
+            {(a.status === "Applied" || a.status === "Shortlisted") && <ConfirmDialog trigger="Reject" title={`Reject ${a.name}?`} onConfirm={() => set(a.id, "Rejected")}>They will see the application as rejected.</ConfirmDialog>}
+          </div>}
+        </article>
+      );
+    })}</div>
   </>);
 }

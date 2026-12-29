@@ -408,3 +408,24 @@ In the dark theme, violet text uses #A78BFA and primary buttons use #6C3CE9. The
 
 ## Step 4c (27 December 2026)
 StatusTracker, EmptyState, Skeleton and ConfirmDialog in `packages/ui` now use the class names in `apps/web/app/(app)/kit.css`, so that file must be loaded with them. Screens also use the kit's notification item, chips, segmented control and error alert. Other older `packages/ui` components still use Tailwind styles. Not built until a screen needs them: toast, field-level error messages (likely step 5).
+
+## Themed controls and compact sizing (30 December 2026, not yet tested)
+
+Use these instead of the browser's own controls. Code: `packages/ui/src/controls.tsx`; styles: `apps/web/app/(app)/kit.css`.
+
+| Component | Use for | Notes |
+|---|---|---|
+| `Select` | Any list of choices | Arrow keys, Home, End, first letter, Escape. `name` sends the value with a form. |
+| `DateField` | Dates (yyyy-mm-dd) | Arrow keys move by day and week. `min` and `required` supported. |
+| `NumberField` | Numbers | Number keyboard, no spinner; `min`, `max`, `decimal`. |
+| `FileButton` | Photo uploads | The device's file chooser still opens. |
+| `StarRating` | 1 to 5 ratings | Required radio group. |
+| `FormGuard` | Form errors | One per layout; replaces the browser's bubbles. |
+| Share sheet | Sharing a campaign | WhatsApp, Telegram, copy link. |
+| Tick boxes | `input type="checkbox"` | Styled by kit.css; no component needed. |
+
+Stays native: Google's sign-in button, the file chooser, the on-screen keyboard and password manager.
+
+Sizing (after UIkit, which is not a dependency): controls 40px with a mouse and 44px on touch; gaps 8 to 15px; card padding 15px.
+
+Patterns: long list cards show a summary with "Show more" (applicants). Long admin pages use tabs with a waiting count.
