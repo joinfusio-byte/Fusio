@@ -215,3 +215,28 @@ test("an admin verifies an Instagram username, and changing it removes the badge
   await ok("arun", "PUT", "/me/creator-profile", { ...save, instagram: "arun.other" });
   assert.deepEqual([await status(), await seen()], ["none", false]);
 }));
+
+test("admins manage cities and categories, and only listed names can be chosen", () => withApi(async (ok, fails) => {
+  assert.deepEqual(await ok("priya", "GET", "/options"), { categories: ["Food", "Beauty", "Fashion", "Lifestyle"], cities: ["Coimbatore"] });
+  await fails(403, "FORBIDDEN", "owner", "POST", "/admin/options", { kind: "city", name: "Tiruppur" });
+  await fails(400, "VALIDATION_FAILED", "admin", "POST", "/admin/options", { kind: "category", name: "other" });
+  await ok("admin", "POST", "/admin/options", { kind: "city", name: "Tiruppur" });
+  await ok("admin", "POST", "/admin/options", { kind: "city", name: "tiruppur" });
+  assert.deepEqual((await ok("priya", "GET", "/options")).cities, ["Coimbatore", "Tiruppur"]);
+
+  const fields = { title: "Listed only", area: "RS Puram", minPaise: 100000, maxPaise: 200000, spots: 1, deadline: "2099-01-01" };
+  const create = `/agencies/${agency}/campaigns`;
+  await fails(422, "UNKNOWN_CATEGORY", "owner", "POST", create, { ...fields, category: "Travel" });
+  await fails(422, "UNKNOWN_CITY", "owner", "POST", create, { ...fields, city: "Erode" });
+  const draft = await ok("owner", "POST", create, { ...fields, category: "Food", city: "Tiruppur" });
+
+  // Removing a name keeps it on work already saved.
+  await ok("admin", "POST", "/admin/options/remove", { kind: "city", name: "Tiruppur" });
+  await fails(404, "NOT_FOUND", "admin", "POST", "/admin/options/remove", { kind: "city", name: "Tiruppur" });
+  await ok("owner", "PATCH", `/campaigns/${draft.id}`, { title: "Still editable", city: "Tiruppur" });
+  await fails(422, "UNKNOWN_CITY", "owner", "POST", create, { ...fields, city: "Tiruppur" });
+
+  const found = await ok("admin", "GET", "/admin/campaigns?q=still%20edit");
+  assert.deepEqual(found.items.map((c) => c.title), ["Still editable"]);
+  assert.deepEqual((await ok("admin", "GET", "/admin/campaigns?q=%25")).items, []);
+}));

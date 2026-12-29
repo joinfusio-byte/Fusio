@@ -2,14 +2,14 @@
 
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
-State (29 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app). Every push to main deploys both.
+State (30 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app). Every push to main deploys both.
 How I want to work now: build the rest of the app first, test at the end. Tell me when to save a next-session prompt (I will say when usage is near 90%).
 Last full results (owner, 29 December 2026): pnpm e2e 162 passed, 14 skipped. pnpm test last passed before the live post link, admin lists, post-by and Instagram work (API 27). Lint and typecheck not rerun since the share button.
-Pushed, per the owner: up to admin lists (5a81d12). Not confirmed pushed: post-by reminders, the Instagram, Google and search batch.
-SQL: 0033 confirmed applied (2 columns). 0034 NOT confirmed: run it before pushing the Instagram code. 0032 column check never confirmed.
-Built, not run: post-by reminders, Instagram verification, Google sign-in (hidden until set up, docs/13), Admin search.
-Not tried on the live app: link previews in WhatsApp, Share on a phone, live post link, post-by reminders, admin lists, Instagram check, the removed review fix, sign-in under the new security policy, ci and alerts runs on GitHub.
-Still to build: email notifications and settings (needs an email service: ask first), admin management of cities and categories, server-side filtering for long lists, search engine setup (pages are noindex on purpose until launch). Later by plan: payments, mobile app, AI matching.
+Pushed, per the owner: up to admin lists (5a81d12). Not confirmed pushed: post-by reminders, the Instagram, Google and search batch (committed locally, e241fce), cities and categories.
+SQL: 0033 and 0034 confirmed applied. 0035 NOT confirmed: run it before pushing. 0032 column check never confirmed.
+Built, not run: post-by reminders, Instagram verification, Google sign-in (hidden until set up, docs/13), cities and categories, Admin server search.
+Not tried on the live app: link previews in WhatsApp, Share on a phone, live post link, post-by reminders, admin lists, Instagram check, cities and categories, the removed review fix, sign-in under the new security policy, ci and alerts runs on GitHub.
+Still to build: email notifications and settings (needs an email service: ask first), search engine setup (pages are noindex on purpose until launch). Discover and Home filter in the browser (up to 500 campaigns). Later by plan: payments, mobile app, AI matching.
 Before real users: lawyer check of privacy, terms and the public payment record; custom email for sign-up; Supabase Pro or tested backups; Vercel Pro.
 To confirm: creator profiles open to any verified agency. The GitHub repo may still be public.
 Just edit files, do not run tests (I run them). ZIP of only new or edited files, with a new name each time. SQL in packages/db/supabase/, run before pushing.

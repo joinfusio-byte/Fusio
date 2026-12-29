@@ -21,5 +21,6 @@ select json_build_object(
   'post_votes', (select coalesce(json_agg(t), '[]'::json) from public.post_votes t),
   'user_blocks', (select coalesce(json_agg(t), '[]'::json) from public.user_blocks t),
   'reviews', (select coalesce(json_agg(t), '[]'::json) from public.reviews t),
+  'list_options', (select coalesce(json_agg(t), '[]'::json) from public.list_options t),
   'sign_ins', (select coalesce(json_agg(t), '[]'::json) from (select id, email, created_at from auth.users) t)
 ) as backup;

@@ -16,6 +16,7 @@ export default function Admin() {
   return (<>
     <h1>Admin</h1>
     <Link className="btn btn-outline" href="/admin/lists">Users, agencies and campaigns</Link>
+    <Link className="btn btn-outline" href="/admin/options">Cities and categories</Link>
     {failed && <p role="alert" className="msg err">{failed}</p>}
     {data.counts && (<>
       <h2>Numbers</h2>

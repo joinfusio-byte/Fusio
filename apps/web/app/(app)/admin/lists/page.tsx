@@ -29,21 +29,25 @@ function describe(kind: Kind, row: User | Agency | Campaign) {
 }
 
 function List({ kind }: { kind: Kind }) {
-  const [search, setSearch] = useState("");
-  const load = useCallback(() => apiAll<User | Agency | Campaign>("admin", `/admin/${kind}`), [kind]);
+  const [typed, setTyped] = useState("");
+  const [q, setQ] = useState("");
+  // The server searches, so names beyond the first 500 rows are found too.
+  const load = useCallback(() => apiAll<User | Agency | Campaign>("admin", `/admin/${kind}${q ? `?q=${encodeURIComponent(q)}` : ""}`), [kind, q]);
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;
-  if (!data.items.length) return <EmptyState title={`No ${kind} yet`} />;
-  const wanted = search.trim().toLowerCase();
-  // Searches what each row shows, within the rows loaded here.
-  const shown = data.items.map((row) => ({ id: row.id, ...describe(kind, row) })).filter((r) => `${r.title} ${r.detail.filter(Boolean).join(" ")}`.toLowerCase().includes(wanted));
+  const shown = data.items.map((row) => ({ id: row.id, ...describe(kind, row) }));
   return (<>
-    <label>Search<input className="input" type="search" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
+    <form role="search" className="col" onSubmit={(e) => { e.preventDefault(); setQ(typed.trim()); }}>
+      <label>{kind === "campaigns" ? "Title or agency" : "Name"}<input className="input" type="search" maxLength={80} value={typed} onChange={(e) => setTyped(e.target.value)} /></label>
+      <button className="btn btn-outline">Search</button>
+    </form>
+    {error && <p role="alert" className="msg err">{error}</p>}
     <p role="status" className="muted small">{many(shown.length, "result")}</p>
-    {shown.map(({ id, title, detail }) => {
-      return <article key={id} className="card col" style={{ overflowWrap: "anywhere" }}><h3>{title}</h3><p className="muted small">{detail.filter(Boolean).join(" · ")}</p></article>;
-    })}
-    {data.items.length >= 500 && <p className="muted small">Only the first 500 are shown.</p>}
+    {!shown.length && <EmptyState title={q ? "No matches" : `No ${kind} yet`} />}
+    {shown.map(({ id, title, detail }) => (
+      <article key={id} className="card col" style={{ overflowWrap: "anywhere" }}><h3>{title}</h3><p className="muted small">{detail.filter(Boolean).join(" · ")}</p></article>
+    ))}
+    {data.items.length >= 500 && <p className="muted small">Only the first 500 are shown. Search to find the rest.</p>}
   </>);
 }
 

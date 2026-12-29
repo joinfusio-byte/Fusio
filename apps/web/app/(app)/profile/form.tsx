@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { api, useLoad, type Me } from "../../../lib/api";
+import { api, useLoad, type Me, type Options } from "../../../lib/api";
 import { Pending } from "../load";
 
-const NICHES = ["Food", "Beauty", "Fashion", "Lifestyle"];
-const load = () => api<Me>("creator", "/me");
+const load = async () => {
+  const [me, options] = await Promise.all([api<Me>("creator", "/me"), api<Options>("creator", "/options")]);
+  return { ...me, categories: options.categories };
+};
 
 /** Creator profile, used by onboarding and the profile screen. */
 export function ProfileForm({ title }: { title: string }) {
@@ -14,6 +16,8 @@ export function ProfileForm({ title }: { title: string }) {
   const [busy, setBusy] = useState(false);
   if (!data) return <Pending error={error} retry={reload} />;
   const profile = data.creatorProfile;
+  // A niche that was removed from the list stays selectable for those who already have it.
+  const niches = profile && !data.categories.includes(profile.niche) ? [...data.categories, profile.niche] : data.categories;
 
   function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,7 +36,7 @@ export function ProfileForm({ title }: { title: string }) {
       <h1>{title}</h1>
       <label>Name<input className="input" name="name" required maxLength={80} defaultValue={profile ? data.name : ""} /></label>
       <label>Area in Coimbatore<input className="input" name="area" required maxLength={80} defaultValue={profile?.area} /></label>
-      <label>Main niche<select className="input" name="niche" defaultValue={profile?.niche}>{NICHES.map((n) => <option key={n}>{n}</option>)}</select></label>
+      <label>Main niche<select className="input" name="niche" defaultValue={profile?.niche}>{niches.map((n) => <option key={n}>{n}</option>)}</select></label>
       <label>Instagram username<input className="input" name="instagram" required maxLength={100} autoCapitalize="none" spellCheck={false} defaultValue={profile?.instagram} /></label>
       <label>Followers (self-reported)<input className="input" name="followers" type="number" min="0" max="1000000000" required defaultValue={profile?.followers} /></label>
       <label>Average reel views (optional, self-reported)<input className="input" name="avgViews" type="number" min="0" max="1000000000" defaultValue={profile?.avgViews ?? ""} /></label>

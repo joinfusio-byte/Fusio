@@ -1,6 +1,6 @@
 // Campaign and application reads and writes used by the API.
 // actorId must come from the verified login, never from the request body.
-import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, ne, sql, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, ne, sql, or } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { dueOn, FILLED, notifyAgency, record, StatusError, todayIn } from "./applications.ts";
 import type { AgencyRole } from "./rules.ts";
@@ -9,6 +9,9 @@ import * as s from "./schema.ts";
 
 type Db = PgDatabase<PgQueryResultHKT>;
 type Page = { cursor?: string; limit: number };
+type Search = Page & { q?: string };
+// The search words are plain text, so pattern characters in them are escaped.
+const like = (q: string) => `%${q.replace(/[\\%_]/g, "\\$&")}%`;
 type Fields = { payType?: "paid" | "barter" | "mixed"; barter?: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string; city?: string; visitOn?: string | null; postBy?: string | null; usageRights?: string; payWithinDays?: number | null };
 
 const EDITORS: AgencyRole[] = ["owner", "admin", "member"];
@@ -189,6 +192,8 @@ export function saveProfile(db: Db, userId: string, { name, phone, ...profile }:
   // Links cannot contain spaces or line breaks, so one per line is safe to split.
   const fields = { ...rest, portfolio: links?.join("\n") };
   return db.transaction(async (tx) => {
+    const [current] = await tx.select({ niche: s.creatorProfiles.niche }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
+    if (profile.niche !== current?.niche && !(await listOptions(tx)).categories.includes(profile.niche)) throw new StatusError("UNKNOWN_CATEGORY");
     await tx.update(s.users).set({ name }).where(eq(s.users.id, userId));
     await tx.insert(s.userContacts).values({ userId, phone }).onConflictDoUpdate({ target: s.userContacts.userId, set: { phone } });
     await tx.insert(s.creatorProfiles).values({ userId, ...fields }).onConflictDoUpdate({ target: s.creatorProfiles.userId, set: fields });
@@ -318,10 +323,45 @@ function withPay<T extends Pick<Fields, "payType" | "barter" | "minPaise" | "max
   return { barter: type === "paid" ? "" : c.barter!.trim(), ...(type === "barter" ? { payWithinDays: null } : {}) };
 }
 
+/** Everyone may read these lists. The table has row rules with no policy, so only the API reaches it. */
+export async function listOptions(db: Db) {
+  const rows = await db.select({ kind: s.listOptions.kind, name: s.listOptions.name }).from(s.listOptions).orderBy(asc(s.listOptions.position));
+  const names = (kind: "category" | "city") => rows.filter((r) => r.kind === kind).map((r) => r.name);
+  return { categories: names("category"), cities: names("city") };
+}
+
+/** "Other" is always a category and is not stored. Removing a name only stops new choices of it. */
+export async function addOption(db: Db, adminId: string, kind: "category" | "city", name: string) {
+  await requireAdmin(db, adminId);
+  return db.transaction(async (tx) => {
+    const added = await tx.insert(s.listOptions).values({ kind, name }).onConflictDoNothing().returning();
+    if (added.length) await audit(tx, adminId, `${kind}.added`, adminId);
+    return { ok: true };
+  });
+}
+
+export async function removeOption(db: Db, adminId: string, kind: "category" | "city", name: string) {
+  await requireAdmin(db, adminId);
+  return db.transaction(async (tx) => {
+    const removed = await tx.delete(s.listOptions).where(and(eq(s.listOptions.kind, kind), eq(s.listOptions.name, name))).returning();
+    if (!removed.length) throw new StatusError("NOT_FOUND");
+    await audit(tx, adminId, `${kind}.removed`, adminId);
+    return { ok: true };
+  });
+}
+
+/** Only a new choice is checked, so work saved before a name was removed can still be edited. */
+async function checkOptions(tx: Db, next: { category?: string; city?: string }, current: { category?: string; city?: string } = {}) {
+  const { categories, cities } = await listOptions(tx);
+  if (next.category && next.category !== "Other" && next.category !== current.category && !categories.includes(next.category)) throw new StatusError("UNKNOWN_CATEGORY");
+  if (next.city && next.city !== current.city && !cities.includes(next.city)) throw new StatusError("UNKNOWN_CITY");
+}
+
 export function createCampaign(db: Db, actorId: string, agencyId: string, fields: Fields, today = todayIn()) {
   return db.transaction(async (tx) => {
     await requireRole(tx, actorId, agencyId, EDITORS);
     if (fields.deadline < today) throw new StatusError("DEADLINE_PASSED");
+    await checkOptions(tx, fields);
     const [campaign] = await tx.insert(s.campaigns).values({ ...fields, ...withPay(fields), agencyId }).returning();
     await audit(tx, actorId, "campaign.created", campaign!.id);
     return campaign!;
@@ -333,6 +373,7 @@ export function updateDraft(db: Db, actorId: string, campaignId: string, fields:
     const current = await lockOwnCampaign(tx, actorId, campaignId, EDITORS);
     if (current.status !== "draft") throw new StatusError("INVALID_TRANSITION");
     const next = { ...current, ...fields };
+    await checkOptions(tx, fields, current);
     const pay = withPay(next);
     if (fields.deadline && fields.deadline < today) throw new StatusError("DEADLINE_PASSED");
     const [campaign] = await tx.update(s.campaigns).set({ ...fields, ...pay }).where(eq(s.campaigns.id, campaignId)).returning();
@@ -561,7 +602,7 @@ async function counts(db: Db, now = Date.now()) {
   return { people: people!.total, newPeople: people!.week, creators: creators!.total, agencies: agencies!.total, verifiedAgencies: agencies!.verified, publishedCampaigns: campaigns!.published, applications: applications!.total, finishedWork: applications!.done };
 }
 // Admin lists. Names, states and dates only: no phone numbers, email addresses or profile details.
-export async function adminUsers(db: Db, userId: string, page: Page) {
+export async function adminUsers(db: Db, userId: string, page: Search) {
   await requireAdmin(db, userId);
   const rows = await db.select({
     id: s.users.id, name: s.users.name, createdAt: s.users.createdAt,
@@ -569,31 +610,31 @@ export async function adminUsers(db: Db, userId: string, page: Page) {
     creator: sql<boolean>`exists (select 1 from creator_profiles p where p.user_id = "users"."id")`,
     agency: sql<boolean>`exists (select 1 from agency_members m where m.user_id = "users"."id")`,
   }).from(s.users)
-    .where(and(isNull(s.users.deletedAt), page.cursor ? sql`(${s.users.createdAt}, ${s.users.id}) < (select "createdAt", id from users where id = ${page.cursor})` : undefined))
+    .where(and(isNull(s.users.deletedAt), page.q ? ilike(s.users.name, like(page.q)) : undefined, page.cursor ? sql`(${s.users.createdAt}, ${s.users.id}) < (select "createdAt", id from users where id = ${page.cursor})` : undefined))
     .orderBy(desc(s.users.createdAt), desc(s.users.id)).limit(page.limit + 1);
   return paged(rows, page.limit);
 }
 
-export async function adminAgencies(db: Db, userId: string, page: Page) {
+export async function adminAgencies(db: Db, userId: string, page: Search) {
   await requireAdmin(db, userId);
   const rows = await db.select({
     id: s.agencies.id, name: s.agencies.name, verifiedAt: s.agencies.verifiedAt,
     members: sql<number>`(select count(*)::int from agency_members m where m.agency_id = "agencies"."id")`,
     campaigns: sql<number>`(select count(*)::int from campaigns c where c.agency_id = "agencies"."id")`,
   }).from(s.agencies)
-    .where(page.cursor ? sql`(${s.agencies.name}, ${s.agencies.id}) > (select name, id from agencies where id = ${page.cursor})` : undefined)
+    .where(and(page.q ? ilike(s.agencies.name, like(page.q)) : undefined, page.cursor ? sql`(${s.agencies.name}, ${s.agencies.id}) > (select name, id from agencies where id = ${page.cursor})` : undefined))
     .orderBy(asc(s.agencies.name), asc(s.agencies.id)).limit(page.limit + 1);
   return paged(rows, page.limit);
 }
 
-export async function adminCampaigns(db: Db, userId: string, page: Page) {
+export async function adminCampaigns(db: Db, userId: string, page: Search) {
   await requireAdmin(db, userId);
   const rows = await db.select({
     id: s.campaigns.id, title: s.campaigns.title, agencyName: s.agencies.name, status: s.campaigns.status, deadline: s.campaigns.deadline,
     applications: sql<number>`(select count(*)::int from applications a where a.campaign_id = "campaigns"."id" and a.status <> 'Withdrawn')`,
   }).from(s.campaigns)
     .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
-    .where(page.cursor ? sql`(${s.campaigns.deadline}, ${s.campaigns.id}) < (select deadline, id from campaigns where id = ${page.cursor})` : undefined)
+    .where(and(page.q ? or(ilike(s.campaigns.title, like(page.q)), ilike(s.agencies.name, like(page.q))) : undefined, page.cursor ? sql`(${s.campaigns.deadline}, ${s.campaigns.id}) < (select deadline, id from campaigns where id = ${page.cursor})` : undefined))
     .orderBy(desc(s.campaigns.deadline), desc(s.campaigns.id)).limit(page.limit + 1);
   return paged(rows, page.limit);
 }

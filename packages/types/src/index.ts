@@ -20,7 +20,7 @@ const campaignFields = z.strictObject({
   barter: z.string().trim().max(300).optional(),
   spots: z.number().int().min(1).max(1000),
   deadline: z.iso.date(),
-  category: z.enum(["Food", "Beauty", "Fashion", "Lifestyle", "Other"]).optional(),
+  category: text(40).optional(),
   deliverables: z.string().trim().max(200).optional(),
   minFollowers: z.number().int().min(0).max(1_000_000_000).optional(),
   maxFollowers: z.number().int().min(1).max(1_000_000_000).nullable().optional(),
@@ -50,7 +50,6 @@ export type ApplyInput = z.infer<typeof applyInput>;
 export type StatusInput = z.infer<typeof statusInput>;
 export const contentInput = z.strictObject({ url: z.url({ protocol: /^https$/ }).max(500) });
 export const reviewInput = z.strictObject({ verdict: z.enum(["approved", "changes_requested"]), note: z.string().trim().max(500).optional() });
-export const NICHES = ["Food", "Beauty", "Fashion", "Lifestyle"] as const;
 const rate = paise.nullable().optional();
 // No spaces or line breaks: the links are stored one per line.
 const link = z.url({ protocol: /^https$/ }).max(300).regex(/^\S+$/, "Remove spaces from the link");
@@ -62,7 +61,7 @@ export const profileInput = z.strictObject({
   reelPaise: rate, storyPaise: rate, postPaise: rate,
   name: text(80),
   area: text(80),
-  niche: z.enum(NICHES),
+  niche: text(40),
   followers: z.number().int().min(0).max(1_000_000_000),
   avgViews: z.number().int().min(0).max(1_000_000_000).nullable().optional(),
   engagementRate: z.number().min(0).max(100).nullable().optional(),
@@ -89,4 +88,6 @@ export const ratingInput = z.strictObject({ rating: z.number().int().min(1).max(
 export const inviteInput = z.strictObject({ role: z.enum(["admin", "member", "viewer"]) });
 export const joinInput = z.strictObject({ token: z.string().min(20).max(100) });
 
+export const adminListQuery = pageQuery.extend({ q: z.string().trim().max(80).optional() });
+export const optionInput = z.strictObject({ kind: z.enum(["category", "city"]), name: text(40).refine((n) => n.toLowerCase() !== "other", "Other is always there") });
 export const instagramDecision = z.strictObject({ handle: z.string().min(1).max(30), approve: z.boolean() });

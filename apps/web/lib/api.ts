@@ -59,6 +59,7 @@ export type ApiCampaign = { coverUrl?: string | null; logoUrl?: string | null; p
 export type Application = { id: string; status: string; quotePaise: number; campaignId: string; campaignTitle: string; agencyName: string; reviewed?: boolean; receivedRating?: number | null; receivedComment?: string | null };
 /** "4.5 out of 5 (2 reviews)", or a note that there are none. */
 export const ratingText = (rating?: number | null, count?: number) => (count ? `${rating} out of 5 (${count} ${count === 1 ? "review" : "reviews"})` : "No reviews yet");
+export type Options = { categories: string[]; cities: string[] };
 export type Page<T> = { items: T[] };
 /** Follows the cursor, so filters and counts cover the whole list. Stops at 10 pages (500 items). */
 export async function apiAll<T>(side: Parameters<typeof api>[0], path: string): Promise<Page<T>> {

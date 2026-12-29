@@ -92,6 +92,9 @@ export const reviews = pgTable("reviews", { applicationId: applicationRef(), byA
 export const rateHits = pgTable("rate_hits", { key: text().notNull(), window: integer("time_window").notNull(), count: integer().notNull() }, (t) => [primaryKey({ columns: [t.key, t.window] })]).enableRLS();
 export const errorEvents = pgTable("error_events", { id: id(), requestId: text("request_id").notNull(), name: text().notNull(), path: text().notNull(), createdAt: created() }).enableRLS();
 
+// Cities and categories that admins manage. Position keeps the order they were added in.
+export const listOptions = pgTable("list_options", { kind: text({ enum: ["category", "city"] }).notNull(), name: text().notNull(), position: integer().generatedAlwaysAsIdentity() }, (t) => [primaryKey({ columns: [t.kind, t.name] }), uniqueIndex("list_options_name").on(t.kind, sql`lower(${t.name})`), check("list_options_kind", sql`${t.kind} in ('category', 'city')`)]).enableRLS();
+
 // Retry protection: one row per create request, kept for a day. response stays null while the work runs.
 export const idempotencyKeys = pgTable("idempotency_keys", { userId: uuid("user_id").notNull(), key: text().notNull(), fingerprint: text().notNull(), response: jsonb(), createdAt: created() }, (t) => [primaryKey({ columns: [t.userId, t.key] })]).enableRLS();
 

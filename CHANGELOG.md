@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 - Cities and categories, Admin search on the server
+- New page /admin/options: platform admins add and remove cities and categories. The campaign form, the creator's niche and Home use these lists. City on a campaign is now a choice, not typed text.
+- Admin lists search on the server, by name (campaigns: title or agency), so rows beyond the first 500 are found. Search no longer matches status or dates.
+- Migration 0035 adds list_options, starting with Food, Beauty, Fashion, Lifestyle and Coimbatore. Run packages/db/supabase/0035.sql before pushing.
+- New API test and accessibility check. Lint and type-check passed on Claude's copy. Tests and the screens have not been run.
+
 ## 2026-12-29 - Instagram verification, Google sign-in, Admin search
 - Creators can ask for an Instagram check: they put a code in their bio and an admin verifies it in Admin. Agencies see "Verified" until the username changes. Migration 0034: run packages/db/supabase/0034.sql before pushing.
 - "Continue with Google" is built but hidden until Google is set up (docs/13) and GOOGLE_SIGNIN=1.

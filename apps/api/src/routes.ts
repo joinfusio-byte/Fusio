@@ -9,7 +9,7 @@ import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
 import { claimRequest, finishRequest, releaseRequest } from "@fusio/db/ops";
 import { addReview, reportReview } from "@fusio/db/reviews";
-import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, agencyProfileInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, instagramDecision, inviteInput, joinInput, photoInput } from "@fusio/types";
+import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, agencyProfileInput, resolveInput, pageQuery, commentInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, instagramDecision, adminListQuery, optionInput, inviteInput, joinInput, photoInput } from "@fusio/types";
 import { acceptInvite, createInvite, removeMember, team } from "@fusio/db/team";
 import type { Context } from "./context.js";
 import { PHOTO_MAX_BYTES } from "./storage.js";
@@ -456,17 +456,30 @@ export class AdminController {
     await service.reportAgency(db, userId, id(agencyId), parse(reportInput, body).reason);
     return { ok: true };
   }
+  @Get("options") options() {
+    return service.listOptions(database(this.context));
+  }
+  @Post("admin/options") @HttpCode(200) addOption(@Req() req: IncomingMessage, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    const { kind, name } = parse(optionInput, body);
+    return service.addOption(db, userId, kind, name);
+  }
+  @Post("admin/options/remove") @HttpCode(200) removeOption(@Req() req: IncomingMessage, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    const { kind, name } = parse(optionInput, body);
+    return service.removeOption(db, userId, kind, name);
+  }
   @Get("admin/users") users(@Req() req: IncomingMessage, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return service.adminUsers(db, userId, parse(pageQuery, query));
+    return service.adminUsers(db, userId, parse(adminListQuery, query));
   }
   @Get("admin/agencies") adminAgencies(@Req() req: IncomingMessage, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return service.adminAgencies(db, userId, parse(pageQuery, query));
+    return service.adminAgencies(db, userId, parse(adminListQuery, query));
   }
   @Get("admin/campaigns") adminCampaigns(@Req() req: IncomingMessage, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return service.adminCampaigns(db, userId, parse(pageQuery, query));
+    return service.adminCampaigns(db, userId, parse(adminListQuery, query));
   }
   @Get("admin/queue") async queue(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);

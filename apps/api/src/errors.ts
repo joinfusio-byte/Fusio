@@ -28,6 +28,8 @@ const domain: Record<StatusError["code"], [number, string]> = {
   ALREADY_REVIEWED: [409, "You have already reviewed this work."],
   INVALID_PAY_RANGE: [422, "Check the pay: paid and mixed need amounts with maximum at least minimum, and barter takes none."],
   BARTER_DETAILS: [422, "Say what the creator receives."],
+  UNKNOWN_CATEGORY: [422, "Choose a category from the list."],
+  UNKNOWN_CITY: [422, "Choose a city from the list."],
   QUOTE_REQUIRED: [422, "Enter your quote."],
 };
 

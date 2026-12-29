@@ -490,3 +490,7 @@ Live post link (29 December 2026): `POST /applications/:id/live` with `{ url }`,
 Admin lists (29 December 2026): `GET /admin/users`, `/admin/agencies`, `/admin/campaigns`, platform admins only, with `cursor` and `limit`. No contact details.
 
 Instagram check (29 December 2026): `POST /me/instagram-check` by the creator, `POST /admin/instagram/:userId` with `{ handle, approve }` by a platform admin. `creator_profiles.ig_requested` and `ig_verified` hold usernames; a creator is verified only while `ig_verified` equals `instagram`.
+
+Cities and categories (30 December 2026, migration 0035 `list_options`): `GET /options` (anyone) returns `{ categories, cities }`. `POST /admin/options` and `/admin/options/remove` take `{ kind, name }`, platform admins only. "Other" is built in. A new choice of a category, niche or city must be listed (`UNKNOWN_CATEGORY`, `UNKNOWN_CITY`); a saved value stays after its name is removed.
+
+Admin lists also take `q` (up to 80 characters): user or agency name, or campaign title or agency name.
