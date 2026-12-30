@@ -7,7 +7,7 @@ import { InstallBanner } from "./install";
 import { appFor, apps } from "../lib/app";
 export async function generateMetadata() {
   const app = apps[appFor((await headers()).get("host") ?? "")];
-  return { title: app.title, manifest: app.manifest, icons: { apple: app.icon }, appleWebApp: { title: app.title }, robots: { index: false }, verification: { google: process.env.GOOGLE_SITE_VERIFICATION } };
+  return { title: app.title, manifest: app.manifest, icons: { icon: app.icon, apple: app.icon }, appleWebApp: { title: app.title }, robots: { index: false }, verification: { google: process.env.GOOGLE_SITE_VERIFICATION } };
 }
 export const viewport = { themeColor: "#6C3CE9" };
 // Reading the headers makes every page render on request, which the per-request nonce needs (see proxy.ts).

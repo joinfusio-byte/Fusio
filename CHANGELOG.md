@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30 - Menu and tab icons
+- Admin phone menu: Overview uses the home icon (the filled tick looked broken), and four items now fill the bar so the dot sits under its icon. Pages now name a tab icon, which should stop the favicon.ico 404. No migration. Not built, run or tried.
+
 ## 2026-12-30 - Fix: API returned 500
 - web-push 4 has no default export, so the default import in apps/api/src/push.ts can stop the API from starting. Now uses named imports. No migration. Not built, run or tried.
 

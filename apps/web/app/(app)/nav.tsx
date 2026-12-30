@@ -43,7 +43,7 @@ export function Nav({ className }: { className: string }) {
       {bar && <span className={`nav-glide${at < 0 || at === middle ? " off" : ""}`} aria-hidden />}
       {list.map(([href, label, icon], i) => {
         const on = isOn(href);
-        const shape = bar && (href === "/agency" || (href === "/home" && side === items)) ? "home" : icon;
+        const shape = bar && (href === "/agency" || href === "/admin" || (href === "/home" && side === items)) ? "home" : icon;
         return <Link key={href} href={href} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) setTapped(href); }} className={`${on ? "on" : ""}${i === middle ? " mid" : ""}`} aria-current={on ? "page" : undefined} aria-label={bar ? label : undefined}><Icon name={shape} />{!bar && label}</Link>;
       })}
     </nav>

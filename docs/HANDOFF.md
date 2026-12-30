@@ -2,6 +2,7 @@
 
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
+Newest: Admin phone menu icon and spacing, and tab icon (untested).
 Latest (30 December 2026): fixed the web-push import in apps/api/src/push.ts after Admin got 500 (untested). Check /health after the push. Confirm 0039.sql has been run.
 State (30 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app). Every push to main deploys both.
 Also newest: short applicant cards, Admin tabs, creator or agency choice on /home, docs/04 updated (untested).
