@@ -152,17 +152,17 @@ test("create, edit, publish and close a campaign", () => withApi(async (call, fa
 test("a user saves their own creator profile and can then apply", () => withApi(async (call, fails) => {
   const profile = { name: "Outsider Creator", area: "RS Puram", niche: "Food", followers: 900, phone: "98765 43210" };
   await fails(401, "UNAUTHENTICATED", null, "PUT", "/me/creator-profile", profile);
-  await fails(403, "PROFILE_REQUIRED", "outsider", "POST", `/campaigns/${seeded}/applications`, { quotePaise: 1000 });
-  await fails(400, "VALIDATION_FAILED", "outsider", "PUT", "/me/creator-profile", { ...profile, phone: "abc" });
-  await fails(400, "VALIDATION_FAILED", "outsider", "PUT", "/me/creator-profile", { ...profile, userId: agency });
-  assert.equal((await call("outsider", "PUT", "/me/creator-profile", profile)).status, 200);
-  await call("outsider", "PUT", "/me/creator-profile", { ...profile, followers: 950 });
-  const me = (await call("outsider", "GET", "/me")).body;
+  await fails(403, "PROFILE_REQUIRED", "newcomer", "POST", `/campaigns/${seeded}/applications`, { quotePaise: 1000 });
+  await fails(400, "VALIDATION_FAILED", "newcomer", "PUT", "/me/creator-profile", { ...profile, phone: "abc" });
+  await fails(400, "VALIDATION_FAILED", "newcomer", "PUT", "/me/creator-profile", { ...profile, userId: agency });
+  assert.equal((await call("newcomer", "PUT", "/me/creator-profile", profile)).status, 200);
+  await call("newcomer", "PUT", "/me/creator-profile", { ...profile, followers: 950 });
+  const me = (await call("newcomer", "GET", "/me")).body;
   assert.deepEqual([me.name, me.phone, me.creatorProfile.followers], ["Outsider Creator", "9876543210", 950]);
   // The sample campaign asks for 5,000 to 30,000 followers.
-  await fails(403, "NOT_ELIGIBLE", "outsider", "POST", `/campaigns/${seeded}/applications`, { quotePaise: 1000 });
-  await call("outsider", "PUT", "/me/creator-profile", { ...profile, followers: 6000 });
-  assert.equal((await call("outsider", "POST", `/campaigns/${seeded}/applications`, { quotePaise: 1000 })).status, 201);
+  await fails(403, "NOT_ELIGIBLE", "newcomer", "POST", `/campaigns/${seeded}/applications`, { quotePaise: 1000 });
+  await call("newcomer", "PUT", "/me/creator-profile", { ...profile, followers: 6000 });
+  assert.equal((await call("newcomer", "POST", `/campaigns/${seeded}/applications`, { quotePaise: 1000 })).status, 201);
 }));
 
 test("saved campaigns belong to the person who saved them", () => withApi(async (call, fails) => {
@@ -190,17 +190,17 @@ test("community: visitors see nothing, only the agency announces and removes", (
 test("a new agency cannot publish until an admin verifies it", () => withApi(async (call, fails) => {
   await fails(403, "FORBIDDEN", "owner", "POST", "/agencies", { name: "Second" });
   await fails(403, "FORBIDDEN", "owner", "GET", "/admin/queue");
-  const { id } = (await call("meena", "POST", "/agencies", { name: "Meena Media" })).body;
-  const draftId = (await call("meena", "POST", `/agencies/${id}/campaigns`, newCampaign)).body.id;
-  await fails(403, "AGENCY_NOT_VERIFIED", "meena", "POST", `/campaigns/${draftId}/publish`);
-  await fails(403, "FORBIDDEN", "meena", "POST", `/admin/agencies/${id}/verify`);
+  const { id } = (await call("newcomer", "POST", "/agencies", { name: "Meena Media" })).body;
+  const draftId = (await call("newcomer", "POST", `/agencies/${id}/campaigns`, newCampaign)).body.id;
+  await fails(403, "AGENCY_NOT_VERIFIED", "newcomer", "POST", `/campaigns/${draftId}/publish`);
+  await fails(403, "FORBIDDEN", "newcomer", "POST", `/admin/agencies/${id}/verify`);
   const before = (await call("admin", "GET", "/admin/queue")).body;
   assert.equal(before.agencies[0].name, "Meena Media");
   await call("admin", "POST", `/admin/agencies/${id}/verify`);
   const after = (await call("admin", "GET", "/admin/queue")).body.counts;
   assert.equal(after.verifiedAgencies, before.counts.verifiedAgencies + 1);
   assert.ok(after.people > 0 && after.agencies >= after.verifiedAgencies);
-  assert.equal((await call("meena", "POST", `/campaigns/${draftId}/publish`)).status, 200);
+  assert.equal((await call("newcomer", "POST", `/campaigns/${draftId}/publish`)).status, 200);
 }));
 
 test("pause hides a campaign and stops applications until it is resumed", () => withApi(async (call, fails) => {

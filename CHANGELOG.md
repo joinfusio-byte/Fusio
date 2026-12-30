@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30 - Two stale API tests
+- They used accounts that already had a role. A test-only login with no role was added. Not run.
+
 ## 2026-12-30 - Agency or brand type
 - New agencies.kind column, chosen at registration and shown in Admin lists. Run packages/db/supabase/0040.sql before pushing. Invite test fixed; API tests now run one file at a time. Not run.
 
