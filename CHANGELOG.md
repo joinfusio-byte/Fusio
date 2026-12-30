@@ -1,5 +1,11 @@
 # Changelog
 
+## Header, steadiness and phone bar (not run)
+- One header for all pages: it sits outside the page column, so width, background and theme button no longer change between pages.
+- Less shaking: stable scrollbar space, no sideways scroll, no card movement while scrolling, phone bar no longer hides on scroll.
+- Phone bar: fully rounded, icons only, the open tab widens into a rounded highlight with its name.
+- Not built, typechecked, linted, tested or compared by screenshot.
+
 ## Page 7 - creator profile and preview (not run)
 - /profile: Edit and Preview tabs, photo with camera button, completeness with missing items you can tap, sections ordered Instagram, Rates, About, Basics, live preview beside the form on wide screens, unsaved/saved status in the save bar.
 - /profile/preview: the card as agencies see it, copy link, and a "For you only" prompt.
