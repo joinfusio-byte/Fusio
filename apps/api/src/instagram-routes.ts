@@ -60,7 +60,7 @@ export class InstagramController {
     const link = await instagramLink(db, userId);
     if (!link) throw new ApiError(404, "NOT_FOUND", "Not found.");
     try {
-      await syncInstagram(db, userId, await fromMeta(client.figures(client.open(link.tokenEnc), link.igId)));
+      await syncInstagram(db, userId, await fromMeta((async () => client.figures(client.open(link.tokenEnc), link.igId))()));
     } catch (error) {
       if (error instanceof ApiError && error.code === "INSTAGRAM_RECONNECT") await markReconnect(db, userId);
       throw error;

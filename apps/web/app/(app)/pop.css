@@ -1,22 +1,25 @@
 /* Soft Pop: page surfaces, rounded cards, breathing space, headlines. Look only. */
-html:not([data-theme="dark"]) body:has(.shell){--background:#F2F4FF;--ch-bg:#F2F4FF;--ch-danger:#B42318;background:#F2F4FF}
-html[data-theme="dark"]:has(.shell){--background:#171321;--surface:#221D31;--border:#3A3452;--ch-bg:#171321;--ch-surface:#221D31;--ch-surface-2:#2B253D;--ch-surface-3:#342D49;--ch-border:#3A3452;--ch-border-strong:#5A5080}
+html:not([data-theme="dark"]) body:has(.shell){--background:#F4F4F4;--ch-bg:#F4F4F4;--ch-danger:#B42318;background:#F4F4F4}
+html[data-theme="dark"]:has(.shell){--background:#151515;--surface:#202020;--border:#383838;--ch-bg:#151515;--ch-surface:#202020;--ch-surface-2:#292929;--ch-surface-3:#313131;--ch-border:#383838;--ch-border-strong:#575757}
 html[data-theme="dark"] .shell .cc-facts :is(.cc-ico,svg){color:#8FA6FF}
-html .shell :is(.card,.panel,.cc,.cd-card,.p6-card,.p6-notice,.p7-card,.p8-card,.p8-section-card,.p8-strip,.p8-faq,.p8-empty,.p8-how li,.p3-box,.p3-preview,.kcol,.notif,.sk-card){border-radius:24px}
-html .shell :is(.p8-hero,.p8){border-radius:28px}
+html .shell :is(.card,.panel,.cc,.cd-card,.p6-card,.p6-notice,.p7-card,.p8-card,.p8-section-card,.p8-strip,.p8-faq,.p8-empty,.p8-how li,.p3-box,.p3-preview,.kcol,.notif,.sk-card){border-radius:16px}
+html .shell :is(.p8-hero,.p8){border-radius:16px}
 html .shell .kcard{border-radius:16px}
 html .shell.shell>main{gap:20px}
-html .shell main h1{font-weight:800}
-html .shell main h1 .lt{font-weight:400}
+html .shell main h1{font-weight:500}
 
 /* The one next step on a screen. Lime with ink text in both themes. */
-.next-step{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:20px;border-radius:28px;background:#D8FF3E;color:#171321}
-.shell .next-step h2{margin:0;color:#171321}
-.next-step p{margin:0;color:#171321}
-html .shell .next-step .btn{min-height:48px;background:#171321;color:#FFFFFF}
+.next-step{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:20px;border-radius:16px;background:#D8FF3E;color:#151515}
+.shell .next-step h2{margin:0;color:#151515}
+.next-step p{margin:0;color:#151515}
+html .shell .next-step .btn{min-height:48px;background:#151515;color:#FFFFFF}
 
 /* Theme: Light, Dark, System. */
 .theme-choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--ch-border);border-radius:999px}
-.theme-choice button{min-height:44px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--ch-text);font:inherit;font-weight:700;cursor:pointer}
+.theme-choice button{min-height:44px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--ch-text);font:inherit;font-weight:600;cursor:pointer}
 .theme-choice button[aria-pressed="true"]{background:#2B4BFF;color:#FFFFFF}
-.theme-label{margin:0 0 6px;font-weight:700}
+.theme-label{margin:0 0 6px;font-weight:600}
+
+/* Unslop: titles at 500, one icon stroke. */
+html .shell main h1{line-height:1.15}
+html .shell svg[viewBox="0 0 24 24"][stroke="currentColor"]{stroke-width:1.5}

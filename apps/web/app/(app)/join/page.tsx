@@ -12,7 +12,7 @@ export default function Join() {
   };
   return (<P3 note="Team invite">
     <div className="p3-box p3-join">
-      {state.done ? <><Icon name="check" /><h1>You have joined.</h1><p className="p3-sub" role="status">You are now part of the agency team. Campaigns, drafts and creator applications are shared with your team.</p><Link className="p3-btn" href="/agency/team">See the team</Link></> : <>
+      {state.done ? <><Icon name="check" /><h1>You have joined</h1><p className="p3-sub" role="status">You are now part of the agency team. Campaigns, drafts and creator applications are shared with your team.</p><Link className="p3-btn" href="/agency/team">See the team</Link></> : <>
         <Icon name="mail" />
         <h1>Join an agency</h1>
         <p className="p3-sub">You have been invited to join an agency team on Fusio. Sign in first. If you had to sign in, open the invite link again.</p>

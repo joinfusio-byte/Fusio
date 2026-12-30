@@ -65,7 +65,6 @@ export default function NewCampaign() {
   const kind = picked || (typeof location !== "undefined" && readRole() === "brand" ? "brand" : "agency");
   const isBrand = kind === "brand";
   if (!agency) return (<P3 note="For brands & agencies">
-    <p className="p3-kicker">Publish campaigns in Coimbatore</p>
     <h1>{isBrand ? "Register your business" : "Register your agency"}</h1>
     <p className="p3-sub">You can save drafts straight away. Publishing needs verification.</p>
     <div className="p3-register">
@@ -91,12 +90,12 @@ export default function NewCampaign() {
         <label>Area in Coimbatore<input className="input" name="area" placeholder="e.g. Peelamedu" required maxLength={80} /></label>
         <label>Phone or WhatsApp<input className="input" name="phone" type="tel" autoComplete="tel" placeholder="+91 " required maxLength={20} /></label>
         <p className="p3-sub">Used for verification. Not shown publicly.</p>
-        <p className="p3-note">You can save drafts straight away. Publishing needs verification — it keeps creators safe from fake campaigns.</p>
+        <p className="p3-note">You can save drafts straight away. Publishing needs verification - it keeps creators safe from fake campaigns.</p>
         {result && <p role="alert" className="msg err">{result.text}</p>}
         <button className="p3-btn" disabled={sending} aria-busy={sending}>{sending ? "Registering" : "Register"}</button>
       </form>}
       <aside className="p3-box p3-steps"><h2>What happens next</h2><ol>
-        {[["Register", "Tell us who you are — takes a minute."], ["Save drafts", "Draft campaigns straight away, pay and deliverables included."], ["Verification", "We check your business before anything goes live."], ["Publish", "Verified publishers can publish and choose creators."]].map(([head, text], i) =>
+        {[["Register", "Tell us who you are - takes a minute."], ["Save drafts", "Draft campaigns straight away, pay and deliverables included."], ["Verification", "We check your business before anything goes live."], ["Publish", "Verified publishers can publish and choose creators."]].map(([head, text], i) =>
           <li key={head} className={registered && !i ? "done" : ""}><b>{head}</b>{text}</li>)}
       </ol></aside>
     </div>

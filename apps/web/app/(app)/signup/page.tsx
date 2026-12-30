@@ -50,7 +50,7 @@ export default function SignUp() {
   const level = password.length >= 12 && /[0-9]/.test(password) && /[^a-zA-Z0-9]/.test(password) ? 3
     : password.length >= 8 && /[0-9]/.test(password) && /[a-zA-Z]/.test(password) ? 2
     : password.length >= 8 ? 1 : 0;
-  const hint = ["Use 8 characters or more.", "Okay — 8 characters reached. Add numbers to make it stronger.", "Good password.", "Strong password."][level];
+  const hint = ["Use 8 characters or more.", "Okay - 8 characters reached. Add numbers to make it stronger.", "Good password.", "Strong password."][level];
   const submit = <button type="submit" form="au-form" className="au-primary" disabled={busy} aria-busy={busy}>{busy ? "Creating account" : "Create account"}</button>;
   return (<AuthShell footer={emailOpen ? submit : undefined}>
     <Roles role={side} onChange={(next) => { setRole(next); setFailed(""); setErrors({}); }} />

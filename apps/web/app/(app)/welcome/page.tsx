@@ -32,7 +32,6 @@ export default function Welcome() {
   if (!data || to) return <Pending error={error} retry={reload} />;
   return (<P3 note="Quick connections. Real collaborations.">
     <div className="p3-welcome">
-      <p className="p3-kicker">Paid &amp; barter · Coimbatore first</p>
       <h1>How will you<br />use <mark>Fusio?</mark></h1>
       <p className="p3-sub">Pick the one that fits you today. You can always add the other side later.</p>
       <div className="p3-cards">{cards.map(([id, name, text, href, word]) => (

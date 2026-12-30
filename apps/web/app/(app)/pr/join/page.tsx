@@ -15,7 +15,7 @@ export default function PrJoin() {
   };
   return (<P3 note="PR invite">
     <div className="p3-box p3-join">
-      {state.done ? <><Icon name="check" /><h1>You are in.</h1><p className="p3-sub" role="status">You can now build the shortlist for this campaign.</p><Link className="p3-btn" href={`/pr/${state.done}`}>Open sheet</Link></> : <>
+      {state.done ? <><Icon name="check" /><h1>You are in</h1><p className="p3-sub" role="status">You can now build the shortlist for this campaign.</p><Link className="p3-btn" href={`/pr/${state.done}`}>Open sheet</Link></> : <>
         <Icon name="mail" />
         <h1>Work as PR on a campaign</h1>
         <p className="p3-sub">Sign in with a Google account that is not already a creator or agency on Fusio. Sign in first, and you will come back here to accept. Do not pick Creator or Agency.</p>

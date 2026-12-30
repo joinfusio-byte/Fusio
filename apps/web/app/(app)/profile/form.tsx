@@ -86,7 +86,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
         <label>Engagement rate in % (optional, self-reported)<NumberField name="engagementRate" placeholder="e.g. 4.5" min={0} max={100} decimal defaultValue={profile?.engagementRate} /></label>
       </>}
       <p className="muted small span">Engagement rate is likes and comments on a typical post, divided by your followers, times 100.</p>
-      {rail && !isSynced(profile?.followersCheckedOn) && <p className="p3-note span">These numbers are self-reported and shown as such. Honest numbers get you matched to the right campaigns — agencies check your profile before shortlisting.</p>}
+      {rail && !isSynced(profile?.followersCheckedOn) && <p className="p3-note span">These numbers are self-reported and shown as such. Honest numbers get you matched to the right campaigns - agencies check your profile before shortlisting.</p>}
         </div>
       </details>
   );
@@ -132,9 +132,8 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
   if (!rail) return view;
   const filled = ["name", "area", "niche", "phone", "instagram", "followers", "languages", "bio", "portfolio", "reel", "story", "post"].filter((k) => v[k]).length;
   const percent = Math.round(filled / 12 * 100);
-  const short = (n?: string) => (Number(n) ? new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 }).format(Number(n)) : "—");
+  const short = (n?: string) => (Number(n) ? new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 }).format(Number(n)) : "-");
   return (<div className="p3-profile">
-    <p className="p3-kicker">Almost there</p>
     <div className="p3-meter"><span>{count} of 4 sections complete</span><b>{percent}%</b><progress max={100} value={percent} aria-label="Profile completeness" /></div>
     {view}
     <aside>

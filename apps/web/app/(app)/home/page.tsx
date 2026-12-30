@@ -39,7 +39,6 @@ export default function Home() {
   const shown = order(items.filter((i) => matches(i, f, followers)), sort, data.profile).map((i) => i.card);
   const week = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
   const soon = data.items.filter((c) => c.deadline.slice(0, 10) <= week).slice(0, 3).map(toCard);
-  const hour = new Date().getHours();
   const done = profileDone(data.profile);
   // One next step at a time, most urgent first. Instagram is never read by the app, so nothing here says "synced".
   const p = data.profile;
@@ -52,9 +51,8 @@ export default function Home() {
   return (<div className="p4">
     <div className={`p4-top${data.profile ? " rail" : ""}`}>
       <div className="p4-greet">
-        <span className="p4-kicker">Paid &amp; barter · Coimbatore first</span>
-        <h1>{guest ? <>Creator campaigns in <mark>Coimbatore</mark></> : <><span className="lt">Good {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}{data.name ? "," : ""}</span>{data.name ? ` ${data.name}` : ""}</>}</h1>
-        <p className="muted">{guest ? "Paid and barter campaigns from verified local brands - browse first, join when you are ready to apply." : "Ready for your next collaboration? Fresh campaigns from verified brands near you."}</p>
+        <h1>{guest ? <>Creator campaigns in <mark>Coimbatore</mark></> : "Campaigns in Coimbatore"}</h1>
+        <p className="muted">{guest ? "Paid and barter campaigns from verified local brands - browse first, join when you are ready to apply." : "New campaigns from verified brands near you."}</p>
         {guest && <div className="p4-intro">
           <p><b>New to Fusio?</b> Join free, set up your creator profile, and apply with pay, deliverables and deadline agreed before work begins.</p>
           <Link className="btn btn-primary" href="/signup?as=creator">Join Fusio</Link>

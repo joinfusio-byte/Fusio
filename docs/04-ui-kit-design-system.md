@@ -434,3 +434,21 @@ Patterns: long list cards show a summary with "Show more" (applicants). Long adm
 - Light: page #F2F4FF, cards white. Dark: page #171321, cards #221D31, raised #2B253D, links #8FA6FF.
 - Cards use a 24px radius. Headlines may mix regular and extrabold weight.
 - Theme has three choices: Light, Dark, System. These values are in `pop.css`; the HTML kit does not show them yet.
+
+## Current design (31 December 2026)
+
+This replaces older statements above about colour, type, spacing, gradients and capitals. Rules: `.claude/skills/unslop/`.
+
+| Role | Light | Dark |
+| --- | --- | --- |
+| Page | #F4F4F4 (signed-in shell) | #151515 |
+| Card | #FFFFFF | #202020 |
+| Text | #151515 | #F8F8F8 |
+| Accent | #2B4BFF | #4C66FF |
+| Signature | #D8FF3E | #D8FF3E |
+
+- Titles 500, other weights up to 600, smallest text 12px.
+- Spacing on a 4px grid; panels and cards up to 16px radius.
+- One easing curve; cards do not lift on hover; icons at 1.5 stroke.
+
+Adapted from unslop by Damir Sokolovsky (@heydamir), CC BY 4.0: https://github.com/heydamir/unslop

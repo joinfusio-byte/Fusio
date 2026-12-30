@@ -1,5 +1,20 @@
 # Changelog
 
+## Unslop redesign (not run)
+- Grey neutral colours in place of violet-tinted ones, in light and dark.
+- Type sizes, weights, spacing, corners, motion and icon stroke reset across all screens and the HTML UI kit.
+- Removed the small labels above headings and the time-of-day greeting.
+- CLAUDE.md now follows the unslop rules; the skill is in .claude/skills/unslop.
+- No SQL, no API change.
+
+## Unslop polish pass (not run)
+- Solid colours in place of gradients (buttons, banner, logo mark, avatars); neutral primary shadow; removed decorative circles on initial covers.
+- Labels in sentence case without wide tracking; weights 800 and 900 lowered to 700; named transitions instead of "all".
+- Better white text contrast on green and amber avatars; dark text on peach.
+- Plain hyphens in interface copy; no periods on the two "joined" headings.
+- Instagram: a saved token that cannot be decrypted now asks the creator to reconnect instead of failing with a server error.
+- No SQL.
+
 ## Creator layout decision (documents only)
 - No left sidebar for creators; the top header stays.
 

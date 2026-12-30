@@ -48,7 +48,7 @@ export default function Discover() {
   const filterProps = { items, followers, f, setF, sort, setSort };
   return (<div className="p4">
     <div className="p4-head">
-      <div><span className="p4-kicker">Coimbatore · Tamil or English</span><h1>Discover</h1><p className="muted">Paid and barter campaigns from verified publishers.</p></div>
+      <div><h1>Discover</h1><p className="muted">Paid and barter campaigns from verified publishers.</p></div>
       <Link className="btn btn-outline" href="/saved">Saved campaigns{saved !== undefined && <b className="p4-count">{saved + change}</b>}</Link>
     </div>
     <div className="p4-search">

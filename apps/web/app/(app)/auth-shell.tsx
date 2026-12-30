@@ -11,7 +11,6 @@ export const ROLE_COPY = {
 } as const;
 
 const Logo = () => <Link className="au-logo" href="/home">fus<span>io</span></Link>;
-const Kicker = () => <p className="au-kicker"><i aria-hidden="true" />Paid &amp; barter · Coimbatore first</p>;
 
 /** Split screen on wide displays; header band, form and bottom button on phones. */
 export function AuthShell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
@@ -19,7 +18,6 @@ export function AuthShell({ children, footer }: { children: ReactNode; footer?: 
     <div className="au">
       <aside className="au-brand">
         <Logo />
-        <Kicker />
         <h2>Quick connections.<br /><span className="au-hl">Real collaborations.</span></h2>
         <p className="au-brand-sub">Tamil or English campaigns, with pay, deliverables and deadline agreed before work begins.</p>
         <div className="au-example">
@@ -37,7 +35,7 @@ export function AuthShell({ children, footer }: { children: ReactNode; footer?: 
         </div>
         <ul className="au-trust">
           {[["Verified publishers", "ID and business checked before publishing."], ["No platform fee today", "payment is direct between you and the brand."], ["Browse campaigns before signup", "see real pay and deadlines first."]].map(([head, text]) =>
-            <li key={head}><span className="au-tick" aria-hidden="true">✓</span><span><b>{head}</b> — {text}</span></li>)}
+            <li key={head}><span className="au-tick" aria-hidden="true">✓</span><span><b>{head}</b> - {text}</span></li>)}
         </ul>
         <p className="au-foot">Fusio · Coimbatore</p>
       </aside>
@@ -46,7 +44,6 @@ export function AuthShell({ children, footer }: { children: ReactNode; footer?: 
           <div className="au-band">
             <Logo />
             <p className="au-tag">Quick connections. <span className="au-hl">Real collaborations.</span></p>
-            <Kicker />
           </div>
           <div className="au-wrap">{children}</div>
         </div>

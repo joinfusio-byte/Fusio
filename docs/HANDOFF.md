@@ -6,6 +6,10 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 - Live on Vercel: API https://fusio-two.vercel.app, web https://fusio-web.vercel.app. Every push to main deploys both.
 - Built: marketplace, community, PR shortlist, circles, Work Passport, media kit, invoices.
 - SQL is in packages/db/supabase/, latest 0047.sql. The owner replied "done" after being asked to run 0045 and 0046; no output was seen.
+- Unslop polish pass: CSS, copy and one Instagram fix. Not run; check light, dark and phone by eye. No SQL.
+- The 30 December e2e run (142 passed, 26 failed) has no later full result.
+- Unslop redesign on top: not run. Check every main screen at phone and desktop width, light and dark, for wrapping and overflow.
+- ui-kit/fusio-ui-kit.html colours and sizes were updated by script; not viewed.
 - Last reported full pass was before Circles. pnpm build passed with Circles. No results for Batch 3, the readiness pass or this tidy.
 
 ## Not built
@@ -37,4 +41,4 @@ Payments, store mobile app, AI matching, advanced analytics. The official Instag
 - Decided: no left sidebar for creators; the top header stays. Privacy text for Instagram needs the lawyer check.
 
 ## Next session
-"Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md, docs/19-instagram.md and CHANGELOG.md. My results: [paste]. Creators get no left sidebar. Fix only the failures, without weakening rules or skipping tests. Do not run tests yourself."
+"Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md and CHANGELOG.md. My build and e2e results: [paste]. Fix only the failures, without weakening rules or skipping tests. Creators get no left sidebar. Do not run tests yourself."

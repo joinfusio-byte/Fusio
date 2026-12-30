@@ -1,10 +1,10 @@
 .sk{width:100%;max-width:1040px;margin:0 auto;min-width:0;container-type:inline-size}
-.sk-col{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1}
+.sk-col{display:flex;flex-direction:column;gap:12px;min-width:0;flex:1}
 .sk-page{gap:16px}
 .sk-line{display:flex;gap:8px;overflow:hidden}
-.sk-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sk-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .sk-two,.sk-grid,.sk-split{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
-.sk-card{display:flex;flex-direction:column;gap:12px;min-width:0;padding:18px;border:1px solid var(--ch-border);border-radius:16px;background:var(--ch-surface)}
+.sk-card{display:flex;flex-direction:column;gap:12px;min-width:0;padding:20px;border:1px solid var(--ch-border);border-radius:16px;background:var(--ch-surface)}
 .sk-field{display:flex;flex-direction:column;gap:8px}
 .sk-person{flex-direction:row;align-items:center}
 .sk-avatar,.sk-dot{width:72px;height:72px;flex:none;border-radius:50%}

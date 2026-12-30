@@ -48,7 +48,6 @@ export function Start() {
       </header>
       <section className="lp-hero">
         <div className="lp-copy">
-          <p className="lp-kicker"><i aria-hidden />Paid &amp; barter campaigns · Coimbatore first</p>
           <h1>Creator campaigns in <mark>Coimbatore</mark>, without the DM chase.</h1>
           <p>Quick connections. Real collaborations. See pay, deliverables and deadline before you apply.</p>
           <div id="join" className="lp-roles">

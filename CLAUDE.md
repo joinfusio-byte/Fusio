@@ -28,14 +28,13 @@ Markdown docs are the living source of truth. Every meaningful code change must 
 - Secrets server-only and never committed/logged; validate environment at startup
 - Cursor pagination, database constraints/indexes, idempotency, audit logs, rate limits and PII-redacted structured logs
 
-## Design-system guardrails
+## Design rules (31 December 2026, replace the old UI-kit rules)
 
-- Rebuild the supplied UI Kit v1.1 as typed reusable React components in `packages/ui`; expose `/ui-kit` in development.
-- Semantic tokens only; no one-off colours/spacing/radius/shadows or duplicate components.
-- Desktop/tablet/mobile and light/dark for every major screen.
-- WCAG AA, 44px touch targets, keyboard/focus support, status text beyond colour, reduced-motion support.
-- Missing element? Add it to the UI kit, showcase/test/document it, then use it.
-- Do not add Dropbar, dotted Leader or Parallax unless an approved screen needs them.
+- Follow `.claude/skills/unslop/SKILL.md`. Where it and older docs or `ui-kit/` disagree, unslop wins.
+- Structure, components and copy may be changed or removed when that makes a screen clearer.
+- Grey neutrals, one accent (cobalt), lime only as the next-step and highlight signature.
+- Weights 400 to 600, sentence case, 4px spacing, no eyebrow labels, greetings, gradients or glows.
+- Keep light and dark, phone to desktop, WCAG AA, 44px touch targets, visible focus and reduced motion.
 
 ## Workflow
 
