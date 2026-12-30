@@ -1,5 +1,5 @@
 "use client";
-import { followerSource, inr } from "../../../lib/api";
+import { followerSource, isSynced, inr } from "../../../lib/api";
 
 export type CardData = { name: string; area: string; niche: string; languages?: string; bio: string; portfolio: string; instagram: string; instagramVerified?: boolean; followers: number | null; followersCheckedOn?: string | null; avgViews?: number | null; engagementRate?: number | null; fromPaise: number | null; photoUrl?: string | null; reviewText?: string };
 
@@ -21,7 +21,7 @@ export function AgencyCard({ data, live }: { data: CardData; live?: boolean }) {
           <div><dt>Avg views</dt><dd>{number(data.avgViews)}</dd></div>
           <div><dt>Engagement</dt><dd>{number(data.engagementRate, "%")}</dd></div>
         </dl>
-        <p className="p7-muted">Followers: {followerSource(data.followersCheckedOn)}. Views and engagement: Self-reported.</p>
+        <p className="p7-muted">Followers: {followerSource(data.followersCheckedOn)}. Views and engagement: {isSynced(data.followersCheckedOn) ? "Synced from Instagram" : "Self-reported"}.</p>
         {data.reviewText && <p className="p7-muted">{data.reviewText}</p>}
         {data.bio && <><h3>About</h3><p>{data.bio}</p></>}
         {links.length > 0 && <><h3>Portfolio</h3><ul>{links.map((url, i) => <li key={i}>{live ? url : <a href={url} target="_blank" rel="noreferrer">{url}</a>}</li>)}</ul></>}

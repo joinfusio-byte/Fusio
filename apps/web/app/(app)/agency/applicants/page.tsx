@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog, EmptyState, NumberField, Select } from "@fusio/ui";
-import { api, engagementText, inr, quoteText, ratingText, useLoad, apiAll, followerSource } from "../../../../lib/api";
+import { api, engagementText, inr, quoteText, ratingText, useLoad, apiAll, followerSource, isSynced } from "../../../../lib/api";
 import { BULK_MAX, canPick, comparedApplicants, isOpen, markedApplicants, noFilters, shownApplicants } from "../../../../lib/applicants";
 import { Pending } from "../../load";
 import { Review, type ReviewState } from "../../review";
@@ -92,7 +92,7 @@ export default function Applicants() {
         <div key={a.id} className="col">
           <h3>{a.name}</h3>
           <dl className="col">
-          {([["Quote", quoteText(a.quotePaise)], ["Followers", `${a.followers.toLocaleString("en-IN")} (${followerSource(a.followersCheckedOn)})`], ["Average reel views (self-reported)", a.avgViews?.toLocaleString("en-IN") ?? "Not given"], ["Engagement (self-reported)", a.engagementRate != null ? `${a.engagementRate}%` : "Not given"], ["Rates from", a.fromPaise === null ? "Not given" : inr(a.fromPaise)], ["Rating", ratingText(a.creatorRating, a.creatorReviews)], ["Niche", a.niche], ["Area", a.area], ["Languages", a.languages || "Not given"], ["Available from", a.availableOn ?? "Not given"], ["Instagram", a.instagram ? `@${a.instagram}` : "Not given"], ["Status", a.status]] as const).map(([label, value]) => (
+          {([["Quote", quoteText(a.quotePaise)], ["Followers", `${a.followers.toLocaleString("en-IN")} (${followerSource(a.followersCheckedOn)})`], [`Average reel views (${isSynced(a.followersCheckedOn) ? "synced from Instagram" : "self-reported"})`, a.avgViews?.toLocaleString("en-IN") ?? "Not given"], ["Engagement (self-reported)", a.engagementRate != null ? `${a.engagementRate}%` : "Not given"], ["Rates from", a.fromPaise === null ? "Not given" : inr(a.fromPaise)], ["Rating", ratingText(a.creatorRating, a.creatorReviews)], ["Niche", a.niche], ["Area", a.area], ["Languages", a.languages || "Not given"], ["Available from", a.availableOn ?? "Not given"], ["Instagram", a.instagram ? `@${a.instagram}` : "Not given"], ["Status", a.status]] as const).map(([label, value]) => (
             <div key={label}><dt className="muted small">{label}</dt><dd>{value}</dd></div>
           ))}
         </dl>
@@ -116,7 +116,7 @@ export default function Applicants() {
           {(a.status === "Paid" || (a.status === "Approved" && !a.quotePaise)) && <Review side="agency" applicationId={a.id} about={a.name} review={a} onSaved={reload} />}
           {more && <div className="col more" id={`more-${a.id}`}>
             {a.message && <p style={{ overflowWrap: "anywhere" }}>{a.message}</p>}
-            {engagementText(a) && <p>{engagementText(a)} (self-reported)</p>}
+            {engagementText(a) && <p>{engagementText(a)} ({isSynced(a.followersCheckedOn) ? "synced from Instagram" : "self-reported"})</p>}
             {a.instagram && <p><a href={`https://www.instagram.com/${a.instagram}/`} target="_blank" rel="noreferrer">@{a.instagram} on Instagram</a>{a.instagramVerified && <> <span className="badge b-selected">Verified</span></>}</p>}
             {a.languages && <p style={{ overflowWrap: "anywhere" }}>Languages: {a.languages}</p>}
             {a.bio && <p style={{ overflowWrap: "anywhere" }}>{a.bio}</p>}

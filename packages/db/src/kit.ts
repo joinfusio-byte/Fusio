@@ -39,13 +39,15 @@ const showsPhone = /^(tel:|https:\/\/([a-z0-9-]+\.)*(wa\.me|whatsapp\.com)(\/|\?
 export async function publicKit(db: Db, code: string) {
   const [row] = await db.select({
     creatorId: s.users.id, name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, followersCheckedOn: followersChecked,
+    syncedAt: s.creatorProfiles.igSyncedAt, avgViews: s.creatorProfiles.avgViews, engagementRate: s.creatorProfiles.engagementRate,
     portfolio: s.creatorProfiles.portfolio, photoAt: s.creatorProfiles.photoAt, reelPaise: s.creatorProfiles.reelPaise, storyPaise: s.creatorProfiles.storyPaise, postPaise: s.creatorProfiles.postPaise,
   }).from(s.creatorProfiles).innerJoin(s.users, eq(s.users.id, s.creatorProfiles.userId))
     .where(and(eq(s.creatorProfiles.kitCode, code), isNull(s.users.deletedAt), isNull(s.users.suspendedAt)));
   if (!row) throw new StatusError("NOT_FOUND");
-  const { creatorId, reelPaise, storyPaise, postPaise, photoAt, portfolio, ...shown } = row;
+  const { creatorId, reelPaise, storyPaise, postPaise, photoAt, portfolio, syncedAt, avgViews, engagementRate, ...shown } = row;
   const rates = [reelPaise, storyPaise, postPaise].filter((n): n is number => n !== null);
   // The creator's own view of ratings, so the link cannot show a review before they are allowed to see it.
   const { summary } = await passport(db, creatorId, "creator");
-  return { ...shown, portfolio: portfolio.split("\n").filter((url) => url && !showsPhone.test(url)), fromPaise: rates.length ? Math.min(...rates) : null, photoKey: photoAt ? photoKey(creatorId) : null, summary };
+  // Views and engagement show only when they came from Instagram.
+  return { ...shown, ...(syncedAt ? { avgViews, engagementRate } : {}), portfolio: portfolio.split("\n").filter((url) => url && !showsPhone.test(url)), fromPaise: rates.length ? Math.min(...rates) : null, photoKey: photoAt ? photoKey(creatorId) : null, summary };
 }

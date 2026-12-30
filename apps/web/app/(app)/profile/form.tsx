@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { NumberField, Select } from "@fusio/ui";
-import { api, useLoad, type Me, type Options } from "../../../lib/api";
+import { api, isSynced, useLoad, type Me, type Options } from "../../../lib/api";
 import { Pending } from "../load";
 
 const load = async () => {
@@ -73,12 +73,20 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
       <details data-done={done[1]} className="sec span" open>
         <summary>Instagram and reach{state(["instagram", "followers", "avgViews", "engagementRate"])}</summary>
         <div className="form-grid">
-      <label>Instagram username<input className="input" name="instagram" placeholder="@yourhandle" required maxLength={100} autoCapitalize="none" spellCheck={false} defaultValue={profile?.instagram} /></label>
-      <label>Followers (self-reported)<NumberField name="followers" placeholder="e.g. 12500" min={0} max={1_000_000_000} required defaultValue={profile?.followers} /></label>
-      <label>Average reel views (optional, self-reported)<NumberField name="avgViews" placeholder="e.g. 8000" min={0} max={1_000_000_000} defaultValue={profile?.avgViews} /></label>
-      <label>Engagement rate in % (optional, self-reported)<NumberField name="engagementRate" placeholder="e.g. 4.5" min={0} max={100} decimal defaultValue={profile?.engagementRate} /></label>
+      {isSynced(profile?.followersCheckedOn) ? <>
+        <input type="hidden" name="instagram" value={profile!.instagram} readOnly />
+        <input type="hidden" name="followers" value={profile!.followers} readOnly />
+        <input type="hidden" name="avgViews" value={profile!.avgViews ?? ""} readOnly />
+        <input type="hidden" name="engagementRate" value={profile!.engagementRate ?? ""} readOnly />
+        <p className="span">@{profile!.instagram} is connected. Followers, reel views and engagement are synced from Instagram, so there is nothing to type here.</p>
+      </> : <>
+        <label>Instagram username<input className="input" name="instagram" placeholder="@yourhandle" required maxLength={100} autoCapitalize="none" spellCheck={false} defaultValue={profile?.instagram} /></label>
+        <label>Followers (self-reported)<NumberField name="followers" placeholder="e.g. 12500" min={0} max={1_000_000_000} required defaultValue={profile?.followers} /></label>
+        <label>Average reel views (optional, self-reported)<NumberField name="avgViews" placeholder="e.g. 8000" min={0} max={1_000_000_000} defaultValue={profile?.avgViews} /></label>
+        <label>Engagement rate in % (optional, self-reported)<NumberField name="engagementRate" placeholder="e.g. 4.5" min={0} max={100} decimal defaultValue={profile?.engagementRate} /></label>
+      </>}
       <p className="muted small span">Engagement rate is likes and comments on a typical post, divided by your followers, times 100.</p>
-      {rail && <p className="p3-note span">These numbers are self-reported and shown as such. Honest numbers get you matched to the right campaigns — agencies check your profile before shortlisting.</p>}
+      {rail && !isSynced(profile?.followersCheckedOn) && <p className="p3-note span">These numbers are self-reported and shown as such. Honest numbers get you matched to the right campaigns — agencies check your profile before shortlisting.</p>}
         </div>
       </details>
   );
@@ -137,7 +145,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
           <h2>{v.name || "Your name"}</h2>
           <p className="p3-sub">{v.area || "Area in Coimbatore"} · {v.instagram ? "@" + v.instagram.replace(/^@/, "") : "@yourhandle"}</p>
           <div className="p3-chips"><span>{v.niche || "Main niche"}</span><span>{v.languages || "Tamil / English"}</span></div>
-          <div className="p3-stats"><p><b>{short(v.followers)}</b>Followers (self-reported)</p><p><b>{short(v.avgViews)}</b>Avg reel views</p></div>
+          <div className="p3-stats"><p><b>{short(v.followers)}</b>Followers ({isSynced(profile?.followersCheckedOn) ? "from Instagram" : "self-reported"})</p><p><b>{short(v.avgViews)}</b>Avg reel views</p></div>
         </div>
       </div>
       <p className="p3-sub">This is how agencies see you when you apply. Fill the sections and watch it come together.</p>

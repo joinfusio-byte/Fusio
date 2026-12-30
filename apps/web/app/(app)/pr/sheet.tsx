@@ -16,7 +16,7 @@ type Data = {
   rows: Row[];
   totals: { count: number; approved: number; quotesPaise: number; commissionPaise: number; totalPaise: number };
 };
-type Match = { creatorId: string; name: string; area: string; niche: string; followers: number; checked: boolean };
+type Match = { creatorId: string; name: string; area: string; niche: string; followers: number; checked: boolean; synced?: boolean };
 
 const words: Record<string, string> = { draft: "Draft", sent: "Waiting for review", approved: "Approved", rejected: "Rejected", selected: "Selected", price_changed: "Price changed, approve again", needs_join: "Needs to join Fusio", waiting_apply: "Waiting for creator to apply", confirm_again: "Applied, confirm again" };
 const paise = (rupees: string) => (rupees.trim() === "" ? null : Math.round(Number(rupees) * 100));
@@ -201,7 +201,7 @@ function AddCreator({ side, base, barter, onAdd }: { side: "creator" | "agency";
     </form>
     {failed && <p role="alert" className="msg err">{failed}</p>}
     {matches?.map((m) => (<div key={m.creatorId} className="col">
-      <p><b>{m.name}</b> · {m.niche} · {m.area} · {m.followers.toLocaleString("en-IN")} followers · {m.checked ? "Checked by Fusio" : "Self-reported"}</p>
+      <p><b>{m.name}</b> · {m.niche} · {m.area} · {m.followers.toLocaleString("en-IN")} followers · {m.synced ? "Synced from Instagram" : m.checked ? "Checked by Fusio" : "Self-reported"}</p>
       <button type="button" className="btn btn-primary" onClick={() => void onAdd({ instagram: clean(), creatorId: m.creatorId }).then(reset)}>Add {m.name}</button>
     </div>))}
     {matches && <form className="col" onSubmit={(e) => {

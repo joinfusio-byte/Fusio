@@ -6,7 +6,7 @@ import { api, followerSource, inr, useLoad } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { Figures, type Summary } from "../../passport-view";
 
-type Data = { name: string; area: string; niche: string; followers: number; followersCheckedOn: string | null; portfolio: string[]; fromPaise: number | null; photoUrl: string | null; summary: Summary };
+type Data = { name: string; area: string; niche: string; followers: number; followersCheckedOn: string | null; avgViews?: number | null; engagementRate?: number | null; portfolio: string[]; fromPaise: number | null; photoUrl: string | null; summary: Summary };
 
 export default function MediaKit({ params }: { params: Promise<{ code: string }> }) {
   const { code } = use(params);
@@ -26,6 +26,8 @@ export default function MediaKit({ params }: { params: Promise<{ code: string }>
         <div><h1>{data.name}</h1><p>{data.niche} · {data.area}</p></div>
       </div>
       <p><b>{data.followers.toLocaleString("en-IN")} followers</b> <span className="tl-muted">({followerSource(data.followersCheckedOn)})</span></p>
+      {typeof data.avgViews === "number" && <p><b>{data.avgViews.toLocaleString("en-IN")} average reel views</b> <span className="tl-muted">(Synced from Instagram)</span></p>}
+      {typeof data.engagementRate === "number" && <p><b>{data.engagementRate}% engagement</b> <span className="tl-muted">(Synced from Instagram)</span></p>}
       {data.fromPaise !== null && <p><b>Rates from {inr(data.fromPaise)}</b> <span className="tl-muted">(set by the creator)</span></p>}
       <h2>Work on Fusio</h2>
       <Figures summary={data.summary} />

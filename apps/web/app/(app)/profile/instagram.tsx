@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { api, followerSource, useLoad, type Me } from "../../../lib/api";
+import { api, followerSource, isSynced, useLoad, type Me } from "../../../lib/api";
 
 const load = () => api<Me>("creator", "/me");
 
-/** An admin looks for the code in the Instagram bio. Instagram is never read by the app itself. */
+/** An admin looks for the code in the Instagram bio. This check does not read Instagram. */
 export function InstagramCheck() {
   const { data, reload } = useLoad(load);
   const [failed, setFailed] = useState("");
@@ -15,7 +15,7 @@ export function InstagramCheck() {
     return () => window.removeEventListener("profile-saved", refresh);
   }, [reload]);
   const profile = data?.creatorProfile;
-  if (!profile?.instagram) return null;
+  if (!profile?.instagram || isSynced(profile.followersCheckedOn)) return null;
   const ask = () => { setFailed(""); api("creator", "/me/instagram-check", "POST").then(reload, (e: Error) => setFailed(e.message)); };
   return (
     <section className="card col" aria-label="Instagram verification">
@@ -32,12 +32,3 @@ export function InstagramCheck() {
     </section>
   );
 }
-
-/** There is no official Instagram connection yet, so nothing here is synced. */
-export const InstagramConnection = () => (
-  <section className="card col" aria-label="Instagram connection">
-    <h2>Instagram connection</h2>
-    <p><b>Not available yet.</b> Fusio does not read your Instagram or show synced numbers.</p>
-    <p className="muted small">You type your counts. Fusio can check your username and follower count by hand.</p>
-  </section>
-);

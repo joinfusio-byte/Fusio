@@ -61,8 +61,8 @@ async function withReviews<T extends { id: string; receivedRating: number | null
 
 // Verified only while the saved username is the one an admin checked, so changing it removes the badge.
 const igVerified = sql<boolean>`coalesce("creator_profiles"."instagram" <> '' and "creator_profiles"."ig_verified" = "creator_profiles"."instagram", false)`;
-/** The day an admin saw this follower count on Instagram. Empty once the count or username changes. */
-export const followersChecked = sql<string | null>`case when "creator_profiles"."instagram" <> '' and "creator_profiles"."ig_verified" = "creator_profiles"."instagram" and "creator_profiles"."ig_followers" = "creator_profiles"."followers" then to_char("creator_profiles"."ig_checked_at" at time zone 'Asia/Kolkata', 'YYYY-MM-DD') end`;
+/** The day an admin saw this follower count, or "sync:" and the day it was synced from Instagram. Empty when self-reported. */
+export const followersChecked = sql<string | null>`case when "creator_profiles"."ig_synced_at" is not null then 'sync:' || to_char("creator_profiles"."ig_synced_at" at time zone 'Asia/Kolkata', 'YYYY-MM-DD') when "creator_profiles"."instagram" <> '' and "creator_profiles"."ig_verified" = "creator_profiles"."instagram" and "creator_profiles"."ig_followers" = "creator_profiles"."followers" then to_char("creator_profiles"."ig_checked_at" at time zone 'Asia/Kolkata', 'YYYY-MM-DD') end`;
 /** What the creator puts in their Instagram bio. It is not secret: only the account's owner can put it there. */
 export const instagramCode = (userId: string) => `fusio-${userId.replaceAll("-", "").slice(-10)}`;
 
@@ -222,7 +222,7 @@ export function saveProfile(db: Db, userId: string, { name, phone, ...profile }:
   return db.transaction(async (tx) => {
     // One account, one role. The lock stops two requests creating both at once.
     await tx.select({ id: s.users.id }).from(s.users).where(eq(s.users.id, userId)).for("update");
-    const [current] = await tx.select({ niche: s.creatorProfiles.niche }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
+    const [current] = await tx.select({ niche: s.creatorProfiles.niche, syncedAt: s.creatorProfiles.igSyncedAt }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
     if (!current) {
       const [member] = await tx.select().from(s.agencyMembers).where(eq(s.agencyMembers.userId, userId));
       if (member) throw new StatusError("ROLE_TAKEN");
@@ -232,7 +232,7 @@ export function saveProfile(db: Db, userId: string, { name, phone, ...profile }:
     if (profile.niche !== current?.niche && !(await listOptions(tx)).categories.includes(profile.niche)) throw new StatusError("UNKNOWN_CATEGORY");
     await tx.update(s.users).set({ name }).where(eq(s.users.id, userId));
     await tx.insert(s.userContacts).values({ userId, phone }).onConflictDoUpdate({ target: s.userContacts.userId, set: { phone } });
-    await tx.insert(s.creatorProfiles).values({ userId, ...fields }).onConflictDoUpdate({ target: s.creatorProfiles.userId, set: fields });
+    await tx.insert(s.creatorProfiles).values({ userId, ...fields }).onConflictDoUpdate({ target: s.creatorProfiles.userId, set: current?.syncedAt ? { ...fields, followers: undefined, instagram: undefined, avgViews: undefined, engagementRate: undefined } : fields });
     await audit(tx, userId, "profile.saved", userId);
     return { ok: true };
   });
@@ -695,7 +695,7 @@ export function createAgency(db: Db, userId: string, name: string, kind: "agency
 }
 
 // Platform admin. Admins are added by hand in the database, never through the API.
-async function requireAdmin(db: Db, userId: string) {
+export async function requireAdmin(db: Db, userId: string) {
   const [admin] = await db.select().from(s.platformAdmins).where(eq(s.platformAdmins.userId, userId));
   if (!admin) throw new StatusError("FORBIDDEN");
 }

@@ -8,8 +8,8 @@ import { Pending } from "../../load";
 // The queue call fails for anyone who is not an admin, so this page does too.
 const load = async () => {
   await api("admin", "/admin/queue");
-  const [options, circles] = await Promise.all([api<Options>("admin", "/options"), api<{ items: { id: string; name: string; members: number }[] }>("admin", "/circles")]);
-  return { ...options, circles: circles.items };
+  const [options, circles, instagram] = await Promise.all([api<Options>("admin", "/options"), api<{ items: { id: string; name: string; members: number }[] }>("admin", "/circles"), api<{ ready: boolean; missing: string[]; redirectUri: string | null }>("admin", "/admin/instagram-setup")]);
+  return { ...options, circles: circles.items, instagram };
 };
 
 export default function AdminOptions() {
@@ -43,6 +43,13 @@ export default function AdminOptions() {
     <Link href="/admin">Back to Admin</Link>
     {failed && <p role="alert" className="msg err">{failed}</p>}
     {list("city", "Cities", "city", data.cities)}
+    <section className="card col" aria-label="Instagram setup">
+      <h2>Instagram connection: {data.instagram.ready ? "Ready" : "Config needed"}</h2>
+      {data.instagram.ready ? <p>Creators can connect from their profile. Meta App Review is needed before people without a role on the Meta app can use it.</p> : <>
+        <p>Creators see "Not switched on yet". Set these on the API project, then redeploy. Steps are in docs/19-instagram.md.</p>
+        <ul>{data.instagram.missing.map((name) => <li key={name}><code>{name}</code></li>)}</ul>
+      </>}
+    </section>
     {list("category", "Categories", "category", data.categories)}
     <p className="muted small">"Other" is always a category.</p>
     <h2>Circles</h2>

@@ -8,7 +8,8 @@ import { PhotoAvatar } from "./photo";
 import { Rail } from "./rail";
 import { ProfileTabs } from "./tabs";
 import "./p7.css";
-import { InstagramCheck, InstagramConnection } from "./instagram";
+import { InstagramCheck } from "./instagram";
+import { InstagramConnection } from "./instagram-connect";
 import { CreatorTools } from "./tools";
 import { DeleteAccount } from "./delete";
 import { ThemeChoice } from "../theme-choice";
@@ -73,7 +74,7 @@ export default function Profile() {
             <p className="p7-safe">Your phone stays hidden until you are selected. Agencies see only your lowest rate until they shortlist you.</p>
           </section>
           {c && <CreatorTools />}
-          <InstagramConnection />
+          <InstagramConnection hasProfile={!!c} />
           <InstagramCheck />
           <ProfileForm />
           <div className="row p7-links">{[["/notifications", "Notifications"], ["/saved", "Saved campaigns"], ["/deliverables", "Deliverables"]].map(([href, label]) => <Link key={href} className="btn btn-outline" href={href!}>{label}</Link>)}</div>

@@ -60,7 +60,9 @@ export type Me = { id?: string; photos?: boolean; name: string; phone: string | 
 export const engagementText = (p: { avgViews?: number | null; engagementRate?: number | null }) =>
   [p.avgViews != null ? `${p.avgViews.toLocaleString("en-IN")} average reel views` : "", p.engagementRate != null ? `${p.engagementRate}% engagement` : ""].filter(Boolean).join(" · ");
 /** Says where a follower count comes from. */
-export const followerSource = (day?: string | null) => (day ? `Checked by Fusio on ${new Date(day).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}` : "Self-reported");
+export const isSynced = (day?: string | null) => !!day?.startsWith("sync:");
+const sourceDay = (day: string) => new Date(day.replace("sync:", "")).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+export const followerSource = (day?: string | null) => (day ? `${isSynced(day) ? "Synced from Instagram" : "Checked by Fusio"} on ${sourceDay(day)}` : "Self-reported");
 /** How full a creator profile is: 40 for the basics, the rest shared between the extras. */
 export function profileDone(c: Me["creatorProfile"] | undefined) {
   if (!c) return 0;

@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useState } from "react";
-import { api, engagementText, inr, ratingText, useLoad, followerSource } from "../../lib/api";
+import { api, engagementText, inr, ratingText, useLoad, followerSource, isSynced } from "../../lib/api";
 import { Pending } from "./load";
 import { Figures, PassportSource, Stamps, type Stamp, type Summary } from "./passport-view";
 
@@ -20,7 +20,7 @@ export function CreatorView({ id }: { id: string }) {
       {data.photoUrl && <img className="avatar xl" src={data.photoUrl} alt={`Photo of ${data.name}`} style={{ objectFit: "cover" }} />}
       <h1>{data.name}</h1>
       <p>{data.followers.toLocaleString("en-IN")} followers ({followerSource(data.followersCheckedOn)}) · {data.niche} · {data.area}</p>
-      {engagementText(data) && <p>{engagementText(data)} (self-reported)</p>}
+      {engagementText(data) && <p>{engagementText(data)} ({isSynced(data.followersCheckedOn) ? "synced from Instagram" : "self-reported"})</p>}
       {data.reviews !== undefined && <p className="muted small">{ratingText(data.rating, data.reviews)}</p>}
       {data.fromPaise !== null && <p>Rates from {inr(data.fromPaise)}</p>}
       {data.instagram && <p><a href={`https://www.instagram.com/${data.instagram}/`} target="_blank" rel="noreferrer">@{data.instagram} on Instagram</a>{data.instagramVerified && <> <span className="badge b-selected">Verified</span></>}</p>}

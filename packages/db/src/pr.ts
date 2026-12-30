@@ -117,7 +117,7 @@ async function rowsOf(db: Db, campaignId: string, ratings: Ratings = "none") {
     const selected = !!app && FILLED.includes(app.status);
     const changed = !!app && !selected && row.quotePaise !== null && app.quotePaise !== row.quotePaise;
     const state = selected ? "selected" : row.decision !== "approved" ? row.decision : changed ? "price_changed" : !row.confirmedAt ? "approved" : !row.creatorId ? "needs_join" : app ? "confirm_again" : "waiting_apply";
-    const source = !profile ? "Entered by PR" : profile.igCheckedAt && profile.igVerified === profile.instagram ? "Checked by Fusio" : "Self-reported";
+    const source = !profile ? "Entered by PR" : profile.igSyncedAt ? "Synced from Instagram" : profile.igCheckedAt && profile.igVerified === profile.instagram ? "Checked by Fusio" : "Self-reported";
     return {
       id: row.id, linked: !!profile, instagram: row.instagram, link: row.link, notes: row.notes, comment: row.comment, decision: row.decision, state, source, passport: summary,
       name: profile ? name! : row.name, followers: profile ? profile.followers : row.followers, avgViews: profile ? profile.avgViews : row.avgViews,
@@ -147,7 +147,7 @@ export async function sheet(db: Db, userId: string, campaignId: string) {
   };
 }
 
-const profilesBy = (db: Db, instagram: string) => db.select({ creatorId: s.creatorProfiles.userId, name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, checked: sql<boolean>`coalesce("creator_profiles"."ig_verified" = "creator_profiles"."instagram", false)` })
+const profilesBy = (db: Db, instagram: string) => db.select({ creatorId: s.creatorProfiles.userId, name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, checked: sql<boolean>`coalesce("creator_profiles"."ig_verified" = "creator_profiles"."instagram", false)`, synced: sql<boolean>`"creator_profiles"."ig_synced_at" is not null` })
   .from(s.creatorProfiles).innerJoin(s.users, eq(s.users.id, s.creatorProfiles.userId))
   .where(and(sql`lower(${s.creatorProfiles.instagram}) = ${instagram}`, isNull(s.users.deletedAt), isNull(s.users.suspendedAt))).limit(5);
 

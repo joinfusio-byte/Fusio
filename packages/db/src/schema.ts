@@ -13,7 +13,11 @@ export const users = pgTable("users", { id: id(), name: text().notNull(), create
 export const userContacts = pgTable("user_contacts", { userId: uuid("user_id").primaryKey().references(() => users.id), phone: text().notNull() });
 export const creatorProfiles = pgTable("creator_profiles", { userId: uuid("user_id").primaryKey().references(() => users.id), area: text().notNull(), niche: text().notNull(), followers: integer().notNull(), instagram: text().notNull().default(""), bio: text().notNull().default(""), portfolio: text().notNull().default(""), languages: text().notNull().default(""), photoAt: timestamp("photo_at", { withTimezone: true }), avgViews: integer("avg_views"), engagementRate: real("engagement_rate"), reelPaise: integer("reel_paise"), storyPaise: integer("story_paise"), postPaise: integer("post_paise"), igRequested: text("ig_requested"), igVerified: text("ig_verified"), igFollowers: integer("ig_followers"), igCheckedAt: timestamp("ig_checked_at", { withTimezone: true }),
   // Media kit link. Empty means the public page is off.
-  kitCode: text("kit_code").unique() });
+  kitCode: text("kit_code").unique(),
+  // Set while the figures on the profile come from the official Instagram connection.
+  igSyncedAt: timestamp("ig_synced_at", { withTimezone: true }) });
+// Server only: no read rules grant this table, and the token is stored encrypted.
+export const instagramLinks = pgTable("instagram_links", { userId: uuid("user_id").primaryKey().references(() => creatorProfiles.userId), igId: text("ig_id").notNull().unique(), username: text().notNull(), tokenEnc: text("token_enc").notNull(), tokenExpiresAt: timestamp("token_expires_at", { withTimezone: true }), connectedAt: timestamp("connected_at", { withTimezone: true }).notNull().defaultNow(), needsReconnect: boolean("needs_reconnect").notNull().default(false) });
 export const agencies = pgTable("agencies", { kind: text({ enum: ["agency", "brand"] }).notNull().default("agency"), logoAt: timestamp("logo_at", { withTimezone: true }), id: id(), name: text().notNull(), verifiedAt: timestamp("verified_at", { withTimezone: true }), about: text().notNull().default(""), website: text().notNull().default("") }, () => [check("agencies_kind_check", sql`"agencies"."kind" in ('agency', 'brand')`)]);
 export const agencyMembers = pgTable("agency_members", {
   agencyId: uuid("agency_id").notNull().references(() => agencies.id),

@@ -17,6 +17,7 @@ export default function Privacy() {
       <p>Verified agencies can open your creator profile (without your phone number) if they have its link, whether or not you applied to them. Creator profile: area, niche, Instagram username, follower count, average reel views and engagement rate (optional), profile photo (optional), about text, portfolio links, rates and phone number.</p>
       <p>Agencies: name, about text, website, logo and team members with their roles.</p>
       <p>Instagram check (optional): if you ask for one, an administrator looks for a code in your Instagram bio.</p>
+      <p>Connect Instagram (optional): you sign in on Meta's own page, so Fusio never sees your password. We store your Instagram username, account ID, followers, reel views, engagement and an encrypted access key. Disconnect on your profile to delete the key and account ID; deleting your account removes them too.</p>
       <p>Activity: applications, quotes, messages, content links, community posts and replies, votes, reports, blocks, saved campaigns and reviews.</p>
       <p>Technical: request logs and your IP address, used for security and rate limits. Your browser keeps your sign-in and theme choice.</p>
     </section>

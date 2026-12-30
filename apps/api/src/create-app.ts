@@ -10,6 +10,7 @@ import { pushAfterWrite } from "./push.js";
 import { address, rateLimit } from "./limit.js";
 import { CircleController } from "./circle-routes.js";
 import { PrController, PrSheetController } from "./pr-routes.js";
+import { InstagramController } from "./instagram-routes.js";
 import { KitController, ToolsController } from "./tool-routes.js";
 import { AdminController, AgencyCampaignsController, ApplicationsController, CampaignsController, CommunityController, CONTEXT, DeliverablesController, MeController } from "./routes.js";
 
@@ -32,7 +33,7 @@ class AppModule {
   static with(context: Context) {
     return {
       module: AppModule,
-      controllers: [AdminController, HealthController, MeController, CampaignsController, AgencyCampaignsController, ApplicationsController, DeliverablesController, CommunityController, PrController, PrSheetController, CircleController, ToolsController, KitController],
+      controllers: [AdminController, HealthController, MeController, CampaignsController, AgencyCampaignsController, ApplicationsController, DeliverablesController, CommunityController, PrController, PrSheetController, CircleController, ToolsController, KitController, InstagramController],
       providers: [{ provide: CONTEXT, useValue: context }],
     };
   }

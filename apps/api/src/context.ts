@@ -4,6 +4,7 @@ import { ensureUser } from "@fusio/db/campaigns";
 import { hit, saveError } from "@fusio/db/ops";
 import { tokenVerifier } from "./auth.js";
 import { readEnv } from "./env.js";
+import { type InstagramSetup, instagramSetup } from "./instagram.js";
 import { type Photos, photoStore } from "./storage.js";
 
 export interface Context {
@@ -14,6 +15,8 @@ export interface Context {
   close(): Promise<void>;
   /** Absent until photo storage is configured. */
   photos?: Photos;
+  /** The official Instagram connection; its client is absent until every setting is in place. */
+  instagram?: InstagramSetup;
   /** Shared request count for the rate limit. */
   hit?(key: string, window: number): Promise<number>;
   /** Keeps a record of a server error. */
@@ -42,6 +45,7 @@ export async function devContext(source: Record<string, string | undefined>, dem
     db,
     close,
     photos: photoStore(source),
+    instagram: instagramSetup(source),
     userFor,
     // Suspension applies here as it does with real sign-in.
     suspended: (headers) => readOnly.has(headers),
@@ -66,6 +70,7 @@ export async function authContext(source: Record<string, string | undefined>, de
     db,
     close,
     photos: photoStore(source),
+    instagram: instagramSetup(source),
     hit: (key, window) => hit(db, key, window),
     report: (event) => saveError(db, event),
     suspended: (headers) => readOnly.has(headers),
