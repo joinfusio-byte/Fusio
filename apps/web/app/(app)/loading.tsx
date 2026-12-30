@@ -1,5 +1,5 @@
-import { Skeleton } from "@fusio/ui";
+import { PageSkeleton } from "./page-skeleton";
 
 export default function Loading() {
-  return <Skeleton />;
+  return <PageSkeleton />;
 }

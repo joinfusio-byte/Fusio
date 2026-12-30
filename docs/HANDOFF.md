@@ -1,5 +1,9 @@
 # Handoff
 
+## Screen-shaped skeletons (30 December 2026, written, not built or run)
+- Code: apps/web/app/(app)/page-skeleton.tsx. Add a row there for a new screen.
+- Owner to do: lint, typecheck, build, e2e. Then on a slow connection check each screen at 390px and 1440px for jumps. Sizes are estimates. The "/" opening check also uses the default shape.
+
 ## Page 8 (30 December 2026, written, not built or run)
 - No SQL. Owner to do: lint, typecheck, build, test, e2e. Then at 390px and 1440px, compare /brand, /agency/new and /agency/new#yours with the approved preview: save, edit, publish (verified and unverified, viewer), pause, resume, close, share.
 - Kept from the app where the preview differs: Area and Usage rights are text boxes, Visit is a date, limits are unchanged (title 120, spots 1000, pay days 0-180), no apply-by before post-by rule, no editing or extending a published campaign, share only when published, header and phone bar unchanged.

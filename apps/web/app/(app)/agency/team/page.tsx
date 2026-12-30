@@ -16,7 +16,7 @@ export default function Team() {
   const [role, setRole] = useState("member");
   const [link, setLink] = useState("");
   const [failed, setFailed] = useState("");
-  if (!data) return <><h1>Team</h1><Pending error={error} retry={reload} /></>;
+  if (!data) return <><h1>Team</h1><Pending noTitle error={error} retry={reload} /></>;
   const { agency, members } = data;
   if (!agency) return <EmptyState title="You are not in an agency" />;
   const fail = (e: Error) => setFailed(e.message);

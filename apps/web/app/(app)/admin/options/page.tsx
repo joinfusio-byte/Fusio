@@ -14,7 +14,7 @@ const load = async () => {
 export default function AdminOptions() {
   const { data, error, reload } = useLoad(load);
   const [failed, setFailed] = useState("");
-  if (!data) return <><h1>Cities and categories</h1><Pending error={error} retry={reload} /></>;
+  if (!data) return <><h1>Cities and categories</h1><Pending noTitle error={error} retry={reload} /></>;
   const change = (path: string, kind: "category" | "city", name: string, done?: () => void) => {
     setFailed("");
     api("admin", path, "POST", { kind, name }).then(() => { done?.(); return reload(); }, (e: Error & { fields?: Record<string, string> }) => setFailed(e.fields ? Object.values(e.fields).join(". ") : e.message));

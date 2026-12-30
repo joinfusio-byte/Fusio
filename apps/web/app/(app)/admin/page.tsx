@@ -13,7 +13,7 @@ export default function Admin() {
   const { data, error, reload } = useLoad(load);
   const [failed, setFailed] = useState("");
   const [tab, setTab] = useState<"overview" | "checks" | "reports" | "logs">("overview");
-  if (!data) return <><h1>Admin</h1><Pending error={error} retry={reload} /></>;
+  if (!data) return <><h1>Admin</h1><Pending noTitle error={error} retry={reload} /></>;
   const act = (path: string, body?: object) => { setFailed(""); api("admin", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   return (<>
     <h1>Admin</h1>

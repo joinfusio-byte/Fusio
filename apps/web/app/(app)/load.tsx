@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Skeleton } from "@fusio/ui";
+import { PageSkeleton } from "./page-skeleton";
 import { authFor } from "../../lib/auth";
 
 /** undefined while checking. True only when sign-in is set up and nobody is signed in. */
@@ -29,10 +29,10 @@ const sections: [string, string, string, string?][] = [
   ["/agency/community", "Campaign community", "Message the creators on your campaigns.", "agency"],
 ];
 
-export function Pending({ error, retry }: { error?: string; retry: () => void }) {
+export function Pending({ error, retry, noTitle }: { error?: string; retry: () => void; noTitle?: boolean }) {
   const guest = useGuest();
   const path = usePathname();
-  if (!error || guest === undefined) return <Skeleton />;
+  if (!error || guest === undefined) return <PageSkeleton noTitle={noTitle} />;
   if (guest) {
     const [, title, text, as] = sections.find(([p]) => path.startsWith(p)) ?? [path, "Sign in to continue", "This part of Fusio is for signed-in members."];
     const query = as ? `?as=${as}` : "";

@@ -1,4 +1,4 @@
-import { Skeleton } from "@fusio/ui";
+import { PageSkeleton } from "./(app)/page-skeleton";
 import Link from "next/link";
 import type { Campaign } from "./data";
 import { Icon } from "./(app)/glyph";
@@ -13,9 +13,9 @@ const icons: Record<string, string> = {
   Other: "M4 4h16v16H4zM8 12h8M12 8v8",
 };
 
-/** The same loading placeholder as every other screen. */
+/** Shaped like Home and Discover. */
 export function CardSkeletons() {
-  return <Skeleton />;
+  return <PageSkeleton />;
 }
 
 const Line = ({ d }: { d: string }) => <svg className="cc-ico" viewBox="0 0 24 24" aria-hidden><path d={d} /></svg>;

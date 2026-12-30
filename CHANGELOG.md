@@ -1,5 +1,8 @@
 # Changelog
 
+## Loading placeholders match each screen (not run)
+- One `PageSkeleton` picks the blocks for the current screen, replacing the shared three-card placeholder. Not built, tested or compared on screen.
+
 ## Page 8 - Brand, Create campaign and Your campaigns (not run)
 - /brand: tabs, headline, labelled example card, trust strip, three steps and questions.
 - /agency/new: Create and Your campaigns tabs, three-step form, deliverable quick-add, budget estimate, live creator preview (collapsible on phones), save then publish, status-first campaign cards.
