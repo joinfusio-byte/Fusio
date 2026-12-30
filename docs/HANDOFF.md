@@ -1,5 +1,13 @@
 # Handoff
 
+## Browser tests (30 December 2026)
+- 0043.sql is applied (a second run reported the column already exists). Lint passes with one older warning.
+- Desktop: 89 passed, 2 failed, both fixed but not re-run. Phone run not reached. Next: pnpm e2e, then push and check on a phone.
+
+## Page 6 test run (30 December 2026)
+- Owner's run: typecheck, tests and build passed. Lint failed on one unused import, now fixed but not re-run. One older warning remains in profile/form.tsx.
+- Browser tests not run: port 4000 was in use. Still to do: lint, e2e, run 0043.sql if not done, push, phone check.
+
 ## Page 6 (30 December 2026, written, not built or run)
 - /my-campaigns, /saved, /deliverables, /notifications follow the approved preview. Shared code in apps/web/app/(app)/p6/.
 - **Run packages/db/supabase/0043.sql before pushing** (campaigns.submit_by).

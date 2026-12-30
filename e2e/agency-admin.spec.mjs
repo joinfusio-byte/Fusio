@@ -58,7 +58,10 @@ test("a new agency can publish only after an admin verifies it", async ({ page }
   });
   await page.goto("/agency/new");
   await page.getByLabel("Agency name").fill("E2E Meena Media");
+  await page.getByLabel("Area in Coimbatore").fill("Peelamedu");
+  await page.getByLabel("Phone or WhatsApp").fill("+919876543210");
   await page.getByRole("button", { name: "Register" }).click();
+  await page.getByRole("button", { name: "Save a draft campaign" }).click();
   await saveDraft(page, "E2E first campaign");
   await publish(page, "E2E first campaign");
   // Next.js has its own hidden alert, so this picks the message on the page.

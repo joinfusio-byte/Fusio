@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { use, useCallback, useRef } from "react";
-import { api, apiAll, inr, toCard, useLoad, type ApiCampaign, type Application, type Me } from "../../../../lib/api";
+import { api, apiAll, toCard, useLoad, type ApiCampaign, type Application, type Me } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { SaveButton } from "../../save";
 import { ShareButton } from "../../share";

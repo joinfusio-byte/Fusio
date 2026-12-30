@@ -1,5 +1,14 @@
 # Changelog
 
+## Browser test fixes
+- First screen: lighter link colour in dark mode for "Browse campaigns first", which failed the contrast check.
+- Agency sign-up browser test now fills area and phone and opens the draft form, matching the current registration screen.
+- Owner's desktop run (30 December 2026): 89 passed, 2 failed (the two above). Phone run not reached. Fixes not re-run.
+
+## Page 6 - owner's run and lint fix
+- Removed an unused import on the campaign page that failed lint.
+- Owner's run (30 December 2026): typecheck, tests (ui 2, web 7, db 28, api 35) and build passed. Browser tests did not start because port 4000 was in use.
+
 ## Page 6 - My Campaigns, Saved, Deliverables, Notifications
 - One card layout on all four screens, with status, date, pay and a visible step bar. Shared tabs with counts. One rule decides status and next step, so the screens agree.
 - My Campaigns: needs action, waiting, past. Saved: closing soonest first, remove with undo. Deliverables: agency note, paste button. Notifications: new first, time ago, mark all read.
