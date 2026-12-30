@@ -1,5 +1,10 @@
 # Changelog
 
+## One loading placeholder and steadier tab switching (not run)
+- Every screen uses the same skeleton.
+- Home, Discover, My campaigns, Saved, Deliverables and Notifications show the last result when you come back and refresh quietly.
+- The header account button no longer redraws on each page change. Tab rows stay in place.
+
 ## Phone bar and theme button spacing (not run)
 - The open tab highlight now fits its name instead of stretching. The theme button icon is centred.
 

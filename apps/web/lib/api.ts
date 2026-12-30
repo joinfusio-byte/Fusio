@@ -43,10 +43,14 @@ async function request<T>(side: keyof typeof users, path: string, method: string
   return data as T;
 }
 
-export function useLoad<T>(load: () => Promise<T>) {
-  const [state, set] = useState<{ data?: T; error?: string }>({});
+// Last result of screens that ask to keep it. A full reload, as on sign-out, clears it.
+const kept = new WeakMap<() => Promise<unknown>, unknown>();
+
+/** With keep, coming back to a screen shows the last result at once and refreshes it quietly. Not for screens that pre-fill a form. */
+export function useLoad<T>(load: () => Promise<T>, keep = false) {
+  const [state, set] = useState<{ data?: T; error?: string }>(() => (keep && kept.has(load) ? { data: kept.get(load) as T } : {}));
   // Each screen passes a module-level or memoised function.
-  const reload = useCallback(() => load().then((data) => set({ data }), (e: Error) => set({ error: e.message })), [load]);
+  const reload = useCallback(() => load().then((data) => { if (keep) kept.set(load, data); set({ data }); }, (e: Error) => set({ error: e.message })), [load, keep]);
   useEffect(() => { void reload(); }, [reload]);
   return { ...state, reload };
 }

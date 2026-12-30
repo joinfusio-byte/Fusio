@@ -36,7 +36,7 @@ export default function Discover() {
   const phone = useSyncExternalStore(watchPhone, isPhone, () => false);
   const sheet = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLElement>(null);
-  const { data, error, reload } = useLoad(load);
+  const { data, error, reload } = useLoad(load, true);
   if (!data) return error ? <Pending error={error} retry={reload} /> : <CardSkeletons />;
   const { items, profile, saved } = data;
   const followers = profile?.followers;

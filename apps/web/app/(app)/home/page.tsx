@@ -30,7 +30,7 @@ export default function Home() {
   }, []);
   const sheet = useRef<HTMLDialogElement>(null);
   const q = f.q, cat = f.category || "All";
-  const { data, error, reload } = useLoad(load);
+  const { data, error, reload } = useLoad(load, true);
   if (!data) return error ? <Pending error={error} retry={reload} /> : <CardSkeletons />;
   const items = data.items.map(toItem);
   const followers = data.profile?.followers;

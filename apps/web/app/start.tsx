@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "@fusio/ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ThemeToggle } from "@fusio/ui";
@@ -30,7 +31,7 @@ export function Start() {
     // A failed request only hides the live sections.
     apiAll<ApiCampaign>("creator", "/campaigns").then((r) => setLive(r.items), () => setLive([]));
   }, []);
-  if (!ready) return <main className="lp" aria-busy="true"><div className="lp-skeleton" /></main>;
+  if (!ready) return <main className="lp" aria-busy="true"><Skeleton /></main>;
   const role = roles.find((r) => r.as === as)!;
   const href = supabase ? `/login?as=${role.as}` : role.local;
   const cta = <Link className="btn btn-primary lp-cta" href={href}>Continue as {role.as}</Link>;
@@ -69,7 +70,7 @@ export function Start() {
             <svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden><path d="M0 46 30 34 58 36 100 20M22 0 30 34 40 60M58 36 72 60M58 36 52 0" /></svg>
             {areas.map((a) => <Link key={a} href={`/discover?area=${encodeURIComponent(a)}`}>{a}</Link>)}
           </div>
-          {live === undefined ? <div className="lp-skeleton" /> : first ? <CampaignCard c={toCard(first)} heading="h2" /> : (
+          {live === undefined ? <div className="lp-skeleton skel" /> : first ? <CampaignCard c={toCard(first)} heading="h2" /> : (
             <article className="card lp-example">
               <span className="badge">Example campaign</span>
               <h2>Cafe Aroma, RS Puram</h2>

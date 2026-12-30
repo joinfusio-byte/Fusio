@@ -1,1 +1,6 @@
-export default function Loading() { return <p role="status" className="p-4">Loading…</p>; }
+import { Skeleton } from "@fusio/ui";
+import "./(app)/kit.css";
+
+export default function Loading() {
+  return <div style={{ padding: 16 }}><Skeleton /></div>;
+}

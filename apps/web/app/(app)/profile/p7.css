@@ -2,7 +2,7 @@
 .p7,.p7-col{display:grid;gap:16px;align-content:start;min-width:0}
 .p7 h1,.p7 p,.p7 h2,.p7 h3,.p7 dl,.p7 dd{margin:0}
 .p7-grid{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1fr)}
-.p7-narrow{max-width:640px;margin:0 auto}
+.p7-narrow>:not(h1,.p7-tabs){max-width:640px}
 .p7-muted{color:var(--ch-text-3);font-size:12px}
 .p7 .btn,.p7 .input{min-height:48px}
 .p7 .card,.p7 .profile-form{padding:20px}

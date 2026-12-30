@@ -33,3 +33,7 @@ html .shell:has(.home)::before{display:none}
   html .shell .bottom-nav.flat a.on .nav-badge{left:auto;right:4px}
 }
 @media(prefers-reduced-motion:reduce){html .shell .bottom-nav.flat a,html .shell .bottom-nav.flat a>span{transition:none}}
+
+/* Switching tabs: the tab row does not move and pictures do not blink. */
+html .shell img{animation:none}
+@media(max-width:767px){html .shell .p6-answer{min-height:3em}}

@@ -1,3 +1,4 @@
+import { Skeleton } from "@fusio/ui";
 import Link from "next/link";
 import type { Campaign } from "./data";
 import { Icon } from "./(app)/glyph";
@@ -12,8 +13,9 @@ const icons: Record<string, string> = {
   Other: "M4 4h16v16H4zM8 12h8M12 8v8",
 };
 
+/** The same loading placeholder as every other screen. */
 export function CardSkeletons() {
-  return <div role="status" aria-label="Loading" className="cc-grid">{[0, 1, 2].map((n) => <div key={n} className="cc cc-skel" aria-hidden />)}</div>;
+  return <Skeleton />;
 }
 
 export function CampaignCard({ c, action = true, heading: Heading = "h2" }: { c: Campaign & { id?: string; stars?: number | null; city?: string; urgent?: boolean; payType?: "paid" | "barter" | "mixed"; barter?: string; coverUrl?: string | null; logoUrl?: string | null; featured?: boolean; spotsLeft?: number }; action?: boolean; heading?: "h1" | "h2" | "h3" }) {

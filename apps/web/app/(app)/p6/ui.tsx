@@ -21,7 +21,7 @@ export const countsOf = (d: HubData): Counts => ({ action: actionFirst(views(d.a
 
 /** Loads what all four screens share, and tells the menus the same numbers. */
 export function useHub() {
-  const state = useLoad(load);
+  const state = useLoad(load, true);
   const { data } = state;
   const jumped = useRef(false);
   useEffect(() => {
@@ -47,10 +47,10 @@ export function Shell({ title, answer, chips = [], data, children }: { title: st
         <h1>{title}</h1>
         <p className="p6-answer">{answer}</p>
       </div>
-      {chips.length > 0 && <ul className="p6-chips" aria-label="Quick summary">{chips.map((c, i) => <li key={i}><a className={`p6-chip p6-${c.tone ?? "cobalt"}`} href={`#${c.to}`}><i aria-hidden />{c.text}</a></li>)}</ul>}
       <nav className="p6-tabs" aria-label="Your campaigns">{tabs.map(([href, label, key]) => (
         <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}{counts[key] > 0 && <b className={key === "action" ? "p6-urgent" : ""}>{counts[key]}</b>}</Link>
       ))}</nav>
+      {chips.length > 0 && <ul className="p6-chips" aria-label="Quick summary">{chips.map((c, i) => <li key={i}><a className={`p6-chip p6-${c.tone ?? "cobalt"}`} href={`#${c.to}`}><i aria-hidden />{c.text}</a></li>)}</ul>}
       {children}
     </div>
   );

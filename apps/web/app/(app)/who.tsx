@@ -1,6 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Select } from "@fusio/ui";
 import { devUser, users } from "../../lib/api";
@@ -15,7 +15,8 @@ export function Who() {
 function Account() {
   const path = usePathname();
   const [admin, setAdmin] = useState(false);
-  const [email, setEmail] = useState<string | null>(null);
+  const [email, setEmail] = useState<string | null>();
+  const menu = useRef<HTMLDetailsElement>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const creator = !path.startsWith("/agency") && !path.startsWith("/admin");
   useEffect(() => {
@@ -24,15 +25,16 @@ function Account() {
   useEffect(() => {
     const side = onAdmin();
     setAdmin(side);
-    setEmail(null);
     const { data } = authFor(side)!.auth.onAuthStateChange((_event, session) => setEmail(session?.user.email ?? null));
     return () => data.subscription.unsubscribe();
   }, [path]);
+  useEffect(() => { menu.current?.removeAttribute("open"); }, [path]);
+  if (email === undefined) return null;
   if (!email) return <Link className="btn btn-soft" href={admin ? "/admin/login?next=/admin" : path.startsWith("/agency") ? "/login?as=agency" : "/login"}>Sign in</Link>;
   const out = <button type="button" className="btn btn-outline" onClick={() => turnOff(admin ? "admin" : "creator").catch(() => {}).then(() => authFor(admin)!.auth.signOut(admin ? { scope: "local" } : undefined)).then(() => location.assign(admin ? "/admin/login?next=/admin" : "/login"))}>Sign out</button>;
   if (!creator || admin) return out;
   return (
-    <details key={path} className="me-menu">
+    <details ref={menu} className="me-menu">
       <summary aria-label="Account menu">{photo ? <img src={photo} alt="" width={36} height={36} /> : <b aria-hidden>{email[0]!.toUpperCase()}</b>}<span aria-hidden>▾</span></summary>
       <div><Link href="/profile">Profile</Link><Link href="/communities">Community</Link>{out}</div>
     </details>
