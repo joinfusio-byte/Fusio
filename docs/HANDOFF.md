@@ -1,5 +1,13 @@
 # Handoff
 
+## Batch 0 - PR layer check (31 December 2026, written, not run)
+- Checked by reading the code only. API, permissions and schema needed no change. No SQL.
+- Fixed: sheet columns, inline edit, budget bar, lost form input on a failed add, unsaved values looking saved, PR account menu.
+- Not verified: lint, typecheck, build, tests, the flow itself, screenshots at desktop and phone.
+- Open: a PR who leaves the PR screens has no menu link back to /pr. A creator's data download does not include shortlist rows about them (lawyer check).
+- Waiting for the owner's results and approval before Batch 1. Batches 1 and 2 of the new brief overlap earlier work; the brief says light only, but the owner earlier chose to keep dark mode.
+- Next session: "Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md, CHANGELOG.md and docs/16-pr-shortlist-proposal.md. Here are my Batch 0 results: [paste]. Fix only the failures, without weakening rules or skipping tests. Then stop. Do not run tests yourself."
+
 ## PR invite after sign-in (31 December 2026, written, not run)
 - apps/web/lib/role.ts and apps/web/app/(app)/pr/join/page.tsx. No SQL.
 - To check by hand with a second Google account: open an invite signed out, tap Sign in first, then Accept invite.

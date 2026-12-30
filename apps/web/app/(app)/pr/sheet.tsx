@@ -21,6 +21,16 @@ const words: Record<string, string> = { draft: "Draft", sent: "Waiting for revie
 const paise = (rupees: string) => (rupees.trim() === "" ? null : Math.round(Number(rupees) * 100));
 const num = (value: string) => (value.trim() === "" ? null : Math.round(Number(value)));
 const count = (n: number | null) => (n === null ? "Not given" : n.toLocaleString("en-IN"));
+const cells = {
+  name: { label: "Name", aria: "Name", type: "text", max: 80 },
+  link: { label: "Link", aria: "Link", type: "url", max: 300 },
+  followers: { label: "Followers", aria: "Followers", type: "number", max: undefined },
+  avgViews: { label: "Average views", aria: "Average views", type: "number", max: undefined },
+  niche: { label: "Niche", aria: "Niche", type: "text", max: 40 },
+  area: { label: "Area", aria: "Area", type: "text", max: 80 },
+  quotePaise: { label: "Quote", aria: "Quote in rupees", type: "number", max: undefined },
+  notes: { label: "Notes", aria: "Notes", type: "text", max: 500 },
+} as const;
 
 export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campaignId: string }) {
   const base = `/campaigns/${campaignId}/pr`;
@@ -29,17 +39,19 @@ export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campai
   const [note, setNote] = useState<{ ok: boolean; text: string }>();
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
+  // Counts failed saves, so a cell goes back to the saved value instead of looking saved.
+  const [fails, setFails] = useState(0);
   if (!data) return <><h1>PR shortlist</h1><Pending noTitle error={error} retry={reload} /></>;
   const { campaign, assignment, rows, totals, canEdit, canReview } = data;
   const barter = campaign.payType === "barter";
 
-  /** Sends one change, says how it went and reloads. */
+  /** Sends one change, says how it went and reloads. Answers true when it worked. */
   const run = <T,>(path: string, method: string, body?: unknown, done?: (result: T) => string) => {
     setBusy(true);
     setNote(undefined);
     return api<T>(side, `${base}${path}`, method, body)
-      .then((r) => { if (done) setNote({ ok: true, text: done(r) }); }, (e: Error) => setNote({ ok: false, text: e.message }))
-      .then(reload)
+      .then((r) => { if (done) setNote({ ok: true, text: done(r) }); return true; }, (e: Error) => { setNote({ ok: false, text: e.message }); setFails((n) => n + 1); return false; })
+      .then((ok) => reload().then(() => ok))
       .finally(() => setBusy(false));
   };
   const download = () => api<{ csv: string }>(side, `${base}/export`).then(({ csv }) => {
@@ -50,6 +62,20 @@ export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campai
   }, (e: Error) => setNote({ ok: false, text: e.message }));
   const drafts = rows.filter((r) => r.state === "draft").length;
   const over = !!assignment && totals.totalPaise > assignment.budgetPaise;
+
+  /** One editable cell. It saves when the person leaves the box. */
+  const edit = (r: Row, key: keyof typeof cells) => {
+    const { label, aria, type, max } = cells[key];
+    const saved = r[key];
+    const shown = saved === null ? "" : key === "quotePaise" ? String(Number(saved) / 100) : String(saved);
+    return <input key={`${shown}-${fails}`} className="input" type={type} min={type === "number" ? 0 : undefined} maxLength={max} aria-label={`${aria} for ${r.name}`} defaultValue={shown} onBlur={(e) => {
+      const text = e.target.value.trim();
+      // A row always keeps a name.
+      if (key === "name" && !text) { e.target.value = shown; return; }
+      const next = key === "quotePaise" ? paise(text) : key === "followers" || key === "avgViews" ? num(text) : text;
+      if (next !== saved) void run(`/rows/${r.id}`, "PATCH", { [key]: next }, () => `${label} saved.`);
+    }} />;
+  };
 
   return (<>
     <p><Link href={side === "agency" ? "/agency/new#yours" : "/pr"}>Back</Link></p>
@@ -88,8 +114,12 @@ export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campai
       <li><b>{totals.approved}</b> approved</li>
       <li><b>{inr(totals.quotesPaise)}</b> approved quotes</li>
       <li><b>{inr(totals.commissionPaise)}</b> commission</li>
-      <li><b>{inr(totals.totalPaise)}</b> {assignment ? `of ${inr(assignment.budgetPaise)} budget` : "total"}</li>
+      <li><b>{inr(totals.totalPaise)}</b> total</li>
     </ul>
+    {assignment && <div className="pr-budget">
+      <p><b>{inr(totals.totalPaise)}</b> of {inr(assignment.budgetPaise)} budget used.{over ? "" : ` ${inr(assignment.budgetPaise - totals.totalPaise)} left.`}</p>
+      <progress className={over ? "over" : undefined} aria-label="Budget used" max={Math.max(assignment.budgetPaise, 1)} value={over ? Math.max(assignment.budgetPaise, 1) : totals.totalPaise} />
+    </div>}
     {over && <p role="alert" className="msg err">The approved total is {inr(totals.totalPaise - assignment.budgetPaise)} over budget.</p>}
 
     {canEdit && <AddCreator side={side} base={base} barter={barter} onAdd={(body) => run<{ linked: boolean }>("/rows", "POST", body, (r) => (r.linked ? "Added with their Fusio profile." : "Added. Not linked to a Fusio profile."))} />}
@@ -101,54 +131,60 @@ export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campai
     </div>
 
     {!rows.length ? <p className="card">No creators on the sheet yet.</p> : (
+      <div className="pr-scroll" role="region" aria-label="Shortlist sheet" tabIndex={0}>
       <table className="pr-table">
-        <thead><tr><th scope="col">Name</th><th scope="col">Reach</th><th scope="col">Niche and area</th><th scope="col">Quote</th><th scope="col">Status</th><th scope="col">Notes</th></tr></thead>
+        <thead><tr>{["Name", "Instagram ID", "Link", "Followers", "Avg views", "Niche", "Area", "Quote", "Status", "Notes"].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
         <tbody>{rows.map((r) => {
           const locked = r.state === "selected";
           const price = barter ? 0 : r.appQuotePaise ?? r.quotePaise ?? 0;
+          const open = canEdit && !locked;
+          // Linked rows show the creator's own profile, so the PR cannot type over it.
+          const own = open && !r.linked;
           return (<tr key={r.id}>
-            <td data-label="Name">
-              <b>{r.name}</b>
-              <a href={`https://www.instagram.com/${r.instagram}/`} target="_blank" rel="noreferrer">@{r.instagram}</a>
-              {r.link && <a href={r.link} target="_blank" rel="noreferrer">Link</a>}
-              {r.linked && canReview && <span className="muted">On Fusio</span>}
+            <td data-label="Name" className="wide">
+              {own ? edit(r, "name") : <b>{r.name}</b>}
+              {r.linked && <small className="muted">On Fusio</small>}
             </td>
-            <td data-label="Reach"><span>{count(r.followers)} followers</span><span>{count(r.avgViews)} avg views</span><small className="muted">{r.source}</small></td>
-            <td data-label="Niche and area"><span>{r.niche || "Not given"}</span><span>{r.area || "Not given"}</span></td>
-            <td data-label="Quote">
-              {barter ? <span>Barter, no cash</span> : canEdit && !locked
-                ? <input key={r.quotePaise ?? ""} className="input" type="number" min="0" aria-label={`Quote in rupees for ${r.name}`} defaultValue={r.quotePaise === null ? "" : r.quotePaise / 100} onBlur={(e) => { const next = paise(e.target.value); if (next !== r.quotePaise) void run(`/rows/${r.id}`, "PATCH", { quotePaise: next }, () => "Quote saved."); }} />
-                : <span>{r.quotePaise === null ? "No quote" : inr(r.quotePaise)}</span>}
+            <td data-label="Instagram ID" className="wide"><a href={`https://www.instagram.com/${r.instagram}/`} target="_blank" rel="noreferrer">@{r.instagram}</a></td>
+            <td data-label="Link" className="wide">
+              {open && edit(r, "link")}
+              {r.link ? <a href={r.link} target="_blank" rel="noreferrer">Open link</a> : !open && <span>Not given</span>}
+            </td>
+            <td data-label="Followers">{own ? edit(r, "followers") : <span>{count(r.followers)}</span>}<small className="muted">{r.source}</small></td>
+            <td data-label="Avg views">{own ? edit(r, "avgViews") : <span>{count(r.avgViews)}</span>}</td>
+            <td data-label="Niche">{own ? edit(r, "niche") : <span>{r.niche || "Not given"}</span>}</td>
+            <td data-label="Area">{own ? edit(r, "area") : <span>{r.area || "Not given"}</span>}</td>
+            <td data-label="Quote" className="wide">
+              {barter ? <span>Barter, no cash</span> : open ? edit(r, "quotePaise") : <span>{r.quotePaise === null ? "No quote" : inr(r.quotePaise)}</span>}
               {!barter && r.appQuotePaise !== null && r.appQuotePaise !== r.quotePaise && <span className="msg err">Creator asked {inr(r.appQuotePaise)}</span>}
               {!!r.commissionPaise && <small className="muted">+ {inr(r.commissionPaise)} commission</small>}
             </td>
-            <td data-label="Status">
+            <td data-label="Status" className="wide">
               <b>{words[r.state]}</b>
               {r.comment && <span>Comment: {r.comment}</span>}
               {canReview && campaign.prOn && !locked && r.decision !== "draft" && <>
                 {(r.decision !== "approved" || r.state === "price_changed") && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run(`/rows/${r.id}/review`, "PATCH", { decision: "approved", quotePaise: price }, () => "Approved.")}>Approve{!barter && price ? ` ${inr(price)}` : ""}</button>}
                 {r.decision !== "rejected" && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => run(`/rows/${r.id}/review`, "PATCH", { decision: "rejected" }, () => "Rejected.")}>Reject</button>}
-                <input key={r.comment} className="input" maxLength={500} placeholder="Add a comment" aria-label={`Comment on ${r.name}`} defaultValue={r.comment} onBlur={(e) => { if (e.target.value.trim() !== r.comment) void run(`/rows/${r.id}/review`, "PATCH", { comment: e.target.value }, () => "Comment saved."); }} />
+                <input key={`${r.comment}-${fails}`} className="input" maxLength={500} placeholder="Add a comment" aria-label={`Comment on ${r.name}`} defaultValue={r.comment} onBlur={(e) => { if (e.target.value.trim() !== r.comment) void run(`/rows/${r.id}/review`, "PATCH", { comment: e.target.value }, () => "Comment saved."); }} />
               </>}
             </td>
-            <td data-label="Notes">
-              {canEdit && !locked
-                ? <input key={r.notes} className="input" maxLength={500} aria-label={`Notes for ${r.name}`} defaultValue={r.notes} onBlur={(e) => { if (e.target.value.trim() !== r.notes) void run(`/rows/${r.id}`, "PATCH", { notes: e.target.value }, () => "Notes saved."); }} />
-                : <span>{r.notes}</span>}
-              {canEdit && !locked && <ConfirmDialog trigger="Remove" title={`Remove ${r.name}?`} onConfirm={() => void run(`/rows/${r.id}`, "DELETE", undefined, () => "Removed.")}>The row is deleted from the sheet.</ConfirmDialog>}
+            <td data-label="Notes" className="wide">
+              {open ? edit(r, "notes") : <span>{r.notes}</span>}
+              {open && <ConfirmDialog trigger="Remove" title={`Remove ${r.name}?`} onConfirm={() => void run(`/rows/${r.id}`, "DELETE", undefined, () => "Removed.")}>The row is deleted from the sheet.</ConfirmDialog>}
             </td>
           </tr>);
         })}</tbody>
       </table>
+      </div>
     )}
   </>);
 }
 
-function AddCreator({ side, base, barter, onAdd }: { side: "creator" | "agency"; base: string; barter: boolean; onAdd: (body: unknown) => Promise<unknown> }) {
+function AddCreator({ side, base, barter, onAdd }: { side: "creator" | "agency"; base: string; barter: boolean; onAdd: (body: unknown) => Promise<boolean> }) {
   const [handle, setHandle] = useState("");
   const [matches, setMatches] = useState<Match[]>();
   const [failed, setFailed] = useState("");
-  const reset = () => { setHandle(""); setMatches(undefined); };
+  const reset = (ok: boolean) => { if (ok) { setHandle(""); setMatches(undefined); } };
   const find = (e: React.FormEvent) => {
     e.preventDefault();
     setFailed("");

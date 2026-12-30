@@ -1,5 +1,12 @@
 # Changelog
 
+## Batch 0 - PR shortlist gaps (not run)
+- Sheet has separate columns: Name, Instagram ID, Link, Followers, Avg views, Niche, Area, Quote, Status, Notes. Cards on screens under 1024px.
+- PR can edit name, link, followers, avg views, niche and area in place for rows not linked to a Fusio profile. Link can be edited on any open row. Changing a name still needs approval again.
+- Budget bar with amount used and left.
+- A failed save keeps the Add creator form filled, and a sheet cell goes back to the saved value.
+- PR screens show Sign out only, without the Profile and Community menu. No SQL, no API change.
+
 ## PR invite after sign-in (not run)
 - A new PR who signs in from the invite page is brought back to the invite, without opening the link again.
 

@@ -32,7 +32,8 @@ function Account() {
   if (email === undefined) return null;
   if (!email) return <Link className="btn btn-soft" href={admin ? "/admin/login?next=/admin" : path.startsWith("/agency") ? "/login?as=agency" : "/login"}>Sign in</Link>;
   const out = <button type="button" className="btn btn-outline" onClick={() => turnOff(admin ? "admin" : "creator").catch(() => {}).then(() => authFor(admin)!.auth.signOut(admin ? { scope: "local" } : undefined)).then(() => location.assign(admin ? "/admin/login?next=/admin" : "/login"))}>Sign out</button>;
-  if (!creator || admin) return out;
+  // A PR account has no profile or community, so it only needs Sign out.
+  if (!creator || admin || path === "/pr" || path.startsWith("/pr/")) return out;
   return (
     <details ref={menu} className="me-menu">
       <summary aria-label="Account menu">{photo ? <img src={photo} alt="" width={36} height={36} /> : <b aria-hidden>{email[0]!.toUpperCase()}</b>}<span aria-hidden>▾</span></summary>

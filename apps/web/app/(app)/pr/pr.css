@@ -1,13 +1,21 @@
+.pr-scroll{overflow-x:auto}
 .pr-table{width:100%;border-collapse:collapse}
-.pr-table th,.pr-table td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--border)}
+.pr-table th,.pr-table td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--border)}
+.pr-table th{white-space:nowrap}
 .pr-table td>*{display:block;margin:0 0 4px}
-.pr-table .input{min-width:120px}
+.pr-table td>a{display:flex;align-items:center;min-height:44px}
+.pr-table .input{min-width:96px;min-height:44px}
 .pr-totals{display:flex;flex-wrap:wrap;gap:16px;list-style:none;padding:0}
 .pr-totals b{display:block}
-@media (max-width:900px){
+.pr-budget progress{width:100%;height:14px;accent-color:var(--ch-primary)}
+.pr-budget progress.over{accent-color:var(--ch-danger)}
+@media (max-width:1023px){
+  .pr-scroll{overflow:visible}
   .pr-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .pr-table,.pr-table tbody,.pr-table tr,.pr-table td{display:block}
-  .pr-table tr{border:1px solid var(--border);border-radius:16px;margin-bottom:12px;padding:6px}
-  .pr-table td{border:0}
+  .pr-table,.pr-table tbody{display:block}
+  .pr-table tr{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:24px;margin-bottom:12px;padding:10px}
+  .pr-table td{display:block;border:0;min-width:0;overflow-wrap:break-word}
+  .pr-table td.wide{grid-column:1/-1}
+  .pr-table .input{min-width:0;width:100%}
   .pr-table td::before{content:attr(data-label);display:block;font-size:12px;opacity:.75}
 }
