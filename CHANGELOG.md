@@ -1,5 +1,9 @@
 # Changelog
 
+## Batch 1, part 2 - headlines, pay size and header search (not run)
+- Larger headlines, bigger pay on campaign cards, full-width tables.
+- Creator header has a campaign search on screens 1280px and wider.
+
 ## Batch 1, part 1 - centre button and softer cards (not run)
 - Phone bar has a centre + that opens "What do you want to do?" with actions for guest, creator or agency. Saved and New campaign moved into it.
 - Campaign cards and Page 8 panels have 24px corners.

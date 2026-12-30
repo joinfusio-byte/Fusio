@@ -12,3 +12,17 @@ html .shell .bottom-nav .sheet-plus{align-self:center;justify-self:center;width:
 .action-sheet li span{font-size:13px;color:var(--ch-text-2)}
 .action-sheet .btn{width:100%;min-height:48px}
 .action-sheet :focus-visible{outline:3px solid #2B4BFF;outline-offset:2px}
+
+/* Headlines, breathing space and a bigger pay figure. */
+html .shell main h1{font-size:clamp(26px,4vw,36px);line-height:1.15;letter-spacing:-.02em}
+html .shell main h2{letter-spacing:-.01em}
+html .shell .cc-body{padding-bottom:18px}
+html .shell .cc-pay .pay{font-size:24px;font-weight:800;line-height:1.2}
+html .shell main table{width:100%}
+
+/* Desktop header search. Only where the header has room for it. */
+.top-search{display:none}
+@media(min-width:1280px){
+  html .shell .top-search{display:block;margin-right:8px}
+  html .shell .top-search input{width:200px;min-height:44px;padding:0 16px;border:1px solid var(--ch-border);border-radius:999px;background:var(--ch-surface-2);color:var(--ch-text);font:inherit;font-size:14px}
+}

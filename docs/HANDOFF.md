@@ -1,5 +1,10 @@
 # Handoff
 
+## Batch 1 finished for now (31 December 2026, written, not built or run)
+- Owner decided: keep dark mode and keep the top header (no creator sidebar).
+- Not verified: no screenshots, no per-screen check for one clear next step, header width at 1280px.
+- Next is Batch 2 (PR role and shortlist sheet). Propose the schema first and wait for approval.
+
 ## Batch 1, part 1 (31 December 2026, written, not built or run)
 - Code: apps/web/app/(app)/create-sheet.tsx, soft.css, nav.tsx. No SQL.
 - Not done: app-wide headline and spacing polish, deal card changes, desktop sidebar and top search, screenshots.
