@@ -1,5 +1,8 @@
 # Changelog
 
+## Phone bar and theme button spacing (not run)
+- The open tab highlight now fits its name instead of stretching. The theme button icon is centred.
+
 ## Header, steadiness and phone bar (not run)
 - One header for all pages: it sits outside the page column, so width, background and theme button no longer change between pages.
 - Less shaking: stable scrollbar space, no sideways scroll, no card movement while scrolling, phone bar no longer hides on scroll.

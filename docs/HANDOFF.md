@@ -1,5 +1,7 @@
 # Handoff
 
+- To check (not run): at 360px and 402px, tap each bottom tab: highlight fits the name, moon icon is centred.
+
 ## Header and phone bar (30 December 2026, written, not built or run)
 - Owner to do: lint, typecheck, build, e2e. Then click through every page at 390px, 800px and 1440px, creator, agency and admin, light and dark: header stays put, no shake, bar labels fit at 360px.
 - Next session: "Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md and CHANGELOG.md. Page 7 and the header and phone bar change are written but not built or tested. Here are my results: [paste]. Fix only the failures, without weakening rules or skipping tests. Do not run tests yourself."
