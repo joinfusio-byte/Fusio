@@ -72,3 +72,5 @@ Free allowance checked 29 December 2026: 10 GB-month of Standard storage, 1 mill
 4. Vercel project `fusio` (API), Production: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`. Then redeploy.
 
 Never paste the keys into chat or Git. If some but not all four are set, the API will not start.
+## Meta (Instagram connection)
+Optional. Needs a business portfolio and a Meta app. Variables and steps: docs/19-instagram.md.

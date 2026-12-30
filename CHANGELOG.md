@@ -1,5 +1,13 @@
 # Changelog
 
+## Creator layout decision (documents only)
+- No left sidebar for creators; the top header stays.
+
+## Batch 2 - Connect Instagram (not run)
+- Official Meta login: connect, Sync now, disconnect. Followers, reel views and engagement are labelled "Synced from Instagram" with the sync time, and fill the media kit.
+- Without the five settings, creators see "Not switched on yet" and self-reported numbers; admins see what is missing under Options.
+- Run packages/db/supabase/0047.sql before deploying. Added docs/19-instagram.md and packages/db/test/instagram.test.js.
+
 ## Soft Pop polish, second pass (not run)
 - Soft page background in light, soft ink surfaces in dark, 24px cards, light and bold headlines.
 - Theme: Light, Dark or System in the account menu, Profile and the phone action sheet (agency and visitor). System follows the device while open.

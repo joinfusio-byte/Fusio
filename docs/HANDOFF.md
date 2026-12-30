@@ -5,11 +5,11 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 ## State (31 December 2026)
 - Live on Vercel: API https://fusio-two.vercel.app, web https://fusio-web.vercel.app. Every push to main deploys both.
 - Built: marketplace, community, PR shortlist, circles, Work Passport, media kit, invoices.
-- SQL is in packages/db/supabase/, latest 0046.sql. The owner replied "done" after being asked to run 0045 and 0046; no output was seen.
+- SQL is in packages/db/supabase/, latest 0047.sql. The owner replied "done" after being asked to run 0045 and 0046; no output was seen.
 - Last reported full pass was before Circles. pnpm build passed with Circles. No results for Batch 3, the readiness pass or this tidy.
 
 ## Not built
-Payments, store mobile app, AI matching, advanced analytics, official Instagram connection. Email notifications and local backup restore checks were skipped by the owner's choice.
+Payments, store mobile app, AI matching, advanced analytics. The official Instagram connection is built but not switched on or tested. Email notifications and local backup restore checks were skipped by the owner's choice.
 
 ## Open before real users
 - Lawyer check of privacy, terms and the media kit.
@@ -30,10 +30,11 @@ Payments, store mobile app, AI matching, advanced analytics, official Instagram 
 - Ask before any new service or cost. Never ask for passwords, keys or connection strings.
 - Owner's laptop: proxy 127.0.0.1:3128, folder C:\Users\bxe1cob\Desktop\fusio. It cannot reach the database directly.
 
-## Soft Pop second pass (not run)
-- See CHANGELOG.md. No tests, typecheck, build or screenshots. New dark colours need pnpm e2e (a11y) and a look on phone and desktop.
-- Open question for the owner: move signed-in creators on desktop from the top header to a left sidebar? The last request asks for a sidebar, an earlier choice kept the header. Agency and admin already have a sidebar.
-- Next: Batch 2, Connect Instagram, after the owner checks Batch 1. Official Meta OAuth only; ask before adding any service or cost.
+## Batch 2 - Connect Instagram (not run)
+- Built to Meta's Unified Login. Not tested against Meta; off until the five settings exist. See docs/19-instagram.md.
+- Run packages/db/supabase/0047.sql before pushing.
+- Owner said "done" for Batch 1; no test output was seen.
+- Decided: no left sidebar for creators; the top header stays. Privacy text for Instagram needs the lawyer check.
 
 ## Next session
-"Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md and CHANGELOG.md. My Batch 1 results: [paste]. Creator desktop sidebar: [yes/no]. Fix failures first, then do Batch 2 (Connect Instagram). Do not run tests yourself."
+"Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md, docs/19-instagram.md and CHANGELOG.md. My results: [paste]. Creators get no left sidebar. Fix only the failures, without weakening rules or skipping tests. Do not run tests yourself."
