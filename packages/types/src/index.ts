@@ -79,7 +79,7 @@ export const commentInput = z.strictObject({ body: text(1000) });
 export const reportInput = z.strictObject({ reason: text(500) });
 export const featureInput = z.strictObject({ featured: z.boolean() });
 export const moderateInput = z.strictObject({ pinned: z.boolean().optional(), removed: z.literal(true).optional() }).refine((v) => v.pinned !== undefined || v.removed, { message: "Send pinned or removed" });
-export const agencyInput = z.strictObject({ name: text(80), kind: z.enum(["agency", "brand"]).optional() });
+export const agencyInput = z.strictObject({ name: text(80), area: text(80).optional(), phone: text(20).optional(), kind: z.enum(["agency", "brand"]).optional() });
 export const agencyProfileInput = z.strictObject({ about: z.string().trim().max(500), website: z.union([z.literal(""), link]) });
 export const resolveInput = z.strictObject({ remove: z.boolean() });
 export const voteInput = z.strictObject({ value: z.union([z.literal(-1), z.literal(0), z.literal(1)]) });

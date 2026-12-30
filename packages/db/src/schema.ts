@@ -108,3 +108,6 @@ export const agencyInvites = pgTable("agency_invites", { id: id(), agencyId: uui
 export const launchLimits = pgTable("launch_limits", { kind: text({ enum: ["creator", "agency"] }).primaryKey(), max: integer().notNull() }, (t) => [check("launch_limits_values", sql`${t.kind} in ('creator', 'agency') and ${t.max} >= 0`)]).enableRLS();
 // One row per phone or browser that asked for push alerts.
 export const pushSubscriptions = pgTable("push_subscriptions", { endpoint: text().primaryKey(), userId: userRef("user_id"), p256dh: text().notNull(), auth: text().notNull(), createdAt: created() }, (t) => [index("push_subscriptions_user").on(t.userId)]).enableRLS();
+
+// Private: used to verify a publisher. The read role has no grant on it.
+export const agencyContacts = pgTable("agency_contacts", { agencyId: uuid("agency_id").primaryKey().references(() => agencies.id, { onDelete: "cascade" }), area: text().notNull().default(""), phone: text().notNull().default("") });

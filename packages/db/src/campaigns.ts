@@ -642,7 +642,7 @@ export async function setSaved(db: Db, userId: string, campaignId: string, on: b
 }
 
 /** One agency per person for now. It starts unverified. */
-export function createAgency(db: Db, userId: string, name: string, kind: "agency" | "brand" = "agency") {
+export function createAgency(db: Db, userId: string, name: string, kind: "agency" | "brand" = "agency", contact: { area?: string; phone?: string } = {}) {
   return db.transaction(async (tx) => {
     const [member] = await tx.select().from(s.agencyMembers).where(eq(s.agencyMembers.userId, userId));
     if (member) throw new StatusError("FORBIDDEN");
@@ -652,6 +652,7 @@ export function createAgency(db: Db, userId: string, name: string, kind: "agency
     await requirePlace(tx, "agency");
     const [agency] = await tx.insert(s.agencies).values({ name, kind }).returning();
     await tx.insert(s.agencyMembers).values({ agencyId: agency!.id, userId, role: "owner" });
+    if (contact.area || contact.phone) await tx.insert(s.agencyContacts).values({ agencyId: agency!.id, area: contact.area ?? "", phone: contact.phone ?? "" });
     await audit(tx, userId, "agency.created", agency!.id);
     return { id: agency!.id };
   });

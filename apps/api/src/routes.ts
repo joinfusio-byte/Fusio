@@ -454,8 +454,8 @@ export class AdminController {
   }
   @Post("agencies") create(@Req() req: IncomingMessage, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    const { name, kind } = parse(agencyInput, body);
-    return once({ db, userId }, req, body, () => service.createAgency(db, userId, name, kind));
+    const { name, kind, area, phone } = parse(agencyInput, body);
+    return once({ db, userId }, req, body, () => service.createAgency(db, userId, name, kind, { area, phone }));
   }
   @Put("agencies/:id/profile") agencyProfile(@Req() req: IncomingMessage, @Param("id") agencyId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);

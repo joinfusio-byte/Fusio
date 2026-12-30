@@ -73,6 +73,7 @@ export function closeAgency(db: Db, userId: string, agencyId: string) {
     }
     await tx.update(s.campaigns).set({ status: "closed" }).where(and(eq(s.campaigns.agencyId, agencyId), inArray(s.campaigns.status, ["published", "paused"])));
     await tx.update(s.agencies).set({ about: "", website: "", logoAt: null }).where(eq(s.agencies.id, agencyId));
+    await tx.delete(s.agencyContacts).where(eq(s.agencyContacts.agencyId, agencyId));
     await tx.update(s.campaigns).set({ coverAt: null }).where(eq(s.campaigns.agencyId, agencyId));
     await tx.delete(s.agencyMembers).where(eq(s.agencyMembers.agencyId, agencyId));
     await tx.insert(s.auditLogs).values({ actorId: userId, action: "agency.closed", entityId: agencyId });

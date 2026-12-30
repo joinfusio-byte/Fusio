@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { P3 } from "../p3";
+import { Icon, P3 } from "../p3";
 import { api, useLoad, type Me } from "../../../lib/api";
 import { Pending } from "../load";
 import { readRole } from "../../../lib/role";
@@ -32,11 +32,11 @@ export default function Welcome() {
   return (<P3 note="Quick connections. Real collaborations.">
     <div className="p3-welcome">
       <p className="p3-kicker">Paid &amp; barter · Coimbatore first</p>
-      <h1>How will you use <mark>Fusio?</mark></h1>
+      <h1>How will you<br />use <mark>Fusio?</mark></h1>
       <p className="p3-sub">Pick the one that fits you today. You can always add the other side later.</p>
       <div className="p3-cards">{cards.map(([id, name, text, href, word]) => (
         <section key={id} className={pick === id ? "p3-card on" : "p3-card"} onClick={() => setPick(id)} onFocus={() => setPick(id)}>
-          <span className="p3-icon" aria-hidden>{name[0]}</span>
+          <Icon name={id} />
           <h2>{name}</h2>
           <p>{text}</p>
           <Link className="p3-btn" href={href}>Continue as {word}</Link>

@@ -52,29 +52,31 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
       <details data-done={done[0]} className="sec span" open>
         <summary>Basics and contact</summary>
         <div className="form-grid">
-      <label>Name<input className="input" name="name" required maxLength={80} defaultValue={profile ? data.name : ""} /></label>
-      <label>Area in Coimbatore<input className="input" name="area" required maxLength={80} defaultValue={profile?.area} /></label>
+      <label>Name<input className="input" name="name" placeholder="Your name" required maxLength={80} defaultValue={profile ? data.name : ""} /></label>
+      <label>Area in Coimbatore<input className="input" name="area" placeholder="e.g. RS Puram" required maxLength={80} defaultValue={profile?.area} /></label>
       <Select label="Main niche" name="niche" defaultValue={profile?.niche} options={niches} onChange={() => { setResult(undefined); read(); }} />
-      <label>Phone or WhatsApp<input className="input" name="phone" type="tel" autoComplete="tel" required maxLength={20} defaultValue={data.phone ?? ""} /></label>
+      <label>Phone or WhatsApp<input className="input" name="phone" placeholder="+91 " type="tel" autoComplete="tel" required maxLength={20} defaultValue={data.phone ?? ""} /></label>
       <p className="muted small span">Shared with an agency only if you are selected.</p>
         </div>
       </details>
       <details data-done={done[1]} className="sec span" open>
         <summary>Instagram and reach</summary>
         <div className="form-grid">
-      <label>Instagram username<input className="input" name="instagram" required maxLength={100} autoCapitalize="none" spellCheck={false} defaultValue={profile?.instagram} /></label>
-      <label>Followers (self-reported)<NumberField name="followers" min={0} max={1_000_000_000} required defaultValue={profile?.followers} /></label>
-      <label>Average reel views (optional, self-reported)<NumberField name="avgViews" min={0} max={1_000_000_000} defaultValue={profile?.avgViews} /></label>
-      <label>Engagement rate in % (optional, self-reported)<NumberField name="engagementRate" min={0} max={100} decimal defaultValue={profile?.engagementRate} /></label>
+      <label>Instagram username<input className="input" name="instagram" placeholder="@yourhandle" required maxLength={100} autoCapitalize="none" spellCheck={false} defaultValue={profile?.instagram} /></label>
+      <label>Followers (self-reported)<NumberField name="followers" placeholder="e.g. 12500" min={0} max={1_000_000_000} required defaultValue={profile?.followers} /></label>
+      <label>Average reel views (optional, self-reported)<NumberField name="avgViews" placeholder="e.g. 8000" min={0} max={1_000_000_000} defaultValue={profile?.avgViews} /></label>
+      <label>Engagement rate in % (optional, self-reported)<NumberField name="engagementRate" placeholder="e.g. 4.5" min={0} max={100} decimal defaultValue={profile?.engagementRate} /></label>
       <p className="muted small span">Engagement rate is likes and comments on a typical post, divided by your followers, times 100.</p>
+      {rail && <p className="p3-note span">These numbers are self-reported and shown as such. Honest numbers get you matched to the right campaigns — agencies check your profile before shortlisting.</p>}
         </div>
       </details>
       <details data-done={done[2]} className="sec span" open>
         <summary>About and portfolio</summary>
         <div className="form-grid">
       <label>Languages you create in (optional)<input className="input" name="languages" maxLength={100} placeholder="Tamil, English" defaultValue={profile?.languages} /></label>
-      <label className="span">About you (optional)<textarea className="input" name="bio" rows={3} maxLength={300} defaultValue={profile?.bio} /></label>
-      <label className="span">Portfolio links (optional, up to 5, one per line)<textarea className="input" name="portfolio" rows={3} maxLength={1600} placeholder="https://" autoCapitalize="none" spellCheck={false} defaultValue={profile?.portfolio} /></label>
+      <label className="span">About you (optional)<textarea className="input" name="bio" placeholder="What do you make, and who watches it?" rows={3} maxLength={300} defaultValue={profile?.bio} /></label>
+      {rail && <p className="p3-count span">{(v.bio ?? "").length} / 300</p>}
+      <label className="span">Portfolio links (optional, up to 5, one per line)<textarea className="input" name="portfolio" rows={3} maxLength={1600} placeholder="One link per line" autoCapitalize="none" spellCheck={false} defaultValue={profile?.portfolio} /></label>
         </div>
       </details>
       <details data-done={done[3]} className="sec span" open>
@@ -87,24 +89,38 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
         </div>
       </details>
       <div className="save-bar span">
-      <button className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Saving" : "Save profile"}</button>
-      </div>
+      {rail && <div className="p3-status">{result ? <>
       {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? "done span" : "msg err span"}>{result.text}</p>}
       {result?.ok && <Link className="btn btn-outline span" href="/home">Browse campaigns</Link>}
+      </> : "You can come back and edit this anytime."}</div>}
+      <button className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Saving" : "Save profile"}</button>
+      </div>
+      {!rail && <>
+      {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? "done span" : "msg err span"}>{result.text}</p>}
+      {result?.ok && <Link className="btn btn-outline span" href="/home">Browse campaigns</Link>}
+      </>}
     </form>
   );
   if (!rail) return view;
+  const filled = ["name", "area", "niche", "phone", "instagram", "followers", "languages", "bio", "portfolio", "reel", "story", "post"].filter((k) => v[k]).length;
+  const percent = Math.round(filled / 12 * 100);
+  const short = (n?: string) => (Number(n) ? new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 }).format(Number(n)) : "—");
   return (<div className="p3-profile">
-    <div className="p3-meter"><span>{count} of 4 sections complete · {count * 25}%</span><progress max={4} value={count} aria-label="Profile completeness" /></div>
+    <p className="p3-kicker">Almost there</p>
+    <div className="p3-meter"><span>{count} of 4 sections complete</span><b>{percent}%</b><progress max={100} value={percent} aria-label="Profile completeness" /></div>
     {view}
-    <aside className="p3-box">
-      <span className="p3-icon" aria-hidden>{v.name?.[0]?.toUpperCase() ?? "?"}</span>
-      <h2>{v.name || "Your name"}</h2>
-      <p>{v.area || "Area in Coimbatore"} · {v.instagram ? "@" + v.instagram.replace(/^@/, "") : "@yourhandle"}</p>
-      <p><mark>{v.niche || "Main niche"}</mark> {v.languages}</p>
-      <p><b>{v.followers || "—"}</b> followers (self-reported)</p>
-      <p><b>{v.avgViews || "—"}</b> average reel views</p>
-      <p className="p3-sub">This is how agencies see you when you apply.</p>
+    <aside>
+      <div className="p3-preview">
+        <div className="p3-band" />
+        <div className="p3-inner">
+          <span className="p3-avatar" aria-hidden>{v.name?.[0]?.toUpperCase() ?? "?"}</span>
+          <h2>{v.name || "Your name"}</h2>
+          <p className="p3-sub">{v.area || "Area in Coimbatore"} · {v.instagram ? "@" + v.instagram.replace(/^@/, "") : "@yourhandle"}</p>
+          <div className="p3-chips"><span>{v.niche || "Main niche"}</span><span>{v.languages || "Tamil / English"}</span></div>
+          <div className="p3-stats"><p><b>{short(v.followers)}</b>Followers (self-reported)</p><p><b>{short(v.avgViews)}</b>Avg reel views</p></div>
+        </div>
+      </div>
+      <p className="p3-sub">This is how agencies see you when you apply. Fill the sections and watch it come together.</p>
     </aside>
   </div>);
 }
