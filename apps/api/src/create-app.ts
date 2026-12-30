@@ -8,6 +8,7 @@ import { errorsSince } from "@fusio/db/ops";
 import { ApiError, asApiError } from "./errors.js";
 import { pushAfterWrite } from "./push.js";
 import { address, rateLimit } from "./limit.js";
+import { PrController, PrSheetController } from "./pr-routes.js";
 import { AdminController, AgencyCampaignsController, ApplicationsController, CampaignsController, CommunityController, CONTEXT, DeliverablesController, MeController } from "./routes.js";
 
 @Controller("health")
@@ -29,7 +30,7 @@ class AppModule {
   static with(context: Context) {
     return {
       module: AppModule,
-      controllers: [AdminController, HealthController, MeController, CampaignsController, AgencyCampaignsController, ApplicationsController, DeliverablesController, CommunityController],
+      controllers: [AdminController, HealthController, MeController, CampaignsController, AgencyCampaignsController, ApplicationsController, DeliverablesController, CommunityController, PrController, PrSheetController],
       providers: [{ provide: CONTEXT, useValue: context }],
     };
   }

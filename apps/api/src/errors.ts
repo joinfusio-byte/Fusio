@@ -34,6 +34,13 @@ const domain: Record<StatusError["code"], [number, string]> = {
   UNKNOWN_CITY: [422, "Choose a city from the list."],
   PLACES_FULL: [409, "Places are full for now. You can still browse campaigns."],
   QUOTE_REQUIRED: [422, "Enter your quote."],
+  PR_ACCOUNT: [409, "This account is used for PR work. Use a different account to be a creator or an agency."],
+  PR_OWN_ACCOUNT: [409, "This account is already a creator or in an agency. Sign in with a different Google account to work as PR."],
+  DUPLICATE_ROW: [409, "This creator is already on the sheet."],
+  NOTHING_TO_SEND: [409, "There are no new or changed rows to send."],
+  PR_OFF: [409, "PR is off for this campaign."],
+  PRICE_CHANGED: [409, "The price has changed. Reload, check it and approve again."],
+  ROW_LOCKED: [409, "This creator is already selected, so the row cannot change."],
 };
 
 export function asApiError(error: unknown): ApiError | null {

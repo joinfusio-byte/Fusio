@@ -23,7 +23,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
   useEffect(() => { if (!rail && Object.keys(v).length) window.dispatchEvent(new CustomEvent("profile-draft", { detail: v })); }, [v, rail]);
   // Read after the custom controls have updated their inputs.
   const read = () => { setTimeout(() => { if (form.current) setV(Object.fromEntries(new FormData(form.current)) as Record<string, string>); }); };
-  useEffect(read, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(read, [ready]);
   // On a phone, an existing profile starts with only the first section open.
   useEffect(() => {
     if (!rail || !data?.creatorProfile || !matchMedia("(max-width: 767px)").matches) return;

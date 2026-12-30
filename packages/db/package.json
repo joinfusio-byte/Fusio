@@ -15,6 +15,10 @@
       "types": "./dist/team.d.ts",
       "default": "./dist/team.js"
     },
+    "./pr": {
+      "types": "./dist/pr.d.ts",
+      "default": "./dist/pr.js"
+    },
     "./rules": {
       "types": "./dist/rules.d.ts",
       "default": "./dist/rules.js"
@@ -58,7 +62,7 @@
   },
   "scripts": {
     "typecheck": "tsc -p .",
-    "test": "node --test test/db.test.js test/applications.test.js test/workflow.test.js test/read-rules.test.js test/spots.test.js test/recent.test.js test/barter.test.js test/payments.test.js test/retry.test.js",
+    "test": "node --test test/db.test.js test/applications.test.js test/workflow.test.js test/read-rules.test.js test/spots.test.js test/recent.test.js test/barter.test.js test/payments.test.js test/retry.test.js test/pr.test.js",
     "generate": "drizzle-kit generate",
     "build": "tsc -p tsconfig.build.json",
     "db:setup": "node --env-file-if-exists=../../.env dist/setup.js"

@@ -6,9 +6,10 @@ import "./p4.css";
 import { RegisterSw } from "./register-sw";
 import { InstallBanner } from "./install";
 import { appFor, apps } from "../lib/app";
+import { site } from "../lib/site";
 export async function generateMetadata() {
   const app = apps[appFor((await headers()).get("host") ?? "")];
-  return { title: app.title, manifest: app.manifest, icons: { icon: app === apps.creator ? "/favicon.svg" : app.icon, apple: app.icon }, appleWebApp: { title: app.title }, robots: { index: false }, verification: { google: process.env.GOOGLE_SITE_VERIFICATION } };
+  return { metadataBase: new URL(site), title: app.title, manifest: app.manifest, icons: { icon: app === apps.creator ? "/favicon.svg" : app.icon, apple: app.icon }, appleWebApp: { title: app.title }, robots: { index: false }, verification: { google: process.env.GOOGLE_SITE_VERIFICATION } };
 }
 export const viewport = { themeColor: "#2B4BFF" };
 // Reading the headers makes every page render on request, which the per-request nonce needs (see proxy.ts).

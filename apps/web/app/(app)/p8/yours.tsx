@@ -5,7 +5,7 @@ import { ShareButton } from "../share";
 import { P8Card, day, money, type Tone } from "./card";
 
 export type Own = {
-  id: string; title: string; status: string; removed?: boolean; spots: number; waiting: number; filled: number;
+  id: string; prOn?: boolean; title: string; status: string; removed?: boolean; spots: number; waiting: number; filled: number;
   area: string; deadline: string; minPaise: number; maxPaise: number; payType: "paid" | "barter" | "mixed"; barter: string;
   deliverables: string; city: string; visitOn: string | null; postBy: string | null; payWithinDays: number | null;
 };
@@ -56,6 +56,7 @@ export function YourCampaigns({ own, business, verified, canCreate, canPublish, 
             {c.status === "draft" && canPublish && <span className="p8-primary"><ConfirmDialog trigger="Publish" title={`Publish ${c.title}?`} onConfirm={() => onAction(c.id, "publish")}>Creators will be able to see it and apply. A published campaign cannot be edited.</ConfirmDialog></span>}
             {c.status === "draft" && canCreate && <button type="button" className="btn btn-outline" onClick={() => onEdit(c.id)}>Edit</button>}
             {!c.removed && c.status === "paused" && canPublish && <button type="button" className="btn btn-primary" onClick={() => onAction(c.id, "resume")}>Resume</button>}
+            {!c.removed && (c.prOn || (canPublish && c.status !== "closed")) && <Link className="btn btn-outline" href={`/agency/pr/${c.id}`}>{c.prOn ? "PR shortlist" : "Assign PR"}</Link>}
             {c.status !== "draft" && <Link className="btn btn-outline" href="/agency/applicants" onClick={() => sessionStorage.setItem("agency-campaign", c.id)}>View applicants</Link>}
             {!c.removed && c.status === "published" && canPublish && <button type="button" className="btn btn-outline" onClick={() => onAction(c.id, "pause")}>Pause</button>}
             {!c.removed && c.status === "published" && <Link className="btn btn-outline" href={`/campaigns/${c.id}`}>View campaign</Link>}

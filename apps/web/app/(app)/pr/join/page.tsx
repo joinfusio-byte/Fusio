@@ -1,0 +1,25 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { api } from "../../../../lib/api";
+import { Icon, P3 } from "../../p3";
+
+export default function PrJoin() {
+  const [state, setState] = useState<{ done?: string; failed?: string; busy?: boolean }>({});
+  const join = () => {
+    setState({ busy: true });
+    api<{ campaignId: string }>("creator", "/pr/accept", "POST", { token: location.hash.slice(1) }).then((r) => setState({ done: r.campaignId }), (e: Error) => setState({ failed: e.message }));
+  };
+  return (<P3 note="PR invite">
+    <div className="p3-box p3-join">
+      {state.done ? <><Icon name="check" /><h1>You are in.</h1><p className="p3-sub" role="status">You can now build the shortlist for this campaign.</p><Link className="p3-btn" href={`/pr/${state.done}`}>Open sheet</Link></> : <>
+        <Icon name="mail" />
+        <h1>Work as PR on a campaign</h1>
+        <p className="p3-sub">Sign in with a Google account that is not already a creator or agency on Fusio. After signing in, open this invite link again. Do not pick Creator or Agency.</p>
+        {state.failed && <p role="alert" className="msg err">{state.failed}</p>}
+        <button type="button" className="p3-btn" disabled={state.busy} aria-busy={state.busy} onClick={join}>{state.busy ? "Accepting" : "Accept invite"}</button>
+        <Link href="/login">Sign in first</Link>
+      </>}
+    </div>
+  </P3>);
+}

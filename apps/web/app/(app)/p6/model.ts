@@ -81,6 +81,9 @@ export const closingText = (day: string) => {
 export function sentence(n: Notice): [string, string] {
   const who = n.agencyName ?? "The agency", title = n.campaignTitle;
   switch (n.kind) {
+    case "pr.invited": return ["You are invited to apply", `to ${title} by ${who}.`];
+    case "pr.sent": return ["Shortlist sent", `for ${title}.`];
+    case "pr.reviewed": return ["Your shortlist was reviewed", `for ${title}.`];
     case "community.reply": return ["New reply", `to your post in ${title}.`];
     case "community.announcement": return ["New announcement", `in ${title}.`];
     case "campaign.removed": return [title, "was removed by Fusio."];
@@ -94,6 +97,9 @@ export function sentence(n: Notice): [string, string] {
   }
 }
 export function target(n: Notice): [string, string] {
+  if (n.kind === "pr.invited") return [`/campaigns/${n.campaignId}`, "View campaign"];
+  if (n.kind === "pr.sent") return [`/agency/pr/${n.campaignId}`, "Review shortlist"];
+  if (n.kind === "pr.reviewed") return [`/pr/${n.campaignId}`, "Open sheet"];
   if (n.kind.startsWith("community.")) return [`/communities/${n.campaignId}`, "Open community"];
   if (["campaign.removed", "application.Selected", "application.Approved", "deliverable.changes_requested"].includes(n.kind)) return ["/deliverables", "Open Deliverables"];
   return ["/my-campaigns", "Open My Campaigns"];

@@ -27,6 +27,8 @@ const sections: [string, string, string, string?][] = [
   ["/agency/new", "Publish a campaign", "Set pay, deliverables and a deadline. Publishing starts once you are verified.", "agency"],
   ["/agency/applicants", "Applicants", "Compare creators, shortlist and select.", "agency"],
   ["/agency/community", "Campaign community", "Message the creators on your campaigns.", "agency"],
+  ["/agency/pr", "PR shortlist", "Review the creators your PR suggests.", "agency"],
+  ["/pr", "PR shortlist", "Build the creator shortlist you were invited to."],
 ];
 
 export function Pending({ error, retry, noTitle }: { error?: string; retry: () => void; noTitle?: boolean }) {

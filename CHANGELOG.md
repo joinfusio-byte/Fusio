@@ -1,5 +1,8 @@
 # Changelog
 
+## PR access on taken-down campaigns (not run)
+- A PR can no longer open or export the sheet of a campaign an admin has taken down. The agency or brand team still can. Added checks in packages/db/test/pr.test.js.
+
 ## Proxy resets and CI (not run)
 - API keeps idle connections open for 65 seconds, to stop the ECONNRESET proxy errors seen in browser tests.
 - GitHub CI no longer runs browser tests. Run `pnpm e2e` on your computer. Lint, typecheck, tests and build still run in CI.

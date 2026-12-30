@@ -27,6 +27,7 @@ export default function Privacy() {
     <section className="card col">
       <h2>Who can see it</h2>
       <p>An agency sees your name, profile, quote and message when you apply to its campaign. It sees your phone number only if it selects you. Average ratings are visible to other users.</p>
+      <p>A campaign may have a PR, invited by the agency or brand, who makes a shortlist of creators. The PR can find a Fusio profile by its exact Instagram username, without the phone number. The PR may also add someone who is not on Fusio, with their name, Instagram username, link, follower figures, niche, area, price and notes. The agency or brand team sees the shortlist. To have your details removed from one, write to {CONTACT}.</p>
       <p>Members of a campaign community can see what you post there. Fusio administrators can see reports and lists of users, agencies and campaigns. These lists do not show phone numbers or email addresses.</p>
       <p>Vercel hosts the service and Supabase stores the database and sign-ins. Cloudflare stores profile photos, agency logos and campaign cover photos. They process data for us, which may include processing outside India.</p>
     </section>

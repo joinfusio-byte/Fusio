@@ -1,5 +1,14 @@
 # Handoff
 
+## Batch 2 review (31 December 2026)
+- Owner's run before this review: lint, typecheck, unit, database and API tests and e2e (91 desktop, 94 phone) passed.
+- Fixed: PR access to a taken-down campaign. Not run.
+- Open: run 0044.sql, then commit and push Batch 2.
+- Missing: API and browser tests for PR.
+- Gap: an Instagram-only row stays "Needs to join Fusio" after that person joins. PR has to remove and add it again, then it needs approval again.
+- Gap: a new PR has to open the invite link again after first sign-in.
+- Lawyer check: a creator's data download does not include shortlist rows written about them.
+
 ## Proxy resets and CI (31 December 2026, written, not run)
 - Owner's run: lint and build passed, desktop 91 passed, phone 93 passed and 1 failed (status tracker, dark).
 - Likely cause: ECONNRESET between the web proxy and the API. Fix in apps/api/src/main.ts, not yet confirmed by a run.

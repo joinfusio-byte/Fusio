@@ -9,6 +9,9 @@ type Db = NonNullable<Context["db"]>;
 
 // Kept general, because it shows on a locked screen.
 const text: Record<string, string> = {
+  "pr.invited": "A campaign team would like you to apply.",
+  "pr.sent": "Your PR sent a shortlist to review.",
+  "pr.reviewed": "Your shortlist has a new review.",
   "application.Selected": "You were selected for a campaign.",
   "application.Applied": "A creator applied to your campaign.",
   "application.Content Submitted": "Content is waiting for review.",

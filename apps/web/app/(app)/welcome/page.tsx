@@ -12,7 +12,7 @@ const cards = [
   ["agency", "Agency", "Register your agency and publish campaigns once it is verified.", "/agency/new", "agency"],
 ] as const;
 
-const load = () => api<Me & { agencies: unknown[] }>("creator", "/me");
+const load = () => api<Me & { agencies: unknown[]; pr?: boolean }>("creator", "/me");
 
 /** Where sign-in lands. New people choose a side, and people already set up are sent on. */
 export default function Welcome() {
@@ -24,6 +24,7 @@ export default function Welcome() {
   const to = !data ? ""
     : data.agencies.length && !(role === "creator" && data.creatorProfile) ? "/agency"
     : data.creatorProfile ? "/home"
+    : data.pr ? "/pr"
     : role === "brand" ? "/agency/new?as=brand" : role === "agency" ? "/agency/new"
     : role === "creator" ? "/onboarding"
     : "";

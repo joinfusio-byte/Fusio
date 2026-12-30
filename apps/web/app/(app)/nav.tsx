@@ -20,7 +20,7 @@ const mineRoutes = ["/my-campaigns", "/saved", "/deliverables", "/notifications"
 export function TopEnd() {
   const path = usePathname();
   const guest = useGuest();
-  if (guest === undefined || path.startsWith("/admin") || path.startsWith("/agency")) return null;
+  if (guest === undefined || path === "/pr" || path.startsWith("/pr/") || path.startsWith("/admin") || path.startsWith("/agency")) return null;
   return guest ? <Link className="btn btn-primary" href="/signup?as=creator">Join Fusio</Link> : <Link className="p4-avatar" href="/profile" aria-label="Your profile"><Icon name="profile" /></Link>;
 }
 const agency = [["/agency", "Dashboard", "campaigns"], ["/agency/new", "New campaign", "plus"], ["/agency/applicants", "Applicants", "people"], ["/agency/community", "Community", "community"], ["/home", "Creator view", "profile"]] as const;
@@ -49,6 +49,8 @@ export function Nav({ className }: { className: string }) {
   const now = tapped || (path === "/deliverables" || path === "/notifications" ? "/my-campaigns" : path);
   const isOn = (href: string) => (href === "/agency" || href === "/admin" ? now === href : now.startsWith(href === "/discover" && now.startsWith("/campaigns") ? "/campaigns" : href));
   // Creators use the top bar on a wide screen, agencies and admins keep the side menu.
+  // A PR account has no creator or agency screens to go to.
+  if (path === "/pr" || path.startsWith("/pr/")) return null;
   if (creator ? className === "col" : className === "top-nav") return null;
   return (
     <nav className={bar ? `${className} flat` : className} aria-label="Main">

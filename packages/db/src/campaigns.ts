@@ -2,7 +2,7 @@
 // actorId must come from the verified login, never from the request body.
 import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, ne, sql, or } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { dueOn, FILLED, notifyAgency, record, StatusError, todayIn } from "./applications.ts";
+import { isPr, dueOn, FILLED, notifyAgency, record, StatusError, todayIn } from "./applications.ts";
 import type { AgencyRole } from "./rules.ts";
 import { recentErrors } from "./ops.ts";
 import * as s from "./schema.ts";
@@ -12,7 +12,7 @@ type Page = { cursor?: string; limit: number };
 type Search = Page & { q?: string };
 // The search words are plain text, so pattern characters in them are escaped.
 const like = (q: string) => `%${q.replace(/[\\%_]/g, "\\$&")}%`;
-type Fields = { payType?: "paid" | "barter" | "mixed"; barter?: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string; city?: string; visitOn?: string | null; postBy?: string | null; submitBy?: string | null; usageRights?: string; payWithinDays?: number | null };
+type Fields = { payType?: "paid" | "barter" | "mixed"; barter?: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string; city?: string; visitOn?: string | null; postBy?: string | null; submitBy?: string | null; usageRights?: string; payWithinDays?: number | null; prOn?: boolean };
 
 const EDITORS: AgencyRole[] = ["owner", "admin", "member"];
 const MANAGERS: AgencyRole[] = ["owner", "admin"];
@@ -224,6 +224,7 @@ export function saveProfile(db: Db, userId: string, { name, phone, ...profile }:
     if (!current) {
       const [member] = await tx.select().from(s.agencyMembers).where(eq(s.agencyMembers.userId, userId));
       if (member) throw new StatusError("ROLE_TAKEN");
+      if (await isPr(tx, userId)) throw new StatusError("PR_ACCOUNT");
       await requirePlace(tx, "creator");
     }
     if (profile.niche !== current?.niche && !(await listOptions(tx)).categories.includes(profile.niche)) throw new StatusError("UNKNOWN_CATEGORY");
@@ -393,6 +394,7 @@ async function checkOptions(tx: Db, next: { category?: string; city?: string }, 
 export function createCampaign(db: Db, actorId: string, agencyId: string, fields: Fields, today = todayIn()) {
   return db.transaction(async (tx) => {
     await requireRole(tx, actorId, agencyId, EDITORS);
+    if (fields.prOn) await requireRole(tx, actorId, agencyId, MANAGERS);
     if (fields.deadline < today) throw new StatusError("DEADLINE_PASSED");
     await checkOptions(tx, fields);
     const [campaign] = await tx.insert(s.campaigns).values({ ...fields, ...withPay(fields), agencyId }).returning();
@@ -405,6 +407,10 @@ export function updateDraft(db: Db, actorId: string, campaignId: string, fields:
   return db.transaction(async (tx) => {
     const current = await lockOwnCampaign(tx, actorId, campaignId, EDITORS);
     if (current.status !== "draft") throw new StatusError("INVALID_TRANSITION");
+    if (fields.prOn !== undefined && fields.prOn !== current.prOn) {
+      await requireRole(tx, actorId, current.agencyId, MANAGERS);
+      if (!fields.prOn) await tx.update(s.prAssignments).set({ removedAt: new Date() }).where(and(eq(s.prAssignments.campaignId, campaignId), isNull(s.prAssignments.removedAt)));
+    }
     const next = { ...current, ...fields };
     await checkOptions(tx, fields, current);
     const pay = withPay(next);
@@ -601,7 +607,7 @@ const inStatus = (statuses: ReturnType<typeof sql>) => sql<number>`(select count
 export function listAgencyCampaigns(db: Db, actorId: string, agencyId: string) {
   return db.transaction(async (tx) => {
     await requireRole(tx, actorId, agencyId, [...EDITORS, "viewer"]);
-    const items = await tx.select({ id: s.campaigns.id, title: s.campaigns.title, status: s.campaigns.status, spots: s.campaigns.spots, coverAt: s.campaigns.coverAt, removed: sql<boolean>`"campaigns"."removed_at" is not null`,
+    const items = await tx.select({ id: s.campaigns.id, prOn: s.campaigns.prOn, title: s.campaigns.title, status: s.campaigns.status, spots: s.campaigns.spots, coverAt: s.campaigns.coverAt, removed: sql<boolean>`"campaigns"."removed_at" is not null`,
       area: s.campaigns.area, deadline: s.campaigns.deadline, minPaise: s.campaigns.minPaise, maxPaise: s.campaigns.maxPaise, payType: s.campaigns.payType, barter: s.campaigns.barter,
       deliverables: s.campaigns.deliverables, city: s.campaigns.city, visitOn: s.campaigns.visitOn, postBy: s.campaigns.postBy, payWithinDays: s.campaigns.payWithinDays,
       waiting: inStatus(sql`'Applied', 'Shortlisted'`), filled: inStatus(sql`'Selected', 'Content Submitted', 'Approved', 'Paid'`),
@@ -671,6 +677,7 @@ export function createAgency(db: Db, userId: string, name: string, kind: "agency
     await tx.select({ id: s.users.id }).from(s.users).where(eq(s.users.id, userId)).for("update");
     const [creator] = await tx.select({ userId: s.creatorProfiles.userId }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
     if (creator) throw new StatusError("ROLE_TAKEN");
+    if (await isPr(tx, userId)) throw new StatusError("PR_ACCOUNT");
     await requirePlace(tx, "agency");
     const [agency] = await tx.insert(s.agencies).values({ name, kind }).returning();
     await tx.insert(s.agencyMembers).values({ agencyId: agency!.id, userId, role: "owner" });

@@ -1,5 +1,5 @@
 // Account deletion. The users row stays, without personal details, so that other people's records still add up.
-import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { notifyAgency, record, StatusError } from "./applications.ts";
 import * as s from "./schema.ts";
@@ -44,6 +44,8 @@ export function deleteAccount(db: Db, userId: string) {
     await tx.delete(s.userContacts).where(eq(s.userContacts.userId, userId));
     // Applications point at the profile, so it is blanked rather than removed.
     await tx.update(s.creatorProfiles).set({ area: "Removed", niche: "Removed", followers: 0, instagram: "", igRequested: null, igVerified: null, igFollowers: null, igCheckedAt: null, bio: "", portfolio: "", languages: "", photoAt: null, avgViews: null, engagementRate: null, reelPaise: null, storyPaise: null, postPaise: null }).where(eq(s.creatorProfiles.userId, userId));
+    await tx.delete(s.prRows).where(eq(s.prRows.creatorId, userId));
+    await tx.update(s.prAssignments).set({ removedAt: new Date() }).where(and(eq(s.prAssignments.userId, userId), isNull(s.prAssignments.removedAt)));
     await tx.update(s.users).set({ name: "Deleted user", deletedAt: new Date() }).where(eq(s.users.id, userId));
     await tx.insert(s.auditLogs).values({ actorId: userId, action: "account.deleted", entityId: userId });
 
@@ -73,6 +75,8 @@ export function closeAgency(db: Db, userId: string, agencyId: string) {
     }
     await tx.update(s.campaigns).set({ status: "closed" }).where(and(eq(s.campaigns.agencyId, agencyId), inArray(s.campaigns.status, ["published", "paused"])));
     await tx.update(s.agencies).set({ about: "", website: "", logoAt: null }).where(eq(s.agencies.id, agencyId));
+    await tx.delete(s.prRows).where(inArray(s.prRows.campaignId, ids));
+    await tx.delete(s.prAssignments).where(inArray(s.prAssignments.campaignId, ids));
     await tx.delete(s.agencyContacts).where(eq(s.agencyContacts.agencyId, agencyId));
     await tx.update(s.campaigns).set({ coverAt: null }).where(eq(s.campaigns.agencyId, agencyId));
     await tx.delete(s.agencyMembers).where(eq(s.agencyMembers.agencyId, agencyId));

@@ -5,7 +5,7 @@ import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Pu
 import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { closeAgency, deleteAccount, exportAccount } from "@fusio/db/account";
-import { changeStatus } from "@fusio/db/applications";
+import { changeStatus, isPr } from "@fusio/db/applications";
 import * as service from "@fusio/db/campaigns";
 import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
@@ -20,7 +20,7 @@ import { ApiError } from "./errors.js";
 export const CONTEXT = "CONTEXT";
 
 type Schema<T> = { safeParse(value: unknown): { success: true; data: T } | { success: false; error: { issues: { path: PropertyKey[]; message: string }[] } } };
-function parse<T>(schema: Schema<T>, value: unknown): T {
+export function parse<T>(schema: Schema<T>, value: unknown): T {
   const result = schema.safeParse(value ?? {});
   if (result.success) return result.data;
   const fields = Object.fromEntries(result.error.issues.map((i) => [i.path.join(".") || "request", i.message]));
@@ -35,7 +35,7 @@ function database(context: Context) {
   if (!context.db) throw new ApiError(503, "NOT_CONFIGURED", "This service is not available yet.");
   return context.db;
 }
-function signedIn(context: Context, req: IncomingMessage) {
+export function signedIn(context: Context, req: IncomingMessage) {
   const db = database(context);
   const userId = context.userFor(req.headers);
   if (!userId) throw new ApiError(401, "UNAUTHENTICATED", "Sign in first.");
@@ -85,7 +85,7 @@ export class MeController {
 
   @Get() async me(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
-    const found = await service.me(db, userId);
+    const found = { ...(await service.me(db, userId)), pr: await isPr(db, userId) };
     const { photos } = this.context;
     const me = { ...found, agencies: found.agencies.map(({ logoAt, ...a }) => ({ ...a, logoUrl: photos && logoAt ? photos.viewUrl(service.logoKey(a.agencyId)) : null })) };
     if (!me.creatorProfile) return { ...me, photos: !!photos };

@@ -1,11 +1,11 @@
-import { and, count, eq, inArray } from "drizzle-orm";
+import { and, count, eq, inArray, isNull } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { agencyCan, canMove, type Status } from "./rules.ts";
 import * as s from "./schema.ts";
 
 export class StatusError extends Error {
   code: | "NOT_FOUND" | "INVALID_TRANSITION" | "REASON_REQUIRED" | "NO_SPOTS"
-    | "FORBIDDEN" | "TERMS_REQUIRED" | "INVITE_INVALID" | "ALREADY_IN_AGENCY" | "ROLE_TAKEN" | "AGENCY_UNPAID" | "PROFILE_REQUIRED" | "AGENCY_NOT_VERIFIED" | "INCOMPLETE_CAMPAIGN" | "CAMPAIGN_CLOSED" | "APPLICATION_ALREADY_EXISTS" | "REAPPLY_NOT_ALLOWED" | "DEADLINE_PASSED" | "DATE_IN_PAST" | "INVALID_PAY_RANGE" | "BARTER_DETAILS" | "QUOTE_REQUIRED" | "AGENCY_OWNER" | "NOT_ELIGIBLE" | "ALREADY_REVIEWED" | "UNKNOWN_CATEGORY" | "UNKNOWN_CITY" | "PLACES_FULL";
+    | "FORBIDDEN" | "TERMS_REQUIRED" | "INVITE_INVALID" | "ALREADY_IN_AGENCY" | "ROLE_TAKEN" | "AGENCY_UNPAID" | "PROFILE_REQUIRED" | "AGENCY_NOT_VERIFIED" | "INCOMPLETE_CAMPAIGN" | "CAMPAIGN_CLOSED" | "APPLICATION_ALREADY_EXISTS" | "REAPPLY_NOT_ALLOWED" | "DEADLINE_PASSED" | "DATE_IN_PAST" | "INVALID_PAY_RANGE" | "BARTER_DETAILS" | "QUOTE_REQUIRED" | "AGENCY_OWNER" | "NOT_ELIGIBLE" | "ALREADY_REVIEWED" | "UNKNOWN_CATEGORY" | "UNKNOWN_CITY" | "PLACES_FULL" | "PR_ACCOUNT" | "PR_OWN_ACCOUNT" | "DUPLICATE_ROW" | "NOTHING_TO_SEND" | "PR_OFF" | "PRICE_CHANGED" | "ROW_LOCKED";
   constructor(code: StatusError["code"]) {
     super(code);
     this.code = code;
@@ -18,6 +18,12 @@ export const todayIn = (now = new Date()) => new Date(now.getTime() + 5.5 * 3_60
 export const dueOn = (approvedAt: Date, days: number) => todayIn(new Date(approvedAt.getTime() + days * 86_400_000));
 
 export const FILLED: Status[] = ["Selected", "Content Submitted", "Approved", "Paid"];
+
+/** A PR account has one role too: it cannot also be a creator or in an agency. */
+export async function isPr(db: PgDatabase<PgQueryResultHKT>, userId: string) {
+  const [row] = await db.select({ id: s.prAssignments.id }).from(s.prAssignments).where(and(eq(s.prAssignments.userId, userId), isNull(s.prAssignments.removedAt))).limit(1);
+  return !!row;
+}
 
 /** actorId must come from the verified login, never from the request body. Needs the service connection. */
 export async function changeStatus(db: PgDatabase<PgQueryResultHKT>, actorId: string, applicationId: string, to: Status, reason?: string) {

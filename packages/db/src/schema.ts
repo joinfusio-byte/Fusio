@@ -18,7 +18,7 @@ export const agencyMembers = pgTable("agency_members", {
   userId: uuid("user_id").notNull().references(() => users.id),
   role: agencyRole().notNull(),
 }, (t) => [primaryKey({ columns: [t.agencyId, t.userId] })]);
-export const campaigns = pgTable("campaigns", { coverAt: timestamp("cover_at", { withTimezone: true }),
+export const campaigns = pgTable("campaigns", { prOn: boolean("pr_on").notNull().default(false), coverAt: timestamp("cover_at", { withTimezone: true }),
   city: text().notNull().default(""),
   payType: text("pay_type", { enum: ["paid", "barter", "mixed"] }).notNull().default("paid"),
   barter: text().notNull().default(""),
@@ -112,3 +112,7 @@ export const pushSubscriptions = pgTable("push_subscriptions", { endpoint: text(
 
 // Private: used to verify a publisher. The read role has no grant on it.
 export const agencyContacts = pgTable("agency_contacts", { agencyId: uuid("agency_id").primaryKey().references(() => agencies.id, { onDelete: "cascade" }), area: text().notNull().default(""), phone: text().notNull().default("") });
+
+// PR shortlist. No row rules grant these to app_user: only the service in pr.ts reads them, after its own checks.
+export const prAssignments = pgTable("pr_assignments", { id: id(), campaignId: campaignRef(), userId: uuid("user_id").references(() => users.id), tokenHash: text("token_hash").notNull().unique(), expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(), commissionBps: integer("commission_bps").notNull(), budgetPaise: integer("budget_paise").notNull(), invitedBy: userRef("invited_by"), removedAt: timestamp("removed_at", { withTimezone: true }), createdAt: created() }, (t) => [uniqueIndex("pr_one_live").on(t.campaignId).where(sql`removed_at is null`), check("pr_commission", sql`${t.commissionBps} between 0 and 10000`), check("pr_budget", sql`${t.budgetPaise} >= 0`)]).enableRLS();
+export const prRows = pgTable("pr_rows", { id: id(), campaignId: campaignRef(), creatorId: uuid("creator_id").references(() => creatorProfiles.userId), instagram: text().notNull(), name: text().notNull(), link: text().notNull().default(""), followers: integer(), avgViews: integer("avg_views"), niche: text().notNull().default(""), area: text().notNull().default(""), quotePaise: integer("quote_paise"), notes: text().notNull().default(""), decision: text({ enum: ["draft", "sent", "approved", "rejected"] }).notNull().default("draft"), comment: text().notNull().default(""), confirmedAt: timestamp("confirmed_at", { withTimezone: true }), addedBy: userRef("added_by"), createdAt: created() }, (t) => [uniqueIndex("pr_row_handle").on(t.campaignId, t.instagram), uniqueIndex("pr_row_creator").on(t.campaignId, t.creatorId).where(sql`creator_id is not null`), check("pr_decision", sql`${t.decision} in ('draft', 'sent', 'approved', 'rejected')`), check("pr_quote", sql`${t.quotePaise} >= 0`)]).enableRLS();

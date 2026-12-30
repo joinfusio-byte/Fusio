@@ -31,6 +31,7 @@ const campaignFields = z.strictObject({
   submitBy: z.iso.date().nullable().optional(),
   usageRights: z.string().trim().max(500).optional(),
   payWithinDays: z.number().int().min(0).max(180).nullable().optional(),
+  prOn: z.boolean().optional(),
 });
 const dateOrder = (c: { visitOn?: string | null; postBy?: string | null }) => !c.visitOn || !c.postBy || c.postBy >= c.visitOn;
 const dateError = { path: ["postBy"], message: "The posting date cannot be before the visit date" };
@@ -104,3 +105,24 @@ export const pushDevice = z.object({
   p256dh: z.string().min(1).max(200),
   auth: z.string().min(1).max(100),
 });
+
+// PR shortlist.
+export const instagramId = z.string().trim()
+  .transform((v) => v.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?].*$/, ""))
+  .pipe(z.string().regex(/^[A-Za-z0-9._]{1,30}$/, "Enter the Instagram username"));
+const prCount = z.number().int().min(0).max(1_000_000_000).nullable().optional();
+const prDetails = {
+  name: text(80).optional(),
+  link: z.union([z.literal(""), z.url({ protocol: /^https$/ }).max(300)]).optional(),
+  followers: prCount, avgViews: prCount,
+  niche: z.string().trim().max(40).optional(),
+  area: z.string().trim().max(80).optional(),
+  quotePaise: cash.nullable().optional(),
+  notes: z.string().trim().max(500).optional(),
+};
+export const prToggle = z.strictObject({ on: z.boolean() });
+export const prTerms = z.strictObject({ commissionBps: z.number().int().min(0).max(10_000), budgetPaise: cash });
+export const prRowInput = z.strictObject({ ...prDetails, instagram: instagramId, creatorId: z.uuid().optional() });
+export const prRowPatch = z.strictObject(prDetails).refine((v) => Object.keys(v).length > 0, { message: "Send at least one field" });
+export const prReview = z.strictObject({ decision: z.enum(["approved", "rejected"]).optional(), comment: z.string().trim().max(500).optional(), quotePaise: cash.optional() }).refine((v) => v.decision || v.comment !== undefined, { message: "Send a decision or a comment" });
+export const prLookup = z.object({ instagram: instagramId });

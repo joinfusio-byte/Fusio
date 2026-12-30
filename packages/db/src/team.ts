@@ -2,7 +2,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { StatusError } from "./applications.ts";
+import { isPr, StatusError } from "./applications.ts";
 import * as s from "./schema.ts";
 
 type Db = PgDatabase<PgQueryResultHKT>;
@@ -42,6 +42,7 @@ export function acceptInvite(db: Db, userId: string, token: string) {
     await tx.select({ id: s.users.id }).from(s.users).where(eq(s.users.id, userId)).for("update");
     const [creator] = await tx.select({ userId: s.creatorProfiles.userId }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
     if (creator) throw new StatusError("ROLE_TAKEN");
+    if (await isPr(tx, userId)) throw new StatusError("PR_ACCOUNT");
     await tx.insert(s.agencyMembers).values({ agencyId: invite.agencyId, userId, role: invite.role });
     await tx.update(s.agencyInvites).set({ usedAt: new Date() }).where(eq(s.agencyInvites.id, invite.id));
     await tx.insert(s.auditLogs).values({ actorId: userId, action: "agency.joined", entityId: invite.agencyId });
