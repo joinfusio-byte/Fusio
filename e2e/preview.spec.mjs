@@ -38,6 +38,7 @@ test("the share button gives the campaign link", async ({ page }, info) => {
   });
   await page.goto("/campaigns/salon-makeover");
   await page.getByRole("button", { name: "Share" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Copy link" }).click();
   await expect.poll(() => page.evaluate(() => window.shared)).toBe("http://localhost:3111/campaigns/salon-makeover");
   if (info.project.name === "desktop") await expect(page.getByRole("status").filter({ hasText: "Link copied." })).toBeVisible();
 });

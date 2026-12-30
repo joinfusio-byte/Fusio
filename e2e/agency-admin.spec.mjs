@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-// These change API data: desktop only. They use their own campaigns and agency, so other tests are left alone.
+// These change API data. Desktop and phone run separately, each on a fresh server. They use their own campaigns and agency, so other tests are left alone.
 // Blocking the service worker lets the sign-up test change the stand-in user on requests.
 test.use({ serviceWorkers: "block" });
-test.skip(({ isMobile }) => isMobile);
 
 const as = (user) => ({ "x-dev-user": user });
 import { pickDate } from "./pick-date.mjs";
@@ -17,6 +16,7 @@ async function saveDraft(page, title) {
   await page.getByLabel("Area in Coimbatore").fill("Gandhipuram");
   await pickDate(page, "Apply by", later());
   await page.getByLabel("Deliverables").fill("1 Reel");
+  await page.getByLabel("Description").fill("Visit the shop and post one reel about your visit.");
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(campaign(page, title)).toBeVisible();
 }
@@ -51,10 +51,10 @@ test("a draft can be edited until it is published", async ({ page }) => {
 });
 
 test("a new agency can publish only after an admin verifies it", async ({ page }) => {
-  // No stand-in agency user is without an agency, so Meena takes the agency side here.
+  // No stand-in agency user is without an agency, and a creator cannot register one, so a user with neither does.
   await page.route("**/api/**", (route) => {
     const headers = route.request().headers();
-    return route.continue(headers["x-dev-user"] === "owner" ? { headers: { ...headers, ...as("meena") } } : {});
+    return route.continue(headers["x-dev-user"] === "owner" ? { headers: { ...headers, ...as("newcomer") } } : {});
   });
   await page.goto("/agency/new");
   await page.getByLabel("Agency name").fill("E2E Meena Media");
@@ -84,7 +84,7 @@ test("an admin dismisses, removes and suspends from reports, and a suspended acc
     return res.json().catch(() => null);
   };
   const me = await (await page.request.get("/api/me", { headers: as("owner") })).json();
-  const { id } = await send("owner", `/agencies/${me.agencies[0].agencyId}/campaigns`, { description: "A complete test campaign description.", deliverables: "1 reel", title: "E2E reports", area: "Gandhipuram", minPaise: 100000, maxPaise: 200000, spots: 2, deadline: later() });
+  const { id } = await send("owner", `/agencies/${me.agencies[0].agencyId}/campaigns`, { description: "A complete test campaign description.", deliverables: "1 reel", title: "E2E reports", area: "Gandhipuram", minPaise: 100000, maxPaise: 200000, spots: 2, deliverables: "1 Reel", description: "Visit the shop and post one reel about your visit.", deadline: later() });
   await send("owner", `/campaigns/${id}/publish`);
   await send("arun", `/campaigns/${id}/join`);
   await send("meena", `/campaigns/${id}/join`);

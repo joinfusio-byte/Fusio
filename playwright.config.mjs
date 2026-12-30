@@ -7,9 +7,13 @@ const launchOptions = process.env.PW_CHROMIUM ? { executablePath: process.env.PW
 
 export default defineConfig({
   testDir: "e2e",
+  // One test API serves every worker, and the first tests also pay for start-up.
+  workers: 4,
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   use: { baseURL: "http://localhost:3111", channel, launchOptions },
   projects: [
-    { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
+    { name: "desktop", grepInvert: /@phone/, use: { viewport: { width: 1280, height: 800 } } },
     { name: "phone", use: { ...devices["Pixel 7"] } },
   ],
   webServer: [

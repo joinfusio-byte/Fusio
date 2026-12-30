@@ -1,15 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-// These change API data: desktop only. Each test makes its own campaign, so other tests do not see its posts.
+// These change API data. Desktop and phone run separately, each on a fresh server. Each test makes its own campaign, so other tests do not see its posts.
 // Tests in one file run one after another, which matters because a block covers both people everywhere.
-test.skip(({ isMobile }) => isMobile);
 
 const owner = { "x-dev-user": "owner" };
 
 async function publishCampaign(page, title) {
   const me = await (await page.request.get("/api/me", { headers: owner })).json();
   const deadline = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
-  const made = await page.request.post(`/api/agencies/${me.agencies[0].agencyId}/campaigns`, { headers: owner, data: { title, area: "Gandhipuram", minPaise: 100000, maxPaise: 200000, spots: 2, deadline } });
+  const made = await page.request.post(`/api/agencies/${me.agencies[0].agencyId}/campaigns`, { headers: owner, data: { title, area: "Gandhipuram", minPaise: 100000, maxPaise: 200000, spots: 2, deliverables: "1 Reel", description: "Visit the shop and post one reel about your visit.", deadline } });
   expect(made.ok(), await made.text()).toBeTruthy();
   const { id } = await made.json();
   expect((await page.request.post(`/api/campaigns/${id}/publish`, { headers: owner })).ok()).toBeTruthy();

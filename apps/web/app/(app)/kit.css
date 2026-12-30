@@ -938,3 +938,5 @@ textarea.input[data-ok]{background-position:right 10px top 10px}
 .brand::before{display:none}
 .shell .chip{min-height:44px}
 .shell footer a,.start p a{display:inline-flex;align-items:center;min-height:44px}
+/* Active phone tab in dark mode needs 4.5:1 contrast. */
+[data-theme="dark"] .shell .bottom-nav a.on:not(.mid){color:#C4B0FF}

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-30 - No skipped browser tests
+- Desktop and phone run one after the other, so data-changing tests run on both. The filter sheet tests are listed for phone only. Owner's run: 179 passed, 0 skipped.
+
+## 2026-12-30 - Browser tests under load
+- 4 workers instead of the default, 60 s per test and 10 s per check. Test settings only. Browser tests run by the owner: 168 passed, 14 skipped, 0 failed.
+
+## 2026-12-30 - Browser test fixes
+- Phone dark mode: lighter colour for the active bottom tab.
+- Tests: publishable campaign data, a stand-in user with no role for agency sign-up, the profile Notifications link, and Copy link in the share sheet.
+- No migration. Browser tests run by the owner: 168 passed, 14 skipped, 0 failed.
+
 ## 2026-12-30 - Batch 3: accessibility and SEO
 - Page titles and descriptions per route, one H1 per page, shared F mark for header and tab icon, darker grey text, 44px chips and footer links, taller loading placeholders. No migration. Not run.
 

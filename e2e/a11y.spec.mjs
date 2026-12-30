@@ -34,8 +34,7 @@ for (const theme of ["light", "dark"]) {
     expect(violations.map((v) => v.id)).toEqual([]);
   });
 
-  test(`accessible: open filter sheet (${theme})`, async ({ page }, info) => {
-    test.skip(info.project.name !== "phone");
+  test(`accessible: open filter sheet (${theme})`, { tag: "@phone" }, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
     await page.goto("/discover");
     await page.getByRole("button", { name: /^Filters/ }).click();

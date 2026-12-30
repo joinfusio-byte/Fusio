@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { pickDate } from "./pick-date.mjs";
 
-// Changes API data, so it runs once per server start: desktop only.
-test("apply, shortlist, and see the new status", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop");
+// Changes API data. Desktop and phone run separately, each on a fresh server.
+test("apply, shortlist, and see the new status", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("dev-creator", "meena"));
   await page.goto("/home");
   await page.getByLabel("Search campaigns").fill("restaurant");
@@ -24,9 +23,8 @@ test("apply, shortlist, and see the new status", async ({ page }, info) => {
   await expect(page.getByText("Shortlisted", { exact: true })).toBeVisible();
 });
 
-// Changes API data: desktop only.
-test("join a community, post and report", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop");
+// Changes API data. Desktop and phone run separately, each on a fresh server.
+test("join a community, post and report", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("dev-creator", "meena"));
   await page.goto("/communities/salon-makeover");
   await page.getByRole("button", { name: "Join campaign community" }).click();
@@ -71,8 +69,7 @@ test("agency filters and compares applicants", async ({ page }) => {
   await expect(comparison).toBeHidden();
 });
 
-test("discover filters open as a sheet on phones", async ({ page }, info) => {
-  test.skip(info.project.name !== "phone");
+test("discover filters open as a sheet on phones", { tag: "@phone" }, async ({ page }) => {
   await page.goto("/discover");
   const open = page.getByRole("button", { name: /^Filters/ });
   const sheet = page.getByRole("dialog", { name: "Filters" });
@@ -93,7 +90,7 @@ test("new screens: save, notifications and deliverables", async ({ page }) => {
   await page.goto("/home");
   await page.getByRole("button", { name: "Save", exact: true }).first().click();
   await page.goto("/profile");
-  await page.getByRole("link", { name: "Notifications" }).click();
+  await page.getByRole("link", { name: "Notifications", exact: true }).and(page.locator(":not(.bell)")).click();
   await page.getByRole("link", { name: /You were selected/ }).click();
   await expect(page.getByRole("heading", { name: "Deliverables" })).toBeVisible();
 });
@@ -111,9 +108,8 @@ test("installable, and shows the offline page without a network", async ({ page,
   await expect(page.getByRole("heading", { name: "You are offline" })).toBeVisible();
 });
 
-// Changes API data: desktop only.
-test("submit content, ask for changes, approve and mark paid", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop");
+// Changes API data. Desktop and phone run separately, each on a fresh server.
+test("submit content, ask for changes, approve and mark paid", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("dev-creator", "arun"));
   const submit = async (url) => {
     await page.goto("/deliverables");
@@ -144,9 +140,8 @@ test("submit content, ask for changes, approve and mark paid", async ({ page }, 
   await expect(card.getByRole("link", { name: "https://example.com/live" })).toBeVisible();
 });
 
-// Changes API data: desktop only.
-test("creator profile is saved and loads again", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop");
+// Changes API data. Desktop and phone run separately, each on a fresh server.
+test("creator profile is saved and loads again", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("dev-creator", "meena"));
   await page.goto("/profile");
   await page.getByLabel("Area in Coimbatore").fill("Gandhipuram");
@@ -156,14 +151,14 @@ test("creator profile is saved and loads again", async ({ page }, info) => {
   await expect(page.getByLabel("Area in Coimbatore")).toHaveValue("Gandhipuram");
 });
 
-// Changes API data: desktop only.
-test("agency saves a draft, publishes it, and creators see it", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop");
+// Changes API data. Desktop and phone run separately, each on a fresh server.
+test("agency saves a draft, publishes it, and creators see it", async ({ page }) => {
   await page.goto("/agency/new");
   await page.getByLabel("Title").fill("Bakery opening week");
   await page.getByLabel("Area in Coimbatore").fill("Gandhipuram");
   await pickDate(page, "Apply by", new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10));
   await page.getByLabel("Deliverables").fill("1 Reel");
+  await page.getByLabel("Description").fill("Visit the shop and post one reel about your visit.");
   await page.getByRole("button", { name: "Save draft" }).click();
   const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Bakery opening week" }) }).filter({ hasText: "Draft" });
   await card.getByRole("button", { name: "Publish" }).click();

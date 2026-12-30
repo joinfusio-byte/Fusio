@@ -13,6 +13,7 @@ Added address https://fusio-admin.vercel.app (Vercel and Google Console), option
 Newest: Admin phone menu icon and spacing, and tab icon (untested).
 Latest (30 December 2026): fixed the web-push import in apps/api/src/push.ts after Admin got 500 (untested). Check /health after the push. Confirm 0039.sql has been run.
 State (30 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app). Every push to main deploys both.
+Browser test skips removed (30 December 2026, owner's run: 179 passed). Run desktop and phone separately (pnpm e2e does).
 Also newest: short applicant cards, Admin tabs, creator or agency choice on /home, docs/04 updated (untested).
 Newest (not built, typechecked, run or tried): own controls in place of browser ones, creator or agency choice at "/" before sign-in, compact layout (no migration). Next: owner runs lint, typecheck, build and browser tests, then looks at it on a phone and laptop.
 Before that (not built, run or tried): /welcome asks new people to choose creator or agency after sign-in.
