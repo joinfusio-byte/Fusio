@@ -1,16 +1,15 @@
 "use client";
 import { Icon, P3 } from "../../p3";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ConfirmDialog, DateField, EmptyState, NumberField, Select } from "@fusio/ui";
-import { CampaignCard } from "../../../card";
-import { api, toCard, useLoad, type ApiCampaign, type Options, apiAll } from "../../../../lib/api";
+import { api, useLoad, type ApiCampaign, type Options, apiAll } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { readRole } from "../../../../lib/role";
-import { ShareButton } from "../../share";
+import { P8Card, day, money, rupees } from "../../p8/card";
+import { YourCampaigns, type Own } from "../../p8/yours";
 
-type Agency = { kind?: "agency" | "brand"; agencyId: string; name: string; role: string };
-type Own = { id: string; title: string; status: string; spots: number; removed?: boolean };
+type Agency = { kind?: "agency" | "brand"; agencyId: string; name: string; role: string; verified?: boolean };
 const load = async () => {
   const [me, options] = await Promise.all([api<{ agencies: Agency[] }>("agency", "/me"), api<Options>("agency", "/options")]);
   const agency = me.agencies[0];
@@ -18,6 +17,8 @@ const load = async () => {
   return { agency, own, options };
 };
 const empty = { title: "", area: "", min: "3000", max: "5000", spots: "2", deadline: "", category: "Food", work: "", followers: "0", followersMax: "", about: "", city: "", visitOn: "", submitBy: "", postBy: "", rights: "", payDays: "", payType: "paid", barter: "" };
+const quick = ["1 Reel", "2 Stories", "1 Post", "1 YouTube Short"];
+const done = { publish: "Campaign published.", pause: "Campaign paused.", resume: "Campaign resumed.", close: "Campaign closed." };
 
 export default function NewCampaign() {
   const { data, error, reload } = useLoad(load);
@@ -28,6 +29,19 @@ export default function NewCampaign() {
   const [editing, setEditing] = useState("");
   const [registered, setRegistered] = useState(false);
   const [sending, setSending] = useState(false);
+  const [tab, setTab] = useState<"create" | "yours">("create");
+  // The form as last saved. Publishing from below waits until nothing has changed since.
+  const [saved, setSaved] = useState("");
+  const [fromList, setFromList] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const message = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const read = () => setTab(location.hash === "#yours" ? "yours" : "create");
+    read();
+    addEventListener("hashchange", read);
+    return () => removeEventListener("hashchange", read);
+  }, []);
+  useEffect(() => { if (result) message.current?.scrollIntoView({ block: "nearest" }); }, [result]);
   if (!data) return <Pending error={error} retry={reload} />;
   const { agency, own, options } = data;
   // Read in the browser only: this form shows after the data has loaded.
@@ -81,6 +95,9 @@ export default function NewCampaign() {
   const choices = (names: string[], current: string) => (current && !names.includes(current) ? [...names, current] : names);
   const paise = (rupees: string) => Math.round(Number(rupees) * 100);
   const payFields = { payType: f.payType as "paid" | "barter" | "mixed", barter: f.payType === "paid" ? "" : f.barter, minPaise: isBarter ? 0 : paise(f.min), maxPaise: isBarter ? 0 : paise(f.max) };
+  const badVisit = f.visitOn !== "" && f.postBy !== "" && f.postBy < f.visitOn;
+  const badSubmit = f.submitBy !== "" && ((f.visitOn !== "" && f.submitBy < f.visitOn) || (f.postBy !== "" && f.submitBy > f.postBy));
+  const invalid = badRange || badFollowers || badVisit || badSubmit;
   const failed = (e: Error & { fields?: Record<string, string> }) => setResult({ ok: false, text: e.fields ? Object.entries(e.fields).map(([field, message]) => `${field}: ${message}`).join(". ") : e.message });
   const set = (key: keyof typeof f) => (value: string) => { setF((old) => ({ ...old, [key]: value })); setResult(undefined); };
   const count = (key: keyof typeof f, label: string, min: number, max?: number, required = true) => (
@@ -88,71 +105,151 @@ export default function NewCampaign() {
   );
   const date = (key: keyof typeof f, label: string, required: boolean, min?: string) => <DateField label={label} required={required} min={min} value={f[key]} onChange={set(key)} />;
   const field = (key: keyof typeof f, label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => (
-    <label>{label}<input className="input" required {...props} value={f[key]} onChange={(e) => { setF({ ...f, [key]: e.target.value }); setResult(undefined); }} /></label>
+    <label>{label}<input className="input" required {...props} value={f[key]} onChange={(e) => set(key)(e.target.value)} /></label>
   );
+  const open = (next: "create" | "yours") => {
+    setTab(next);
+    history.replaceState(history.state, "", next === "yours" ? "#yours" : location.pathname);
+    window.scrollTo(0, 0);
+  };
+  const clear = () => { setF(empty); setEditing(""); setSaved(""); setFromList(false); };
 
   function save(event: React.FormEvent) {
     event.preventDefault();
-    if (badRange || badFollowers) return;
+    if (invalid) return;
     setBusy(true);
     setResult(undefined);
-    api("agency", editing ? `/campaigns/${editing}` : `/agencies/${agency!.agencyId}/campaigns`, editing ? "PATCH" : "POST", { title: f.title, area: f.area, ...payFields, spots: Number(f.spots), deadline: f.deadline, category, deliverables: f.work, minFollowers: Number(f.followers), maxFollowers, description: f.about, city: f.city, visitOn: f.visitOn || null, submitBy: f.submitBy || null, postBy: f.postBy || null, usageRights: f.rights, payWithinDays: isBarter || f.payDays === "" ? null : Number(f.payDays) })
-      .then(() => { setF(empty); setEditing(""); setResult({ ok: true, text: canPublish ? "Draft saved. Publish it below." : "Draft saved. An owner or admin can publish it." }); return reload(); }, failed)
+    const sent = JSON.stringify(f);
+    api<{ id: string }>("agency", editing ? `/campaigns/${editing}` : `/agencies/${agency!.agencyId}/campaigns`, editing ? "PATCH" : "POST", { title: f.title, area: f.area, ...payFields, spots: Number(f.spots), deadline: f.deadline, category, deliverables: f.work, minFollowers: Number(f.followers), maxFollowers, description: f.about, city: f.city, visitOn: f.visitOn || null, submitBy: f.submitBy || null, postBy: f.postBy || null, usageRights: f.rights, payWithinDays: isBarter || f.payDays === "" ? null : Number(f.payDays) })
+      .then((c) => { setEditing(c.id); setSaved(sent); setResult({ ok: true, text: canPublish ? "Draft saved. Publish it below." : "Draft saved. An owner or admin can publish it." }); return reload(); }, failed)
       .finally(() => setBusy(false));
   }
-  const publish = (id: string) => { setResult(undefined); api("agency", `/campaigns/${id}/publish`, "POST").then(() => { setResult({ ok: true, text: "Campaign published." }); return reload(); }, failed); };
-  const close = (id: string) => { setResult(undefined); api("agency", `/campaigns/${id}/close`, "POST").then(() => { setResult({ ok: true, text: "Campaign closed." }); return reload(); }, failed); };
-  const move = (id: string, action: "pause" | "resume", done: string) => { setResult(undefined); api("agency", `/campaigns/${id}/${action}`, "POST").then(() => { setResult({ ok: true, text: done }); return reload(); }, failed); };
-  const edit = (id: string) => { setResult(undefined); api<ApiCampaign>("agency", `/campaigns/${id}`).then((c) => { setEditing(id); setF({ title: c.title, area: c.area, min: String(c.minPaise / 100), max: String(c.maxPaise / 100), spots: String(c.spots), deadline: c.deadline, category: c.category ?? "Other", work: c.deliverables ?? "", followers: String(c.minFollowers ?? 0), followersMax: c.maxFollowers ? String(c.maxFollowers) : "", about: c.description ?? "", city: c.city ?? "", visitOn: c.visitOn ?? "", submitBy: c.submitBy ?? "", postBy: c.postBy ?? "", rights: c.usageRights ?? "", payDays: c.payWithinDays == null ? "" : String(c.payWithinDays), payType: c.payType ?? "paid", barter: c.barter ?? "" }); window.scrollTo(0, 0); }, failed); };
-  const preview = toCard({ id: "preview", agencyId: agency.agencyId, agencyName: agency.name, title: f.title || "Your campaign title", area: f.area || "Area", ...payFields, spots: Number(f.spots), deadline: f.deadline || new Date().toISOString().slice(0, 10), category, deliverables: f.work, minFollowers: Number(f.followers), maxFollowers });
+  const act = (id: string, action: keyof typeof done) => {
+    setResult(undefined);
+    api("agency", `/campaigns/${id}/${action}`, "POST").then(() => {
+      // A published campaign cannot be edited, so it leaves the form.
+      if (action === "publish" && id === editing) { clear(); open("yours"); }
+      setResult({ ok: true, text: done[action] });
+      return reload();
+    }, failed);
+  };
+  const edit = (id: string) => { setResult(undefined); api<ApiCampaign>("agency", `/campaigns/${id}`).then((c) => {
+    const next = { title: c.title, area: c.area, min: String(c.minPaise / 100), max: String(c.maxPaise / 100), spots: String(c.spots), deadline: c.deadline, category: c.category ?? "Other", work: c.deliverables ?? "", followers: String(c.minFollowers ?? 0), followersMax: c.maxFollowers ? String(c.maxFollowers) : "", about: c.description ?? "", city: c.city ?? "", visitOn: c.visitOn ?? "", submitBy: c.submitBy ?? "", postBy: c.postBy ?? "", rights: c.usageRights ?? "", payDays: c.payWithinDays == null ? "" : String(c.payWithinDays), payType: c.payType ?? "paid", barter: c.barter ?? "" };
+    setEditing(id); setF(next); setSaved(JSON.stringify(next)); setFromList(true); open("create");
+  }, failed); };
 
-  return (<>
-    <h1>Create campaign</h1>
-    <Link className="btn btn-outline" href="/agency/team">Team</Link>
-    <p className="muted">{agency.name}</p>
-    {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? "done" : "msg err"}>{result.text}</p>}
-    {!canCreate && <EmptyState title="Viewers cannot create campaigns" />}
-    {canCreate && <div className="grid g-form">
-      <form className="card form-grid" onSubmit={save}>
-        {field("title", "Title", { maxLength: 120 })}
-        <Select label="Category" value={category} onChange={set("category")} options={choices([...options.categories, "Other"], category)} />
-        <label className="span">Description<textarea className="input" rows={4} maxLength={2000} value={f.about} onChange={(e) => { setF({ ...f, about: e.target.value }); setResult(undefined); }} /></label>
-        {field("work", "Deliverables", { maxLength: 200 })}
-        {count("followers", "Minimum followers", 0)}
-        {count("followersMax", "Maximum followers (optional)", 1, undefined, false)}
-        {badFollowers && <p role="alert" className="msg err">Maximum followers must be at least the minimum.</p>}
-        {field("area", "Area in Coimbatore", { maxLength: 80 })}
-        <Select label="Compensation" value={f.payType} onChange={set("payType")} options={[["paid", "Paid"], ["barter", "Barter / product only"], ["mixed", "Paid + barter"]]} />
-        {!isBarter && count("min", "Minimum pay (₹)", 1, 10_000_000)}
-        {!isBarter && count("max", "Maximum pay (₹)", 1, 10_000_000)}
-        {f.payType !== "paid" && field("barter", "What the creator receives, for example: dinner for two", { maxLength: 300 })}
-        {badRange && <p role="alert" className="msg err">Maximum pay must be at least the minimum.</p>}
-        {count("spots", "Creator spots", 1, 1000)}
-        {date("deadline", "Apply by", true, new Date().toLocaleDateString("en-CA"))}
-        <Select label="City (optional)" value={f.city} onChange={set("city")} options={[["", "Not set"], ...choices(options.cities, f.city)]} />
-        {date("visitOn", "Visit date (optional)", false)}
-        {date("submitBy", "Submit content by (optional)", false, f.visitOn || undefined)}
-        {date("postBy", "Post by (optional)", false, f.submitBy || f.visitOn || undefined)}
-        {field("rights", "Usage rights (optional), for example: we may repost for 3 months", { required: false, maxLength: 500 })}
-        {!isBarter && count("payDays", "Pay within how many days of approval (optional)", 0, 180, false)}
-        <button className="btn btn-primary span" disabled={busy} aria-busy={busy}>{busy ? "Saving" : editing ? "Save changes" : "Save draft"}</button>
-        {editing && <button type="button" className="btn btn-ghost span" onClick={() => { setEditing(""); setF(empty); }}>Cancel editing</button>}
-      </form>
-      <section aria-label="Creator preview"><CampaignCard action={false} c={preview} /></section>
+  const parts = f.work.split("+").map((p) => p.trim()).filter(Boolean);
+  const toggle = (item: string) => set("work")((parts.includes(item) ? parts.filter((p) => p !== item) : [...parts, item]).join(" + ").slice(0, 200));
+  const finished = [!!(f.title.trim() && f.work.trim()), Number(f.spots) >= 1 && (isBarter ? !!f.barter.trim() : Number(f.max) > 0 && !badRange), !!f.deadline && !badVisit && !badSubmit];
+  const now = finished.indexOf(false);
+  const dirty = saved !== JSON.stringify(f);
+  const unverified = agency.verified === false;
+  const incomplete = f.about.trim().length < 30 || !f.work.trim();
+  const blocked = unverified ? "Publishing opens once Fusio verifies your business. Your drafts are safe." : !editing || dirty ? "Save your draft first." : incomplete ? "Add a description of at least 30 characters and the deliverables, then save." : "";
+  const followersText = maxFollowers === null ? `${Number(f.followers).toLocaleString("en-IN")}+ followers` : `${Number(f.followers).toLocaleString("en-IN")} to ${maxFollowers.toLocaleString("en-IN")} followers`;
+  const heading = tab === "yours" ? ["Your campaigns", "What is live, what is waiting and what needs you."] : ["Post a campaign", "Creators see what you write here."];
+
+  return (<div className="p8">
+    <div className="p8-head">
+      <div><h1>{heading[0]}</h1><p>{heading[1]}</p></div>
+      <Link className="btn btn-outline" href="/agency/team">Team · {agency.name}</Link>
+    </div>
+    <nav className="p8-tabs" aria-label="Brand">
+      <Link href="/brand">Brand</Link>
+      <button type="button" aria-current={tab === "create" ? "page" : undefined} onClick={() => open("create")}>Create campaign</button>
+      <button type="button" aria-current={tab === "yours" ? "page" : undefined} onClick={() => open("yours")}>Your campaigns</button>
+    </nav>
+    {result && <p ref={message} role={result.ok ? "status" : "alert"} className={result.ok ? "done" : "msg err"}>{result.text}</p>}
+
+    {tab === "yours" && <YourCampaigns own={own} business={agency.name} verified={agency.verified} canCreate={canCreate} canPublish={canPublish} onCreate={() => open("create")} onEdit={edit} onAction={act} />}
+    {tab === "create" && !canCreate && <EmptyState title="Viewers cannot create campaigns" />}
+    {tab === "create" && canCreate && <div className="p8-create">
+      <div className="p8-col">
+        <ol className="p8-stepper" aria-label="Progress">{["Details", "Pay & spots", "Dates & terms"].map((label, i) => (
+          <li key={label} className={finished[i] ? "done" : i === now ? "now" : ""} aria-current={i === now ? "step" : undefined}><b aria-hidden>{finished[i] ? "✓" : i + 1}</b>{label}<span className="sr-only">{finished[i] ? ": done" : ""}</span></li>
+        ))}</ol>
+        <div className={unverified ? "p8-gate wait" : "p8-gate"}>
+          <b>{unverified ? "Waiting for verification" : agency.verified ? "Verified business. You can publish." : "Publishing needs verification"}</b>
+          <p>{unverified ? "You can save drafts now. Publishing opens once Fusio verifies you." : "Drafts can be saved at any time."}</p>
+        </div>
+        <form className="p8-col" onSubmit={save}>
+          <section className="p8-section-card" aria-label="Campaign details">
+            <h2>1. Campaign details</h2>
+            <p>What creators see first. Keep the title short and clear.</p>
+            <div className="p8-fields">
+              <div className="full">{field("title", "Campaign title", { maxLength: 120, placeholder: "e.g. Weekend brunch reel at our café" })}</div>
+              <Select label="Category" value={category} onChange={set("category")} options={choices([...options.categories, "Other"], category)} />
+              {field("area", "Area in Coimbatore", { maxLength: 80, placeholder: "e.g. RS Puram" })}
+              <div className="full"><label>Description<textarea className="input" rows={4} maxLength={2000} value={f.about} placeholder="What should the creator experience and show?" onChange={(e) => set("about")(e.target.value)} /></label><small>At least 30 characters to publish.</small></div>
+              <div className="full">
+                {field("work", "Deliverables", { maxLength: 200, placeholder: "e.g. 1 Reel + 2 Stories" })}
+                <div className="p8-chips" role="group" aria-label="Quick add">{quick.map((q) => <button key={q} type="button" aria-pressed={parts.includes(q)} onClick={() => toggle(q)}>{q}</button>)}</div>
+              </div>
+              <div>{count("followers", "Minimum followers", 0)}</div>
+              <div>{count("followersMax", "Maximum followers (optional)", 1, undefined, false)}{badFollowers && <p role="alert" className="p8-err">Maximum followers must be at least the minimum.</p>}</div>
+            </div>
+          </section>
+
+          <section className="p8-section-card" aria-label="Pay and spots">
+            <h2>2. Pay and spots</h2>
+            <p>You pay creators directly. No platform fee today.</p>
+            <div className="p8-fields">
+              <div className="full p8-seg" role="group" aria-label="Compensation">{([["paid", "Paid"], ["barter", "Barter"], ["mixed", "Mixed"]] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={f.payType === id} onClick={() => set("payType")(id)}>{label}</button>)}</div>
+              {!isBarter && <div>{count("min", "Minimum pay (₹)", 1, 10_000_000)}</div>}
+              {!isBarter && <div>{count("max", "Maximum pay (₹)", 1, 10_000_000)}{badRange && <p role="alert" className="p8-err">Maximum pay must be at least the minimum.</p>}</div>}
+              {f.payType !== "paid" && <div className="full">{field("barter", "Creator receives", { maxLength: 300, placeholder: "e.g. Dinner for two" })}</div>}
+              {count("spots", "Creator spots", 1, 1000)}
+              <Select label="City (optional)" value={f.city} onChange={set("city")} options={[["", "Not set"], ...choices(options.cities, f.city)]} />
+            </div>
+            <div className="p8-budget">
+              <div>Budget estimate<b>{isBarter ? "No cash" : rupees(Number(f.spots) * Number(f.max))}</b></div>
+              <div>{isBarter ? "Barter only" : `${Number(f.spots)} spots × ${rupees(Number(f.max))} maximum pay`}<br />You pay only creators you select.</div>
+            </div>
+          </section>
+
+          <section className="p8-section-card" aria-label="Dates and terms">
+            <h2>3. Dates and terms</h2>
+            <p>Creators see these before applying.</p>
+            <div className="p8-fields">
+              {date("deadline", "Apply by", true, new Date().toLocaleDateString("en-CA"))}
+              {date("visitOn", "Visit date (optional)", false)}
+              <div>{date("submitBy", "Submit content by (optional)", false, f.visitOn || undefined)}{badSubmit && <p role="alert" className="p8-err">Use a date from the visit up to the posting date.</p>}</div>
+              <div>{date("postBy", "Post by (optional)", false, f.submitBy || f.visitOn || undefined)}{badVisit && <p role="alert" className="p8-err">Posting cannot be before the visit.</p>}</div>
+              <div className="full">{field("rights", "Usage rights (optional)", { required: false, maxLength: 500, placeholder: "e.g. We may repost for 3 months" })}</div>
+              {!isBarter && <div>{count("payDays", "Pay within (days, optional)", 0, 180, false)}<small>Counted from content approval.</small></div>}
+            </div>
+          </section>
+
+          <div className="p8-save">
+            <button className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Saving" : editing ? "Save changes" : "Save draft"}</button>
+            {editing && <button type="button" className="btn btn-outline" onClick={() => { clear(); setResult(undefined); }}>{fromList ? "Cancel editing" : "Start a new campaign"}</button>}
+          </div>
+        </form>
+
+        {canPublish && <div className="p8-publish">
+          <div><b>Ready to publish?</b><p>{blocked || "After publishing you cannot edit it. You can pause or close it."}</p></div>
+          {blocked
+            ? <button type="button" className="btn btn-primary" disabled>Publish campaign</button>
+            : <span className="p8-primary"><ConfirmDialog trigger="Publish campaign" title={`Publish ${f.title}?`} onConfirm={() => act(editing, "publish")}>Creators will be able to see it and apply. A published campaign cannot be edited.</ConfirmDialog></span>}
+        </div>}
+      </div>
+
+      <aside className={showPreview ? "p8-rail open" : "p8-rail"} aria-label="Creator preview">
+        <p>Creator preview</p>
+        <button type="button" className="btn btn-outline p8-toggle" aria-expanded={showPreview} onClick={() => setShowPreview(!showPreview)}>{showPreview ? "Hide creator preview" : "Show creator preview"}</button>
+        <div className="p8-preview">
+          <P8Card as="div" status={{ word: "Preview", note: "Not live yet", tone: "grey" }} pill={f.deadline ? `Apply by ${day(f.deadline)}` : undefined}
+            title={f.title || "Your campaign title"} by={agency.name} area={f.area || "Area"} verified={agency.verified}
+            amount={money(f.payType, Number(f.min), Number(f.max))} amountLabel={isBarter ? f.barter || "Creator receives" : f.payType === "mixed" ? `+ ${f.barter || "barter"}` : "per creator"}
+            facts={[
+              ["What to do", f.work || "Add deliverables", f.visitOn ? `Visit ${day(f.visitOn)}` : undefined],
+              ["By when", f.postBy ? `Post by ${day(f.postBy)}` : f.deadline ? `Apply by ${day(f.deadline)}` : "Pick a date", `${Number(f.spots)} ${Number(f.spots) === 1 ? "spot" : "spots"}${f.city ? ` · ${f.city}` : ""}`],
+              ["Payment", isBarter ? "No cash" : f.payDays === "" ? "Not stated" : `Within ${f.payDays} days`, isBarter ? "Barter" : `Paid by the ${agency.kind === "brand" ? "brand" : "agency"}`],
+            ]}>
+            <p className="p8-note">{followersText} · {category}{f.rights ? ` · Usage: ${f.rights}` : ""}</p>
+          </P8Card>
+        </div>
+      </aside>
     </div>}
-    {own.length > 0 && <h2>Your campaigns</h2>}
-    {own.map((c) => (
-      <article key={c.id} className="card col">
-        <div className="row" style={{ justifyContent: "space-between" }}><h3>{c.title}</h3><span className="badge b-applied">{c.removed ? "Removed by Fusio" : c.status === "draft" ? "Draft" : c.status === "published" ? "Published" : c.status === "paused" ? "Paused" : "Closed"}</span></div>
-        {c.status === "draft" && canPublish && <ConfirmDialog trigger="Publish" title={`Publish ${c.title}?`} onConfirm={() => publish(c.id)}>Creators will be able to see it and apply. A published campaign cannot be edited.</ConfirmDialog>}
-        {c.status === "draft" && canCreate && <button type="button" className="btn btn-outline" onClick={() => edit(c.id)}>Edit</button>}
-        {c.status === "published" && canPublish && <button type="button" className="btn btn-outline" onClick={() => move(c.id, "pause", "Campaign paused.")}>Pause</button>}
-        {c.status === "paused" && <p className="muted small">Hidden from creators and not taking applications.</p>}
-        {c.status === "paused" && canPublish && <button type="button" className="btn btn-primary" onClick={() => move(c.id, "resume", "Campaign resumed.")}>Resume</button>}
-        {(c.status === "published" || c.status === "paused") && canPublish && <ConfirmDialog trigger="Close" title={`Close ${c.title}?`} onConfirm={() => close(c.id)}>No one else can apply. Waiting applications are marked Closed. This cannot be undone.</ConfirmDialog>}
-        {c.status === "published" && <Link className="btn btn-outline" href={`/campaigns/${c.id}`}>View campaign</Link>}
-        {c.status === "published" && <ShareButton id={c.id} title={c.title} />}
-      </article>
-    ))}
-  </>);
+  </div>);
 }

@@ -133,7 +133,7 @@ test("a paused campaign is hidden and takes no applications until resumed", asyn
   await findAsCreator();
   await expect(mine).toBeVisible();
 
-  await page.goto("/agency/new");
+  await page.goto("/agency/new#yours");
   await mine.getByRole("button", { name: "Pause" }).click();
   await expect(page.getByRole("status")).toHaveText("Campaign paused.");
   await expect(mine.getByText("Paused", { exact: true })).toBeVisible();
@@ -142,7 +142,7 @@ test("a paused campaign is hidden and takes no applications until resumed", asyn
   const refused = await page.request.post(`/api/campaigns/${id}/applications`, { headers: { "x-dev-user": "arun" }, data: { quotePaise: 150000 } });
   expect(refused.ok()).toBeFalsy();
 
-  await page.goto("/agency/new");
+  await page.goto("/agency/new#yours");
   await mine.getByRole("button", { name: "Resume" }).click();
   await expect(page.getByRole("status")).toHaveText("Campaign resumed.");
   await findAsCreator();

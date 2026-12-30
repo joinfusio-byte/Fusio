@@ -152,7 +152,7 @@ export function me(db: Db, userId: string) {
     const [user] = await tx.select({ id: s.users.id, name: s.users.name }).from(s.users).where(eq(s.users.id, userId));
     if (!user) throw new StatusError("NOT_FOUND");
     const [profile] = await tx.select({ area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, photoAt: s.creatorProfiles.photoAt, ...portfolioColumns }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
-    const agencies = await tx.select({ agencyId: s.agencies.id, kind: s.agencies.kind, name: s.agencies.name, role: s.agencyMembers.role, about: s.agencies.about, website: s.agencies.website, logoAt: s.agencies.logoAt }).from(s.agencyMembers)
+    const agencies = await tx.select({ agencyId: s.agencies.id, kind: s.agencies.kind, name: s.agencies.name, role: s.agencyMembers.role, about: s.agencies.about, website: s.agencies.website, logoAt: s.agencies.logoAt, verified: sql<boolean>`"agencies"."verified_at" is not null` }).from(s.agencyMembers)
       .innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId)).where(eq(s.agencyMembers.userId, userId));
     const [contact] = await tx.select({ phone: s.userContacts.phone }).from(s.userContacts).where(eq(s.userContacts.userId, userId));
     const [check] = await tx.select({ followersCheckedOn: followersChecked, verified: igVerified, waiting: sql<boolean>`coalesce("creator_profiles"."ig_requested" = "creator_profiles"."instagram", false)` }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
@@ -602,6 +602,8 @@ export function listAgencyCampaigns(db: Db, actorId: string, agencyId: string) {
   return db.transaction(async (tx) => {
     await requireRole(tx, actorId, agencyId, [...EDITORS, "viewer"]);
     const items = await tx.select({ id: s.campaigns.id, title: s.campaigns.title, status: s.campaigns.status, spots: s.campaigns.spots, coverAt: s.campaigns.coverAt, removed: sql<boolean>`"campaigns"."removed_at" is not null`,
+      area: s.campaigns.area, deadline: s.campaigns.deadline, minPaise: s.campaigns.minPaise, maxPaise: s.campaigns.maxPaise, payType: s.campaigns.payType, barter: s.campaigns.barter,
+      deliverables: s.campaigns.deliverables, city: s.campaigns.city, visitOn: s.campaigns.visitOn, postBy: s.campaigns.postBy, payWithinDays: s.campaigns.payWithinDays,
       waiting: inStatus(sql`'Applied', 'Shortlisted'`), filled: inStatus(sql`'Selected', 'Content Submitted', 'Approved', 'Paid'`),
       toReview: inStatus(sql`'Content Submitted'`), toPay: sql<number>`(select count(*)::int from applications a where a.campaign_id = "campaigns"."id" and a.status = 'Approved' and a.quote_paise > 0)` }).from(s.campaigns)
       .where(eq(s.campaigns.agencyId, agencyId)).orderBy(asc(s.campaigns.deadline), asc(s.campaigns.id)).limit(50);

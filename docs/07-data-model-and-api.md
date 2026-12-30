@@ -1,5 +1,7 @@
 # Data Model and API
 
+> 30 December 2026: `GET /me` agencies include `verified` (boolean). `GET /agencies/:agencyId/campaigns` items also include area, deadline, minPaise, maxPaise, payType, barter, deliverables, city, visitOn, postBy and payWithinDays.
+
 ## 1. Core entities
 
 ### users

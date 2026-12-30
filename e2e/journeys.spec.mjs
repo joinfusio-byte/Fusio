@@ -163,13 +163,15 @@ test("agency saves a draft, publishes it, and creators see it", async ({ page })
   await page.getByLabel("Deliverables").fill("1 Reel");
   await page.getByLabel("Description").fill("Visit the shop and post one reel about your visit.");
   await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByRole("status")).toContainText("Draft saved");
+  await page.locator(".p8-tabs").getByRole("button", { name: "Your campaigns" }).click();
   const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Bakery opening week" }) }).filter({ hasText: "Draft" });
   await card.getByRole("button", { name: "Publish" }).click();
   await page.getByRole("dialog").getByRole("button", { name: /confirm|publish/i }).click();
   await expect(page.getByRole("status")).toHaveText("Campaign published.");
   await page.goto("/home");
   await expect(page.getByRole("heading", { name: "Bakery opening week" })).toBeVisible();
-  await page.goto("/agency/new");
+  await page.goto("/agency/new#yours");
   await page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Bakery opening week" }) }).getByRole("button", { name: "Close" }).click();
   await page.getByRole("dialog").getByRole("button", { name: /confirm|close/i }).last().click();
   await expect(page.getByRole("status")).toHaveText("Campaign closed.");

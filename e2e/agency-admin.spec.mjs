@@ -18,10 +18,13 @@ async function saveDraft(page, title) {
   await page.getByLabel("Deliverables").fill("1 Reel");
   await page.getByLabel("Description").fill("Visit the shop and post one reel about your visit.");
   await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByRole("status")).toContainText("Draft saved");
+  await page.locator(".p8-tabs").getByRole("button", { name: "Your campaigns" }).click();
   await expect(campaign(page, title)).toBeVisible();
 }
 
 async function publish(page, title) {
+  await page.locator(".p8-tabs").getByRole("button", { name: "Your campaigns" }).click();
   await campaign(page, title).getByRole("button", { name: "Publish" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Confirm" }).click();
 }
@@ -35,6 +38,8 @@ test("a draft can be edited until it is published", async ({ page }) => {
   await page.getByLabel("Title").fill("E2E draft edited");
   await page.getByLabel("Deliverables").fill("2 Reels");
   await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("status")).toContainText("Draft saved");
+  await page.locator(".p8-tabs").getByRole("button", { name: "Your campaigns" }).click();
   await expect(campaign(page, "E2E draft edited")).toBeVisible();
   await expect(campaign(page, "E2E draft")).toHaveCount(0);
 

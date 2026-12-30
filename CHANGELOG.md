@@ -1,5 +1,12 @@
 # Changelog
 
+## Page 8 - Brand, Create campaign and Your campaigns (not run)
+- /brand: tabs, headline, labelled example card, trust strip, three steps and questions.
+- /agency/new: Create and Your campaigns tabs, three-step form, deliverable quick-add, budget estimate, live creator preview (collapsible on phones), save then publish, status-first campaign cards.
+- These pages are light in both themes, as the Page 8 brief asks. The header keeps the chosen theme.
+- API: /me agencies now include `verified`; the agency campaign list also returns area, deadline, pay, barter, deliverables, city and dates. No SQL.
+- Browser tests updated to open the Your campaigns tab. Not built, typechecked, linted, tested or compared by screenshot.
+
 ## Header, Home top and campaign cards to the approved pictures (not run)
 - Wordmark header with lime-edged active link, bell and account circle. Signed-in creators find Theme and For agencies in the account menu.
 - Home: dot on the label, search icon, dark selected chip, blue progress bar. Cards: taller cover with circles and initial, icons on deadline and facts.

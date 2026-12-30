@@ -1,5 +1,11 @@
 # Handoff
 
+## Page 8 (30 December 2026, written, not built or run)
+- No SQL. Owner to do: lint, typecheck, build, test, e2e. Then at 390px and 1440px, compare /brand, /agency/new and /agency/new#yours with the approved preview: save, edit, publish (verified and unverified, viewer), pause, resume, close, share.
+- Kept from the app where the preview differs: Area and Usage rights are text boxes, Visit is a date, limits are unchanged (title 120, spots 1000, pay days 0-180), no apply-by before post-by rule, no editing or extending a published campaign, share only when published, header and phone bar unchanged.
+- Left out as unproven: "Takes about 5 minutes" and the claim that small campaigns usually fill.
+- Next session: "Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md and CHANGELOG.md. Page 8 is written but not built or tested. Here are my results: [paste]. Fix only the failures, without weakening rules or skipping tests. Do not run tests yourself."
+
 - To check (not run): header signed in and guest, account menu Theme and For agencies, Home and Discover cards at 360px and 1440px, light and dark.
 
 - To check (not run): header at 360px, 800px, 1440px and wide screens, light and dark, signed in, guest, agency and admin. Scroll Home and check the right rail.
