@@ -2,6 +2,7 @@
 
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
+Latest: first screen at "/" reordered and role switch fixed for three choices (30 December 2026, first screen not built or run). Check "/" at 390px and 1280px, light and dark. Also check the Google button on phone sign-in, which looked cut off once.
 To test: install admin from /admin, then creator from /, on an Android phone (remove both first).
 Newest UX work: Batch 1 written, unverified. Check 360, 390, 430 and 1280px; guest routes; publish validation; support@fusio.in receives mail.
 Newest UX work: Batch 2 written, unverified. API tests timed out on the owner laptop and one invite test failed with ROLE_TAKEN: both open.

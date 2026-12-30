@@ -758,6 +758,8 @@ input[type=checkbox]:disabled,input[type=radio]:disabled{opacity:.45;cursor:not-
 .start h2{font-size:17px;font-weight:800}
 .start .brand{display:block;font-size:22px}
 .role{display:grid;gap:8px;align-content:start;text-align:left}
+.role h3{margin:0;font-size:17px;font-weight:800}
+.start ol{list-style:decimal;margin:0;padding-left:20px;display:grid;gap:6px}
 .role:hover{border-color:var(--ch-primary);text-decoration:none;box-shadow:var(--sh-md)}
 .role{color:var(--ch-text)}
 .role .cta{color:var(--ch-primary);font-weight:800}
@@ -945,3 +947,5 @@ textarea.input[data-ok]{background-position:right 10px top 10px}
 .seg-role{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .seg-role::before{display:none}
 .seg-role button[aria-pressed="true"]{background:var(--ch-surface);box-shadow:var(--sh-xs)}
+
+[data-theme="dark"] .role .cta{color:#A78BFA}

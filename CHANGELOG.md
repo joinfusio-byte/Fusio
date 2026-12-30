@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 - Dark mode contrast on the first screen
+- Lighter colour for the Continue links on the role cards. CSS only.
+
+## 2026-12-30 - Simpler first screen
+- At "/" the creator, agency and brand choice comes first, then numbered steps, fees and one set of links. The three repeated "For ..." cards are gone there; /home keeps them for signed-out visitors. No migration. Not built, run or tried.
+
 ## 2026-12-30 - Sign-in role switch
 - Three choices now sit in one row with the right one highlighted. CSS only.
 
