@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30 - Lint fix
+- Removed duplicate keys in e2e/agency-admin.spec.mjs.
+
 ## 2026-12-30 - No skipped browser tests
 - Desktop and phone run one after the other, so data-changing tests run on both. The filter sheet tests are listed for phone only. Owner's run: 179 passed, 0 skipped.
 
