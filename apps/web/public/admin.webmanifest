@@ -3,7 +3,7 @@
   "name": "Fusio Admin",
   "short_name": "Admin",
   "start_url": "/admin",
-  "scope": "/",
+  "scope": "/admin",
   "display": "standalone",
   "background_color": "#FAF9FF",
   "theme_color": "#18122B",

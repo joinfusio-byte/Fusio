@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30 - Install admin from /admin
+- /admin pages use the admin app name, icon and manifest on any address. The admin app covers /admin only and signs in at /admin/login. On one address, install admin before creator. No migration. Not built, run or tried.
+
 ## 2026-12-30 - Separate sign-in screens
 - Creator, agency and admin each get their own sign-in screen with no menus. Signed-out visitors to admin pages are sent to the admin screen. No migration. Not built, run or tried.
 

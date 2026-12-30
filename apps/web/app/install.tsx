@@ -22,7 +22,8 @@ export function InstallBanner() {
   const elsewhere = wanted !== here ? address[wanted] : undefined;
   const key = `install-closed-${wanted}`;
   useEffect(() => {
-    setHere(appFor(location.host));
+    // /admin names its own app on any address, so it can be installed from there.
+    setHere(path.startsWith("/admin") ? "admin" : appFor(location.host));
     const read = () => setPrompt((window as Caught).fusioInstall ?? null);
     const installed = () => setShow(false);
     let closed = false;
@@ -33,7 +34,7 @@ export function InstallBanner() {
     addEventListener("fusio-install", read);
     addEventListener("appinstalled", installed);
     return () => { removeEventListener("fusio-install", read); removeEventListener("appinstalled", installed); };
-  }, [key]);
+  }, [key, path]);
   const offer = wanted === here ? prompt : null;
   if (!show || (!offer && !ios && !elsewhere)) return null;
   const close = () => { setShow(false); try { localStorage.setItem(key, "1"); } catch {} };

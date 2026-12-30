@@ -2,6 +2,7 @@
 
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
+To test: install admin from /admin, then creator from /, on an Android phone (remove both first).
 Latest: separate creator, agency and admin sign-in screens (untested).
 Before it: separate admin sign-in (untested). Check: creator stays signed in on /home while /admin uses the admin account, and each sign out.
 Added address https://fusio-admin.vercel.app (Vercel and Google Console), optional.
