@@ -1,5 +1,11 @@
 # Changelog
 
+## Batch 1 - Soft Pop, remaining parts (not run)
+- Campaign cards: brand first, bigger pay, shorter cover, details as chips, button reads "View details and apply".
+- Creator Home shows one next step (content, Instagram or profile) instead of the profile card only.
+- Signed-in creator menu is grouped, and opens as a bottom sheet on phones.
+- Dark mode and the creator top header are kept. No SQL, no API change.
+
 ## Batch 0 - PR shortlist gaps (not run)
 - Sheet has separate columns: Name, Instagram ID, Link, Followers, Avg views, Niche, Area, Quote, Status, Notes. Cards on screens under 1024px.
 - PR can edit name, link, followers, avg views, niche and area in place for rows not linked to a Fusio profile. Link can be edited on any open row. Changing a name still needs approval again.

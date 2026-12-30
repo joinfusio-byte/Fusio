@@ -15,7 +15,8 @@ const load = async () => {
   const [apps, saved] = profile ? await Promise.all([apiAll<Application>("creator", "/me/applications").catch(() => null), apiAll<ApiCampaign>("creator", "/me/saved").catch(() => null)]) : [null, null];
   const count = (...s: string[]) => apps?.items.filter((a) => s.includes(a.status)).length ?? "–";
   const stats = [["/my-campaigns", "send", count("Applied", "Shortlisted"), "Active applications"], ["/my-campaigns", "done", count("Selected", "Content Submitted", "Approved", "Paid"), "Accepted"], ["/saved", "bookmark", saved?.items.length ?? "–", "Saved"]] as const;
-  return { items: list.items, name: me?.name.split(" ")[0] ?? "", stats, profile, categories: options?.categories ?? [] };
+  const picked = apps?.items.some((a) => a.status === "Selected") ?? false;
+  return { items: list.items, name: me?.name.split(" ")[0] ?? "", stats, picked, profile, categories: options?.categories ?? [] };
 };
 
 export default function Home() {
@@ -40,6 +41,14 @@ export default function Home() {
   const soon = data.items.filter((c) => c.deadline.slice(0, 10) <= week).slice(0, 3).map(toCard);
   const hour = new Date().getHours();
   const done = profileDone(data.profile);
+  // One next step at a time, most urgent first. Instagram is never read by the app, so nothing here says "synced".
+  const p = data.profile;
+  const next = !p ? null
+    : data.picked ? { title: "Send your content", text: "You were picked for a campaign.", href: "/deliverables", action: "Open deliverables" }
+    : !p.instagram ? { title: "Add your Instagram", text: "Brands look at it first. Your follower count stays self-reported until Fusio checks it.", href: "/profile", action: "Add Instagram" }
+    : done < 100 ? { title: "Complete your profile", text: "Add portfolio links and your reel rate.", href: "/profile", action: "Complete profile", progress: true }
+    : p.instagramStatus === "none" ? { title: "Get your Instagram checked", text: "Fusio checks a code in your bio. Your follower count is self-reported until then.", href: "/profile", action: "Start the check" }
+    : null;
   return (<div className="p4">
     <div className={`p4-top${data.profile ? " rail" : ""}`}>
       <div className="p4-greet">
@@ -54,11 +63,11 @@ export default function Home() {
       </div>
       {data.profile && <aside className="p4-rail" aria-label="Your progress">
         <div className="p4-stats">{data.stats.map(([href, , n, label]) => <Link key={label} href={href}><b>{label === "Saved" && typeof n === "number" ? n + change : n}</b><span>{label}</span></Link>)}</div>
-        {done < 100 && <div className="p4-profile">
-          <h2>Complete your profile</h2>
-          <p className="muted small">Add portfolio links and your reel rate - brands shortlist complete profiles first.</p>
-          <div><progress max={100} value={done} aria-label="Profile completeness" /><b>{done}%</b></div>
-          <Link className="btn p4-ink" href="/profile">Complete profile</Link>
+        {next && <div className="p4-profile">
+          <h2>{next.title}</h2>
+          <p className="muted small">{next.text}</p>
+          {next.progress && <div><progress max={100} value={done} aria-label="Profile completeness" /><b>{done}%</b></div>}
+          <Link className="btn p4-ink" href={next.href}>{next.action}</Link>
         </div>}
       </aside>}
       <div className="p4-search">

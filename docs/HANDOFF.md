@@ -1,5 +1,14 @@
 # Handoff
 
+## Batch 1 - remaining Soft Pop parts (31 December 2026, written, not run)
+- Owner asked to continue and test at the end. Batch 0 is also untested.
+- Kept from earlier owner decisions, against the new brief: dark mode (brief says light only) and the creator top header (brief says desktop sidebar).
+- "Add your Instagram" links to the profile. It is not an OAuth connection (Batch 3).
+- Not done: a screen-by-screen check for one clear next step (only creator Home), agency menu grouping, sticky summary rails beyond existing ones, screenshots.
+- The account menu shows only with Supabase sign-in, so the browser tests (stand-in login) do not cover it.
+- Next is Batch 2 (Circles): propose the smallest schema first and wait for approval.
+- Next session: "Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md and CHANGELOG.md. Start Batch 2 (Circles): propose the smallest schema and wait for approval. Do not run tests yourself."
+
 ## Batch 0 - PR layer check (31 December 2026, written, not run)
 - Checked by reading the code only. API, permissions and schema needed no change. No SQL.
 - Fixed: sheet columns, inline edit, budget bar, lost form input on a failed add, unsaved values looking saved, PR account menu.

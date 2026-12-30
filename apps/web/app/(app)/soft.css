@@ -17,7 +17,7 @@ html .shell .bottom-nav .sheet-plus{align-self:center;justify-self:center;width:
 html .shell main h1{font-size:clamp(26px,4vw,36px);line-height:1.15;letter-spacing:-.02em}
 html .shell main h2{letter-spacing:-.01em}
 html .shell .cc-body{padding-bottom:18px}
-html .shell .cc-pay .pay{font-size:24px;font-weight:800;line-height:1.2}
+html .shell .cc-pay .pay{font-size:30px;font-weight:800;line-height:1.2}
 html .shell main table{width:100%}
 
 /* Desktop header search. Only where the header has room for it. */
@@ -25,4 +25,24 @@ html .shell main table{width:100%}
 @media(min-width:1280px){
   html .shell .top-search{display:block;margin-right:8px}
   html .shell .top-search input{width:200px;min-height:44px;padding:0 16px;border:1px solid var(--ch-border);border-radius:999px;background:var(--ch-surface-2);color:var(--ch-text);font:inherit;font-size:14px}
+}
+
+/* Simpler deal cards: a shorter cover so pay and the button show sooner. */
+html .shell .cc-cover{height:132px}
+html .shell .cc-icon{top:36px;left:calc(50% - 34px);width:68px;height:68px;border-radius:22px}
+html .shell .cc-icon svg{width:32px;height:32px}
+html .shell .cc-facts .cc-tag{color:var(--ink)}
+
+/* Account menu in groups. On a phone it opens as a sheet from the bottom. */
+html .shell .me-menu>div{min-width:220px;max-height:80dvh;overflow:auto}
+.me-menu section{display:grid}
+.me-menu section a{display:flex;align-items:center;min-height:44px}
+.me-group{margin:4px 0 0;font-size:12px;font-weight:700;color:var(--ch-text-2)}
+.me-shade{display:none}
+.me-close{display:none}
+@media(max-width:767px){
+  html .shell.shell .app-top:has(.me-menu[open]){z-index:60}
+  .me-menu[open] .me-shade{display:block;position:fixed;inset:0;z-index:39;background:rgba(23,19,33,.45)}
+  html .shell .me-menu>div{position:fixed;left:0;right:0;bottom:0;top:auto;border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+  .me-menu .me-close{display:block;width:100%;min-height:48px;margin-top:8px}
 }

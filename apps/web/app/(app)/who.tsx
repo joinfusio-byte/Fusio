@@ -7,6 +7,14 @@ import { devUser, users } from "../../lib/api";
 import { api, type Me } from "../../lib/api";
 import { authFor, onAdmin, supabase } from "../../lib/auth";
 import { turnOff } from "../../lib/push";
+import "./soft.css";
+
+type Group = readonly [title: string, links: readonly (readonly [href: string, label: string])[]];
+const groups: readonly Group[] = [
+  ["You", [["/profile", "Profile"], ["/saved", "Saved campaigns"], ["/deliverables", "Deliverables"], ["/notifications", "Notifications"]]],
+  ["Community", [["/communities", "Communities"]]],
+  ["Business", [["/agency", "For agencies"]]],
+];
 
 export function Who() {
   return supabase ? <Account /> : <Picker />;
@@ -34,10 +42,15 @@ function Account() {
   const out = <button type="button" className="btn btn-outline" onClick={() => turnOff(admin ? "admin" : "creator").catch(() => {}).then(() => authFor(admin)!.auth.signOut(admin ? { scope: "local" } : undefined)).then(() => location.assign(admin ? "/admin/login?next=/admin" : "/login"))}>Sign out</button>;
   // A PR account has no profile or community, so it only needs Sign out.
   if (!creator || admin || path === "/pr" || path.startsWith("/pr/")) return out;
+  const close = () => menu.current?.removeAttribute("open");
   return (
-    <details ref={menu} className="me-menu">
+    <details ref={menu} className="me-menu" onKeyDown={(e) => { if (e.key === "Escape") { close(); menu.current?.querySelector("summary")?.focus(); } }}>
       <summary aria-label="Account menu">{photo ? <img src={photo} alt="" width={36} height={36} /> : <b aria-hidden>{email[0]!.toUpperCase()}</b>}<span aria-hidden>▾</span></summary>
-      <div><Link href="/profile">Profile</Link><Link href="/communities">Community</Link><Link href="/agency">For agencies</Link><span className="me-theme">Theme <ThemeToggle /></span>{out}</div>
+      <span className="me-shade" aria-hidden onClick={close} />
+      <div>
+        {groups.map(([title, links]) => <section key={title}><p className="me-group">{title}</p>{links.map(([href, label]) => <Link key={href} href={href} onClick={close}>{label}</Link>)}</section>)}
+        <section><p className="me-group">Settings</p><span className="me-theme">Theme <ThemeToggle /></span>{out}<button type="button" className="btn btn-outline me-close" onClick={close}>Close</button></section>
+      </div>
     </details>
   );
 }

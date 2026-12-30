@@ -32,12 +32,12 @@ export function CampaignCard({ c, action = true, heading: Heading = "h2" }: { c:
         {!c.coverUrl && <span className="cc-icon" aria-hidden><svg viewBox="0 0 24 24"><path d={icons[c.category] ?? icons.Other} /></svg></span>}
       </div>
       <div className="cc-body">
-        <Heading className="cc-title">{c.title}</Heading>
         <p className="cc-line">{c.logoUrl && <img src={c.logoUrl} alt="" width={24} height={24} />}<b>{c.agency}</b>{c.id && <span className="cc-ok" role="img" aria-label="Verified publisher"><Icon name="done" /></span>}{c.stars != null && <span className="cc-star">★ {c.stars}</span>}<span>{c.area}, {c.city ?? "Coimbatore"}</span></p>
-        <div className="cc-pay"><span className="pay">{c.pay}</span><span className="cc-tag">{c.category}</span>{c.featured && <span className="cc-tag cc-featured">★ Featured</span>}</div>
+        <Heading className="cc-title">{c.title}</Heading>
+        <div className="cc-pay"><span className="pay">{c.pay}</span></div>
         {c.barter && <p className="cc-receive">You receive: <b>{c.barter}</b></p>}
-        <div className="cc-facts"><span><Line d={VIDEO} />{c.work}</span><span><Icon name="people" />{c.followers}</span>{c.spotsLeft !== undefined && <span><Line d={CLOCK} />{c.spotsLeft === 0 ? "No spots left" : `${c.spotsLeft} ${c.spotsLeft === 1 ? "spot" : "spots"} left`}</span>}</div>
-        {action && <div className="cc-actions"><Link className="btn btn-primary" href={`/campaigns/${c.slug}`}>View details</Link>{c.id && <SaveButton id={c.id} />}</div>}
+        <div className="cc-facts"><span className="cc-tag">{c.category}</span>{c.featured && <span className="cc-tag cc-featured">★ Featured</span>}<span><Line d={VIDEO} />{c.work}</span><span><Icon name="people" />{c.followers}</span>{c.spotsLeft !== undefined && <span><Line d={CLOCK} />{c.spotsLeft === 0 ? "No spots left" : `${c.spotsLeft} ${c.spotsLeft === 1 ? "spot" : "spots"} left`}</span>}</div>
+        {action && <div className="cc-actions"><Link className="btn btn-primary" href={`/campaigns/${c.slug}`}>{c.spotsLeft === 0 ? "View details" : "View details and apply"}</Link>{c.id && <SaveButton id={c.id} />}</div>}
       </div>
     </article>
   );
