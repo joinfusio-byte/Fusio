@@ -6,7 +6,7 @@ import { toCard, type ApiCampaign } from "../../../lib/api";
 export const toItem = (c: ApiCampaign) => ({ raw: c, card: toCard(c), city: c.city?.trim() || "Coimbatore" });
 export type Item = ReturnType<typeof toItem>;
 
-export const none = { q: "", city: "", category: "", pay: "", min: "", max: "", days: "", followers: "", fits: false };
+export const none = { q: "", area: "", city: "", category: "", pay: "", min: "", max: "", days: "", followers: "", fits: false };
 export type Filters = typeof none;
 
 export function matches({ raw, card, city }: Item, f: Filters, followers?: number) {
@@ -14,6 +14,7 @@ export function matches({ raw, card, city }: Item, f: Filters, followers?: numbe
   const barterOnly = raw.payType === "barter";
   return `${card.title} ${card.area} ${card.agency} ${card.work}`.toLowerCase().includes(f.q.trim().toLowerCase())
     && (!f.city || city === f.city)
+    && (!f.area || raw.area.trim().toLowerCase() === f.area.toLowerCase())
     && (!f.category || card.category === f.category)
     && (!f.pay || (f.pay === "cash" ? !barterOnly : barterOnly || raw.payType === "mixed"))
     && (!f.min || (!barterOnly && raw.maxPaise >= Number(f.min) * 100))
@@ -26,7 +27,7 @@ export function matches({ raw, card, city }: Item, f: Filters, followers?: numbe
 type Props = { items: Item[]; followers?: number; f: Filters; setF: (f: Filters) => void; sort: string; setSort: (v: string) => void; sorts?: [string, string][] };
 
 export function FilterFields({ items, followers, f, setF, sort, setSort, sorts = [] }: Props) {
-  const select = (key: "city" | "category" | "pay" | "days", label: string, options: [string, string][]) => (
+  const select = (key: "area" | "city" | "category" | "pay" | "days", label: string, options: [string, string][]) => (
     <Select label={label} value={f[key]} onChange={(v) => setF({ ...f, [key]: v })} options={[["", "All"], ...options]} />
   );
   const amount = (key: "min" | "max" | "followers", label: string) => (
@@ -36,6 +37,7 @@ export function FilterFields({ items, followers, f, setF, sort, setSort, sorts =
   return (<>
     <div className="grid g3">
       {select("city", "City", same(items.map((i) => i.city)))}
+      {select("area", "Area", same([...items.map((i) => i.raw.area.trim()), ...(f.area ? [f.area] : [])]))}
       {select("category", "Category", same(items.map((i) => i.card.category)))}
       {select("pay", "Compensation", [["cash", "Includes cash"], ["barter", "Includes barter or product"]])}
       {amount("min", "Pays at least (₹)")}

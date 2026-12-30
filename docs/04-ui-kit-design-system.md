@@ -59,8 +59,8 @@ Expose a development showcase at `/ui-kit`.
 Core brand colours:
 
 ```css
---brand-violet: #6C3CE9;
---brand-coral: #FF6B4A;
+--brand-cobalt: #2B4BFF;
+--brand-lime: #D8FF3E;
 --brand-ink: #18122B;
 --brand-green: #12B76A;
 --brand-lavender: #FAF9FF;
@@ -363,9 +363,9 @@ Example structure:
   --text: #18122B;
   --text-muted: #6B7280;
   --border: #E7E2F5;
-  --primary: #6C3CE9;
+  --primary: #2B4BFF;
   --primary-foreground: #FFFFFF;
-  --accent: #FF6B4A;
+  --accent: #D8FF3E;
   --success: #087443;
   --warning: #B45309;
   --danger: #DC2626;
@@ -374,7 +374,7 @@ Example structure:
 
 Dark theme overrides semantic tokens rather than requiring component-level colour changes.
 
-Accessible shades (brand hexes stay decorative): success #087443, warning #B45309, primary fill #6C3CE9 in both themes, ink text on coral.
+Accessible shades (brand hexes stay decorative): success #087443, warning #B45309, primary fill #2B4BFF in both themes, ink text on coral.
 
 ## 10. Consistency checklist
 
@@ -404,7 +404,7 @@ In code: Button, Badge, Field, Card, ThemeToggle, AppShell (creator), Textarea, 
 
 ## Contrast adjustments (27 December 2026)
 
-In the dark theme, violet text uses #A78BFA and primary buttons use #6C3CE9. The light Closed badge uses #554B78 text. These are in the app's `kit.css`; the HTML kit still shows the earlier colours.
+In the dark theme, violet text uses #8FA6FF and primary buttons use #2B4BFF. The light Closed badge uses #554B78 text. These are in the app's `kit.css`; the HTML kit still shows the earlier colours.
 
 ## Step 4c (27 December 2026)
 StatusTracker, EmptyState, Skeleton and ConfirmDialog in `packages/ui` now use the class names in `apps/web/app/(app)/kit.css`, so that file must be loaded with them. Screens also use the kit's notification item, chips, segmented control and error alert. Other older `packages/ui` components still use Tailwind styles. Not built until a screen needs them: toast, field-level error messages (likely step 5).

@@ -2,19 +2,30 @@
 import Link from "next/link";
 import { useState } from "react";
 import { supabase } from "../../../lib/auth";
-import { GoogleSignIn, emailOpen } from "../google";
-import { RoleSwitch, useRole } from "../role-switch";
+import { GoogleSignIn, emailOpen, googleOn } from "../google";
+import { useRole } from "../role-switch";
+import { Alert, AuthShell, Field, ROLE_COPY, Roles, Sent, emailError } from "../auth-shell";
 import { afterSignIn, readRole } from "../../../lib/role";
 
 export default function SignUp() {
   const [failed, setFailed] = useState("");
   const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState("");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string }>({});
   const [role, setRole] = useRole();
   const query = role ? `?as=${role}` : "";
   async function create(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
+    if (busy) return;
+    const found = {
+      name: String(fields.get("name")).trim() ? "" : "Enter your name.",
+      email: emailError(String(fields.get("email"))),
+      password: password.length >= 8 ? "" : "Use 8 characters or more.",
+    };
+    setErrors(found);
+    if (found.name || found.email || found.password) return setFailed("");
     setBusy(true);
     setFailed("");
     const { data, error } = await supabase!.auth.signUp({
@@ -25,7 +36,7 @@ export default function SignUp() {
     // Signed in straight away only when email confirmation is off.
     if (data.session) return location.assign(afterSignIn());
     setBusy(false);
-    if (!error) return setSent(true);
+    if (!error) return setSent(String(fields.get("email")));
     setFailed(error.code === "signup_disabled" ? "New accounts are not open yet."
       : error.code === "weak_password" ? "Choose a stronger password."
       : error.status === 429 ? "Too many attempts. Wait a few minutes and try again."
@@ -33,21 +44,35 @@ export default function SignUp() {
   }
   if (!supabase) return (<><h1>Create account</h1><p className="muted">Sign-in is not set up here. Pick a test user at the top of the screen.</p></>);
   // The same words for a new and an existing address, so nobody can check who has an account.
-  if (sent) return (<><h1>Check your email</h1><p role="status">If this address can be registered, we have sent it a link to confirm the account.</p><Link className="btn btn-soft" href="/login">Back to sign in</Link></>);
-  return (<div className="auth">
+  if (sent) return <Sent text="If this address can be registered, we have sent it a link to confirm the account." email={sent} back={`/login${query}`} />;
+  const side = role || "creator";
+  const copy = ROLE_COPY[side];
+  const level = password.length >= 12 && /[0-9]/.test(password) && /[^a-zA-Z0-9]/.test(password) ? 3
+    : password.length >= 8 && /[0-9]/.test(password) && /[a-zA-Z]/.test(password) ? 2
+    : password.length >= 8 ? 1 : 0;
+  const hint = ["Use 8 characters or more.", "Okay — 8 characters reached. Add numbers to make it stronger.", "Good password.", "Strong password."][level];
+  const submit = <button type="submit" form="au-form" className="au-primary" disabled={busy} aria-busy={busy}>{busy ? "Creating account" : "Create account"}</button>;
+  return (<AuthShell footer={emailOpen ? submit : undefined}>
+    <Roles role={side} onChange={(next) => { setRole(next); setFailed(""); setErrors({}); }} />
     <h1>Create account</h1>
-    <RoleSwitch role={role} onChange={setRole} />
-    <p className="small">{role === "agency" || role === "brand" ? "After sign-up you register your business. Publishing starts once it is verified." : "After sign-up you set up your creator profile, then apply."}</p>
-    {emailOpen && <form className="card col" onSubmit={create}>
-      <label>Name<input className="input" name="name" autoComplete="name" maxLength={80} required /></label>
-      <label>Email<input className="input" name="email" type="email" autoComplete="email" required /></label>
-      <label>Password (8 characters or more)<input className="input" name="password" type="password" autoComplete="new-password" minLength={8} required /></label>
-      <p className="muted">By creating an account you confirm that you are 18 or over and accept the <Link href="/terms">terms</Link> and <Link href="/privacy">privacy notice</Link>.</p>
-      {failed && <p role="alert" className="msg err">{failed}</p>}
-      <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Creating account" : "Create account"}</button>
-    </form>}
-    <div style={{ minHeight: 104 }}><GoogleSignIn /></div>
-    <Link className="btn btn-soft" href={`/login${query}`}>I already have an account</Link>
-    <Link className="btn btn-ghost" href="/home">Skip for now</Link>
-  </div>);
+    <p className="au-sub">{copy.sub}</p>
+    <p className="au-helper"><b>New here?</b> {copy.helper}</p>
+    <div className="au-google"><GoogleSignIn consent={!emailOpen} /></div>
+    {emailOpen && <>
+      {googleOn && <div className="au-divider">or continue with email</div>}
+      <form id="au-form" noValidate onSubmit={create}>
+        <Field label="Your name" name="name" autoComplete="name" maxLength={80} placeholder="Full name" error={errors.name} />
+        <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email} />
+        <Field label="Password" name="password" type="password" autoComplete="new-password" placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password}>
+          <div className="au-strength" aria-hidden="true">{[1, 2, 3].map((i) => <i key={i} className={level >= i ? `on${level}` : ""} />)}</div>
+          <p className="au-hint">{hint}</p>
+        </Field>
+        <p className="au-terms">By creating an account you confirm that you are 18 or over and accept the <Link href="/terms">terms</Link> and <Link href="/privacy">privacy notice</Link>.</p>
+        {failed && <Alert><b>{failed}</b></Alert>}
+        {submit}
+      </form>
+    </>}
+    <p className="au-switch"><Link className="au-link" href={`/login${query}`}>I already have an account</Link></p>
+    <div className="au-quiet"><Link href="/home">Skip for now</Link></div>
+  </AuthShell>);
 }

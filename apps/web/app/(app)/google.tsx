@@ -25,7 +25,7 @@ const loadGoogle = () => (script ??= new Promise<void>((done, fail) => {
  * Google's own button. It hands this page a signed token, which goes to Supabase, so people never leave our address.
  * Shown only when GOOGLE_SIGNIN=1 and GOOGLE_CLIENT_ID are set in the web project (docs/13).
  */
-export function GoogleSignIn() {
+export function GoogleSignIn({ consent = true }: { consent?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState("");
   useEffect(() => {
@@ -56,7 +56,7 @@ export function GoogleSignIn() {
   if (!supabase || !googleOn) return null;
   return (<>
     <div ref={box} style={{ minHeight: 44 }} />
-    <p className="muted small">By continuing with Google you confirm that you are 18 or over and accept the <Link href="/terms">terms</Link> and <Link href="/privacy">privacy notice</Link>.</p>
+    {consent && <p className="muted small">By continuing with Google you confirm that you are 18 or over and accept the <Link href="/terms">terms</Link> and <Link href="/privacy">privacy notice</Link>.</p>}
     {failed && <p role="alert" className="msg err">{failed}</p>}
   </>);
 }

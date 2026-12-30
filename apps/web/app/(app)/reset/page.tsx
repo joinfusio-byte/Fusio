@@ -2,12 +2,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/auth";
+import { Alert, AuthShell, Field } from "../auth-shell";
 
 export default function Reset() {
   // undefined while the link in the address is still being read.
   const [signedIn, setSignedIn] = useState<boolean>();
   const [failed, setFailed] = useState("");
   const [busy, setBusy] = useState(false);
+  const [invalid, setInvalid] = useState("");
   useEffect(() => {
     if (!supabase) return;
     const { data } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(!!session));
@@ -16,6 +18,10 @@ export default function Reset() {
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
+    if (busy) return;
+    const bad = String(fields.get("password")).length >= 8 ? "" : "Use 8 characters or more.";
+    setInvalid(bad);
+    if (bad) return setFailed("");
     setBusy(true);
     setFailed("");
     const { error } = await supabase!.auth.updateUser({ password: String(fields.get("password")) });
@@ -26,14 +32,15 @@ export default function Reset() {
       : "Cannot save the password. Ask for a new link and try again.");
   }
   if (!supabase) return (<><h1>Set a new password</h1><p className="muted">Sign-in is not set up here. Pick a test user at the top of the screen.</p></>);
-  if (signedIn === undefined) return (<><h1>Set a new password</h1><p role="status" className="muted">Checking your link</p></>);
-  if (!signedIn) return (<><h1>Set a new password</h1><p>This link has expired or was already used.</p><Link className="btn btn-primary" href="/forgot">Send a new link</Link></>);
-  return (<>
+  if (signedIn === undefined) return (<AuthShell><h1>Set a new password</h1><p role="status" className="au-sub">Checking your link</p></AuthShell>);
+  if (!signedIn) return (<AuthShell footer={<Link className="au-primary" href="/forgot">Send a new link</Link>}><h1>Set a new password</h1><p className="au-sub">This link has expired or was already used.</p><Link className="au-primary" href="/forgot">Send a new link</Link></AuthShell>);
+  const submit = <button type="submit" form="au-form" className="au-primary" disabled={busy} aria-busy={busy}>{busy ? "Saving" : "Save password"}</button>;
+  return (<AuthShell footer={submit}>
     <h1>Set a new password</h1>
-    <form className="card col" onSubmit={save}>
-      <label>New password (8 characters or more)<input className="input" name="password" type="password" autoComplete="new-password" minLength={8} required /></label>
-      {failed && <p role="alert" className="msg err">{failed}</p>}
-      <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Saving" : "Save password"}</button>
+    <form id="au-form" noValidate onSubmit={save}>
+      <Field label="New password" name="password" type="password" autoComplete="new-password" placeholder="Your password" error={invalid}><p className="au-hint">8 characters or more</p></Field>
+      {failed && <Alert><b>{failed}</b></Alert>}
+      {submit}
     </form>
-  </>);
+  </AuthShell>);
 }

@@ -12,7 +12,7 @@ const load = async () => {
   return { items: list.items.map(toItem), followers: me?.creatorProfile?.followers };
 };
 
-const LABELS: Record<keyof Filters, string> = { q: "search words", city: "city", category: "category", pay: "compensation", min: "lowest pay", max: "highest pay", days: "deadline", followers: "follower count", fits: "follower fit" };
+const LABELS: Record<keyof Filters, string> = { q: "search words", city: "city", area: "area", category: "category", pay: "compensation", min: "lowest pay", max: "highest pay", days: "deadline", followers: "follower count", fits: "follower fit" };
 
 // Phones get the filters in a bottom sheet (same width as the bottom menu in kit.css).
 const PHONE = "(max-width:767px)";
@@ -25,7 +25,7 @@ const isPhone = () => window.matchMedia(PHONE).matches;
 
 export default function Discover() {
   const [f, setF] = useState(none);
-  useEffect(() => { const q = new URLSearchParams(location.search).get("q"); if (q) setF((old) => ({ ...old, q })); }, []);
+  useEffect(() => { const p = new URLSearchParams(location.search); const q = p.get("q") ?? "", area = p.get("area") ?? ""; if (q || area) setF((old) => ({ ...old, q, area })); }, []);
   const [sort, setSort] = useState("soon");
   const phone = useSyncExternalStore(watchPhone, isPhone, () => false);
   const sheet = useRef<HTMLDialogElement>(null);

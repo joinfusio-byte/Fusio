@@ -5,8 +5,8 @@
   "start_url": "/agency",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#FAF9FF",
-  "theme_color": "#C2412D",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2B4BFF",
   "icons": [
     {
       "src": "/agency-192.png",

@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { authFor, onAdmin, supabase } from "../../../lib/auth";
-import { GoogleSignIn, emailOpen } from "../google";
-import { RoleSwitch, useRole } from "../role-switch";
+import { GoogleSignIn, emailOpen, googleOn } from "../google";
+import { useRole } from "../role-switch";
+import { Alert, AuthShell, Field, ROLE_COPY, Roles, emailError } from "../auth-shell";
 import { afterSignIn } from "../../../lib/role";
 
 export default function Login() {
@@ -12,11 +13,19 @@ export default function Login() {
   const [role, setRole] = useRole();
   const [admin, setAdmin] = useState<boolean>();
   useEffect(() => setAdmin(onAdmin()), []);
-  const agency = role === "agency";
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const side = role || "creator";
+  const copy = ROLE_COPY[side];
   const query = role ? `?as=${role}` : "";
   async function signIn(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
+    if (busy) return;
+    if (!admin) {
+      const found = { email: emailError(String(fields.get("email"))), password: fields.get("password") ? "" : "Enter your password." };
+      setErrors(found);
+      if (found.email || found.password) return setFailed("");
+    }
     setBusy(true);
     setFailed("");
     const { error } = await authFor()!.auth.signInWithPassword({ email: String(fields.get("email")), password: String(fields.get("password")) });
@@ -26,16 +35,11 @@ export default function Login() {
   }
   if (!supabase) return (<><h1>Sign in</h1><p className="muted">Sign-in is not set up here. Pick a test user at the top of the screen.</p></>);
   // Which screen this is comes from the address, so nothing is drawn until it has been read.
-  if (admin === undefined) return <div className="auth" />;
-  const [title, text] = admin ? ["Fusio Admin", "Sign in with your admin account."]
-    : agency ? ["Agency sign in", "Publish campaigns and choose creators."]
-    : role === "brand" ? ["Brand sign in", "Run campaigns for your own business."]
-    : ["Creator sign in", "Find paid and barter campaigns near you."];
-  return (<div className="auth">
-    <h1>{title}</h1>
-    <p className="muted">{text}</p>
-    {!admin && <RoleSwitch role={role || "creator"} onChange={setRole} />}
-    {!admin && <p className="small">{agency || role === "brand" ? "New here? Next you register your business. Publishing starts once it is verified." : "New here? Next you set up your creator profile, then apply."}</p>}
+  if (admin === undefined) return <div className="au" />;
+  // Admin keeps its own screen; only the colour theme applies to it.
+  if (admin) return (<div className="auth">
+    <h1>Fusio Admin</h1>
+    <p className="muted">Sign in with your admin account.</p>
     <div className="card col">
       <div style={{ minHeight: 104 }}><GoogleSignIn /></div>
       {emailOpen && <form className="col" onSubmit={signIn}>
@@ -45,9 +49,26 @@ export default function Login() {
         <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Signing in" : "Sign in"}</button>
       </form>}
     </div>
-    {!admin && <>
-      {emailOpen && <div className="row"><Link className="btn btn-soft" href={`/signup${query}`}>Create account</Link><Link className="btn btn-soft" href="/forgot">Forgot password?</Link></div>}
-      {(!role || role === "creator") && <Link className="btn btn-ghost" href="/home">Browse campaigns first</Link>}
-    </>}
   </div>);
+  const submit = <button type="submit" form="au-form" className="au-primary" disabled={busy} aria-busy={busy}>{busy ? "Signing in" : "Sign in"}</button>;
+  const browse = side === "creator" && <div className="au-quiet"><Link href="/home">Browse campaigns first</Link></div>;
+  return (<AuthShell footer={emailOpen ? <>{submit}{browse}</> : undefined}>
+    <Roles role={side} onChange={(next) => { setRole(next); setFailed(""); setErrors({}); }} />
+    <h1>{copy.title}</h1>
+    <p className="au-sub">{copy.sub}</p>
+    <p className="au-helper"><b>New here?</b> {copy.helper}</p>
+    <div className="au-google"><GoogleSignIn /></div>
+    {emailOpen && <>
+      {googleOn && <div className="au-divider">or continue with email</div>}
+      <form id="au-form" noValidate onSubmit={signIn}>
+        <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email} />
+        <Field label="Password" name="password" type="password" autoComplete="current-password" placeholder="Your password" error={errors.password} />
+        <div className="au-forgot"><Link className="au-link" href={`/forgot${query}`}>Forgot password?</Link></div>
+        {failed && <Alert><b>{failed}</b>{failed === "Wrong email or password." && " Check both and try again, or use Forgot password to set a new one."}</Alert>}
+        {submit}
+      </form>
+      <p className="au-switch">New to Fusio? <Link className="au-link" href={`/signup${query}`}>Create account</Link></p>
+    </>}
+    {browse}
+  </AuthShell>);
 }
