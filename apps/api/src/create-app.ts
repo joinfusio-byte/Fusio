@@ -6,6 +6,7 @@ import { NestFactory } from "@nestjs/core";
 import { type Context, noContext } from "./context.js";
 import { errorsSince } from "@fusio/db/ops";
 import { ApiError, asApiError } from "./errors.js";
+import { pushAfterWrite } from "./push.js";
 import { address, rateLimit } from "./limit.js";
 import { AdminController, AgencyCampaignsController, ApplicationsController, CampaignsController, CommunityController, CONTEXT, DeliverablesController, MeController } from "./routes.js";
 
@@ -82,6 +83,7 @@ export async function createApp(log = true, context: Context = noContext) {
     res.end(JSON.stringify({ error: { code: "SUSPENDED", message: "Your account is suspended. Contact Fusio support.", details: { requestId: res.getHeader("x-request-id") } } }));
   });
   app.use(rateLimit(context.userFor, 600, 60, Date.now, context.hit));
+  app.useGlobalInterceptors(pushAfterWrite(context));
   app.useGlobalFilters(new ErrorFilter(context.report));
   return app;
 }

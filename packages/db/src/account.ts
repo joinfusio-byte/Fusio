@@ -37,6 +37,7 @@ export function deleteAccount(db: Db, userId: string) {
     await tx.delete(s.userBlocks).where(or(eq(s.userBlocks.blockerId, userId), eq(s.userBlocks.blockedId, userId)));
     await tx.delete(s.campaignMembers).where(eq(s.campaignMembers.userId, userId));
     await tx.delete(s.savedCampaigns).where(eq(s.savedCampaigns.userId, userId));
+    await tx.delete(s.pushSubscriptions).where(eq(s.pushSubscriptions.userId, userId));
     await tx.delete(s.notifications).where(eq(s.notifications.userId, userId));
     await tx.delete(s.agencyMembers).where(eq(s.agencyMembers.userId, userId));
     await tx.delete(s.platformAdmins).where(eq(s.platformAdmins.userId, userId));

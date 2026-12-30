@@ -1,4 +1,6 @@
 // Thin controllers: validate input, identify the user, call the domain service.
+import { removeDevice, saveDevice } from "@fusio/db/push";
+import { pushDevice } from "@fusio/types";
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Put, Query, Req } from "@nestjs/common";
 import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
@@ -146,6 +148,14 @@ export class MeController {
   @Get("deliverables") deliverables(@Req() req: IncomingMessage, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);
     return content.myWork(db, userId, parse(pageQuery, query));
+  }
+  @Put("push") savePush(@Req() req: IncomingMessage, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return saveDevice(db, userId, parse(pushDevice, body));
+  }
+  @Delete("push") removePush(@Req() req: IncomingMessage, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return removeDevice(db, userId, String((body as { endpoint?: unknown } | undefined)?.endpoint ?? ""));
   }
   @Get("notifications") notifications(@Req() req: IncomingMessage, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);

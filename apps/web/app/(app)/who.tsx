@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Select } from "@fusio/ui";
 import { devUser, users } from "../../lib/api";
 import { supabase } from "../../lib/auth";
+import { turnOff } from "../../lib/push";
 
 export function Who() {
   return supabase ? <Account /> : <Picker />;
@@ -18,7 +19,7 @@ function Account() {
     return () => data.subscription.unsubscribe();
   }, []);
   if (!email) return <Link className="btn btn-soft" href={admin ? "/login?next=/admin" : "/login"}>Sign in</Link>;
-  return <button type="button" className="btn btn-outline" onClick={() => supabase!.auth.signOut().then(() => location.assign("/login"))}>Sign out</button>;
+  return <button type="button" className="btn btn-outline" onClick={() => turnOff("creator").catch(() => {}).then(() => supabase!.auth.signOut()).then(() => location.assign("/login"))}>Sign out</button>;
 }
 
 /** Stand-in login picker, for local testing only. */

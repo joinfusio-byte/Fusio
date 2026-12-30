@@ -93,3 +93,10 @@ export const adminListQuery = pageQuery.extend({ q: z.string().trim().max(80).op
 export const optionInput = z.strictObject({ kind: z.enum(["category", "city"]), name: text(40).refine((n) => n.toLowerCase() !== "other", "Other is always there") });
 export const limitInput = z.strictObject({ kind: z.enum(["creator", "agency"]), max: z.number().int().min(0).max(1_000_000) });
 export const instagramDecision = z.strictObject({ handle: z.string().min(1).max(30), approve: z.boolean() });
+
+// Only the browser makers' push services, so the server cannot be told to call any other address.
+export const pushDevice = z.object({
+  endpoint: z.url().max(1000).refine((u) => /^https:\/\/(fcm\.googleapis\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)\//.test(u)),
+  p256dh: z.string().min(1).max(200),
+  auth: z.string().min(1).max(100),
+});

@@ -43,6 +43,10 @@
       "types": "./dist/campaigns.d.ts",
       "default": "./dist/campaigns.js"
     },
+    "./push": {
+      "types": "./dist/push.d.ts",
+      "default": "./dist/push.js"
+    },
     "./remote": {
       "types": "./dist/remote.d.ts",
       "default": "./dist/remote.js"

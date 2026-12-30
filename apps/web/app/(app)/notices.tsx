@@ -5,6 +5,7 @@ import { EmptyState } from "@fusio/ui";
 import { api, apiAll, useLoad } from "../../lib/api";
 import { Icon } from "./glyph";
 import { Pending } from "./load";
+import { PushToggle } from "./push-toggle";
 
 type Notice = { id: string; kind: string; readAt: string | null; campaignTitle: string; creatorName: string | null; campaignId: string };
 
@@ -27,6 +28,7 @@ export function Notices({ side }: { side: "creator" | "agency" }) {
   const href = (n: Notice) => n.kind === "campaign.removed" ? (side === "agency" ? "/agency" : "/deliverables") : n.kind.startsWith("community.") ? (side === "agency" ? "/agency/community" : `/communities/${n.campaignId}`) : side === "agency" ? (n.kind === "application.Content Submitted" || n.kind === "deliverable.live" ? "/agency/deliverables" : "/agency/applicants") : n.kind === "application.Selected" || n.kind === "deliverable.changes_requested" ? "/deliverables" : "/my-campaigns";
   return (<>
     <h1>Notifications</h1>
+    <PushToggle side={side} />
     {!data.items.length && <EmptyState title="No notifications yet" />}
     {data.items.some((n) => !n.readAt) && <button type="button" className="btn btn-outline" onClick={() => void api(side, "/me/notifications/read", "POST").then(() => { dispatchEvent(new Event("notices-read")); return reload(); })}>Mark all as read</button>}
     {data.items.map((n) => <Link key={n.id} href={href(n)} className={`notif${n.readAt ? "" : " unread"}`}><span className="ic av-a"><Icon name="check" /></span><span style={{ flex: 1 }}>{describe(n, side)}</span>{!n.readAt && <span className="badge b-applied">New</span>}</Link>)}

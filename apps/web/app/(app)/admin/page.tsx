@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ConfirmDialog, CountUp, EmptyState, NumberField, Tabs } from "@fusio/ui";
 import { api, useLoad } from "../../../lib/api";
 import { Pending } from "../load";
+import { PushToggle } from "../push-toggle";
 
 type Queue = { limits?: Partial<Record<"creator" | "agency", number>>; instagram?: { userId: string; name: string; handle: string; code: string }[]; counts?: Record<"people" | "newPeople" | "creators" | "agencies" | "verifiedAgencies" | "publishedCampaigns" | "applications" | "finishedWork", number>; agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string; imageUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
 const load = () => api<Queue>("admin", "/admin/queue");
@@ -16,6 +17,7 @@ export default function Admin() {
   const act = (path: string, body?: object) => { setFailed(""); api("admin", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   return (<>
     <h1>Admin</h1>
+    <PushToggle side="admin" />
     <Link className="btn btn-outline" href="/admin/lists">Users, agencies and campaigns</Link>
     <Link className="btn btn-outline" href="/admin/options">Cities and categories</Link>
     {failed && <p role="alert" className="msg err">{failed}</p>}

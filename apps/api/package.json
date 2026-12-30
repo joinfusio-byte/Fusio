@@ -17,9 +17,11 @@
     "@nestjs/platform-express": "^11",
     "jose": "^6.3.1",
     "reflect-metadata": "^0.2",
-    "rxjs": "^7"
+    "rxjs": "^7",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
-    "@types/node": "^22"
+    "@types/node": "^22",
+    "@types/web-push": "^3.6.4"
   }
 }
