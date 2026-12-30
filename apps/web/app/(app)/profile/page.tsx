@@ -38,7 +38,7 @@ export default function Profile() {
         <div className="row">{[["/profile/preview", "View as agencies see it"], ["/notifications", "Notifications"], ["/saved", "Saved campaigns"], ["/deliverables", "Deliverables"]].map(([href, label]) => <Link key={href} className="btn btn-outline" href={href!}>{label}</Link>)}</div>
       </aside>
       <div className="profile-main">
-        <ProfileForm title="Your profile" />
+        <ProfileForm title="Your profile" heading="h2" />
         <details className="card sec">
           <summary>Account and privacy</summary>
           <div className="col"><AccountData /><DeleteAccount /></div>

@@ -12,7 +12,7 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 }
 export function Skeleton() {
   // Shaped like the cards that are coming, so the page does not jump.
-  return <div role="status" aria-label="Loading" className="skel-grid">{[0, 1, 2].map((card) => <div key={card} className="card col" aria-hidden><div className="skel" style={{ height: 72 }} />{[55, 90, 70].map((w) => <div key={w} className="skel" style={{ height: 12, width: `${w}%` }} />)}</div>)}</div>;
+  return <div role="status" aria-label="Loading" className="skel-grid">{[0, 1, 2].map((card) => <div key={card} className="card col" aria-hidden><div className="skel" style={{ height: 132 }} />{[55, 90, 70].map((w) => <div key={w} className="skel" style={{ height: 12, width: `${w}%` }} />)}</div>)}</div>;
 }
 export const APPLICATION_STEPS = ["Applied", "Shortlisted", "Selected", "Content Submitted", "Approved", "Paid"] as const;
 export function StatusTracker({ current, unpaid }: { current: (typeof APPLICATION_STEPS)[number]; unpaid?: boolean }) {

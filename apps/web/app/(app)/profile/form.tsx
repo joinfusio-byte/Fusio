@@ -11,7 +11,7 @@ const load = async () => {
 };
 
 /** Creator profile, used by onboarding and the profile screen. */
-export function ProfileForm({ title }: { title: string }) {
+export function ProfileForm({ heading: Heading = "h1", title }: { heading?: "h1" | "h2"; title: string }) {
   const { data, error, reload } = useLoad(load);
   const [result, setResult] = useState<{ ok: boolean; text: string }>();
   const [busy, setBusy] = useState(false);
@@ -41,7 +41,7 @@ export function ProfileForm({ title }: { title: string }) {
 
   return (
     <form ref={form} className="card form-grid profile-form" onSubmit={save} onInvalidCapture={(e) => (e.target as HTMLElement).closest("details")?.setAttribute("open", "")} onChange={() => setResult(undefined)}>
-      <h1 className="span">{title}</h1>
+      <Heading className="span">{title}</Heading>
       <details className="sec span" open>
         <summary>Basics and contact</summary>
         <div className="form-grid">

@@ -227,3 +227,6 @@ Code written, not verified: guest states, landing and footer, brand entry, publi
 
 ## UX Batch 2 (30 Dec 2026)
 Code written, not verified. Left out: language filter, notify-me. Batch 3 not started.
+
+## UX Batch 3 (30 Dec 2026)
+Code written, not verified. Visual pass at 360/390/768/1280px, dark mode and keyboard-only is still to do by hand.

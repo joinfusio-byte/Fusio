@@ -18,7 +18,7 @@ export default function Dashboard() {
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;
   const { agency, campaigns, photos } = data;
-  if (!agency) return <EmptyState title="No agency yet"><Link className="btn btn-primary" href="/agency/new">Set up your agency</Link></EmptyState>;
+  if (!agency) return <EmptyState title="No business yet"><Link className="btn btn-primary" href="/agency/new">Set up your agency</Link></EmptyState>;
   const total = (key: "waiting" | "toReview" | "toPay") => campaigns.reduce((sum, c) => sum + c[key], 0);
   return (<>
     <h1>{agency.name}</h1>
@@ -43,7 +43,7 @@ export default function Dashboard() {
         {c.status !== "draft" && <Link className="btn btn-soft" href="/agency/applicants" onClick={() => sessionStorage.setItem("agency-campaign", c.id)}>View applicants</Link>}
       </article>
     ))}</div>
-    {photos && (agency.role === "owner" || agency.role === "admin") && <section className="card col" aria-label="Agency logo"><h2>Agency logo</h2><p className="muted small">Creators see this on your campaigns.</p><ImageField path={`/agencies/${agency.agencyId}/logo`} url={agency.logoUrl} name="logo" width={512} height={512} onDone={reload} /></section>}
+    {photos && (agency.role === "owner" || agency.role === "admin") && <section className="card col" aria-label={(agency as { kind?: string }).kind === "brand" ? "Business logo" : "Agency logo"}><h2>{(agency as { kind?: string }).kind === "brand" ? "Business logo" : "Agency logo"}</h2><p className="muted small">Creators see this on your campaigns.</p><ImageField path={`/agencies/${agency.agencyId}/logo`} url={agency.logoUrl} name="logo" width={512} height={512} onDone={reload} /></section>}
     {(agency.role === "owner" || agency.role === "admin") && <ProfileForm agencyId={agency.agencyId} about={agency.about} website={agency.website} />}
   </>);
 }

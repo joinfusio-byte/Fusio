@@ -38,10 +38,10 @@ export default function Home() {
     <input className="input" aria-label="Search campaigns" placeholder="Search title or area" value={q} onChange={(e) => setQ(e.target.value)} />
     <div className="chips">{["All", ...data.categories, "Other"].map((x) => <button key={x} className={`chip${x === cat ? " sel" : ""}`} aria-pressed={x === cat} onClick={() => setCat(x)}>{x}</button>)}</div>
     <Link className="btn btn-outline" href="/discover">Search with all filters</Link>
-    {soon.length > 0 && !q && cat === "All" && <><h2>Closing this week</h2><div className="grid g3">{soon.map((c) => <CampaignCard key={c.slug} c={c} />)}</div></>}
+    {soon.length > 0 && !q && cat === "All" && <><h2>Closing this week</h2><div className="grid g3">{soon.map((c) => <CampaignCard key={c.slug} c={c} heading="h3" />)}</div></>}
     <h2>{data.profile ? "For you" : "All campaigns"}</h2>
     {data.profile && <p className="muted small">Featured campaigns come first, then those that match your followers, niche and area.</p>}
-    <div className="grid g3">{shown.map((c) => <CampaignCard key={c.slug} c={c} />)}</div>
+    <div className="grid g3">{shown.map((c) => <CampaignCard key={c.slug} c={c} heading="h3" />)}</div>
     {!shown.length && <EmptyState title={cat === "All" ? "No campaigns match" : `No ${cat} campaigns right now`}><button type="button" className="btn btn-primary" onClick={() => { setQ(""); setCat("All"); }}>Show all campaigns</button></EmptyState>}
   </>);
 }

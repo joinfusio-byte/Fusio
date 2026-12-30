@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30 - Batch 3: accessibility and SEO
+- Page titles and descriptions per route, one H1 per page, shared F mark for header and tab icon, darker grey text, 44px chips and footer links, taller loading placeholders. No migration. Not run.
+
 ## 2026-12-30 - Two stale API tests
 - They used accounts that already had a role. A test-only login with no role was added. Not run.
 

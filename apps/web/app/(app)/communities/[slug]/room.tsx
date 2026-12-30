@@ -41,7 +41,7 @@ export function Room({ campaignId, side }: { campaignId: string; side: "creator"
       {note && <p role="status">{note}</p>}
       {role === "visitor" ? (
         <div className="card empty">
-          <h2>Join to see this community</h2>
+          <h1>Join to see this community</h1>
           <p>Announcements, discussion and Q&amp;A are for members.</p>
           <button className="btn btn-primary" onClick={() => send(`/campaigns/${campaignId}/join`, "POST")}>Join campaign community</button>
         </div>

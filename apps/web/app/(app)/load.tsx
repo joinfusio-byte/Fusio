@@ -44,5 +44,5 @@ export function Pending({ error, retry }: { error?: string; retry: () => void })
       <Link className="btn btn-ghost" href="/home">Browse campaigns</Link>
     </section>);
   }
-  return <div className="col"><div className="alert al-err" role="alert"><div><b>Could not load</b>{error}</div></div><button type="button" className="btn btn-primary" onClick={retry}>Try again</button></div>;
+  return <div className="col"><h1>Something went wrong</h1><div className="alert al-err" role="alert"><div><b>Could not load</b>{error}</div></div><button type="button" className="btn btn-primary" onClick={retry}>Try again</button></div>;
 }

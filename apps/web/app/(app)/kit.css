@@ -10,7 +10,7 @@
  --ch-blue-50:#EAF2FF;--ch-blue-500:#2E7CF6;--ch-blue-600:#1D63D8;--ch-blue-700:#174FA8;
  --ch-grey-50:#F7F7FA;--ch-grey-100:#EFEFF4;--ch-grey-200:#E2E2EA;--ch-grey-300:#C9C9D6;--ch-grey-500:#6B7280;--ch-grey-700:#3F4451;
  --ch-bg:#FAF9FF;--ch-surface:#FFFFFF;--ch-surface-2:#F6F3FF;--ch-surface-3:#EFEAFB;
- --ch-text:#18122B;--ch-text-2:#554B78;--ch-text-3:#6B7280;--ch-border:#E7E2F5;--ch-border-strong:#CDBDF7;
+ --ch-text:#18122B;--ch-text-2:#554B78;--ch-text-3:#5F6675;--ch-border:#E7E2F5;--ch-border-strong:#CDBDF7;
  --ch-primary:var(--ch-violet-600);--ch-primary-hover:var(--ch-violet-700);--ch-primary-active:var(--ch-violet-800);--ch-on-primary:#fff;
  --ch-accent:var(--ch-coral-500);--ch-success:var(--ch-green-700);--ch-warning:var(--ch-amber-700);--ch-danger:var(--ch-red-600);--ch-info:var(--ch-blue-600);
  --ch-focus:#8B5CF6;--ch-overlay:rgba(24,18,43,.52);
@@ -934,3 +934,7 @@ textarea.input[data-ok]{background-position:right 10px top 10px}
 .shell .bottom-nav a.on svg{fill:none}
 .shell .bottom-nav .nav-glide{display:none}
 @media(max-width:767px){.shell>main{padding-bottom:calc(106px + env(safe-area-inset-bottom,0px))}}
+.brand img{border-radius:10px}
+.brand::before{display:none}
+.shell .chip{min-height:44px}
+.shell footer a,.start p a{display:inline-flex;align-items:center;min-height:44px}

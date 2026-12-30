@@ -18,6 +18,7 @@ export default function AgencyCommunity() {
   const current = data.find((c) => c.id === picked) ?? data[0];
   if (!current) return <EmptyState title="No published campaign" />;
   return (<>
+    <h1>Community</h1>
     <Select label="Campaign" value={current.id} onChange={setPicked} options={data.map((c) => [c.id, c.title] as const)} />
     <Room key={current.id} campaignId={current.id} side="agency" />
   </>);

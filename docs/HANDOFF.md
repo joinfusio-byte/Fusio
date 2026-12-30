@@ -6,6 +6,7 @@ To test: install admin from /admin, then creator from /, on an Android phone (re
 Newest UX work: Batch 1 written, unverified. Check 360, 390, 430 and 1280px; guest routes; publish validation; support@fusio.in receives mail.
 Newest UX work: Batch 2 written, unverified. API tests timed out on the owner laptop and one invite test failed with ROLE_TAKEN: both open.
 Newest: brand type added. Run 0040.sql before pushing.
+Newest: Batch 3 written. To check by hand: widths, dark mode, keyboard only, tab titles.
 Latest: separate creator, agency and admin sign-in screens (untested).
 Before it: separate admin sign-in (untested). Check: creator stays signed in on /home while /admin uses the admin account, and each sign out.
 Added address https://fusio-admin.vercel.app (Vercel and Google Console), optional.
