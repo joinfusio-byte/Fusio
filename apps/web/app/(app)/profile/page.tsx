@@ -4,7 +4,10 @@ import { useEffect } from "react";
 import { api, profileDone, useLoad, type Me } from "../../../lib/api";
 import { Pending } from "../load";
 import { AccountData } from "./account";
-import { PhotoField } from "./photo";
+import { PhotoAvatar } from "./photo";
+import { Rail } from "./rail";
+import { ProfileTabs } from "./tabs";
+import "./p7.css";
 import { InstagramCheck } from "./instagram";
 import { DeleteAccount } from "./delete";
 import { ProfileForm } from "./form";
@@ -28,20 +31,53 @@ export default function Profile() {
   </>);
   const c = data.me?.creatorProfile;
   const done = profileDone(c);
+  // Missing items, most important first. Each one jumps to its field.
+  const missing = c ? ([
+    [!c.instagram, "instagram", "Instagram username"],
+    [!c.reelPaise, "reel", "Reel rate"],
+    [!c.avgViews, "avgViews", "Reel views"],
+    [!c.engagementRate, "engagementRate", "Engagement rate"],
+    [!c.portfolio?.length, "portfolio", "Portfolio"],
+    [!c.bio, "bio", "About you"],
+    [!c.languages, "languages", "Languages"],
+  ] as const).filter(([empty]) => empty) : [];
+  const jump = (name: string) => {
+    const field = document.querySelector<HTMLElement>(`.profile-form [name="${name}"]`);
+    field?.closest("details")?.setAttribute("open", "");
+    field?.scrollIntoView({ block: "center" });
+    field?.focus({ preventScroll: true });
+  };
+  const name = c ? data.me!.name : "";
   return (
-    <div className="profile-grid">
-      <aside className="profile-side">
-        {c && <div className="card col"><strong>Profile {done}% complete</strong><progress max={100} value={done} aria-label="Profile completion" /></div>}
-        <PhotoField />
-        <InstagramCheck />
-        <div className="row">{[["/profile/preview", "View as agencies see it"], ["/notifications", "Notifications"], ["/saved", "Saved campaigns"], ["/deliverables", "Deliverables"]].map(([href, label]) => <Link key={href} className="btn btn-outline" href={href!}>{label}</Link>)}</div>
-      </aside>
-      <div className="profile-main">
-        <ProfileForm title="Your profile" heading="h2" />
-        <details className="card sec">
-          <summary>Account and privacy</summary>
-          <div className="col"><AccountData /><DeleteAccount /></div>
-        </details>
+    <div className="p7">
+      <h1>Your profile</h1>
+      <ProfileTabs on="edit" />
+      <div className="p7-grid">
+        <div className="p7-col">
+          <section className="card p7-id" aria-label="Profile summary">
+            <div className="p7-who">
+              <PhotoAvatar name={name} />
+              <div>
+                <strong>{name || "Set up your profile"}</strong>
+                {c && <p className="p7-muted">{[c.instagram && `@${c.instagram}`, c.niche, c.area].filter(Boolean).join(" · ")}</p>}
+              </div>
+            </div>
+            {c ? <>
+              <p><b>{done}%</b> complete</p>
+              <progress max={100} value={done} aria-label="Profile completion" />
+              {missing.length > 0 && <div className="p7-chips">{missing.map(([, field, label]) => <button key={field} type="button" onClick={() => jump(field)}>+ {label}</button>)}</div>}
+            </> : <p className="p7-muted">Fill the form and save to get started.</p>}
+            <p className="p7-safe">Your phone stays hidden until you are selected. Agencies see only your lowest rate until they shortlist you.</p>
+          </section>
+          <InstagramCheck />
+          <ProfileForm />
+          <div className="row p7-links">{[["/notifications", "Notifications"], ["/saved", "Saved campaigns"], ["/deliverables", "Deliverables"]].map(([href, label]) => <Link key={href} className="btn btn-outline" href={href!}>{label}</Link>)}</div>
+          <details className="card sec">
+            <summary>Account and privacy</summary>
+            <div className="col"><AccountData /><DeleteAccount /></div>
+          </details>
+        </div>
+        <Rail me={data.me} />
       </div>
     </div>
   );

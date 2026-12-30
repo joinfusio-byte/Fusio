@@ -1,5 +1,10 @@
 # Handoff
 
+## Page 7 (30 December 2026, written, not built or run)
+- Owner to do: lint, typecheck, build, e2e. Then at 390px and 1440px, light and dark: save, photo change and remove, tap each missing chip, preview, copy link.
+- Differs from the approved preview: languages stay a text box (no chips), portfolio stays one box (no "Add link"), no past collaborations (no data), account links and the header are as before, completeness uses the existing calculation.
+- Next session: "Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md and CHANGELOG.md. Page 7 is written but not built or tested. Here are my results: [paste]. Fix only the failures, without weakening rules or skipping tests. Do not run tests yourself."
+
 ## Browser tests (30 December 2026)
 - 0043.sql is applied (a second run reported the column already exists). Lint passes with one older warning.
 - Desktop: 89 passed, 2 failed, both fixed but not re-run. Phone run not reached. Next: pnpm e2e, then push and check on a phone.

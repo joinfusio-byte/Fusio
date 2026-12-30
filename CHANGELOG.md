@@ -1,5 +1,10 @@
 # Changelog
 
+## Page 7 - creator profile and preview (not run)
+- /profile: Edit and Preview tabs, photo with camera button, completeness with missing items you can tap, sections ordered Instagram, Rates, About, Basics, live preview beside the form on wide screens, unsaved/saved status in the save bar.
+- /profile/preview: the card as agencies see it, copy link, and a "For you only" prompt.
+- No API, SQL or field changes. Onboarding and the agency creator page are unchanged. Not built, typechecked, linted, tested or compared by screenshot.
+
 ## Browser test fixes
 - First screen: lighter link colour in dark mode for "Browse campaigns first", which failed the contrast check.
 - Agency sign-up browser test now fills area and phone and opens the draft form, matching the current registration screen.
