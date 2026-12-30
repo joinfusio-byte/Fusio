@@ -1,5 +1,7 @@
 # Handoff
 
+- To check (not run): header at 360px, 800px, 1440px and wide screens, light and dark, signed in, guest, agency and admin. Scroll Home and check the right rail.
+
 - To check (not run): run e2e a11y after the link underline change, and look at the campaign page and footer on a phone.
 
 ## Skeleton and tab switching (30 December 2026, written, not built or run)

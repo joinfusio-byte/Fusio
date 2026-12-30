@@ -8,16 +8,39 @@ html .shell .grid>.card,html .shell>main>.card{animation:none}
 html .shell .p4-chips{scrollbar-width:none;overscroll-behavior-x:contain}
 html .shell .p4-chips::-webkit-scrollbar{display:none}
 
-/* Header */
-html .shell.shell .app-top{grid-column:1/-1;position:sticky;top:0;z-index:20;margin:0;min-height:60px;padding:8px max(12px,calc((100% - 1140px)/2));background:var(--ch-bg);border-bottom:1px solid var(--ch-border)}
-html .shell.shell .app-top::before{display:none}
-html .shell.shell .app-top>:is(button,[class*="theme"]):last-child{display:inline-flex;align-items:center;justify-content:center;width:var(--control);min-width:var(--control);padding:0}
+/* Header: a full-width bar, contents lined up with the page column. */
+html .shell.shell .app-top{grid-column:1/-1;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;margin:0;min-height:68px;padding:10px max(14px,calc((100% - 1140px)/2));background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+html .shell.shell .app-top::before{content:"";display:block;position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:var(--ch-surface);border:0;box-shadow:0 1px 0 var(--ch-border),0 6px 20px rgba(23,19,33,.06);-webkit-backdrop-filter:none;backdrop-filter:none}
+html .shell .app-top .brand{margin-right:16px}
+
+/* Main links: soft pills, the open page filled. No underline bar. */
+html .shell .app-top .top-nav a{min-height:44px;padding:0 16px;border-radius:999px;box-shadow:none;color:var(--ch-text-3);white-space:nowrap;transition:background-color 200ms ease,color 200ms ease}
+html .shell .app-top .top-nav a:hover{background:var(--ch-surface-2);color:var(--ch-text)}
+html .shell .app-top .top-nav a.on{background:var(--ch-violet-50);color:var(--ch-primary);box-shadow:none}
+html[data-theme="dark"] .shell .app-top .top-nav a.on{color:#B8C6FF}
+
+/* Right side: every control the same height and shape. */
+html .shell .app-top .top-link{min-height:44px;line-height:42px;padding:0 16px;border:1px solid var(--ch-border);border-radius:999px;background:none}
+html .shell .app-top :is(.bell,.p4-avatar){width:44px;height:44px;border-radius:999px}
+html .shell .app-top .bell{border:1px solid var(--ch-border)}
+html .shell.shell .app-top>:is(button,[class*="theme"]):last-child{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:1px solid var(--ch-border);border-radius:999px}
+/* The account menu already leads to the profile. */
+html .shell .app-top:has(.me-menu) .p4-avatar{display:none}
+
+/* Page content starts clear of the header. */
+html .shell.shell>main{padding-top:24px}
 html .shell:has(.home){background:none}
 html .shell:has(.home)::before{display:none}
 @media(min-width:481px){html .shell.shell .app-top .top-link{display:inline-block}}
 @media(min-width:768px){
   html .shell:not(:has(.top-nav)){grid-template-rows:auto 1fr}
-  html .shell .app-side{top:60px;height:calc(100dvh - 60px)}
+  html .shell .app-side{top:68px;height:calc(100dvh - 68px)}
+  html .shell .has-rail>.home-rail,html .shell .p7-rail{top:92px}
+}
+@media(max-width:767px){
+  html .shell.shell .app-top{min-height:60px;padding:8px 14px}
+  html .shell .app-top .brand{margin-right:0}
+  html .shell.shell>main{padding-top:14px}
 }
 
 /* Phone bar: icons only, the open tab widens to show its name. */

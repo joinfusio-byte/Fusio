@@ -1,5 +1,8 @@
 # Changelog
 
+## Header redesign (not run)
+- Full-width header with a soft shadow, pill links, matching round controls and one account button when signed in. Restored the gap below it.
+
 ## Fewer link underlines (not run)
 - Links no longer underline on tap or hover, including the two underlined actions on the campaign page. Keyboard focus outlines are unchanged.
 
