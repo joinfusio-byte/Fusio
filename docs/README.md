@@ -1,7 +1,7 @@
 # Fusio Documentation
 
 **Status:** deployed for testing, not ready for real users (see HANDOFF.md)  
-**Last updated:** 30 December 2026  
+**Last updated:** 31 December 2026  
 **Product:** Hyperlocal influencer-marketing marketplace combined with a creator community  
 **Initial market:** Coimbatore, India  
 **Planned expansion:** Chennai, Bengaluru, Kochi and other Indian cities
@@ -27,6 +27,8 @@ Fusio connects influencers/content creators, PR and influencer-marketing agencie
 15. [Lawyer pack](15-lawyer-pack.md)
 - [Handoff](HANDOFF.md)
 - [Phase 0 Plan (approved)](PHASE-0-PLAN.md)
+- Proposals: [PR shortlist](proposals/16-pr-shortlist-proposal.md), [Circles](proposals/17-circles-proposal.md), [Passport and tools](proposals/18-passport-tools-proposal.md)
+- [Handoff history](archive/HANDOFF-history.md)
 
 ## Core decisions already made
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Repository tidy (documents only)
+- Proposals moved to docs/proposals/, old handoff notes to docs/archive/, MANIFEST.md is now a repository map.
+- Removed leftovers: backup-page3, install-page3.mjs, recolour-kit.mjs, git-status.txt.
+
 ## Readiness pass (not run)
 - Privacy notice and terms drafts now cover Work Passport, media kit, invoices, circles and PR shortlists. Still not checked by a lawyer.
 - A PR account has "Your shortlists" in the account menu on non-PR screens.
