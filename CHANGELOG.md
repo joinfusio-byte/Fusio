@@ -1,5 +1,11 @@
 # Changelog
 
+## Readiness pass (not run)
+- Privacy notice and terms drafts now cover Work Passport, media kit, invoices, circles and PR shortlists. Still not checked by a lawyer.
+- A PR account has "Your shortlists" in the account menu on non-PR screens.
+- Added e2e/tools.spec.mjs for the passport, media kit, invoices and circles.
+- Joined circles show Open as the main button. An empty Work Passport links to campaigns.
+
 ## Batch 3 - Work Passport, media kit, invoices, Instagram state (not run)
 - Work Passport at /profile/passport, on the agency creator view and as a short line on linked PR sheet rows. Read from existing records only. "Paid on time" means the brand marked payment by the promised day.
 - Media kit at /kit/<code>, off until the creator turns it on. Share, copy, new link, turn off. No phone number, and phone or WhatsApp links are left out of the portfolio. It shows only ratings the creator has already unlocked.

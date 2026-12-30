@@ -17,6 +17,7 @@ export default function Passport() {
       <PassportSource />
       <p className="tl-muted">A brand's rating shows here after you have reviewed them.</p>
       <Stamps stamps={data.stamps} />
+      {!data.stamps.length && <Link className="btn btn-primary" href="/discover">Find campaigns</Link>}
     </div>
   );
 }

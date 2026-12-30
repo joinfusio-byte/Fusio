@@ -20,6 +20,18 @@ export default function Terms() {
       <p>Agreements about work and payment are between the agency and the creator. Fusio does not hold or move money. Marking work as paid is only a record.</p>
     </section>
     <section className="card col">
+      <h2>Work Passport and media kit</h2>
+      <p>The Work Passport reflects records made on Fusio, including what agencies and brands marked. It is not a guarantee about anyone. Follower counts and rates are your own unless marked as checked. Only share a media kit with details you are allowed to share.</p>
+    </section>
+    <section className="card col">
+      <h2>Invoices</h2>
+      <p>You make your own invoices and are responsible for what they say, including your tax details and any GST. Fusio does not check a GSTIN, give tax advice, send the invoice or collect the money.</p>
+    </section>
+    <section className="card col">
+      <h2>PR shortlists</h2>
+      <p>An agency or brand that invites a PR is responsible for that invite. A PR must only add details they are allowed to share.</p>
+    </section>
+    <section className="card col">
       <h2>Content</h2>
       <p>You are responsible for what you post and submit. Do not post anything unlawful, abusive, misleading or that you have no right to share. Label paid promotions as the law and advertising rules require.</p>
     </section>

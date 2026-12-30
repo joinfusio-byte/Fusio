@@ -1,5 +1,12 @@
 # Handoff
 
+## Readiness pass (31 December 2026, not typechecked, linted, built or run)
+- Done: legal drafts, PR menu link, new browser tests, two next-step buttons. No SQL.
+- The PR menu link shows only with Supabase sign-in, so browser tests do not cover it. Check by hand.
+- Phone polish was done from code only, without screenshots.
+- Before real users: lawyer check, accountant check of the invoice, Vercel Pro and Supabase Pro (paid, owner decides).
+- Next session: "Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md and CHANGELOG.md. Here are my test results and phone screenshots: [paste]. Fix only the failures and confusing screens, without weakening rules or skipping tests. Do not run tests yourself."
+
 ## Batch 3 written (31 December 2026, not typechecked, linted, built, run or tried)
 - Built as docs/18-passport-tools-proposal.md, approved. Changes: invoices.from_name added; PR sees no rating.
 - **Run packages/db/supabase/0046.sql (and 0045.sql if not done) before pushing.** Restart the local API after pulling.

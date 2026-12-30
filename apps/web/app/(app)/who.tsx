@@ -26,9 +26,10 @@ function Account() {
   const [email, setEmail] = useState<string | null>();
   const menu = useRef<HTMLDetailsElement>(null);
   const [photo, setPhoto] = useState<string | null>(null);
+  const [isPr, setIsPr] = useState(false);
   const creator = !path.startsWith("/agency") && !path.startsWith("/admin");
   useEffect(() => {
-    if (email && creator) api<Me>("creator", "/me").then((me) => setPhoto(me.creatorProfile?.photoUrl ?? null), () => {});
+    if (email && creator) api<Me & { pr?: boolean }>("creator", "/me").then((me) => { setPhoto(me.creatorProfile?.photoUrl ?? null); setIsPr(!!me.pr); }, () => {});
   }, [email, creator]);
   useEffect(() => {
     const side = onAdmin();
@@ -48,6 +49,7 @@ function Account() {
       <summary aria-label="Account menu">{photo ? <img src={photo} alt="" width={36} height={36} /> : <b aria-hidden>{email[0]!.toUpperCase()}</b>}<span aria-hidden>▾</span></summary>
       <span className="me-shade" aria-hidden onClick={close} />
       <div>
+        {isPr && <section><p className="me-group">PR work</p><Link href="/pr" onClick={close}>Your shortlists</Link></section>}
         {groups.map(([title, links]) => <section key={title}><p className="me-group">{title}</p>{links.map(([href, label]) => <Link key={href} href={href} onClick={close}>{label}</Link>)}</section>)}
         <section><p className="me-group">Settings</p><span className="me-theme">Theme <ThemeToggle /></span>{out}<button type="button" className="btn btn-outline me-close" onClick={close}>Close</button></section>
       </div>

@@ -28,16 +28,20 @@ export default function Privacy() {
       <h2>Who can see it</h2>
       <p>An agency sees your name, profile, quote and message when you apply to its campaign. It sees your phone number only if it selects you. Average ratings are visible to other users.</p>
       <p>A campaign may have a PR, invited by the agency or brand, who makes a shortlist of creators. The PR can find a Fusio profile by its exact Instagram username, without the phone number. The PR may also add someone who is not on Fusio, with their name, Instagram username, link, follower figures, niche, area, price and notes. The agency or brand team sees the shortlist. To have your details removed from one, write to {CONTACT}.</p>
+      <p>Work Passport: built from your finished work on Fusio, with the brand, city, deliverable, whether payment was on time, rating and live post link. You see it, and so do verified agencies and brands on your profile. A PR who adds you to a shortlist sees how many jobs you completed and how many were paid on time, but no rating.</p>
+      <p>Media kit (off until you turn it on): anyone with the link can see your name, photo, niche, area, follower count, lowest rate, portfolio links and Work Passport summary. Your phone number is not added. Turning it off or making a new link stops the old link, but we cannot take back copies or screenshots that others made.</p>
+      <p>Invoices: we store what you enter (who it is billed to, the description, amount, and your GSTIN and GST rate if you add them) with your name. In the app only you can see them.</p>
+      <p>Circles: anyone can see a circle and how many members it has. Members can read posts and replies there, with your name.</p>
       <p>Members of a campaign community can see what you post there. Fusio administrators can see reports and lists of users, agencies and campaigns. These lists do not show phone numbers or email addresses.</p>
       <p>Vercel hosts the service and Supabase stores the database and sign-ins. Cloudflare stores profile photos, agency logos and campaign cover photos. They process data for us, which may include processing outside India.</p>
     </section>
     <section className="card col">
       <h2>How long we keep it</h2>
-      <p>Until you delete your account. You can do that on your profile page. Your photo, contact details, sign-in and post text are then removed. Records of applications with their quotes, status changes, payments, ratings, reports and administrator actions are kept without your name. Copies in backups and logs remain until they expire.</p>
+      <p>Until you delete your account. You can do that on your profile page. Your photo, contact details, sign-in, post text, media kit link and invoices are then removed, so save any invoice you need first. Records of applications with their quotes, status changes, payments, ratings, reports and administrator actions are kept without your name. Copies in backups and logs remain until they expire.</p>
     </section>
     <section className="card col">
       <h2>Your choices</h2>
-      <p>You can see and correct your profile in the app. To ask for a copy of your data, a correction, deletion or to withdraw consent, write to {CONTACT}.</p>
+      <p>You can see and correct your profile in the app. You can download your data on your profile page. The download does not include shortlist details or notes that a PR wrote about you. To ask for those, a correction, deletion or to withdraw consent, write to {CONTACT}.</p>
       <p>Fusio is for people aged 18 or over.</p>
     </section>
   </>);

@@ -25,7 +25,7 @@ export default function Circles() {
         <p>{c.description}</p>
         <p className="muted small">{c.members} {c.members === 1 ? "member" : "members"}{c.joined ? " · Joined" : ""}</p>
         {!c.joined && !guest && <button type="button" className="btn btn-primary" onClick={() => join(c.id)}>Join {c.name}</button>}
-        <Link className="btn btn-outline" href={`/circles/${c.slug}`}>Open {c.name}</Link>
+        <Link className={c.joined ? "btn btn-primary" : "btn btn-outline"} href={`/circles/${c.slug}`}>Open {c.name}</Link>
       </article>
     ))}
   </>);
