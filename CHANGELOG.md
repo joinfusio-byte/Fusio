@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30 - Separate sign-in screens
+- Creator, agency and admin each get their own sign-in screen with no menus. Signed-out visitors to admin pages are sent to the admin screen. No migration. Not built, run or tried.
+
 ## 2026-12-30 - Admin has its own sign-in
 - /admin now keeps a separate saved sign-in from creator and agency on the same address. Admins sign in once more. Admin sign out ends only that sign-in. Phone alerts are still one per phone and address. No migration. Not built, run or tried.
 

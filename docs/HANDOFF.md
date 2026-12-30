@@ -2,7 +2,8 @@
 
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
-Newest of all: separate admin sign-in (untested). Check: creator stays signed in on /home while /admin uses the admin account, and each sign out.
+Latest: separate creator, agency and admin sign-in screens (untested).
+Before it: separate admin sign-in (untested). Check: creator stays signed in on /home while /admin uses the admin account, and each sign out.
 Added address https://fusio-admin.vercel.app (Vercel and Google Console), optional.
 Newest: Admin phone menu icon and spacing, and tab icon (untested).
 Latest (30 December 2026): fixed the web-push import in apps/api/src/push.ts after Admin got 500 (untested). Check /health after the push. Confirm 0039.sql has been run.
