@@ -1,4 +1,5 @@
 "use client";
+import { P3 } from "../../p3";
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog, DateField, EmptyState, NumberField, Select } from "@fusio/ui";
@@ -30,14 +31,16 @@ export default function NewCampaign() {
   // Read in the browser only: this form shows after the data has loaded.
   const kind = picked || (typeof location !== "undefined" && readRole() === "brand" ? "brand" : "agency");
   if (!agency) return (
-    <form className="card col" onSubmit={(e) => { e.preventDefault(); api("agency", "/agencies", "POST", { name: String(new FormData(e.currentTarget).get("name")), kind }).then(reload, (x: Error) => setResult({ ok: false, text: x.message })); }}>
+    <P3 note="For brands & agencies"><div className="p3-register"><form className="p3-box col" onSubmit={(e) => { e.preventDefault(); api("agency", "/agencies", "POST", { name: String(new FormData(e.currentTarget).get("name")), kind }).then(reload, (x: Error) => setResult({ ok: false, text: x.message })); }}>
       <h1>{kind === "brand" ? "Register your business" : "Register your agency"}</h1>
-      <Select label="Business type" value={kind} onChange={setKind} options={[["agency", "Agency"], ["brand", "Brand / local business"]]} />
+      <div className="p3-seg" role="group" aria-label="Business type">{([["agency", "Agency"], ["brand", "Brand / local business"]] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={kind === id} onClick={() => setKind(id)}>{label}</button>)}</div>
       <label>{kind === "brand" ? "Brand or business name" : "Agency name"}<input className="input" name="name" required maxLength={80} /></label>
       <p className="muted">You can save drafts straight away. Publishing needs verification.</p>
       {result && <p role="alert" className="msg err">{result.text}</p>}
-      <button className="btn btn-primary">Register</button>
+      <button className="p3-btn">Register</button>
     </form>
+    <aside className="p3-box"><h2>What happens next</h2><ol><li><b>Register</b>Tell us who you are.</li><li><b>Save drafts</b>Draft campaigns straight away.</li><li><b>Verification</b>We check your business before anything goes live.</li><li><b>Publish</b>Verified publishers can publish and choose creators.</li></ol></aside>
+    </div></P3>
   );
   const canCreate = agency.role !== "viewer";
   const canPublish = agency.role === "owner" || agency.role === "admin";

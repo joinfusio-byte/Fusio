@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { api } from "../../../lib/api";
+import { P3 } from "../p3";
 
 export default function Join() {
   const [state, setState] = useState<{ done?: boolean; failed?: string; busy?: boolean }>({});
@@ -9,14 +10,14 @@ export default function Join() {
     setState({ busy: true });
     api("agency", "/invites/accept", "POST", { token: location.hash.slice(1) }).then(() => setState({ done: true }), (e: Error) => setState({ failed: e.message }));
   };
-  return (
-    <div className="card col">
-      <h1>Join an agency</h1>
-      {state.done ? <><p role="status">You have joined.</p><Link className="btn btn-primary" href="/agency/team">See the team</Link></> : <>
-        <p className="muted">Sign in first. If you had to sign in, open the invite link again.</p>
-        <button type="button" className="btn btn-primary" disabled={state.busy} onClick={join}>Accept invite</button>
+  return (<P3 note="Team invite">
+    <div className="p3-box p3-join">
+      {state.done ? <><h1>You have joined.</h1><p className="p3-sub" role="status">You are now part of the agency team.</p><Link className="p3-btn" href="/agency/team">See the team</Link></> : <>
+        <h1>Join an agency</h1>
+        <p className="p3-sub">Sign in first. If you had to sign in, open the invite link again.</p>
+        {state.failed && <p role="alert" className="msg err">{state.failed}</p>}
+        <button type="button" className="p3-btn" disabled={state.busy} aria-busy={state.busy} onClick={join}>{state.busy ? "Accepting" : "Accept invite"}</button>
       </>}
-      {state.failed && <p role="alert" className="msg err">{state.failed}</p>}
     </div>
-  );
+  </P3>);
 }

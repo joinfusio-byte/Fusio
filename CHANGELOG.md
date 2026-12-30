@@ -1,5 +1,8 @@
 # Changelog
 
+## Page 3 - welcome, onboarding, register and join
+- Restyled to the approved preview. API calls and routing unchanged. Not built, run or tried.
+
 ## 2026-12-30 - Approved login and signup design, new colour theme
 - /login, /signup, /forgot and /reset follow the approved preview: light split screen, phone header band and bottom button, Google first. Auth calls, redirects and role routing are unchanged. Forms now show their own field messages.
 - Ink, cobalt, lime, peach and mist replace violet and coral, defined in packages/ui/src/tokens.css. No migration. Not built, run or tried.

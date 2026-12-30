@@ -11,12 +11,16 @@ const load = async () => {
 };
 
 /** Creator profile, used by onboarding and the profile screen. */
-export function ProfileForm({ heading: Heading = "h1", title }: { heading?: "h1" | "h2"; title: string }) {
+export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?: "h1" | "h2"; title: string; rail?: boolean }) {
   const { data, error, reload } = useLoad(load);
   const [result, setResult] = useState<{ ok: boolean; text: string }>();
   const [busy, setBusy] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const ready = !!data;
+  const [v, setV] = useState<Record<string, string>>({});
+  // Read after the custom controls have updated their inputs.
+  const read = () => { setTimeout(() => { if (form.current) setV(Object.fromEntries(new FormData(form.current)) as Record<string, string>); }); };
+  useEffect(read, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
   // On a phone, an existing profile starts with only the first section open.
   useEffect(() => {
     if (!data?.creatorProfile || !matchMedia("(max-width: 767px)").matches) return;
@@ -26,6 +30,9 @@ export function ProfileForm({ heading: Heading = "h1", title }: { heading?: "h1"
   const profile = data.creatorProfile;
   // A niche that was removed from the list stays selectable for those who already have it.
   const niches = profile && !data.categories.includes(profile.niche) ? [...data.categories, profile.niche] : data.categories;
+
+  const done = [["name", "area", "niche", "phone"].every((k) => v[k]), !!(v.instagram && v.followers), !!(v.languages || v.bio || v.portfolio), !!(v.reel || v.story || v.post)];
+  const count = done.filter(Boolean).length;
 
   function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,20 +46,20 @@ export function ProfileForm({ heading: Heading = "h1", title }: { heading?: "h1"
       .finally(() => setBusy(false));
   }
 
-  return (
-    <form ref={form} className="card form-grid profile-form" onSubmit={save} onInvalidCapture={(e) => (e.target as HTMLElement).closest("details")?.setAttribute("open", "")} onChange={() => setResult(undefined)}>
+  const view = (
+    <form onInput={read} ref={form} className="card form-grid profile-form" onSubmit={save} onInvalidCapture={(e) => (e.target as HTMLElement).closest("details")?.setAttribute("open", "")} onChange={() => { setResult(undefined); read(); }}>
       <Heading className="span">{title}</Heading>
-      <details className="sec span" open>
+      <details data-done={done[0]} className="sec span" open>
         <summary>Basics and contact</summary>
         <div className="form-grid">
       <label>Name<input className="input" name="name" required maxLength={80} defaultValue={profile ? data.name : ""} /></label>
       <label>Area in Coimbatore<input className="input" name="area" required maxLength={80} defaultValue={profile?.area} /></label>
-      <Select label="Main niche" name="niche" defaultValue={profile?.niche} options={niches} onChange={() => setResult(undefined)} />
+      <Select label="Main niche" name="niche" defaultValue={profile?.niche} options={niches} onChange={() => { setResult(undefined); read(); }} />
       <label>Phone or WhatsApp<input className="input" name="phone" type="tel" autoComplete="tel" required maxLength={20} defaultValue={data.phone ?? ""} /></label>
       <p className="muted small span">Shared with an agency only if you are selected.</p>
         </div>
       </details>
-      <details className="sec span" open>
+      <details data-done={done[1]} className="sec span" open>
         <summary>Instagram and reach</summary>
         <div className="form-grid">
       <label>Instagram username<input className="input" name="instagram" required maxLength={100} autoCapitalize="none" spellCheck={false} defaultValue={profile?.instagram} /></label>
@@ -62,7 +69,7 @@ export function ProfileForm({ heading: Heading = "h1", title }: { heading?: "h1"
       <p className="muted small span">Engagement rate is likes and comments on a typical post, divided by your followers, times 100.</p>
         </div>
       </details>
-      <details className="sec span" open>
+      <details data-done={done[2]} className="sec span" open>
         <summary>About and portfolio</summary>
         <div className="form-grid">
       <label>Languages you create in (optional)<input className="input" name="languages" maxLength={100} placeholder="Tamil, English" defaultValue={profile?.languages} /></label>
@@ -70,7 +77,7 @@ export function ProfileForm({ heading: Heading = "h1", title }: { heading?: "h1"
       <label className="span">Portfolio links (optional, up to 5, one per line)<textarea className="input" name="portfolio" rows={3} maxLength={1600} placeholder="https://" autoCapitalize="none" spellCheck={false} defaultValue={profile?.portfolio} /></label>
         </div>
       </details>
-      <details className="sec span" open>
+      <details data-done={done[3]} className="sec span" open>
         <summary>Rates</summary>
         <div className="form-grid">
       {([["reel", "Reel", profile?.reelPaise], ["story", "Story", profile?.storyPaise], ["post", "Post", profile?.postPaise]] as const).map(([name, label, current]) => (
@@ -86,4 +93,18 @@ export function ProfileForm({ heading: Heading = "h1", title }: { heading?: "h1"
       {result?.ok && <Link className="btn btn-outline span" href="/home">Browse campaigns</Link>}
     </form>
   );
+  if (!rail) return view;
+  return (<div className="p3-profile">
+    <div className="p3-meter"><span>{count} of 4 sections complete · {count * 25}%</span><progress max={4} value={count} aria-label="Profile completeness" /></div>
+    {view}
+    <aside className="p3-box">
+      <span className="p3-icon" aria-hidden>{v.name?.[0]?.toUpperCase() ?? "?"}</span>
+      <h2>{v.name || "Your name"}</h2>
+      <p>{v.area || "Area in Coimbatore"} · {v.instagram ? "@" + v.instagram.replace(/^@/, "") : "@yourhandle"}</p>
+      <p><mark>{v.niche || "Main niche"}</mark> {v.languages}</p>
+      <p><b>{v.followers || "—"}</b> followers (self-reported)</p>
+      <p><b>{v.avgViews || "—"}</b> average reel views</p>
+      <p className="p3-sub">This is how agencies see you when you apply.</p>
+    </aside>
+  </div>);
 }
