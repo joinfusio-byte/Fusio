@@ -43,8 +43,9 @@ export function deleteAccount(db: Db, userId: string) {
     await tx.delete(s.agencyMembers).where(eq(s.agencyMembers.userId, userId));
     await tx.delete(s.platformAdmins).where(eq(s.platformAdmins.userId, userId));
     await tx.delete(s.userContacts).where(eq(s.userContacts.userId, userId));
+    await tx.delete(s.invoices).where(eq(s.invoices.creatorId, userId));
     // Applications point at the profile, so it is blanked rather than removed.
-    await tx.update(s.creatorProfiles).set({ area: "Removed", niche: "Removed", followers: 0, instagram: "", igRequested: null, igVerified: null, igFollowers: null, igCheckedAt: null, bio: "", portfolio: "", languages: "", photoAt: null, avgViews: null, engagementRate: null, reelPaise: null, storyPaise: null, postPaise: null }).where(eq(s.creatorProfiles.userId, userId));
+    await tx.update(s.creatorProfiles).set({ area: "Removed", niche: "Removed", followers: 0, instagram: "", igRequested: null, igVerified: null, igFollowers: null, igCheckedAt: null, bio: "", portfolio: "", languages: "", photoAt: null, avgViews: null, engagementRate: null, reelPaise: null, storyPaise: null, postPaise: null, kitCode: null }).where(eq(s.creatorProfiles.userId, userId));
     await tx.delete(s.prRows).where(eq(s.prRows.creatorId, userId));
     await tx.update(s.prAssignments).set({ removedAt: new Date() }).where(and(eq(s.prAssignments.userId, userId), isNull(s.prAssignments.removedAt)));
     await tx.update(s.users).set({ name: "Deleted user", deletedAt: new Date() }).where(eq(s.users.id, userId));
@@ -100,6 +101,7 @@ export async function exportAccount(db: Db, userId: string) {
     creatorProfile: await db.select().from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId)),
     agencies: await db.select({ name: s.agencies.name, role: s.agencyMembers.role }).from(s.agencyMembers).innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId)).where(eq(s.agencyMembers.userId, userId)),
     applications,
+    invoices: await db.select().from(s.invoices).where(eq(s.invoices.creatorId, userId)),
     deliverables: await db.select().from(s.deliverables).where(inArray(s.deliverables.applicationId, ids)),
     payments: await db.select({ applicationId: s.payments.applicationId, amountPaise: s.payments.amountPaise, paidAt: s.payments.paidAt }).from(s.payments).where(inArray(s.payments.applicationId, ids)),
     posts: await db.select().from(s.communityPosts).where(eq(s.communityPosts.authorId, userId)),

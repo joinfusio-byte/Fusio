@@ -1,5 +1,14 @@
 # Handoff
 
+## Batch 3 written (31 December 2026, not typechecked, linted, built, run or tried)
+- Built as docs/18-passport-tools-proposal.md, approved. Changes: invoices.from_name added; PR sees no rating.
+- **Run packages/db/supabase/0046.sql (and 0045.sql if not done) before pushing.** Restart the local API after pulling.
+- A typecheck and lint were started and stopped at the owner's request. No result.
+- The owner's results for Batches 0 to 2 were not received, so no failures were fixed.
+- Open: lawyer check on the public media kit wording in /privacy; accountant check on the invoice layout (no HSN/SAC, place of supply or CGST/SGST split).
+- "Paid on time" measures the brand's marked payment, not the creator's delivery.
+- Next session: "Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md and CHANGELOG.md. Here are my typecheck, lint, test, build, e2e and screen results: [paste]. Fix only the failures, without weakening rules or skipping tests. Do not run tests yourself."
+
 ## Batch 3 proposed (31 December 2026, documents only)
 - Batch 2: owner's pnpm build passed. Lint, unit tests, browser tests and hand-check results not received.
 - Not pushed as far as known. Run packages/db/supabase/0045.sql before pushing.

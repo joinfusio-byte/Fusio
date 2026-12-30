@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, asc, count, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { FILLED, record, StatusError } from "./applications.ts";
+import { type Ratings, stampsFor, summarise } from "./passport.ts";
 import * as s from "./schema.ts";
 
 type Db = PgDatabase<PgQueryResultHKT>;
@@ -101,20 +102,24 @@ export async function mine(db: Db, userId: string) {
 }
 
 /** Rows with live profile figures for linked creators. No phone numbers. */
-async function rowsOf(db: Db, campaignId: string) {
+async function rowsOf(db: Db, campaignId: string, ratings: Ratings = "none") {
   const rows = await db.select({ row: s.prRows, profile: s.creatorProfiles, name: s.users.name }).from(s.prRows)
     .leftJoin(s.creatorProfiles, eq(s.creatorProfiles.userId, s.prRows.creatorId))
     .leftJoin(s.users, eq(s.users.id, s.prRows.creatorId))
     .where(eq(s.prRows.campaignId, campaignId)).orderBy(asc(s.prRows.createdAt), asc(s.prRows.id));
   const apps = await db.select().from(s.applications).where(and(eq(s.applications.campaignId, campaignId), inArray(s.applications.status, ["Applied", "Shortlisted", ...FILLED])));
+  const stamps = await stampsFor(db, rows.flatMap((r) => (r.profile ? [r.profile.userId] : [])), ratings);
   return rows.map(({ row, profile, name }) => {
+    // Linked rows carry a short Work Passport summary.
+    const work = profile ? summarise(stamps.get(profile.userId)!) : null;
+    const summary = work && { completed: work.completed, onTime: work.onTime, onTimeOf: work.onTimeOf, ...(ratings === "none" ? {} : { rating: work.rating }) };
     const app = apps.find((a) => a.creatorId === row.creatorId);
     const selected = !!app && FILLED.includes(app.status);
     const changed = !!app && !selected && row.quotePaise !== null && app.quotePaise !== row.quotePaise;
     const state = selected ? "selected" : row.decision !== "approved" ? row.decision : changed ? "price_changed" : !row.confirmedAt ? "approved" : !row.creatorId ? "needs_join" : app ? "confirm_again" : "waiting_apply";
     const source = !profile ? "Entered by PR" : profile.igCheckedAt && profile.igVerified === profile.instagram ? "Checked by Fusio" : "Self-reported";
     return {
-      id: row.id, linked: !!profile, instagram: row.instagram, link: row.link, notes: row.notes, comment: row.comment, decision: row.decision, state, source,
+      id: row.id, linked: !!profile, instagram: row.instagram, link: row.link, notes: row.notes, comment: row.comment, decision: row.decision, state, source, passport: summary,
       name: profile ? name! : row.name, followers: profile ? profile.followers : row.followers, avgViews: profile ? profile.avgViews : row.avgViews,
       niche: profile ? profile.niche : row.niche, area: profile ? profile.area : row.area,
       quotePaise: selected ? app.quotePaise : row.quotePaise, appQuotePaise: app ? app.quotePaise : null,
@@ -124,7 +129,9 @@ async function rowsOf(db: Db, campaignId: string) {
 
 export async function sheet(db: Db, userId: string, campaignId: string) {
   const { campaign, assignment, as } = await access(db, userId, campaignId);
-  const rows = campaign.prOn || as !== "pr" ? await rowsOf(db, campaignId) : [];
+  // Ratings follow the creator profile rule: a verified agency or brand team sees them, the PR does not.
+  const [agency] = as === "pr" ? [] : await db.select({ verifiedAt: s.agencies.verifiedAt }).from(s.agencies).where(eq(s.agencies.id, campaign.agencyId));
+  const rows = campaign.prOn || as !== "pr" ? await rowsOf(db, campaignId, agency?.verifiedAt ? "agency" : "none") : [];
   const bps = assignment?.commissionBps ?? 0;
   const [filled] = await db.select({ n: count() }).from(s.applications).where(and(eq(s.applications.campaignId, campaignId), inArray(s.applications.status, FILLED)));
   const [pr] = assignment?.userId ? await db.select({ name: s.users.name }).from(s.users).where(eq(s.users.id, assignment.userId)) : [];

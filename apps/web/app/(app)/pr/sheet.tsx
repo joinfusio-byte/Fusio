@@ -5,9 +5,10 @@ import { useCallback, useState } from "react";
 import { ConfirmDialog } from "@fusio/ui";
 import { api, inr, useLoad } from "../../../lib/api";
 import { Pending } from "../load";
+import { shortSummary } from "../passport-view";
 import "./pr.css";
 
-type Row = { id: string; linked: boolean; instagram: string; link: string; notes: string; comment: string; decision: string; state: string; source: string; name: string; followers: number | null; avgViews: number | null; niche: string; area: string; quotePaise: number | null; appQuotePaise: number | null; commissionPaise: number };
+type Row = { id: string; linked: boolean; instagram: string; link: string; notes: string; comment: string; decision: string; state: string; source: string; name: string; followers: number | null; avgViews: number | null; niche: string; area: string; quotePaise: number | null; appQuotePaise: number | null; commissionPaise: number; passport: { completed: number; onTime: number; onTimeOf: number; rating?: number | null } | null };
 type Data = {
   campaign: { id: string; title: string; area: string; status: string; payType: string; spots: number; filled: number; maxPaise: number; prOn: boolean };
   canEdit: boolean; canReview: boolean;
@@ -144,6 +145,7 @@ export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campai
             <td data-label="Name" className="wide">
               {own ? edit(r, "name") : <b>{r.name}</b>}
               {r.linked && <small className="muted">On Fusio</small>}
+              {r.passport && <small className="muted">{shortSummary(r.passport)}</small>}
             </td>
             <td data-label="Instagram ID" className="wide"><a href={`https://www.instagram.com/${r.instagram}/`} target="_blank" rel="noreferrer">@{r.instagram}</a></td>
             <td data-label="Link" className="wide">

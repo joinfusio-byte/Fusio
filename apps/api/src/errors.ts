@@ -41,6 +41,7 @@ const domain: Record<StatusError["code"], [number, string]> = {
   NOTHING_TO_SEND: [409, "There are no new or changed rows to send."],
   PR_OFF: [409, "PR is off for this campaign."],
   PRICE_CHANGED: [409, "The price has changed. Reload, check it and approve again."],
+  GSTIN_REQUIRED: [422, "Enter your GSTIN to add GST."],
   ROW_LOCKED: [409, "This creator is already selected, so the row cannot change."],
 };
 

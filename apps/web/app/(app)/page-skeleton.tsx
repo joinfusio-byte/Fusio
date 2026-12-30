@@ -17,6 +17,8 @@ const screens: [string, Part[]][] = [
   ["/communities/", ["title", "tabs", "rows"]],
   ["/communities", ["title", "cards"]],
   ["/profile/preview", ["title", "profile"]],
+  ["/profile/", ["title", "rows"]],
+  ["/kit/", ["profile", "rows"]],
   ["/profile", ["tabs", "profile", "split"]],
   ["/brand", ["tabs", "hero", "strip", "cards"]],
   ["/agency/new", ["title", "tabs", "steps", "split"]],

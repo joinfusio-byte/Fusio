@@ -32,3 +32,12 @@ export function InstagramCheck() {
     </section>
   );
 }
+
+/** There is no official Instagram connection yet, so nothing here is synced. */
+export const InstagramConnection = () => (
+  <section className="card col" aria-label="Instagram connection">
+    <h2>Instagram connection</h2>
+    <p><b>Not available yet.</b> Fusio does not read your Instagram or show synced numbers.</p>
+    <p className="muted small">You type your counts. Fusio can check your username and follower count by hand.</p>
+  </section>
+);

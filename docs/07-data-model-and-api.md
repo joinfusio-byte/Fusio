@@ -508,3 +508,8 @@ Launch limits (30 December 2026, migration 0038 `launch_limits`): `POST /admin/l
 
 ## Circles
 Tables circles, circle_members and campaign_circles; community_posts now has campaign_id or circle_id (exactly one). Routes: GET /circles, GET /circles/:slug (both open to visitors), POST and DELETE /circles/:id/join, POST /circles/:id/posts, GET /campaigns/:id/circles, POST /admin/circles, DELETE /admin/circles/:id. Campaign create and update take circleIds (up to 3).
+
+## Batch 3 tools (migration 0046)
+- creator_profiles.kit_code (unique, empty means off) and table invoices (row level security on, no read-role grant).
+- GET /me/passport; GET, POST, DELETE /me/kit; POST /me/kit/new; GET, POST /me/invoices; GET /me/invoices/:id; POST /me/invoices/:id/cancel.
+- GET /kits/:code is public.

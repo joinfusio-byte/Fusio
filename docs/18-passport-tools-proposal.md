@@ -1,6 +1,6 @@
 # Batch 3 proposal - Work Passport and creator tools
 
-Status: waiting for owner approval. No code or SQL written.
+Status: approved and written (31 December 2026), not run. Differences: invoices also store from_name, so a profile name change cannot alter an invoice; the PR sees no rating on the sheet.
 
 ## Work Passport (no new table)
 One stamp per completed campaign: paid work at Paid, barter work at Approved. Stamps are read from existing records, so they cannot be typed in or edited.

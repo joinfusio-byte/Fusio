@@ -6,6 +6,7 @@ import { isPr, dueOn, FILLED, notifyAgency, record, StatusError, todayIn } from 
 import { setTargets } from "./circles.ts";
 import type { AgencyRole } from "./rules.ts";
 import { recentErrors } from "./ops.ts";
+import { passport } from "./passport.ts";
 import * as s from "./schema.ts";
 
 type Db = PgDatabase<PgQueryResultHKT>;
@@ -61,7 +62,7 @@ async function withReviews<T extends { id: string; receivedRating: number | null
 // Verified only while the saved username is the one an admin checked, so changing it removes the badge.
 const igVerified = sql<boolean>`coalesce("creator_profiles"."instagram" <> '' and "creator_profiles"."ig_verified" = "creator_profiles"."instagram", false)`;
 /** The day an admin saw this follower count on Instagram. Empty once the count or username changes. */
-const followersChecked = sql<string | null>`case when "creator_profiles"."instagram" <> '' and "creator_profiles"."ig_verified" = "creator_profiles"."instagram" and "creator_profiles"."ig_followers" = "creator_profiles"."followers" then to_char("creator_profiles"."ig_checked_at" at time zone 'Asia/Kolkata', 'YYYY-MM-DD') end`;
+export const followersChecked = sql<string | null>`case when "creator_profiles"."instagram" <> '' and "creator_profiles"."ig_verified" = "creator_profiles"."instagram" and "creator_profiles"."ig_followers" = "creator_profiles"."followers" then to_char("creator_profiles"."ig_checked_at" at time zone 'Asia/Kolkata', 'YYYY-MM-DD') end`;
 /** What the creator puts in their Instagram bio. It is not secret: only the account's owner can put it there. */
 export const instagramCode = (userId: string) => `fusio-${userId.replaceAll("-", "").slice(-10)}`;
 
@@ -325,7 +326,8 @@ export async function publicProfile(db: Db, viewerId: string, creatorId: string)
   const { reelPaise, storyPaise, postPaise, photoAt, rating, reviews, ...profile } = row;
   const rates = [reelPaise, storyPaise, postPaise].filter((n): n is number => n !== null);
   // A creator sees ratings on their work only after writing their own review, so the preview leaves them out.
-  return { ...profile, fromPaise: rates.length ? Math.min(...rates) : null, photoKey: photoAt ? photoKey(creatorId) : null, ...(own ? {} : { rating, reviews }) };
+  const work = await passport(db, creatorId, own ? "creator" : "agency");
+  return { ...profile, passport: work, fromPaise: rates.length ? Math.min(...rates) : null, photoKey: photoAt ? photoKey(creatorId) : null, ...(own ? {} : { rating, reviews }) };
 }
 
 export async function reportProfilePhoto(db: Db, userId: string, creatorId: string, reason: string) {

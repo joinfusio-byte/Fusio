@@ -1,5 +1,14 @@
 # Changelog
 
+## Batch 3 - Work Passport, media kit, invoices, Instagram state (not run)
+- Work Passport at /profile/passport, on the agency creator view and as a short line on linked PR sheet rows. Read from existing records only. "Paid on time" means the brand marked payment by the promised day.
+- Media kit at /kit/<code>, off until the creator turns it on. Share, copy, new link, turn off. No phone number, and phone or WhatsApp links are left out of the portfolio. It shows only ratings the creator has already unlocked.
+- Invoices at /profile/invoices: GST only with a GSTIN, print or save as PDF, cancel. No payment link or paid status. Included in data export, deleted with the account.
+- The creator's name is copied onto each invoice (from_name), one column more than docs/18.
+- The PR sees no rating. A brand team sees it only when verified.
+- Profile shows "Instagram connection is not available yet". The manual check is unchanged.
+- Run packages/db/supabase/0046.sql before deploying. Added packages/db/test/passport.test.js and four paths in e2e/a11y.spec.mjs.
+
 ## Batch 3 proposal (documents only)
 - Added docs/18-passport-tools-proposal.md for Work Passport, media kit, invoice and the Instagram state. Not approved, nothing built.
 

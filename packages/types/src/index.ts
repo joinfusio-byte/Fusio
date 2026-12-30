@@ -128,3 +128,14 @@ export const prRowInput = z.strictObject({ ...prDetails, instagram: instagramId,
 export const prRowPatch = z.strictObject(prDetails).refine((v) => Object.keys(v).length > 0, { message: "Send at least one field" });
 export const prReview = z.strictObject({ decision: z.enum(["approved", "rejected"]).optional(), comment: z.string().trim().max(500).optional(), quotePaise: cash.optional() }).refine((v) => v.decision || v.comment !== undefined, { message: "Send a decision or a comment" });
 export const prLookup = z.object({ instagram: instagramId });
+
+// GST can be added only with a GSTIN. The format is checked, not whether it is registered.
+export const invoiceInput = z.strictObject({
+  applicationId: z.uuid().optional(),
+  billTo: text(200),
+  description: text(500),
+  amountPaise: paise,
+  gstin: z.string().trim().toUpperCase().regex(/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/, "Enter the 15 character GSTIN").optional(),
+  gstBps: z.number().int().min(1).max(4000).optional(),
+}).refine((v) => v.gstBps === undefined || v.gstin !== undefined, { path: ["gstin"], message: "Enter your GSTIN to add GST" });
+export const kitCode = z.string().regex(/^[A-Za-z0-9_-]{16}$/);
