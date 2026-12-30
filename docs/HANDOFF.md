@@ -9,6 +9,9 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 - Unslop polish pass: CSS, copy and one Instagram fix. Not run; check light, dark and phone by eye. No SQL.
 - The 30 December e2e run (142 passed, 26 failed) has no later full result.
 - Unslop redesign on top: not run. Check every main screen at phone and desktop width, light and dark, for wrapping and overflow.
+- Redesign v4: only a static preview of Home and Profile was viewed. Not built or run.
+- New layout still needed: campaign detail, My campaigns, Saved, sign-in, landing and agency screens (they get the new theme only).
+
 - ui-kit/fusio-ui-kit.html colours and sizes were updated by script; not viewed.
 - Last reported full pass was before Circles. pnpm build passed with Circles. No results for Batch 3, the readiness pass or this tidy.
 

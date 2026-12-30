@@ -1,4 +1,5 @@
 "use client";
+import { Hero } from "../hero";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FilterButton, FilterFields, FilterSheet, activeCount, matches, none, order, toItem, type Filters } from "./filters";
@@ -47,10 +48,14 @@ export default function Discover() {
   const active = activeCount(f);
   const filterProps = { items, followers, f, setF, sort, setSort };
   return (<div className="p4">
-    <div className="p4-head">
-      <div><h1>Discover</h1><p className="muted">Paid and barter campaigns from verified publishers.</p></div>
-      <Link className="btn btn-outline" href="/saved">Saved campaigns{saved !== undefined && <b className="p4-count">{saved + change}</b>}</Link>
-    </div>
+    <Hero title={<><span className="lt">Find your next</span> campaign</>}>
+      <p>Paid and barter campaigns from verified publishers.</p>
+      <nav className="seg-x" aria-label="Campaign views">
+        <Link href="/discover" aria-current="page">Browse</Link>
+        <Link href="/my-campaigns">Applied</Link>
+        <Link href="/saved">Saved campaigns{saved !== undefined && <b className="p4-count">{saved + change}</b>}</Link>
+      </nav>
+    </Hero>
     <div className="p4-search">
       <input className="input" aria-label="Keyword" placeholder="Title, area, agency or work" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
       <FilterButton active={active} onClick={() => phone ? sheet.current?.showModal() : panel.current?.querySelector<HTMLElement>("button,input,select")?.focus()} />

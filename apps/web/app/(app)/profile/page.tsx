@@ -1,4 +1,6 @@
 "use client";
+import { Hero } from "../hero";
+import { Icon } from "../glyph";
 import Link from "next/link";
 import { useEffect } from "react";
 import { api, profileDone, useLoad, type Me } from "../../../lib/api";
@@ -54,18 +56,19 @@ export default function Profile() {
   const name = c ? data.me!.name : "";
   return (
     <div className="p7">
-      <h1><span className="lt">Your</span> profile</h1>
+      <Hero title={<><span className="lt">Your</span> profile</>}>
+        <div className="me-x">
+          <PhotoAvatar name={name} />
+          <div>
+            <strong>{name || "Set up your profile"}</strong>
+            {c && <p>{[c.instagram && `@${c.instagram}`, c.niche, c.area].filter(Boolean).join(" · ")}</p>}
+          </div>
+        </div>
+      </Hero>
       <ProfileTabs on="edit" />
       <div className="p7-grid">
         <div className="p7-col">
           <section className="card p7-id" aria-label="Profile summary">
-            <div className="p7-who">
-              <PhotoAvatar name={name} />
-              <div>
-                <strong>{name || "Set up your profile"}</strong>
-                {c && <p className="p7-muted">{[c.instagram && `@${c.instagram}`, c.niche, c.area].filter(Boolean).join(" · ")}</p>}
-              </div>
-            </div>
             {c ? <>
               <p><b>{done}%</b> complete</p>
               <progress max={100} value={done} aria-label="Profile completion" />
@@ -73,11 +76,11 @@ export default function Profile() {
             </> : <p className="p7-muted">Fill the form and save to get started.</p>}
             <p className="p7-safe">Your phone stays hidden until you are selected. Agencies see only your lowest rate until they shortlist you.</p>
           </section>
+          <ul className="row-x">{([["/my-campaigns", "Applications", "clipboard"], ["/deliverables", "Deliverables", "send"], ["/saved", "Saved campaigns", "bookmark"], ["/notifications", "Notifications", "check"]] as const).map(([href, label, icon]) => <li key={href}><Link href={href}><i><Icon name={icon} /></i>{label}</Link></li>)}</ul>
           {c && <CreatorTools />}
           <InstagramConnection hasProfile={!!c} />
           <InstagramCheck />
           <ProfileForm />
-          <div className="row p7-links">{[["/notifications", "Notifications"], ["/saved", "Saved campaigns"], ["/deliverables", "Deliverables"]].map(([href, label]) => <Link key={href} className="btn btn-outline" href={href!}>{label}</Link>)}</div>
           <section className="card" aria-label="Appearance"><ThemeChoice /></section>
           <details className="card sec">
             <summary>Account and privacy</summary>

@@ -1,5 +1,17 @@
 # Changelog
 
+
+## Redesign v4 (not run in the app)
+- One new theme, `app/(app)/ds.css`, replaces look.css, pop.css and fusio.css: new light and dark colours, hero headers, pill buttons, cards, header and floating bar.
+- Rebuilt campaign card, Discover header with Browse / Applied / Saved, Profile header and list rows, phone header with the screen name.
+- No SQL, no API change.
+
+
+## Phone design (not run)
+- Grouped full-screen menu on phones (shadcn/ui sheet), labelled floating pill bar, pastel cards, light and bold headlines.
+- Home shortcuts to content, passport, media kit and invoices; a one-off border light and count-up (from Magic UI).
+- New dependency: @radix-ui/react-dialog. Run pnpm install and commit pnpm-lock.yaml. No SQL.
+
 ## Unslop redesign (not run)
 - Grey neutral colours in place of violet-tinted ones, in light and dark.
 - Type sizes, weights, spacing, corners, motion and icon stroke reset across all screens and the HTML UI kit.

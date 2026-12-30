@@ -57,7 +57,7 @@ export function Nav({ className }: { className: string }) {
       {list.map(([href, label, icon], i) => {
         const on = isOn(href);
         const shape = bar && (href === "/agency" || href === "/admin" || (href === "/home" && creator)) ? "home" : icon;
-        return <Fragment key={href}>{sheet && i === 2 && <CreateSheet agency={!creator} />}<Link href={href} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) setTapped(href); }} className={on ? "on" : ""} aria-current={on ? "page" : undefined} ><Icon name={shape} />{bar ? <span>{label}</span> : label}{badge(href) > 0 && <b className="nav-badge">{badge(href)}</b>}</Link></Fragment>;
+        return <Fragment key={href}>{sheet && i === 2 && <CreateSheet agency={!creator} />}<Link href={href} aria-label={bar && label === "My campaigns" ? label : undefined} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) setTapped(href); }} className={on ? "on" : ""} aria-current={on ? "page" : undefined} ><Icon name={shape} />{bar ? <span>{label === "My campaigns" ? "Campaigns" : label === "New campaign" ? "New" : label}</span> : label}{badge(href) > 0 && <b className="nav-badge">{badge(href)}</b>}</Link></Fragment>;
       })}
     </nav>
   );

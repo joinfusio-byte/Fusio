@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { CampaignCard, CardSkeletons } from "../../card";
 import { api, toCard, useLoad, type ApiCampaign, type Me, type Options, apiAll } from "../../../lib/api";
 import { Pending, useGuest } from "../load";
+import { BorderBeam, NumberTicker } from "../../../components/ui/magic";
+import { Icon } from "../glyph";
 import { FilterButton, FilterSheet, activeCount, matches, none, order, toItem } from "../discover/filters";
 import { profileDone, type Application } from "../../../lib/api";
 
@@ -51,7 +53,7 @@ export default function Home() {
   return (<div className="p4">
     <div className={`p4-top${data.profile ? " rail" : ""}`}>
       <div className="p4-greet">
-        <h1>{guest ? <>Creator campaigns in <mark>Coimbatore</mark></> : "Campaigns in Coimbatore"}</h1>
+        <h1>{guest ? <>Creator campaigns in <mark>Coimbatore</mark></> : <><span className="lt">Find your next</span> collab{data.name ? `, ${data.name}` : ""}</>}</h1>
         <p className="muted">{guest ? "Paid and barter campaigns from verified local brands - browse first, join when you are ready to apply." : "New campaigns from verified brands near you."}</p>
         {guest && <div className="p4-intro">
           <p><b>New to Fusio?</b> Join free, set up your creator profile, and apply with pay, deliverables and deadline agreed before work begins.</p>
@@ -60,8 +62,9 @@ export default function Home() {
         </div>}
       </div>
       {data.profile && <aside className="p4-rail" aria-label="Your progress">
-        <div className="p4-stats">{data.stats.map(([href, , n, label]) => <Link key={label} href={href}><b>{label === "Saved" && typeof n === "number" ? n + change : n}</b><span>{label}</span></Link>)}</div>
+        <div className="p4-stats">{data.stats.map(([href, , n, label]) => <Link key={label} href={href}><b>{typeof n === "number" ? <NumberTicker value={label === "Saved" ? n + change : n} /> : n}</b><span>{label}</span></Link>)}</div>
         {next && <div className="p4-profile">
+          <BorderBeam />
           <h2>{next.title}</h2>
           <p className="muted small">{next.text}</p>
           {next.progress && <div><progress max={100} value={done} aria-label="Profile completeness" /><b>{done}%</b></div>}
@@ -74,6 +77,9 @@ export default function Home() {
       </div>
       <div className="p4-chips" role="group" aria-label="Category">{[...new Set(["All", ...data.categories, "Other"])].map((x) => <button key={x} type="button" className={`chip${x === cat ? " sel" : ""}`} aria-pressed={x === cat} onClick={() => setF({ ...f, category: x === "All" ? "" : x })}>{x}</button>)}</div>
     </div>
+    {data.profile && <nav className="fx-tools" aria-label="Shortcuts">
+      {([["/deliverables", "Content", "send"], ["/profile/passport", "Passport", "done"], ["/profile/kit", "Media kit", "profile"], ["/profile/invoices", "Invoices", "clipboard"]] as const).map(([href, label, icon]) => <Link key={href} href={href}><i><Icon name={icon} /></i>{label}</Link>)}
+    </nav>}
     <div className="p4-section" id="campaigns"><h2>{data.profile ? "Recommended for you" : "All campaigns"}</h2><Link href="/discover">View all</Link></div>
     <div className="cc-grid">{shown.map((c) => <CampaignCard key={c.id} c={c} heading="h3" />)}</div>
     {!shown.length && <div className="p4-empty">

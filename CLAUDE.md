@@ -31,6 +31,11 @@ Markdown docs are the living source of truth. Every meaningful code change must 
 ## Design rules (31 December 2026, replace the old UI-kit rules)
 
 - Follow `.claude/skills/unslop/SKILL.md`. Where it and older docs or `ui-kit/` disagree, unslop wins.
+
+- The current look is `apps/web/app/(app)/ds.css` (owner, 31 December 2026); it wins over older colour and shape rules.
+
+- Exception (owner, 31 December 2026): pastel cards, light and bold headlines and the floating pill bar stay. Base new components on shadcn/ui; Magic UI for at most 2 or 3 effects; record licences in THIRD_PARTY_NOTICES.md.
+
 - Structure, components and copy may be changed or removed when that makes a screen clearer.
 - Grey neutrals, one accent (cobalt), lime only as the next-step and highlight signature.
 - Weights 400 to 600, sentence case, 4px spacing, no eyebrow labels, greetings, gradients or glows.
