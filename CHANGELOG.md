@@ -1,5 +1,8 @@
 # Changelog
 
+## Follower count checked by Fusio
+- While checking Instagram, the admin can confirm the follower count. Creators and agencies see "Checked by Fusio on <date>", otherwise "Self-reported". Changing the count or username returns it to "Self-reported". No Meta API. Run packages/db/supabase/0042.sql before pushing. Added one API test. Not built, typechecked or run.
+
 ## Page 4 - creator Home and Discover
 - New card, Home, Discover, filter sheet, creator top bar and phone bar (Home, Discover, Saved, Chat, Profile). Compensation filters by exact type, follower count applies only with its checkbox, Discover sorts Recommended by default. Guest Home shows a short Join strip. No migration or API change. Not built, typechecked, run or tried.
 

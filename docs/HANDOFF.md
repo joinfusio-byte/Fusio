@@ -1,5 +1,10 @@
 # Handoff
 
+## Follower check (30 December 2026, not run)
+- Owner reported the Page 4 tests good.
+- Next: run 0042.sql, then lint, typecheck, test, build and e2e. Check admin Checks tab, creator profile and applicant cards on a phone.
+- Later idea: optional official Instagram connect (needs Meta App Review and Business Verification).
+
 ## Page 4 (30 December 2026, not built or run)
 - /home and /discover follow the approved preview. Next: lint, typecheck, build, e2e, then check 390px and 1440px, signed in and guest, light and dark.
 - Kept from the app: dark mode, pay ranges, real dates and cities, ?area= links, City starting at All cities. No chat badge (no unread count).

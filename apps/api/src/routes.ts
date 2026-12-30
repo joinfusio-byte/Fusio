@@ -516,8 +516,8 @@ export class AdminController {
   }
   @Post("admin/instagram/:id") @HttpCode(200) instagram(@Req() req: IncomingMessage, @Param("id") creatorId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    const { handle, approve } = parse(instagramDecision, body);
-    return service.decideInstagram(db, userId, id(creatorId), handle, approve);
+    const { handle, approve, followers } = parse(instagramDecision, body);
+    return service.decideInstagram(db, userId, id(creatorId), handle, approve, followers);
   }
   @Post("admin/reports/:id/suspend") @HttpCode(200) async suspend(@Req() req: IncomingMessage, @Param("id") reportId: string) {
     const { db, userId } = signedIn(this.context, req);

@@ -1,9 +1,9 @@
 "use client";
 import { useCallback, useState } from "react";
-import { api, engagementText, inr, ratingText, useLoad } from "../../lib/api";
+import { api, engagementText, inr, ratingText, useLoad, followerSource } from "../../lib/api";
 import { Pending } from "./load";
 
-type Profile = { avgViews?: number | null; engagementRate?: number | null; name: string; area: string; niche: string; followers: number; instagram: string; instagramVerified?: boolean; bio: string; languages?: string; portfolio: string; fromPaise: number | null; photoUrl: string | null; rating?: number | null; reviews?: number };
+type Profile = { avgViews?: number | null; engagementRate?: number | null; name: string; area: string; niche: string; followers: number; instagram: string; instagramVerified?: boolean; followersCheckedOn?: string | null; bio: string; languages?: string; portfolio: string; fromPaise: number | null; photoUrl: string | null; rating?: number | null; reviews?: number };
 
 /** A creator's profile as verified agencies see it. The id "me" is the creator's own preview. */
 export function CreatorView({ id }: { id: string }) {
@@ -18,7 +18,7 @@ export function CreatorView({ id }: { id: string }) {
     <article className="card col">
       {data.photoUrl && <img className="avatar xl" src={data.photoUrl} alt={`Photo of ${data.name}`} style={{ objectFit: "cover" }} />}
       <h1>{data.name}</h1>
-      <p>{data.followers.toLocaleString("en-IN")} followers (self-reported) · {data.niche} · {data.area}</p>
+      <p>{data.followers.toLocaleString("en-IN")} followers ({followerSource(data.followersCheckedOn)}) · {data.niche} · {data.area}</p>
       {engagementText(data) && <p>{engagementText(data)} (self-reported)</p>}
       {data.reviews !== undefined && <p className="muted small">{ratingText(data.rating, data.reviews)}</p>}
       {data.fromPaise !== null && <p>Rates from {inr(data.fromPaise)}</p>}

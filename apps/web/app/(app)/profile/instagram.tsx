@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { api, useLoad, type Me } from "../../../lib/api";
+import { api, followerSource, useLoad, type Me } from "../../../lib/api";
 
 const load = () => api<Me>("creator", "/me");
 
@@ -20,7 +20,11 @@ export function InstagramCheck() {
   return (
     <section className="card col" aria-label="Instagram verification">
       <h2>Instagram verification</h2>
-      {profile.instagramStatus === "verified" ? <p role="status">@{profile.instagram} is verified.</p> : <>
+      {profile.instagramStatus === "verified" ? <>
+        <p role="status">@{profile.instagram} is verified.</p>
+        <p>Follower count {profile.followers.toLocaleString("en-IN")}: {followerSource(profile.followersCheckedOn)}</p>
+        {!profile.followersCheckedOn && (profile.instagramWaiting ? <p role="status">Waiting for a check by Fusio.</p> : <><p className="muted small">Enter the count shown on Instagram and save, then ask for a check.</p><button type="button" className="btn btn-outline" onClick={ask}>Ask to check followers</button></>)}
+      </> : <>
         <p>Add <b>{profile.instagramCode}</b> to the bio of @{profile.instagram}, then ask for a check. You can remove it once verified.</p>
         {profile.instagramStatus === "waiting" ? <p role="status">Waiting for a check by Fusio.</p> : <button type="button" className="btn btn-outline" onClick={ask}>Ask for a check</button>}
       </>}

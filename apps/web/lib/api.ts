@@ -51,10 +51,12 @@ export function useLoad<T>(load: () => Promise<T>) {
   return { ...state, reload };
 }
 
-export type Me = { id?: string; photos?: boolean; name: string; phone: string | null; creatorProfile: { photoUrl?: string | null; area: string; niche: string; followers: number; avgViews?: number | null; engagementRate?: number | null; instagram: string; instagramStatus?: "none" | "waiting" | "verified"; instagramCode?: string; bio: string; languages?: string; portfolio: string; reelPaise: number | null; storyPaise: number | null; postPaise: number | null } | null };
+export type Me = { id?: string; photos?: boolean; name: string; phone: string | null; creatorProfile: { photoUrl?: string | null; area: string; niche: string; followers: number; avgViews?: number | null; engagementRate?: number | null; instagram: string; instagramStatus?: "none" | "waiting" | "verified"; instagramCode?: string; instagramWaiting?: boolean; followersCheckedOn?: string | null; bio: string; languages?: string; portfolio: string; reelPaise: number | null; storyPaise: number | null; postPaise: number | null } | null };
 /** Both numbers are typed in by the creator, so screens say so. */
 export const engagementText = (p: { avgViews?: number | null; engagementRate?: number | null }) =>
   [p.avgViews != null ? `${p.avgViews.toLocaleString("en-IN")} average reel views` : "", p.engagementRate != null ? `${p.engagementRate}% engagement` : ""].filter(Boolean).join(" · ");
+/** Says where a follower count comes from. */
+export const followerSource = (day?: string | null) => (day ? `Checked by Fusio on ${new Date(day).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}` : "Self-reported");
 /** How full a creator profile is: 40 for the basics, the rest shared between the extras. */
 export function profileDone(c: Me["creatorProfile"] | undefined) {
   if (!c) return 0;

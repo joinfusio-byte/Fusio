@@ -6,7 +6,7 @@ import { api, useLoad } from "../../../lib/api";
 import { Pending } from "../load";
 import { PushToggle } from "../push-toggle";
 
-type Queue = { limits?: Partial<Record<"creator" | "agency", number>>; instagram?: { userId: string; name: string; handle: string; code: string }[]; counts?: Record<"people" | "newPeople" | "creators" | "agencies" | "verifiedAgencies" | "publishedCampaigns" | "applications" | "finishedWork", number>; agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string; imageUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
+type Queue = { limits?: Partial<Record<"creator" | "agency", number>>; instagram?: { userId: string; name: string; handle: string; code: string; followers: number; verified: boolean }[]; counts?: Record<"people" | "newPeople" | "creators" | "agencies" | "verifiedAgencies" | "publishedCampaigns" | "applications" | "finishedWork", number>; agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string; imageUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
 const load = () => api<Queue>("admin", "/admin/queue");
 
 export default function Admin() {
@@ -51,10 +51,12 @@ export default function Admin() {
       <article key={i.userId} className="card col" style={{ overflowWrap: "anywhere" }}>
         <h3>{i.name}</h3>
         <p><a href={`https://www.instagram.com/${i.handle}/`} target="_blank" rel="noreferrer">@{i.handle}</a></p>
-        <p>Look for <b>{i.code}</b> in the bio.</p>
-        <div className="row">
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/admin/instagram/${i.userId}`, { handle: i.handle, approve: true })}>Code is there, verify</button>
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/instagram/${i.userId}`, { handle: i.handle, approve: false })}>Decline</button>
+        <p>{i.verified ? "Username already verified." : <>Look for <b>{i.code}</b> in the bio.</>}</p>
+        <p>Profile says <b>{i.followers.toLocaleString("en-IN")}</b> followers. Compare with Instagram.</p>
+        <div className="row" style={{ flexWrap: "wrap" }}>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/admin/instagram/${i.userId}`, { handle: i.handle, approve: true, followers: i.followers })}>{i.verified ? "Count matches" : "Verify, count matches"}</button>
+          {!i.verified && <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/instagram/${i.userId}`, { handle: i.handle, approve: true })}>Verify username only</button>}
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/instagram/${i.userId}`, { handle: i.handle, approve: false })}>{i.verified ? "Count does not match" : "Decline"}</button>
         </div>
       </article>
     ))}

@@ -216,6 +216,21 @@ test("an admin verifies an Instagram username, and changing it removes the badge
   assert.deepEqual([await status(), await seen()], ["none", false]);
 }));
 
+test("a follower count is checked only until it changes", () => withApi(async (ok, fails) => {
+  const save = { name: "Arun", area: "Peelamedu", niche: "Lifestyle", followers: 22100, phone: "0000000002", instagram: "arun.real" };
+  await ok("arun", "PUT", "/me/creator-profile", save);
+  await ok("arun", "POST", "/me/instagram-check");
+  const [ask] = (await ok("admin", "GET", "/admin/queue")).instagram;
+  const decide = `/admin/instagram/${ask.userId}`;
+  const checked = async () => (await ok("arun", "GET", "/me")).creatorProfile.followersCheckedOn;
+  await fails(404, "NOT_FOUND", "admin", "POST", decide, { handle: "arun.real", approve: true, followers: 1 });
+  assert.equal(await checked(), null);
+  await ok("admin", "POST", decide, { handle: "arun.real", approve: true, followers: 22100 });
+  assert.match(await checked(), /^\d{4}-\d{2}-\d{2}$/);
+  await ok("arun", "PUT", "/me/creator-profile", { ...save, followers: 30000 });
+  assert.equal(await checked(), null);
+}));
+
 test("admins manage cities and categories, and only listed names can be chosen", () => withApi(async (ok, fails) => {
   assert.deepEqual(await ok("priya", "GET", "/options"), { categories: ["Food", "Beauty", "Fashion", "Lifestyle"], cities: ["Coimbatore"] });
   await fails(403, "FORBIDDEN", "owner", "POST", "/admin/options", { kind: "city", name: "Tiruppur" });

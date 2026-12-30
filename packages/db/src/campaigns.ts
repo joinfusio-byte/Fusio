@@ -59,6 +59,8 @@ async function withReviews<T extends { id: string; receivedRating: number | null
 
 // Verified only while the saved username is the one an admin checked, so changing it removes the badge.
 const igVerified = sql<boolean>`coalesce("creator_profiles"."instagram" <> '' and "creator_profiles"."ig_verified" = "creator_profiles"."instagram", false)`;
+/** The day an admin saw this follower count on Instagram. Empty once the count or username changes. */
+const followersChecked = sql<string | null>`case when "creator_profiles"."instagram" <> '' and "creator_profiles"."ig_verified" = "creator_profiles"."instagram" and "creator_profiles"."ig_followers" = "creator_profiles"."followers" then to_char("creator_profiles"."ig_checked_at" at time zone 'Asia/Kolkata', 'YYYY-MM-DD') end`;
 /** What the creator puts in their Instagram bio. It is not secret: only the account's owner can put it there. */
 export const instagramCode = (userId: string) => `fusio-${userId.replaceAll("-", "").slice(-10)}`;
 
@@ -153,9 +155,9 @@ export function me(db: Db, userId: string) {
     const agencies = await tx.select({ agencyId: s.agencies.id, kind: s.agencies.kind, name: s.agencies.name, role: s.agencyMembers.role, about: s.agencies.about, website: s.agencies.website, logoAt: s.agencies.logoAt }).from(s.agencyMembers)
       .innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId)).where(eq(s.agencyMembers.userId, userId));
     const [contact] = await tx.select({ phone: s.userContacts.phone }).from(s.userContacts).where(eq(s.userContacts.userId, userId));
-    const [check] = await tx.select({ verified: igVerified, waiting: sql<boolean>`coalesce("creator_profiles"."ig_requested" = "creator_profiles"."instagram", false)` }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
+    const [check] = await tx.select({ followersCheckedOn: followersChecked, verified: igVerified, waiting: sql<boolean>`coalesce("creator_profiles"."ig_requested" = "creator_profiles"."instagram", false)` }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
     const instagramStatus = check?.verified ? "verified" as const : check?.waiting ? "waiting" as const : "none" as const;
-    return { ...user, phone: contact?.phone ?? null, creatorProfile: profile ? { ...profile, instagramStatus, instagramCode: instagramCode(userId) } : null, agencies };
+    return { ...user, phone: contact?.phone ?? null, creatorProfile: profile ? { ...profile, instagramStatus, instagramWaiting: !!check?.waiting, followersCheckedOn: check?.followersCheckedOn ?? null, instagramCode: instagramCode(userId) } : null, agencies };
   });
 }
 
@@ -186,11 +188,11 @@ export function requestInstagramCheck(db: Db, userId: string) {
 }
 
 /** The username the admin looked at must still be the saved one, so a change made meanwhile is not approved unseen. */
-export async function decideInstagram(db: Db, adminId: string, creatorId: string, handle: string, approve: boolean) {
+export async function decideInstagram(db: Db, adminId: string, creatorId: string, handle: string, approve: boolean, followers?: number) {
   await requireAdmin(db, adminId);
   return db.transaction(async (tx) => {
-    const [done] = await tx.update(s.creatorProfiles).set({ igRequested: null, ...(approve ? { igVerified: handle } : {}) })
-      .where(and(eq(s.creatorProfiles.userId, creatorId), eq(s.creatorProfiles.instagram, handle), eq(s.creatorProfiles.igRequested, handle))).returning({ id: s.creatorProfiles.userId });
+    const [done] = await tx.update(s.creatorProfiles).set({ igRequested: null, ...(approve ? { igVerified: handle } : {}), ...(approve && followers !== undefined ? { igFollowers: followers, igCheckedAt: new Date() } : {}) })
+      .where(and(eq(s.creatorProfiles.userId, creatorId), eq(s.creatorProfiles.instagram, handle), eq(s.creatorProfiles.igRequested, handle), followers === undefined ? undefined : eq(s.creatorProfiles.followers, followers))).returning({ id: s.creatorProfiles.userId });
     if (!done) throw new StatusError("NOT_FOUND");
     await audit(tx, adminId, approve ? "instagram.verified" : "instagram.declined", creatorId);
     return { ok: true };
@@ -313,7 +315,7 @@ export async function publicProfile(db: Db, viewerId: string, creatorId: string)
   if (!own) await requireVerifiedMember(db, viewerId);
   const match = sql`r.creator_id = ${creatorId} and r.by_agency = true`;
   const [row] = await db.select({
-    name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, instagramVerified: igVerified, ...portfolioColumns,
+    name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, instagramVerified: igVerified, followersCheckedOn: followersChecked, ...portfolioColumns,
     photoAt: s.creatorProfiles.photoAt, rating: average(match), reviews: total(match),
   }).from(s.users).innerJoin(s.creatorProfiles, eq(s.creatorProfiles.userId, s.users.id))
     .where(and(eq(s.users.id, creatorId), isNull(s.users.deletedAt), isNull(s.users.suspendedAt)));
@@ -557,7 +559,7 @@ export async function listApplicants(db: Db, actorId: string, agencyId: string, 
     const rows = await tx.select({
       id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, createdAt: s.applications.createdAt,
       availableOn: s.applications.availableOn, deliveryDays: s.applications.deliveryDays, message: s.applications.message,
-      name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, instagramVerified: igVerified, ...portfolioColumns,
+      name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, instagramVerified: igVerified, followersCheckedOn: followersChecked, ...portfolioColumns,
       phone: s.userContacts.phone,
       creatorId: s.applications.creatorId, photoAt: s.creatorProfiles.photoAt,
       creatorRating: average(creatorReviews), creatorReviews: total(creatorReviews), ...reviewOf(true),
@@ -736,7 +738,7 @@ export async function adminQueue(db: Db, userId: string) {
   const activity = await db.select({ id: s.auditLogs.id, action: s.auditLogs.action, actorName: s.users.name, entityId: s.auditLogs.entityId, createdAt: s.auditLogs.createdAt }).from(s.auditLogs)
     .innerJoin(s.users, eq(s.users.id, s.auditLogs.actorId))
     .orderBy(desc(s.auditLogs.createdAt), desc(s.auditLogs.id)).limit(50);
-  const instagram = (await db.select({ userId: s.users.id, name: s.users.name, handle: s.creatorProfiles.instagram }).from(s.creatorProfiles)
+  const instagram = (await db.select({ userId: s.users.id, name: s.users.name, handle: s.creatorProfiles.instagram, followers: s.creatorProfiles.followers, verified: igVerified }).from(s.creatorProfiles)
     .innerJoin(s.users, eq(s.users.id, s.creatorProfiles.userId))
     .where(and(isNull(s.users.deletedAt), isNull(s.users.suspendedAt), sql`"creator_profiles"."ig_requested" = "creator_profiles"."instagram"`, sql`"creator_profiles"."instagram" <> ''`))
     .orderBy(asc(s.users.name)).limit(50)).map((r) => ({ ...r, code: instagramCode(r.userId) }));

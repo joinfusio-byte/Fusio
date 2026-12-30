@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog, EmptyState, NumberField, Select } from "@fusio/ui";
-import { api, engagementText, inr, quoteText, ratingText, useLoad, apiAll } from "../../../../lib/api";
+import { api, engagementText, inr, quoteText, ratingText, useLoad, apiAll, followerSource } from "../../../../lib/api";
 import { BULK_MAX, canPick, comparedApplicants, isOpen, markedApplicants, noFilters, shownApplicants } from "../../../../lib/applicants";
 import { Pending } from "../../load";
 import { Review, type ReviewState } from "../../review";
 
-type Applicant = ReviewState & { instagramVerified?: boolean; avgViews?: number | null; engagementRate?: number | null; creatorId: string; photoUrl?: string | null; deliveryDays?: number | null; bio: string; languages?: string; portfolio: string; fromPaise: number | null; reelPaise?: number | null; storyPaise?: number | null; postPaise?: number | null; creatorRating?: number | null; creatorReviews?: number; id: string; status: string; quotePaise: number; name: string; area: string; niche: string; followers: number; instagram: string; phone?: string; availableOn: string | null; message: string | null };
+type Applicant = ReviewState & { instagramVerified?: boolean; followersCheckedOn?: string | null; avgViews?: number | null; engagementRate?: number | null; creatorId: string; photoUrl?: string | null; deliveryDays?: number | null; bio: string; languages?: string; portfolio: string; fromPaise: number | null; reelPaise?: number | null; storyPaise?: number | null; postPaise?: number | null; creatorRating?: number | null; creatorReviews?: number; id: string; status: string; quotePaise: number; name: string; area: string; niche: string; followers: number; instagram: string; phone?: string; availableOn: string | null; message: string | null };
 type Own = { id: string; title: string; status: string; spots: number };
 const badge: Record<string, string> = { Applied: "b-applied", Shortlisted: "b-verified", Selected: "b-selected", Rejected: "b-rejected" };
 const FILLED = ["Selected", "Content Submitted", "Approved", "Paid"];
@@ -92,7 +92,7 @@ export default function Applicants() {
         <div key={a.id} className="col">
           <h3>{a.name}</h3>
           <dl className="col">
-          {([["Quote", quoteText(a.quotePaise)], ["Followers (self-reported)", a.followers.toLocaleString("en-IN")], ["Average reel views (self-reported)", a.avgViews?.toLocaleString("en-IN") ?? "Not given"], ["Engagement (self-reported)", a.engagementRate != null ? `${a.engagementRate}%` : "Not given"], ["Rates from", a.fromPaise === null ? "Not given" : inr(a.fromPaise)], ["Rating", ratingText(a.creatorRating, a.creatorReviews)], ["Niche", a.niche], ["Area", a.area], ["Languages", a.languages || "Not given"], ["Available from", a.availableOn ?? "Not given"], ["Instagram", a.instagram ? `@${a.instagram}` : "Not given"], ["Status", a.status]] as const).map(([label, value]) => (
+          {([["Quote", quoteText(a.quotePaise)], ["Followers", `${a.followers.toLocaleString("en-IN")} (${followerSource(a.followersCheckedOn)})`], ["Average reel views (self-reported)", a.avgViews?.toLocaleString("en-IN") ?? "Not given"], ["Engagement (self-reported)", a.engagementRate != null ? `${a.engagementRate}%` : "Not given"], ["Rates from", a.fromPaise === null ? "Not given" : inr(a.fromPaise)], ["Rating", ratingText(a.creatorRating, a.creatorReviews)], ["Niche", a.niche], ["Area", a.area], ["Languages", a.languages || "Not given"], ["Available from", a.availableOn ?? "Not given"], ["Instagram", a.instagram ? `@${a.instagram}` : "Not given"], ["Status", a.status]] as const).map(([label, value]) => (
             <div key={label}><dt className="muted small">{label}</dt><dd>{value}</dd></div>
           ))}
         </dl>
@@ -110,7 +110,7 @@ export default function Applicants() {
             <div><h2>{a.name}</h2><p className="muted small">{a.niche} · {a.area}</p></div>
             <span className={`badge ${badge[a.status] ?? "b-closed"}`}>{a.status}</span>
           </div>
-          <p><b>{quoteText(a.quotePaise)}</b> · {a.followers.toLocaleString("en-IN")} followers</p>
+          <p><b>{quoteText(a.quotePaise)}</b> · {a.followers.toLocaleString("en-IN")} followers <span className="muted small">({followerSource(a.followersCheckedOn)})</span></p>
           <p className="muted small">{ratingText(a.creatorRating, a.creatorReviews)}</p>
           {a.phone && <p>Phone: {a.phone}</p>}
           {(a.status === "Paid" || (a.status === "Approved" && !a.quotePaise)) && <Review side="agency" applicationId={a.id} about={a.name} review={a} onSaved={reload} />}
