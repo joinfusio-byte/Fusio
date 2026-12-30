@@ -1,6 +1,6 @@
 # Batch 2 proposal - Circles
 
-Status: waiting for owner approval. No code or SQL written.
+Status: approved and built on 31 December 2026. Not run.
 
 ## Idea
 A circle is a hashtag community that anyone can join before applying to any campaign. Posts reuse the existing community tables, so replies, votes, reports, blocks, account deletion and data export keep one code path. Campaign rooms stay as they are.

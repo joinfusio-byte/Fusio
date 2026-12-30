@@ -25,17 +25,33 @@ async function staffOf(db: Db, campaignId: string) {
     .innerJoin(s.campaigns, eq(s.campaigns.agencyId, s.agencyMembers.agencyId)).where(eq(s.campaigns.id, campaignId));
   return new Set(members.map((m) => m.id));
 }
+/** Where a post lives: one campaign or one circle. */
+type Place = { campaignId: string | null; circleId: string | null };
+/** In a circle, a Fusio admin moderates and takes the place of the agency. A removed circle has no members. */
+export async function circleRole(db: Db, userId: string, circleId: string) {
+  const [circle] = await db.select({ removedAt: s.circles.removedAt }).from(s.circles).where(eq(s.circles.id, circleId));
+  if (!circle || circle.removedAt) return "visitor";
+  const [admin] = await db.select().from(s.platformAdmins).where(eq(s.platformAdmins.userId, userId));
+  if (admin) return "agency";
+  const [joined] = await db.select().from(s.circleMembers).where(and(eq(s.circleMembers.circleId, circleId), eq(s.circleMembers.userId, userId)));
+  return joined ? "member" : "visitor";
+}
+const roleAt = (db: Db, userId: string, place: Place) => (place.circleId ? circleRole(db, userId, place.circleId) : roleIn(db, userId, place.campaignId!));
+async function staffAt(db: Db, place: Place) {
+  if (!place.circleId) return staffOf(db, place.campaignId!);
+  return new Set((await db.select({ id: s.platformAdmins.userId }).from(s.platformAdmins)).map((a) => a.id));
+}
 /** Whose posts this user must not see here. Agency staff see everything, and their posts are never hidden. */
-async function hiddenFrom(db: Db, userId: string, campaignId: string) {
-  const staff = await staffOf(db, campaignId);
+async function hiddenFrom(db: Db, userId: string, place: Place) {
+  const staff = await staffAt(db, place);
   if (staff.has(userId)) return new Set<string>();
   const rows = await db.select().from(s.userBlocks).where(or(eq(s.userBlocks.blockerId, userId), eq(s.userBlocks.blockedId, userId)));
   return new Set(rows.map((r) => (r.blockerId === userId ? r.blockedId : r.blockerId)).filter((id) => !staff.has(id)));
 }
 async function readablePost(db: Db, userId: string, postId: string) {
   const [post] = await db.select().from(s.communityPosts).where(eq(s.communityPosts.id, postId));
-  const role = post ? await roleIn(db, userId, post.campaignId) : "visitor";
-  if (!post || post.removedAt || !canRead(role, post.type) || (await hiddenFrom(db, userId, post.campaignId)).has(post.authorId)) throw new StatusError("NOT_FOUND");
+  const role = post ? await roleAt(db, userId, post) : "visitor";
+  if (!post || post.removedAt || !canRead(role, post.type) || (await hiddenFrom(db, userId, post)).has(post.authorId)) throw new StatusError("NOT_FOUND");
   return { role, post };
 }
 
@@ -72,9 +88,16 @@ export async function addPost(db: Db, userId: string, campaignId: string, type: 
 export async function addComment(db: Db, userId: string, postId: string, text: string) {
   const { role, post } = await readablePost(db, userId, postId);
   if (role === "reader") throw new StatusError("INVALID_TRANSITION");
-  await requireNotRemoved(db, post.campaignId);
+  if (post.campaignId) await requireNotRemoved(db, post.campaignId);
   await db.insert(s.communityComments).values({ postId, authorId: userId, body: clean(text) });
-  if (post.authorId !== userId) await db.insert(s.notifications).values({ userId: post.authorId, kind: "community.reply", entityId: postId });
+  // Circle posts send no notifications.
+  if (post.campaignId && post.authorId !== userId) await db.insert(s.notifications).values({ userId: post.authorId, kind: "community.reply", entityId: postId });
+}
+export async function addCirclePost(db: Db, userId: string, circleId: string, type: Type, text: string) {
+  const role = await circleRole(db, userId, circleId);
+  if (role === "visitor") throw new StatusError("NOT_FOUND");
+  if (type === "selected" || (type === "announcement" && role !== "agency")) throw new StatusError("INVALID_TRANSITION");
+  await db.insert(s.communityPosts).values({ circleId, authorId: userId, type, body: clean(text) });
 }
 export async function report(db: Db, userId: string, postId: string, reason: string) {
   await readablePost(db, userId, postId);
@@ -97,11 +120,16 @@ export async function room(db: Db, userId: string, campaignId: string) {
     .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId)).where(eq(s.campaigns.id, campaignId));
   const role = campaign ? await roleIn(db, userId, campaignId) : "visitor";
   if (!campaign || (campaign.status === "draft" && role !== "agency" && role !== "reader")) throw new StatusError("NOT_FOUND");
+  return { ...campaign, role, posts: await postsIn(db, userId, { campaignId, circleId: null }, role) };
+}
+
+/** The posts and replies this user may see in one place. */
+export async function postsIn(db: Db, userId: string, place: Place, role: string) {
   const rows = await db.select({ id: s.communityPosts.id, type: s.communityPosts.type, body: s.communityPosts.body, pinned: s.communityPosts.pinned, author: s.users.name, authorId: s.communityPosts.authorId })
     .from(s.communityPosts).innerJoin(s.users, eq(s.users.id, s.communityPosts.authorId))
-    .where(and(eq(s.communityPosts.campaignId, campaignId), isNull(s.communityPosts.removedAt)))
+    .where(and(place.circleId ? eq(s.communityPosts.circleId, place.circleId) : eq(s.communityPosts.campaignId, place.campaignId!), isNull(s.communityPosts.removedAt)))
     .orderBy(desc(s.communityPosts.pinned), desc(s.communityPosts.createdAt)).limit(100);
-  const hidden = await hiddenFrom(db, userId, campaignId);
+  const hidden = await hiddenFrom(db, userId, place);
   const visible = rows.filter((p) => canRead(role, p.type) && !hidden.has(p.authorId));
   const ids = visible.map((p) => p.id);
   const replies = ids.length ? await db.select({ id: s.communityComments.id, postId: s.communityComments.postId, body: s.communityComments.body, accepted: s.communityComments.accepted, author: s.users.name, authorId: s.communityComments.authorId })
@@ -109,20 +137,17 @@ export async function room(db: Db, userId: string, campaignId: string) {
     .where(and(inArray(s.communityComments.postId, ids), isNull(s.communityComments.removedAt))).orderBy(desc(s.communityComments.accepted), asc(s.communityComments.createdAt)) : [];
   const votes = ids.length ? await db.select().from(s.postVotes).where(inArray(s.postVotes.postId, ids)) : [];
   // Agency staff neither block nor get blocked; they remove posts instead.
-  const staff = await staffOf(db, campaignId);
+  const staff = await staffAt(db, place);
   const blockable = (authorId: string) => authorId !== userId && !staff.has(userId) && !staff.has(authorId);
-  return {
-    ...campaign, role,
-    // Author ids stay on the server.
-    posts: visible.map(({ authorId, ...p }) => {
-      const mine = votes.filter((v) => v.postId === p.id);
-      return {
-        ...p, blockable: blockable(authorId),
-        score: mine.reduce((sum, v) => sum + v.value, 0), myVote: mine.find((v) => v.userId === userId)?.value ?? 0,
-        replies: replies.filter((r) => r.postId === p.id && !hidden.has(r.authorId)).map((r) => ({ id: r.id, body: r.body, author: r.author, accepted: r.accepted, blockable: blockable(r.authorId) })),
-      };
-    }),
-  };
+  // Author ids stay on the server.
+  return visible.map(({ authorId, ...p }) => {
+    const mine = votes.filter((v) => v.postId === p.id);
+    return {
+      ...p, blockable: blockable(authorId),
+      score: mine.reduce((sum, v) => sum + v.value, 0), myVote: mine.find((v) => v.userId === userId)?.value ?? 0,
+      replies: replies.filter((r) => r.postId === p.id && !hidden.has(r.authorId)).map((r) => ({ id: r.id, body: r.body, author: r.author, accepted: r.accepted, blockable: blockable(r.authorId) })),
+    };
+  });
 }
 
 /** One vote each on questions. 0 takes it back. */
@@ -137,7 +162,7 @@ async function readableComment(db: Db, userId: string, commentId: string) {
   const [comment] = await db.select().from(s.communityComments).where(eq(s.communityComments.id, commentId));
   if (!comment || comment.removedAt) throw new StatusError("NOT_FOUND");
   const found = await readablePost(db, userId, comment.postId);
-  if ((await hiddenFrom(db, userId, found.post.campaignId)).has(comment.authorId)) throw new StatusError("NOT_FOUND");
+  if ((await hiddenFrom(db, userId, found.post)).has(comment.authorId)) throw new StatusError("NOT_FOUND");
   return { ...found, comment };
 }
 
@@ -154,19 +179,19 @@ export async function acceptAnswer(db: Db, userId: string, commentId: string, ac
   });
 }
 
-async function block(db: Db, userId: string, campaignId: string, targetId: string) {
-  const staff = await staffOf(db, campaignId);
+async function block(db: Db, userId: string, place: Place, targetId: string) {
+  const staff = await staffAt(db, place);
   if (staff.has(userId) || staff.has(targetId) || targetId === userId) throw new StatusError("FORBIDDEN");
   await db.insert(s.userBlocks).values({ blockerId: userId, blockedId: targetId }).onConflictDoNothing();
 }
 /** Blocking starts from something the person wrote, so user ids are never sent to the screen. */
 export async function blockPostAuthor(db: Db, userId: string, postId: string) {
   const { post } = await readablePost(db, userId, postId);
-  await block(db, userId, post.campaignId, post.authorId);
+  await block(db, userId, post, post.authorId);
 }
 export async function blockCommentAuthor(db: Db, userId: string, commentId: string) {
   const { post, comment } = await readableComment(db, userId, commentId);
-  await block(db, userId, post.campaignId, comment.authorId);
+  await block(db, userId, post, comment.authorId);
 }
 export async function myBlocks(db: Db, userId: string) {
   const items = await db.select({ id: s.userBlocks.blockedId, name: s.users.name }).from(s.userBlocks)

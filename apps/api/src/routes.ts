@@ -31,7 +31,7 @@ function id(value: string) {
   if (!idSchema.safeParse(value).success) throw new ApiError(404, "NOT_FOUND", "Not found.");
   return value;
 }
-function database(context: Context) {
+export function database(context: Context) {
   if (!context.db) throw new ApiError(503, "NOT_CONFIGURED", "This service is not available yet.");
   return context.db;
 }
@@ -43,7 +43,7 @@ export function signedIn(context: Context, req: IncomingMessage) {
 }
 
 /** Runs a create once per retry key. Sending the same key again returns the first answer. */
-async function once<T>({ db, userId }: ReturnType<typeof signedIn>, req: IncomingMessage, body: unknown, work: () => Promise<T>): Promise<T> {
+export async function once<T>({ db, userId }: ReturnType<typeof signedIn>, req: IncomingMessage, body: unknown, work: () => Promise<T>): Promise<T> {
   const key = req.headers["idempotency-key"];
   if (typeof key !== "string" || !idSchema.safeParse(key).success) return work();
   const fingerprint = createHash("sha256").update(JSON.stringify([req.method, req.url, body ?? null])).digest("hex");

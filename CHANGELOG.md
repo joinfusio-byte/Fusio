@@ -1,5 +1,11 @@
 # Changelog
 
+## Batch 2 - Circles (not run)
+- Hashtag circles anyone can join, at /circles. Discussion, announcement and question posts, replies, votes, report and block.
+- A campaign can target up to 3 circles. The circle shows its open campaigns with View details and apply.
+- Fusio admins create and remove circles on the Admin options page. Circle posts send no notifications.
+- Run packages/db/supabase/0045.sql before deploying. Added packages/db/test/circles.test.js.
+
 ## Batch 2 proposal (documents only)
 - Added docs/17-circles-proposal.md for Circles. Not approved, nothing built.
 

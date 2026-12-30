@@ -3,6 +3,7 @@
 import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, ne, sql, or } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { isPr, dueOn, FILLED, notifyAgency, record, StatusError, todayIn } from "./applications.ts";
+import { setTargets } from "./circles.ts";
 import type { AgencyRole } from "./rules.ts";
 import { recentErrors } from "./ops.ts";
 import * as s from "./schema.ts";
@@ -12,7 +13,7 @@ type Page = { cursor?: string; limit: number };
 type Search = Page & { q?: string };
 // The search words are plain text, so pattern characters in them are escaped.
 const like = (q: string) => `%${q.replace(/[\\%_]/g, "\\$&")}%`;
-type Fields = { payType?: "paid" | "barter" | "mixed"; barter?: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string; city?: string; visitOn?: string | null; postBy?: string | null; submitBy?: string | null; usageRights?: string; payWithinDays?: number | null; prOn?: boolean };
+type Fields = { payType?: "paid" | "barter" | "mixed"; barter?: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string; city?: string; visitOn?: string | null; postBy?: string | null; submitBy?: string | null; usageRights?: string; payWithinDays?: number | null; prOn?: boolean; circleIds?: string[] };
 
 const EDITORS: AgencyRole[] = ["owner", "admin", "member"];
 const MANAGERS: AgencyRole[] = ["owner", "admin"];
@@ -397,7 +398,9 @@ export function createCampaign(db: Db, actorId: string, agencyId: string, fields
     if (fields.prOn) await requireRole(tx, actorId, agencyId, MANAGERS);
     if (fields.deadline < today) throw new StatusError("DEADLINE_PASSED");
     await checkOptions(tx, fields);
-    const [campaign] = await tx.insert(s.campaigns).values({ ...fields, ...withPay(fields), agencyId }).returning();
+    const { circleIds, ...columns } = fields;
+    const [campaign] = await tx.insert(s.campaigns).values({ ...columns, ...withPay(columns), agencyId }).returning();
+    if (circleIds) await setTargets(tx, campaign!.id, circleIds);
     await audit(tx, actorId, "campaign.created", campaign!.id);
     return campaign!;
   });
@@ -415,7 +418,9 @@ export function updateDraft(db: Db, actorId: string, campaignId: string, fields:
     await checkOptions(tx, fields, current);
     const pay = withPay(next);
     if (fields.deadline && fields.deadline < today) throw new StatusError("DEADLINE_PASSED");
-    const [campaign] = await tx.update(s.campaigns).set({ ...fields, ...pay }).where(eq(s.campaigns.id, campaignId)).returning();
+    const { circleIds, ...columns } = fields;
+    const [campaign] = await tx.update(s.campaigns).set({ ...columns, ...pay }).where(eq(s.campaigns.id, campaignId)).returning();
+    if (circleIds) await setTargets(tx, campaignId, circleIds);
     await audit(tx, actorId, "campaign.updated", campaignId);
     return campaign!;
   });

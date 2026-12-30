@@ -16,9 +16,26 @@ const load = async () => {
   const own = agency ? (await apiAll<Own>("agency", `/agencies/${agency.agencyId}/campaigns`)).items : [];
   return { agency, own, options };
 };
-const empty = { title: "", area: "", min: "3000", max: "5000", spots: "2", deadline: "", category: "Food", work: "", followers: "0", followersMax: "", about: "", city: "", visitOn: "", submitBy: "", postBy: "", rights: "", payDays: "", payType: "paid", barter: "", pr: "no" };
+const empty = { title: "", area: "", min: "3000", max: "5000", spots: "2", deadline: "", category: "Food", work: "", followers: "0", followersMax: "", about: "", city: "", visitOn: "", submitBy: "", postBy: "", rights: "", payDays: "", payType: "paid", barter: "", pr: "no", circles: "" };
 const quick = ["1 Reel", "2 Stories", "1 Post", "1 YouTube Short"];
 const done = { publish: "Campaign published.", pause: "Campaign paused.", resume: "Campaign resumed.", close: "Campaign closed." };
+
+const loadCircles = () => api<{ items: { id: string; name: string }[] }>("agency", "/circles");
+
+/** Up to three circles where this campaign is shown. */
+function CirclePicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const { data } = useLoad(loadCircles);
+  const picked = value ? value.split(",") : [];
+  if (!data?.items.length) return null;
+  return (<section className="p8-section-card" aria-label="Circles">
+    <h2>Circles (optional)</h2>
+    <p>Show this campaign in up to 3 circles once it is published.</p>
+    <div className="row" style={{ flexWrap: "wrap" }} role="group" aria-label="Circles">{data.items.map((c) => {
+      const on = picked.includes(c.id);
+      return <button key={c.id} type="button" className={`chip${on ? " sel" : ""}`} style={{ minHeight: 44 }} aria-pressed={on} disabled={!on && picked.length >= 3} onClick={() => onChange((on ? picked.filter((x) => x !== c.id) : [...picked, c.id]).join(","))}>{c.name}</button>;
+    })}</div>
+  </section>);
+}
 
 export default function NewCampaign() {
   const { data, error, reload } = useLoad(load);
@@ -120,7 +137,7 @@ export default function NewCampaign() {
     setBusy(true);
     setResult(undefined);
     const sent = JSON.stringify(f);
-    api<{ id: string }>("agency", editing ? `/campaigns/${editing}` : `/agencies/${agency!.agencyId}/campaigns`, editing ? "PATCH" : "POST", { title: f.title, area: f.area, ...payFields, spots: Number(f.spots), deadline: f.deadline, category, deliverables: f.work, minFollowers: Number(f.followers), maxFollowers, description: f.about, city: f.city, visitOn: f.visitOn || null, submitBy: f.submitBy || null, postBy: f.postBy || null, usageRights: f.rights, ...(canPublish ? { prOn: f.pr === "yes" } : {}), payWithinDays: isBarter || f.payDays === "" ? null : Number(f.payDays) })
+    api<{ id: string }>("agency", editing ? `/campaigns/${editing}` : `/agencies/${agency!.agencyId}/campaigns`, editing ? "PATCH" : "POST", { title: f.title, area: f.area, ...payFields, spots: Number(f.spots), deadline: f.deadline, category, deliverables: f.work, minFollowers: Number(f.followers), maxFollowers, description: f.about, city: f.city, visitOn: f.visitOn || null, submitBy: f.submitBy || null, postBy: f.postBy || null, usageRights: f.rights, circleIds: f.circles ? f.circles.split(",") : [], ...(canPublish ? { prOn: f.pr === "yes" } : {}), payWithinDays: isBarter || f.payDays === "" ? null : Number(f.payDays) })
       .then((c) => { setEditing(c.id); setSaved(sent); setResult({ ok: true, text: canPublish ? "Draft saved. Publish it below." : "Draft saved. An owner or admin can publish it." }); return reload(); }, failed)
       .finally(() => setBusy(false));
   }
@@ -133,8 +150,8 @@ export default function NewCampaign() {
       return reload();
     }, failed);
   };
-  const edit = (id: string) => { setResult(undefined); api<ApiCampaign>("agency", `/campaigns/${id}`).then((c) => {
-    const next = { title: c.title, area: c.area, min: String(c.minPaise / 100), max: String(c.maxPaise / 100), spots: String(c.spots), deadline: c.deadline, category: c.category ?? "Other", work: c.deliverables ?? "", followers: String(c.minFollowers ?? 0), followersMax: c.maxFollowers ? String(c.maxFollowers) : "", about: c.description ?? "", city: c.city ?? "", visitOn: c.visitOn ?? "", submitBy: c.submitBy ?? "", postBy: c.postBy ?? "", rights: c.usageRights ?? "", payDays: c.payWithinDays == null ? "" : String(c.payWithinDays), payType: c.payType ?? "paid", barter: c.barter ?? "", pr: own.find((o) => o.id === id)?.prOn ? "yes" : "no" };
+  const edit = (id: string) => { setResult(undefined); Promise.all([api<ApiCampaign>("agency", `/campaigns/${id}`), api<{ circleIds: string[] }>("agency", `/campaigns/${id}/circles`)]).then(([c, t]) => {
+    const next = { title: c.title, area: c.area, min: String(c.minPaise / 100), max: String(c.maxPaise / 100), spots: String(c.spots), deadline: c.deadline, category: c.category ?? "Other", work: c.deliverables ?? "", followers: String(c.minFollowers ?? 0), followersMax: c.maxFollowers ? String(c.maxFollowers) : "", about: c.description ?? "", city: c.city ?? "", visitOn: c.visitOn ?? "", submitBy: c.submitBy ?? "", postBy: c.postBy ?? "", rights: c.usageRights ?? "", payDays: c.payWithinDays == null ? "" : String(c.payWithinDays), payType: c.payType ?? "paid", barter: c.barter ?? "", pr: own.find((o) => o.id === id)?.prOn ? "yes" : "no", circles: t.circleIds.join(",") };
     setEditing(id); setF(next); setSaved(JSON.stringify(next)); setFromList(true); open("create");
   }, failed); };
 
@@ -219,6 +236,8 @@ export default function NewCampaign() {
               {!isBarter && <div>{count("payDays", "Pay within (days, optional)", 0, 180, false)}<small>Counted from content approval.</small></div>}
             </div>
           </section>
+
+          <CirclePicker value={f.circles} onChange={set("circles")} />
 
           {canPublish && <section className="p8-section-card" aria-label="PR help">
             <h2>PR help (optional)</h2>

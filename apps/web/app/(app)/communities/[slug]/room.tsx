@@ -1,19 +1,21 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useState } from "react";
 import { ConfirmDialog, EmptyState, Tabs } from "@fusio/ui";
 import { api, useLoad } from "../../../../lib/api";
-import { Pending } from "../../load";
+import { Pending, useGuest } from "../../load";
 import { Icon } from "../../glyph";
 import "./community.css";
 
 type Reply = { id: string; author: string; body: string; accepted: boolean; blockable: boolean };
 type Post = { id: string; type: string; body: string; pinned: boolean; author: string; blockable: boolean; score: number; myVote: number; replies: Reply[] };
-type Data = { title: string; agencyName: string; role: "visitor" | "member" | "selected" | "agency" | "reader"; posts: Post[] };
+type Data = { id?: string; members?: number; joined?: boolean; subtitle?: string; campaignIds?: string[]; title: string; agencyName?: string; role: "visitor" | "member" | "selected" | "agency" | "reader"; posts: Post[] };
 const TABS = [["discussion", "Discussion"], ["announcement", "Announcements"], ["question", "Q&A"], ["selected", "Selected"]] as const;
 
-/** One campaign community, for creators and for the agency. */
-export function Room({ campaignId, side }: { campaignId: string; side: "creator" | "agency" }) {
-  const load = useCallback(() => api<Data>(side, `/campaigns/${campaignId}/community`), [side, campaignId]);
+/** One campaign community, for creators and for the agency. With circle set, it is that circle instead. */
+export function Room({ campaignId = "", side, circle, children }: { campaignId?: string; side: "creator" | "agency"; circle?: string; children?: (campaignIds: string[]) => React.ReactNode }) {
+  const load = useCallback(() => api<Data>(side, circle ? `/circles/${circle}` : `/campaigns/${campaignId}/community`), [side, campaignId, circle]);
+  const guest = useGuest();
   const { data, error, reload } = useLoad(load);
   const [tab, setTab] = useState<string>("discussion");
   const [text, setText] = useState("");
@@ -24,7 +26,8 @@ export function Room({ campaignId, side }: { campaignId: string; side: "creator"
     setNote("");
     return api(side, path, method, body).then(() => { setNote(done); return reload(); }, (e: Error) => setNote(e.message));
   };
-  const tabs = TABS.filter(([key]) => key !== "selected" || role !== "member");
+  const tabs = TABS.filter(([key]) => key !== "selected" || (!circle && role !== "member"));
+  const postsPath = circle ? `/circles/${data.id}/posts` : `/campaigns/${campaignId}/posts`;
   const canPost = role !== "reader" && (tab !== "announcement" || role === "agency");
   const inTab = data.posts.filter((p) => p.type === tab);
   // Questions with the most votes come first. Pinned posts stay on top.
@@ -35,18 +38,22 @@ export function Room({ campaignId, side }: { campaignId: string; side: "creator"
   return (
     <div className="room col">
       <header className="card col" style={{ padding: 16 }}>
-        <h1>{data.title}</h1><p className="muted small">{data.agencyName}</p>
+        <h1>{data.title}</h1><p className="muted small">{circle ? data.subtitle : data.agencyName}</p>
+        {circle && <p className="muted small">{data.members} {data.members === 1 ? "member" : "members"}</p>}
+        {circle && data.joined && <button type="button" className="btn btn-outline" onClick={() => void send(`/circles/${data.id}/join`, "DELETE", undefined, "You left this circle.")}>Leave circle</button>}
         {role !== "visitor" && <Tabs label="Community sections" tabs={tabs.map(([key, label]) => ({ key: key as string, label }))} value={tab} onChange={(key) => { setTab(key); setText(""); }} />}
       </header>
       {note && <p role="status">{note}</p>}
+      {children?.(data.campaignIds ?? [])}
       {role === "visitor" ? (
         <div className="card empty">
-          <h1>Join to see this community</h1>
+          {circle ? <h2>Join to read and post</h2> : <h1>Join to see this community</h1>}
           <p>Announcements, discussion and Q&amp;A are for members.</p>
-          <button className="btn btn-primary" onClick={() => send(`/campaigns/${campaignId}/join`, "POST")}>Join campaign community</button>
+          {circle && guest ? <Link className="btn btn-primary" href="/login">Sign in to join</Link>
+            : <button className="btn btn-primary" onClick={() => send(circle ? `/circles/${data.id}/join` : `/campaigns/${campaignId}/join`, "POST")}>{circle ? "Join circle" : "Join campaign community"}</button>}
         </div>
       ) : (<>
-        {canPost && <form className="card col" style={{ padding: 14 }} onSubmit={(e) => { e.preventDefault(); void send(`/campaigns/${campaignId}/posts`, "POST", { type: tab, body: text }).then(() => setText("")); }}>
+        {canPost && <form className="card col" style={{ padding: 14 }} onSubmit={(e) => { e.preventDefault(); void send(postsPath, "POST", { type: tab, body: text }).then(() => setText("")); }}>
           <textarea className="input" rows={2} maxLength={1000} required aria-label="Write a post" value={text} onChange={(e) => setText(e.target.value)} />
           <button className="btn btn-primary btn-sm" style={{ justifySelf: "end" }} disabled={!text.trim()}>Post</button>
         </form>}

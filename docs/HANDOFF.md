@@ -1,5 +1,13 @@
 # Handoff
 
+## Batch 2 - Circles (31 December 2026, written, not run)
+- Built as docs/17-circles-proposal.md, approved by the owner.
+- **Run packages/db/supabase/0045.sql before deploying.** Restart the local API after pulling.
+- Not verified: lint, typecheck, unit tests including the new circles test, browser tests, screenshots. No API or browser tests for circles.
+- Signed-in admins see circle posts in the creator app only if that account is also signed in there. Admins can always remove posts from the report queue.
+- Next is Batch 3 (Work Passport, media kit, invoice, Instagram). Propose the schema first.
+- Next session: "Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md and CHANGELOG.md. Here are my test results: [paste]. Fix only the failures, then propose the Batch 3 schema and wait. Do not run tests yourself."
+
 ## Batch 2 proposed (31 December 2026, documents only)
 - Owner reports the app works on the local run after Batches 0 and 1. Lint, typecheck, tests, build and e2e results not received.
 - docs/17-circles-proposal.md. Waiting for approval of the schema and three decisions.

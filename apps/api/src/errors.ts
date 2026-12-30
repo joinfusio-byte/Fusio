@@ -34,6 +34,7 @@ const domain: Record<StatusError["code"], [number, string]> = {
   UNKNOWN_CITY: [422, "Choose a city from the list."],
   PLACES_FULL: [409, "Places are full for now. You can still browse campaigns."],
   QUOTE_REQUIRED: [422, "Enter your quote."],
+  CIRCLE_EXISTS: [409, "A circle with this name already exists."],
   PR_ACCOUNT: [409, "This account is used for PR work. Use a different account to be a creator or an agency."],
   PR_OWN_ACCOUNT: [409, "This account is already a creator or in an agency. Sign in with a different Google account to work as PR."],
   DUPLICATE_ROW: [409, "This creator is already on the sheet."],

@@ -32,6 +32,7 @@ const campaignFields = z.strictObject({
   usageRights: z.string().trim().max(500).optional(),
   payWithinDays: z.number().int().min(0).max(180).nullable().optional(),
   prOn: z.boolean().optional(),
+  circleIds: z.array(z.uuid()).max(3).optional(),
 });
 const dateOrder = (c: { visitOn?: string | null; postBy?: string | null }) => !c.visitOn || !c.postBy || c.postBy >= c.visitOn;
 const dateError = { path: ["postBy"], message: "The posting date cannot be before the visit date" };
@@ -80,6 +81,7 @@ export const profileInput = z.strictObject({
 });
 export type ProfileInput = z.infer<typeof profileInput>;
 export const postInput = z.strictObject({ type: z.enum(["discussion", "announcement", "question", "selected"]), body: text(1000) });
+export const circleInput = z.strictObject({ name: z.string().trim().toLowerCase().regex(/^#?[a-z0-9]{3,40}$/, "Use 3 to 40 letters and numbers, without spaces"), description: text(200), city: z.string().trim().max(80).optional() });
 export const commentInput = z.strictObject({ body: text(1000) });
 export const reportInput = z.strictObject({ reason: text(500) });
 export const featureInput = z.strictObject({ featured: z.boolean() });

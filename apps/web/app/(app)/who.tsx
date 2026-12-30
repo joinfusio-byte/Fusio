@@ -12,7 +12,7 @@ import "./soft.css";
 type Group = readonly [title: string, links: readonly (readonly [href: string, label: string])[]];
 const groups: readonly Group[] = [
   ["You", [["/profile", "Profile"], ["/saved", "Saved campaigns"], ["/deliverables", "Deliverables"], ["/notifications", "Notifications"]]],
-  ["Community", [["/communities", "Communities"]]],
+  ["Community", [["/circles", "Circles"], ["/communities", "Communities"]]],
   ["Business", [["/agency", "For agencies"]]],
 ];
 

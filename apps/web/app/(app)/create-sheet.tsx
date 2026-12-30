@@ -7,8 +7,8 @@ import { useGuest } from "./load";
 import "./soft.css";
 
 type Action = readonly [href: string, label: string, hint: string];
-const creator: Action[] = [["/discover", "Find a campaign", "See what is open now"], ["/my-campaigns", "Check my applications", "Status and next step"], ["/deliverables", "Send my content", "For campaigns you were picked for"], ["/saved", "Saved campaigns", "Come back to these"], ["/communities", "Join the conversation", "Campaign communities"]];
-const guestActions: Action[] = [["/discover", "Find a campaign", "Look around without signing in"], ["/signup?as=creator", "Join as a creator", "Apply to campaigns"], ["/brand", "I am a business", "Post a campaign"]];
+const creator: Action[] = [["/discover", "Find a campaign", "See what is open now"], ["/my-campaigns", "Check my applications", "Status and next step"], ["/deliverables", "Send my content", "For campaigns you were picked for"], ["/saved", "Saved campaigns", "Come back to these"], ["/circles", "Join a circle", "City and interest communities"], ["/communities", "Join the conversation", "Campaign communities"]];
+const guestActions: Action[] = [["/discover", "Find a campaign", "Look around without signing in"], ["/signup?as=creator", "Join as a creator", "Apply to campaigns"], ["/circles", "Look at circles", "City and interest communities"], ["/brand", "I am a business", "Post a campaign"]];
 const agencyActions: Action[] = [["/agency/new", "Post a campaign", "Save a draft, then publish"], ["/agency/applicants", "Review applicants", "Shortlist and choose"], ["/agency/deliverables", "Check content", "Approve and mark paid"], ["/agency/new#yours", "Your campaigns", "Pause, share or close"], ["/agency/team", "Team", "People who can help"]];
 
 /** The centre button of the phone bar and its "What do you want to do?" sheet. */

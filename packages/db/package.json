@@ -39,6 +39,10 @@
       "types": "./dist/reviews.d.ts",
       "default": "./dist/reviews.js"
     },
+    "./circles": {
+      "types": "./dist/circles.d.ts",
+      "default": "./dist/circles.js"
+    },
     "./community": {
       "types": "./dist/community.d.ts",
       "default": "./dist/community.js"
@@ -62,7 +66,7 @@
   },
   "scripts": {
     "typecheck": "tsc -p .",
-    "test": "node --test test/db.test.js test/applications.test.js test/workflow.test.js test/read-rules.test.js test/spots.test.js test/recent.test.js test/barter.test.js test/payments.test.js test/retry.test.js test/pr.test.js",
+    "test": "node --test test/db.test.js test/applications.test.js test/workflow.test.js test/read-rules.test.js test/spots.test.js test/recent.test.js test/barter.test.js test/payments.test.js test/retry.test.js test/pr.test.js test/circles.test.js",
     "generate": "drizzle-kit generate",
     "build": "tsc -p tsconfig.build.json",
     "db:setup": "node --env-file-if-exists=../../.env dist/setup.js"

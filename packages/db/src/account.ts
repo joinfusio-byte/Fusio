@@ -36,6 +36,7 @@ export function deleteAccount(db: Db, userId: string) {
     await tx.delete(s.postVotes).where(eq(s.postVotes.userId, userId));
     await tx.delete(s.userBlocks).where(or(eq(s.userBlocks.blockerId, userId), eq(s.userBlocks.blockedId, userId)));
     await tx.delete(s.campaignMembers).where(eq(s.campaignMembers.userId, userId));
+    await tx.delete(s.circleMembers).where(eq(s.circleMembers.userId, userId));
     await tx.delete(s.savedCampaigns).where(eq(s.savedCampaigns.userId, userId));
     await tx.delete(s.pushSubscriptions).where(eq(s.pushSubscriptions.userId, userId));
     await tx.delete(s.notifications).where(eq(s.notifications.userId, userId));
@@ -107,6 +108,7 @@ export async function exportAccount(db: Db, userId: string) {
     // As on screen: a review of you shows only after you have sent yours, and not once removed.
     reviewsAboutYou: reviews.filter((r) => r.creatorId === userId && r.byAgency && !r.removedAt && reviews.some((m) => m.applicationId === r.applicationId && !m.byAgency))
       .map(({ applicationId, rating, comment, createdAt }) => ({ applicationId, rating, comment, createdAt })),
+    circles: await db.select({ name: s.circles.name, joinedAt: s.circleMembers.joinedAt }).from(s.circleMembers).innerJoin(s.circles, eq(s.circles.id, s.circleMembers.circleId)).where(eq(s.circleMembers.userId, userId)),
     savedCampaigns: await db.select().from(s.savedCampaigns).where(eq(s.savedCampaigns.userId, userId)),
   };
 }
