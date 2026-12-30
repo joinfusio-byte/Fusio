@@ -21,12 +21,14 @@ test("a draft is not named in a link preview", async ({ page }) => {
 });
 
 // The stand-in login is always signed in, so the refusal a signed-out visitor gets is imitated.
-test("a signed-out visitor sees a shared campaign and is asked to sign in", async ({ page }) => {
+test("a signed-out visitor sees a shared campaign and is asked to sign in", async ({ page }, info) => {
   await page.route("**/api/me/applications**", (route) => route.fulfill({ status: 401, json: { error: { code: "UNAUTHENTICATED", message: "Sign in first." } } }));
   await page.goto("/campaigns/salon-makeover");
   await expect(page.getByRole("heading", { name: "Salon Makeover Series" })).toBeVisible();
+  // On a phone the links are in the sheet that the bottom button opens.
+  if (info.project.name === "phone") await page.getByRole("button", { name: "Sign in and apply" }).click();
   await expect(page.getByRole("link", { name: "Sign in to apply" })).toHaveAttribute("href", "/login?next=/campaigns/salon-makeover");
-  await expect(page.getByRole("link", { name: "Campaign community" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Open community" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Report/ })).toHaveCount(0);
 });
 
@@ -37,7 +39,8 @@ test("the share button gives the campaign link", async ({ page }, info) => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => { window.shared = text; } }, configurable: true });
   });
   await page.goto("/campaigns/salon-makeover");
-  await page.getByRole("button", { name: "Share" }).click();
+  // The desktop summary card repeats the button.
+  await page.getByRole("button", { name: "Share" }).first().click();
   await page.getByRole("dialog").getByRole("button", { name: "Copy link" }).click();
   await expect.poll(() => page.evaluate(() => window.shared)).toBe("http://localhost:3111/campaigns/salon-makeover");
   if (info.project.name === "desktop") await expect(page.getByRole("status").filter({ hasText: "Link copied." })).toBeVisible();

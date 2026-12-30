@@ -1,7 +1,7 @@
 # Fusio Documentation
 
 **Status:** deployed for testing, not ready for real users (see HANDOFF.md)  
-**Last updated:** 29 December 2026  
+**Last updated:** 30 December 2026  
 **Product:** Hyperlocal influencer-marketing marketplace combined with a creator community  
 **Initial market:** Coimbatore, India  
 **Planned expansion:** Chennai, Bengaluru, Kochi and other Indian cities

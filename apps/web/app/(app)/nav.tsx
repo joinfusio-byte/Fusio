@@ -47,7 +47,7 @@ export function Nav({ className }: { className: string }) {
   const [tapped, setTapped] = useState("");
   useEffect(() => setTapped(""), [path]);
   const now = tapped || path;
-  const isOn = (href: string) => (href === "/agency" || href === "/admin" ? now === href : now.startsWith(href === "/home" && now.startsWith("/campaigns") ? "/campaigns" : href));
+  const isOn = (href: string) => (href === "/agency" || href === "/admin" ? now === href : now.startsWith(href === "/discover" && now.startsWith("/campaigns") ? "/campaigns" : href));
   const at = list.findIndex(([href]) => isOn(href));
   // Admin has four tabs, so it has no middle button or bump.
   const middle: number = -1;

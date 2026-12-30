@@ -19,7 +19,7 @@
  --r-xs:6px;--r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:20px;--r-2xl:28px;--r-full:999px;
  --sh-xs:0 1px 2px rgba(23,19,33,.06);--sh-sm:0 2px 8px rgba(23,19,33,.07);--sh-md:0 8px 24px rgba(23,19,33,.10);--sh-lg:0 18px 44px rgba(23,19,33,.16);--sh-primary:0 8px 20px rgba(43,75,255,.28);
  --ease:cubic-bezier(.2,.8,.25,1);--dur-fast:140ms;--dur:220ms;--dur-slow:340ms;
- --font-head:"Plus Jakarta Sans",system-ui,sans-serif;--font-body:"Inter",system-ui,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,monospace;
+ --font-head:"Plus Jakarta Sans Variable","Plus Jakarta Sans",system-ui,sans-serif;--font-body:"Inter Variable","Inter",system-ui,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,monospace;
 }
 [data-theme="dark"]{
  --ch-bg:#100D1A;--ch-surface:#1B1729;--ch-surface-2:#221C36;--ch-surface-3:#2A2244;

@@ -1,5 +1,12 @@
 # Changelog
 
+## Page 5 - campaign detail and apply
+- New layout to the approved preview: facts and trust first, sticky summary card on desktop, fixed pay and Apply bar on phones, small cover banner.
+- Apply is now a sheet with guest, sent and applied views, quote filled from the reel rate, and checks under each field. The API request is unchanged.
+- Apply is disabled when all spots are filled. The application count shows only after applying.
+- Whole app: header wordmark is lowercase "fusio", the Inter and Plus Jakarta Sans font names now match the bundled fonts, and campaign pages highlight Discover.
+- Browser tests updated and one added (e2e/apply-sheet.spec.mjs). No migration or API change. The production build succeeded and screenshots were taken with sample responses. Lint, typecheck script, unit, API and browser tests were not run on this change.
+
 ## Follower count checked by Fusio
 - While checking Instagram, the admin can confirm the follower count. Creators and agencies see "Checked by Fusio on <date>", otherwise "Self-reported". Changing the count or username returns it to "Self-reported". No Meta API. Run packages/db/supabase/0042.sql before pushing. Added one API test. Not built, typechecked or run.
 

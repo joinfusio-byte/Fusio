@@ -1,5 +1,12 @@
 # Handoff
 
+## Page 5 (30 December 2026, built, not tested)
+- /campaigns/[slug] and the apply sheet follow the approved preview. No SQL to run.
+- Owner to do: lint, typecheck, test, build and e2e. Then on a phone: apply to a real campaign, a barter one, and as a guest from a shared link.
+- Not checked: the real API and Supabase sign-in on this page, keyboard and focus, inline errors, sending, dark mode, widths other than 1440 and 390, a real phone, screen reader.
+- Open: header ("For agencies", theme button, F mark) and floating bottom menu differ from the preview. "Create account" does not return to the campaign after sign-up.
+- Next session: "Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md and CHANGELOG.md. Page 5 is built but not tested. Here are my results: [paste]. Fix only the failures, without weakening rules or skipping tests. Do not run tests yourself."
+
 ## Follower check (30 December 2026, not run)
 - Owner reported the Page 4 tests good.
 - Next: run 0042.sql, then lint, typecheck, test, build and e2e. Check admin Checks tab, creator profile and applicant cards on a phone.

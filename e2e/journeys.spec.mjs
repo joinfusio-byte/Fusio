@@ -7,10 +7,13 @@ test("apply, shortlist, and see the new status", async ({ page }) => {
   await page.goto("/home");
   await page.getByLabel("Search campaigns").fill("restaurant");
   await page.getByRole("link", { name: "View details" }).click();
+  await page.getByRole("button", { name: "Apply now" }).click();
   await page.getByLabel("Your quote").fill("4000");
   await page.getByLabel("Message").fill("Happy to visit on Saturday");
   await page.getByRole("button", { name: "Submit application" }).click();
-  await expect(page.getByRole("status")).toContainText("You applied");
+  await expect(page.getByRole("dialog", { name: "Application sent" })).toBeVisible();
+  await page.getByRole("button", { name: "Close apply form" }).click();
+  await expect(page.getByText("You applied").filter({ visible: true })).toBeVisible();
   await page.goto("/agency/notifications");
   await expect(page.getByRole("link", { name: /Meena .* applied to/ })).toBeVisible();
   await page.goto("/agency/applicants");

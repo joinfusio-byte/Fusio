@@ -344,7 +344,7 @@ Navigation changes by breakpoint, but component identity, colours, spacing and s
 - Keyboard operation
 - Screen-reader labels
 - Semantic HTML
-- Minimum 44px mobile touch targets
+- Minimum 44px mobile touch targets (48px on the campaign page and apply sheet, as approved for Page 5)
 - Error identification in text
 - Status not communicated by colour alone
 - Reduced-motion support

@@ -135,6 +135,14 @@ Include:
 - Community preview/access
 - Sticky Apply and Discussion actions on mobile
 
+Built 30 December 2026 to the approved Page 5 preview:
+
+- Order: pay, deliverables, apply-by and spots; who posted and the trust record; fit; about; what you will do; requirements; terms and payment; business; community; report.
+- Above 820px: a 360px sticky summary card (340px below 1100px) and no bottom bar. Otherwise: one column with pay and Apply fixed at the bottom.
+- Apply is a dialog (full screen on phones) with form, guest, sent and applied views.
+- Only stored data is shown. Payment record, rating, fit, visit date, post-by date and usage rights appear only when they exist. No distance, reply time or "identity checked" claim.
+- The campaign community link is a row on the page, not a sticky action.
+
 ## 8. Application flow
 
 Target completion time: under 30 seconds.
