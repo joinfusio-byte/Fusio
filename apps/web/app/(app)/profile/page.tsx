@@ -11,6 +11,7 @@ import "./p7.css";
 import { InstagramCheck, InstagramConnection } from "./instagram";
 import { CreatorTools } from "./tools";
 import { DeleteAccount } from "./delete";
+import { ThemeChoice } from "../theme-choice";
 import { ProfileForm } from "./form";
 
 const load = () => api<Me & { agencies: unknown[] }>("creator", "/me").catch(() => null).then((me) => ({ me }));
@@ -27,6 +28,7 @@ export default function Profile() {
   if (data.me && data.me.agencies.length && !data.me.creatorProfile) return (<>
     <h1>Profile</h1>
     <Link className="btn btn-outline" href="/agency">Agency dashboard</Link>
+    <section className="card" aria-label="Appearance"><ThemeChoice /></section>
     <AccountData />
     <DeleteAccount />
   </>);
@@ -51,7 +53,7 @@ export default function Profile() {
   const name = c ? data.me!.name : "";
   return (
     <div className="p7">
-      <h1>Your profile</h1>
+      <h1><span className="lt">Your</span> profile</h1>
       <ProfileTabs on="edit" />
       <div className="p7-grid">
         <div className="p7-col">
@@ -75,6 +77,7 @@ export default function Profile() {
           <InstagramCheck />
           <ProfileForm />
           <div className="row p7-links">{[["/notifications", "Notifications"], ["/saved", "Saved campaigns"], ["/deliverables", "Deliverables"]].map(([href, label]) => <Link key={href} className="btn btn-outline" href={href!}>{label}</Link>)}</div>
+          <section className="card" aria-label="Appearance"><ThemeChoice /></section>
           <details className="card sec">
             <summary>Account and privacy</summary>
             <div className="col"><AccountData /><DeleteAccount /></div>

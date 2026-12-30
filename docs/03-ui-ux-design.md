@@ -43,7 +43,9 @@ Build one website with separate layouts by breakpoint. Do not build a separate `
 
 ## 3. Colour theme
 
-Selected theme: **Creator Violet + Coral Spark**.
+Replaced on 30 December 2026 by ink, cobalt and lime (see docs/10 and docs/04). The table below is history.
+
+Selected theme then: **Creator Violet + Coral Spark**.
 
 | Token | Hex | Use |
 | --- | --- | --- |

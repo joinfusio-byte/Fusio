@@ -9,9 +9,9 @@ const load = () => api<Mine>("creator", "/pr");
 
 export default function PrHome() {
   const { data, error, reload } = useLoad(load);
-  if (!data) return <><h1>Your shortlists</h1><Pending noTitle error={error} retry={reload} /></>;
+  if (!data) return <><h1><span className="lt">Your</span> shortlists</h1><Pending noTitle error={error} retry={reload} /></>;
   return (<>
-    <h1>Your shortlists</h1>
+    <h1><span className="lt">Your</span> shortlists</h1>
     {!data.items.length && <EmptyState title="No shortlists yet. Open the invite link an agency or brand sent you." />}
     {data.items.map((c) => (
       <article key={c.campaignId} className="card col">

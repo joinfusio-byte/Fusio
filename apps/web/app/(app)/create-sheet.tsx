@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "./glyph";
 import { useGuest } from "./load";
+import { ThemeChoice } from "./theme-choice";
 import "./soft.css";
 
 type Action = readonly [href: string, label: string, hint: string];
@@ -26,6 +27,8 @@ export function CreateSheet({ agency }: { agency: boolean }) {
       <div>
         <h2 id="action-sheet-title">What do you want to do?</h2>
         <ul>{actions.map(([href, label, hint]) => <li key={href}><Link href={href} onClick={close}><b>{label}</b><span>{hint}</span></Link></li>)}</ul>
+        {/* Members on the creator side have this in the account menu. */}
+        {(agency || guest) && <div style={{ marginBottom: 12 }}><ThemeChoice /></div>}
         <button type="button" className="btn btn-outline" onClick={close}>Cancel</button>
       </div>
     </dialog>, home)}

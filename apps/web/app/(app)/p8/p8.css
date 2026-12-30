@@ -1,4 +1,4 @@
-/* Page 8: Brand, Create campaign, Your campaigns. Light only, so the theme variables are pinned here. */
+/* Page 8: Brand, Create campaign, Your campaigns. Variables are pinned here; dark values are at the end. */
 .p8{color-scheme:light;
   --text:#171321;--text-muted:#5C5A6B;--surface:#FFFFFF;--background:#FFFFFF;--border:#E6E8F2;--border-strong:#837D9C;--danger-text:#B3261E;
   --ch-bg:#FFFFFF;--ch-surface:#FFFFFF;--ch-surface-2:#F2F4FF;--ch-surface-3:#E9ECFB;--ch-text:#171321;--ch-text-2:#5C5A6B;--ch-text-3:#5C5A6B;--ch-border:#C9CCDF;--ch-border-strong:#837D9C;
@@ -143,3 +143,75 @@
   .p8 .p8-toggle{display:none}
   .p8-rail:not(.open) .p8-preview{display:block}
 }
+/* Dark theme. Zero added specificity, so selected and pressed states keep their own colours. */
+:where(html[data-theme="dark"]) .p8{background-color:var(--ch-bg);color:var(--ch-text)}
+:where(html[data-theme="dark"]) .shell .p8 h1{color:var(--ch-text)}
+:where(html[data-theme="dark"]) .shell .p8 h2{color:var(--ch-text)}
+:where(html[data-theme="dark"]) .shell .p8 h3{color:var(--ch-text)}
+:where(html[data-theme="dark"]) .p8 .btn-outline{background-color:var(--ch-surface);color:var(--ch-text);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p8 .p8-danger>.btn{color:#FF8A8E;border-color:var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-muted{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-head p{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-tabs{background-color:var(--ch-surface);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-tabs>*{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-card{background-color:var(--ch-surface);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-status span{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-green{color:#6EE7A0}
+:where(html[data-theme="dark"]) .p8-grey{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-amber{color:#FFCB6B}
+:where(html[data-theme="dark"]) .p8-red{color:#FF8A8E}
+:where(html[data-theme="dark"]) .p8-pill{color:var(--ch-text-2);background-color:var(--ch-surface-2)}
+:where(html[data-theme="dark"]) .p8-name p{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-verified{color:#8FA6FF}
+:where(html[data-theme="dark"]) .p8-money span{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8 .p8-facts{border-top:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-facts dt{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-facts small{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-note{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-hero{background-color:var(--ch-surface-2);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-hero-text>p{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8 .p8-example{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-strip{background-color:var(--ch-surface);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-strip>div+div{border-top:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-strip span{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-section>p{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-how li{background-color:var(--ch-surface);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-how li>b{background-color:var(--ch-surface-2);color:#8FA6FF}
+:where(html[data-theme="dark"]) .p8-how p{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-faq{background-color:var(--ch-surface);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-faq details+details{border-top:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-faq summary::after{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-faq details p{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-rail>p{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8 .p8-stepper{background-color:var(--ch-surface);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-stepper li{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-stepper b{border:2px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-stepper .now{color:var(--ch-text)}
+:where(html[data-theme="dark"]) .p8-stepper .done{color:var(--ch-text)}
+:where(html[data-theme="dark"]) .p8-gate{background-color:#123326;border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-gate.wait{background-color:var(--ch-surface-2);border-color:var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-gate p{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-section-card{background-color:var(--ch-surface);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-section-card>p{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-fields label,:where(html[data-theme="dark"]) .p8-fields .fx-label{color:var(--ch-text)}
+:where(html[data-theme="dark"]) .p8-fields .input{background-color:var(--ch-surface);color:var(--ch-text)}
+:where(html[data-theme="dark"]) .p8-fields small{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8 .p8-err{color:#FF8A8E}
+:where(html[data-theme="dark"]) .p8-chips button{border:1px solid var(--ch-border);background-color:var(--ch-surface);color:var(--ch-text)}
+:where(html[data-theme="dark"]) .p8-seg{background-color:var(--ch-surface-2)}
+:where(html[data-theme="dark"]) .p8-seg button{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-seg button[aria-pressed=true]{background-color:var(--ch-surface);color:var(--ch-text)}
+:where(html[data-theme="dark"]) .p8-budget{background-color:var(--ch-surface-2);color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-budget b{color:var(--ch-text)}
+:where(html[data-theme="dark"]) .p8-publish{background-color:var(--ch-surface);border:1.5px dashed var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-publish p{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8 .done{background-color:#123326;color:#6EE7A0}
+:where(html[data-theme="dark"]) .p8 .msg.err{background-color:#3A1B1E;color:#FF8A8E}
+:where(html[data-theme="dark"]) .p8-sum li{background-color:var(--ch-surface);border:1px solid var(--ch-border);color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p8-sum b{color:var(--ch-text)}
+:where(html[data-theme="dark"]) .p8-empty{background-color:var(--ch-surface);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p8-empty p{color:var(--ch-text-2)}
+@container (min-width:640px){:where(html[data-theme="dark"]) .p8-strip>div+div{border-left:1px solid var(--ch-border)}}
+:root[data-theme="dark"] .p8{--text:#F8F7FF;--text-muted:#CFC8E6;--surface:#221D31;--background:#171321;--border:#3A3452;--border-strong:#726C92;--danger-text:#FF8A8E;--ch-bg:#171321;--ch-surface:#221D31;--ch-surface-2:#2B253D;--ch-surface-3:#342D49;--ch-text:#F8F7FF;--ch-text-2:#CFC8E6;--ch-text-3:#CFC8E6;--ch-border:#3A3452;--ch-border-strong:#726C92;--ch-violet-50:#1C2250;--ch-grey-50:#221D31;--ch-grey-100:#2B253D;--ch-grey-200:#342D49;--ch-accent:#8FA6FF;color-scheme:dark}
+:root[data-theme="dark"] .p8 .btn.btn-outline{color:#F8F7FF}
+:root[data-theme="dark"] .p8 .p8-danger>.btn{color:#FF8A8E}

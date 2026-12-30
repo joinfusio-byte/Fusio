@@ -12,7 +12,7 @@ export default function Passport() {
   return (
     <div className="tl">
       <Link className="tl-back" href="/profile">Back to profile</Link>
-      <h1>Work Passport</h1>
+      <h1><span className="lt">Work</span> Passport</h1>
       <Figures summary={data.summary} />
       <PassportSource />
       <p className="tl-muted">A brand's rating shows here after you have reviewed them.</p>

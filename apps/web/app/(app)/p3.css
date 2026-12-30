@@ -1,4 +1,4 @@
-/* Page 3: welcome, onboarding, register, join. Always light. */
+/* Page 3: welcome, onboarding, register, join. Dark values are at the end. */
 .shell:has(.p3){display:block;max-width:none;background:#fff}
 .shell:has(.p3)>.app-side,.shell:has(.p3)>.bottom-nav,.shell:has(.p3) .app-top,.shell:has(.p3)>main>footer{display:none}
 .shell:has(.p3)>main{display:block;max-width:none;padding:0;margin:0}
@@ -80,3 +80,41 @@
  .p3 .save-bar .btn{justify-self:stretch}
  .p3-card.on .p3-btn,.p3-register .p3-btn,.p3-join .p3-btn{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
 }
+/* Dark theme. Zero added specificity, so selected and pressed states keep their own colours. */
+:where(html[data-theme="dark"]) .shell:has(.p3){background-color:var(--ch-surface)}
+:where(html[data-theme="dark"]) .p3{background-color:var(--ch-surface);color:var(--ch-text)}
+:where(html[data-theme="dark"]) .p3-head{border-bottom:1px solid var(--ch-border);color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p3-logo{color:var(--ch-text)}
+:where(html[data-theme="dark"]) .p3-logo b{color:#8FA6FF}
+:where(html[data-theme="dark"]) .p3-sub{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p3-kicker{border:1px solid var(--ch-border);background-color:var(--ch-surface-2)}
+:where(html[data-theme="dark"]) .p3-card{border:2px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p3-card>p{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p3-icon{background-color:var(--ch-surface-2);color:#8FA6FF}
+:where(html[data-theme="dark"]) .p3-box{border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p3-seg{background-color:var(--ch-surface-2)}
+:where(html[data-theme="dark"]) .p3-seg button{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p3 .profile-form .sec{border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p3 .sec>summary::before{background-color:var(--ch-surface-2);color:#8FA6FF}
+:where(html[data-theme="dark"]) .p3 .sec>summary::after{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p3 .sec[data-done=true]>summary::after{color:#6EE7A0}
+:where(html[data-theme="dark"]) .p3 .save-bar{background-color:var(--ch-surface)}
+:where(html[data-theme="dark"]) .p3-note{background-color:var(--ch-surface-2);color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p3-count{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p3-steps{background-color:var(--ch-surface-2)}
+:where(html[data-theme="dark"]) .p3-steps li{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p3-steps li b{color:var(--ch-text)}
+:where(html[data-theme="dark"]) .p3-steps li::before{background-color:var(--ch-surface);border:2px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p3-steps li:not(:last-child)::after{background-color:var(--ch-surface-2)}
+:where(html[data-theme="dark"]) .p3-preview{border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p3-avatar{border:4px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p3-chips span{background-color:var(--ch-surface-2)}
+:where(html[data-theme="dark"]) .p3-stats{border-top:1px solid var(--ch-border);color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .p3-stats b{color:var(--ch-text)}
+:where(html[data-theme="dark"]) .p3 .save-bar{border-top:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .p3-status{color:var(--ch-text-2)}
+:root[data-theme="dark"] .p3{--text:#F8F7FF;--text-muted:#CFC8E6;--surface:#221D31;--background:#171321;--border:#3A3452;--border-strong:#726C92;--danger-text:#FF8A8E;--ch-bg:#171321;--ch-surface:#221D31;--ch-surface-2:#2B253D;--ch-surface-3:#342D49;--ch-text:#F8F7FF;--ch-text-2:#CFC8E6;--ch-text-3:#CFC8E6;--ch-border:#3A3452;--ch-border-strong:#726C92;--ch-violet-50:#1C2250;--ch-grey-50:#221D31;--ch-grey-100:#2B253D;--ch-grey-200:#342D49;--ch-accent:#8FA6FF;color-scheme:dark}
+:root[data-theme="dark"] .p3 .p3-seg button[aria-pressed=true]{background:#2B4BFF;color:#FFFFFF}
+:where(html[data-theme="dark"]) .p3-card.on::after{color:#171321}
+:where(html[data-theme="dark"]) .p3 mark{background:linear-gradient(transparent 58%,#2B4BFF 58%,#2B4BFF 92%,transparent 92%)}
+:where(html[data-theme="dark"]) .p3-band{background:linear-gradient(100deg,#2B253D,#1C2250)}

@@ -23,7 +23,7 @@ export default function Preview() {
   const done = profileDone(me.creatorProfile);
   return (
     <div className="p7 p7-narrow">
-      <h1>Your profile</h1>
+      <h1><span className="lt">Your</span> profile</h1>
       <ProfileTabs on="preview" />
       <p className="p7-safe">This is what verified agencies see. Your phone number is never shown here.</p>
       <div className="p7-actions">

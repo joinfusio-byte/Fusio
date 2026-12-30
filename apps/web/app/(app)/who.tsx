@@ -2,7 +2,8 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Select, ThemeToggle } from "@fusio/ui";
+import { Select } from "@fusio/ui";
+import { ThemeChoice } from "./theme-choice";
 import { devUser, users } from "../../lib/api";
 import { api, type Me } from "../../lib/api";
 import { authFor, onAdmin, supabase } from "../../lib/auth";
@@ -51,7 +52,7 @@ function Account() {
       <div>
         {isPr && <section><p className="me-group">PR work</p><Link href="/pr" onClick={close}>Your shortlists</Link></section>}
         {groups.map(([title, links]) => <section key={title}><p className="me-group">{title}</p>{links.map(([href, label]) => <Link key={href} href={href} onClick={close}>{label}</Link>)}</section>)}
-        <section><p className="me-group">Settings</p><span className="me-theme">Theme <ThemeToggle /></span>{out}<button type="button" className="btn btn-outline me-close" onClick={close}>Close</button></section>
+        <section><p className="me-group">Settings</p><ThemeChoice />{out}<button type="button" className="btn btn-outline me-close" onClick={close}>Close</button></section>
       </div>
     </details>
   );

@@ -115,3 +115,34 @@
   .au .au-bottom .au-primary{margin-top:0}
   .au-bottom .au-quiet{margin-top:2px}
 }
+/* Dark theme. Zero added specificity, so selected and pressed states keep their own colours. */
+:where(html[data-theme="dark"]) .shell:has(.au){background-color:var(--ch-surface)}
+:where(html[data-theme="dark"]) .au{background-color:var(--ch-surface);color:var(--ch-text)}
+:where(html[data-theme="dark"]) .au-brand{background-color:var(--ch-surface-2);border-right:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .au a.au-logo{color:var(--ch-text)}
+:where(html[data-theme="dark"]) .au-logo span{color:#8FA6FF}
+:where(html[data-theme="dark"]) .au .au-kicker{background-color:var(--ch-surface);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .au-example{background-color:var(--ch-surface);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .au-chips span{background-color:var(--ch-surface-2);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .au-pin{background-color:var(--ch-surface);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .au-trust b{color:var(--ch-text)}
+:where(html[data-theme="dark"]) .au-roles{background-color:var(--ch-surface-2);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .au .au-helper{background-color:var(--ch-surface-2);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .au-helper b{color:#8FA6FF}
+:where(html[data-theme="dark"]) .au-divider::before,:where(html[data-theme="dark"]) .au-divider::after{background-color:var(--ch-surface-2)}
+:where(html[data-theme="dark"]) .au-input input{color:var(--ch-text);background-color:var(--ch-surface)}
+:where(html[data-theme="dark"]) .au-input input::placeholder{color:var(--ch-text-2)}
+:where(html[data-theme="dark"]) .au-show{color:#8FA6FF}
+:where(html[data-theme="dark"]) .au-strength i{background-color:var(--ch-surface-2)}
+:where(html[data-theme="dark"]) .au a.au-link{color:#8FA6FF}
+:where(html[data-theme="dark"]) .au-alert{border:1.5px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .au-alert p{color:#FF8A8E}
+:where(html[data-theme="dark"]) .au :is(.au-terms,.au-google) a{color:#8FA6FF}
+:where(html[data-theme="dark"]) .au .au-sent{background-color:var(--ch-surface-2);border:1px solid var(--ch-border)}
+:where(html[data-theme="dark"]) .au-sent b{color:#8FA6FF}
+@media(max-width:900px){:where(html[data-theme="dark"]) .au-band{background-color:var(--ch-surface-2);border:1px solid var(--ch-border)}}
+@media(max-width:900px){:where(html[data-theme="dark"]) .au-bottom{background-color:var(--ch-surface);border-top:1px solid var(--ch-border)}}
+:root[data-theme="dark"] .au{--text:#F8F7FF;--text-muted:#CFC8E6;--surface:#221D31;--background:#171321;--border:#3A3452;--border-strong:#726C92;--danger-text:#FF8A8E;--ch-bg:#171321;--ch-surface:#221D31;--ch-surface-2:#2B253D;--ch-surface-3:#342D49;--ch-text:#F8F7FF;--ch-text-2:#CFC8E6;--ch-text-3:#CFC8E6;--ch-border:#3A3452;--ch-border-strong:#726C92;--ch-violet-50:#1C2250;--ch-grey-50:#221D31;--ch-grey-100:#2B253D;--ch-grey-200:#342D49;--ch-accent:#8FA6FF;color-scheme:dark;--muted:#CFC8E6;--line:#3A3452;--input-line:#726C92;--red:#FF8A8E;--red-bg:#3A1B1E;--green:#6EE7A0;--green-bg:#123326}
+:root[data-theme="dark"] .au .au-roles button[aria-pressed="true"]{background:#2B4BFF;color:#FFFFFF}
+:where(html[data-theme="dark"]) .au-pin.hot,:where(html[data-theme="dark"]) .au-example-label{color:#171321}
+:where(html[data-theme="dark"]) .au-hl{background:linear-gradient(transparent 66%,#2B4BFF 66%,#2B4BFF 96%,transparent 96%)}

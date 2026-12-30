@@ -1,5 +1,12 @@
 # Changelog
 
+## Soft Pop polish, second pass (not run)
+- Soft page background in light, soft ink surfaces in dark, 24px cards, light and bold headlines.
+- Theme: Light, Dark or System in the account menu, Profile and the phone action sheet (agency and visitor). System follows the device while open.
+- Dark mode added to sign-in, onboarding, register, join, brand and campaign-creation screens, which were light only.
+- Agency dashboard shows one next step (applicants, content, then payments).
+- No SQL, no API change. Creator top header kept.
+
 ## Repository tidy (documents only)
 - Proposals moved to docs/proposals/, old handoff notes to docs/archive/, MANIFEST.md is now a repository map.
 - Removed leftovers: backup-page3, install-page3.mjs, recolour-kit.mjs, git-status.txt.

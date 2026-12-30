@@ -31,7 +31,7 @@ export default function Kit() {
   return (
     <div className="tl">
       <Link className="tl-back" href="/profile">Back to profile</Link>
-      <h1>Media kit</h1>
+      <h1><span className="lt">Media</span> kit</h1>
       <p><span className={url ? "tl-state on" : "tl-state"}>{url ? "On" : "Off"}</span> {url ? "Anyone with the link can see it." : "No one can see it."}</p>
       <p>It shows your name, photo, niche, area, followers, lowest rate, portfolio links and Work Passport summary. Your phone number is never added.</p>
       {url ? <>

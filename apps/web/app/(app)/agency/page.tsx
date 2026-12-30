@@ -20,10 +20,19 @@ export default function Dashboard() {
   const { agency, campaigns, photos } = data;
   if (!agency) return <EmptyState title="No business yet"><Link className="btn btn-primary" href="/agency/new">Set up your agency</Link></EmptyState>;
   const total = (key: "waiting" | "toReview" | "toPay") => campaigns.reduce((sum, c) => sum + c[key], 0);
+  // One next step: applicants first, then content, then payments.
+  const next = total("waiting") ? { title: "Choose your creators", text: `${total("waiting")} waiting for your answer`, href: "/agency/applicants", campaign: campaigns.find((c) => c.waiting)?.id }
+    : total("toReview") ? { title: "Check the content", text: `${total("toReview")} to review`, href: "/agency/deliverables", campaign: undefined }
+    : total("toPay") ? { title: "Record your payments", text: `${total("toPay")} approved, not marked paid`, href: "/agency/deliverables", campaign: undefined }
+    : null;
   return (<>
     <h1>{agency.name}</h1>
+    {next && <section className="next-step" aria-label="Next step">
+      <div><h2>{next.title}</h2><p>{next.text}</p></div>
+      <Link className="btn" href={next.href} onClick={() => { if (next.campaign) sessionStorage.setItem("agency-campaign", next.campaign); }}>Start now</Link>
+    </section>}
     <div className="row">
-      <Link className="btn btn-primary" href="/agency/new">New campaign</Link>
+      <Link className={next ? "btn btn-outline" : "btn btn-primary"} href="/agency/new">New campaign</Link>
       <Link className="btn btn-outline" href="/agency/deliverables">Deliverables</Link>
       <Link className="btn btn-outline" href="/agency/team">Team</Link>
     </div>

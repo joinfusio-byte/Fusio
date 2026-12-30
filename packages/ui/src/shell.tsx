@@ -4,20 +4,35 @@ import { Compass, Home, Megaphone, MessagesSquare, Moon, Sun, User } from "lucid
 
 const focus = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
 
+export type ThemeMode = "light" | "dark" | "system";
+
+/** The saved choice. Nothing saved means the device setting is followed. */
+export function readThemeMode(): ThemeMode {
+  try { const t = localStorage.getItem("theme"); return t === "light" || t === "dark" ? t : "system"; } catch { return "system"; }
+}
+
+export function setThemeMode(mode: ThemeMode) {
+  document.documentElement.dataset.theme = mode === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : mode;
+  try {
+    if (mode === "system") localStorage.removeItem("theme"); else localStorage.setItem("theme", mode);
+  } catch { /* storage blocked: theme lasts for this page */ }
+}
+
 export function ThemeToggle() {
   const [dark, setDark] = useState(false);
   useEffect(() => {
-    const t = document.documentElement.dataset.theme;
-    setDark(t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+    const read = () => {
+      const t = document.documentElement.dataset.theme;
+      setDark(t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+    };
+    read();
+    // Another theme control on the page can change it too.
+    const watch = new MutationObserver(read);
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => watch.disconnect();
   }, []);
-  function toggle() {
-    const next = dark ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("theme", next); } catch { /* storage blocked: theme lasts for this page */ }
-    setDark(!dark);
-  }
   const Icon = dark ? Sun : Moon;
-  return <button type="button" onClick={toggle} aria-label={dark ? "Use light theme" : "Use dark theme"} className={`grid size-11 place-items-center rounded-xl border border-border-strong ${focus}`}><Icon size={20} aria-hidden /></button>;
+  return <button type="button" onClick={() => setThemeMode(dark ? "light" : "dark")} aria-label={dark ? "Use light theme" : "Use dark theme"} className={`grid size-11 place-items-center rounded-xl border border-border-strong ${focus}`}><Icon size={20} aria-hidden /></button>;
 }
 
 const items = [["Home", Home], ["Discover", Compass], ["Communities", MessagesSquare], ["My Campaigns", Megaphone], ["Profile", User]] as const;

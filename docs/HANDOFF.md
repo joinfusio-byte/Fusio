@@ -30,5 +30,10 @@ Payments, store mobile app, AI matching, advanced analytics, official Instagram 
 - Ask before any new service or cost. Never ask for passwords, keys or connection strings.
 - Owner's laptop: proxy 127.0.0.1:3128, folder C:\Users\bxe1cob\Desktop\fusio. It cannot reach the database directly.
 
+## Soft Pop second pass (not run)
+- See CHANGELOG.md. No tests, typecheck, build or screenshots. New dark colours need pnpm e2e (a11y) and a look on phone and desktop.
+- Open question for the owner: move signed-in creators on desktop from the top header to a left sidebar? The last request asks for a sidebar, an earlier choice kept the header. Agency and admin already have a sidebar.
+- Next: Batch 2, Connect Instagram, after the owner checks Batch 1. Official Meta OAuth only; ask before adding any service or cost.
+
 ## Next session
-"Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md and CHANGELOG.md. My results: [paste]. Fix only the failures, without weakening rules or skipping tests. Do not run tests yourself."
+"Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md and CHANGELOG.md. My Batch 1 results: [paste]. Creator desktop sidebar: [yes/no]. Fix failures first, then do Batch 2 (Connect Instagram). Do not run tests yourself."

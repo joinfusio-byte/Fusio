@@ -429,3 +429,8 @@ Stays native: Google's sign-in button, the file chooser, the on-screen keyboard 
 Sizing (after UIkit, which is not a dependency): controls 40px with a mouse and 44px on touch; gaps 8 to 15px; card padding 15px.
 
 Patterns: long list cards show a summary with "Show more" (applicants). Long admin pages use tabs with a waiting count.
+## Soft Pop surfaces and theme choice (31 December 2026, not tested)
+
+- Light: page #F2F4FF, cards white. Dark: page #171321, cards #221D31, raised #2B253D, links #8FA6FF.
+- Cards use a 24px radius. Headlines may mix regular and extrabold weight.
+- Theme has three choices: Light, Dark, System. These values are in `pop.css`; the HTML kit does not show them yet.

@@ -53,7 +53,7 @@ export default function Home() {
     <div className={`p4-top${data.profile ? " rail" : ""}`}>
       <div className="p4-greet">
         <span className="p4-kicker">Paid &amp; barter · Coimbatore first</span>
-        <h1>{guest ? <>Creator campaigns in <mark>Coimbatore</mark></> : `Good ${hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}${data.name ? `, ${data.name}` : ""}`}</h1>
+        <h1>{guest ? <>Creator campaigns in <mark>Coimbatore</mark></> : <><span className="lt">Good {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}{data.name ? "," : ""}</span>{data.name ? ` ${data.name}` : ""}</>}</h1>
         <p className="muted">{guest ? "Paid and barter campaigns from verified local brands - browse first, join when you are ready to apply." : "Ready for your next collaboration? Fresh campaigns from verified brands near you."}</p>
         {guest && <div className="p4-intro">
           <p><b>New to Fusio?</b> Join free, set up your creator profile, and apply with pay, deliverables and deadline agreed before work begins.</p>

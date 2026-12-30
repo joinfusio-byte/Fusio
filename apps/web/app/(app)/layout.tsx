@@ -3,6 +3,7 @@ import { FormGuard, ThemeToggle } from "@fusio/ui";
 import "./kit.css";
 import "./chrome.css";
 import "./look.css";
+import "./pop.css";
 import { Logo } from "../logo";
 import { SiteLinks } from "../intro";
 import { Nav, TopEnd } from "./nav";
