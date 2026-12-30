@@ -14,15 +14,21 @@ export function SaveButton({ id }: { id: string }) {
   const [busy, setBusy] = useState(true);
   const [failed, setFailed] = useState(false);
   useEffect(() => { savedIds().then((ids) => setOn(ids.has(id)), () => {}).finally(() => setBusy(false)); }, [id]);
+  // The same campaign can be on screen twice, so every button follows each change.
+  useEffect(() => {
+    const sync = (e: Event) => { const d = (e as CustomEvent<{ id: string; on: boolean }>).detail; if (d.id === id) setOn(d.on); };
+    addEventListener("fusio-saved", sync);
+    return () => removeEventListener("fusio-saved", sync);
+  }, [id]);
   const guest = useGuest();
   const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (guest) return setFailed(true);
     const button = e.currentTarget;
     setBusy(true); setFailed(false);
-    api("creator", `/me/saved/${id}`, on ? "DELETE" : "PUT").then(() => { setOn(!on); if (!on) flyHeart(button); }, () => setFailed(true)).finally(() => setBusy(false));
+    api("creator", `/me/saved/${id}`, on ? "DELETE" : "PUT").then(() => { dispatchEvent(new CustomEvent("fusio-saved", { detail: { id, on: !on } })); if (!on) flyHeart(button); }, () => setFailed(true)).finally(() => setBusy(false));
   };
   return (<>
-    <button type="button" className="btn btn-outline" aria-pressed={on} disabled={busy} onClick={toggle}><svg className="heart" viewBox="0 0 24 24" aria-hidden><path d="M12 20.5S3.5 15.5 3.5 9.3A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.5 3.3c0 6.2-8.5 11.2-8.5 11.2Z" /><path className="fill" d="M12 20.5S3.5 15.5 3.5 9.3A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.5 3.3c0 6.2-8.5 11.2-8.5 11.2Z" /></svg>{on ? "Saved" : "Save"}</button>
+    <button type="button" className="btn btn-outline" aria-pressed={on} disabled={busy} onClick={toggle}><svg viewBox="0 0 24 24" width="18" height="18" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M6 3h12v18l-6-4-6 4z" /></svg>{on ? "Saved" : "Save"}</button>
     {failed && <p role="alert" className="msg err">{guest ? <>Sign in to save campaigns. <Link href="/login">Sign in</Link></> : "Could not save. Try again."}</p>}
   </>);
 }

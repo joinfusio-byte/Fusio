@@ -84,11 +84,13 @@ export const inr = (paise: number) => `\u20b9${(paise / 100).toLocaleString("en-
 export const quoteText = (paise: number) => (paise ? inr(paise) : "Barter, no cash");
 
 /** The API has no category, deliverables or follower range yet, so those come from the matching sample. */
-export function toCard(c: ApiCampaign): Campaign & { id: string; rating: string; payType?: ApiCampaign["payType"]; barter?: string; coverUrl?: string | null; logoUrl?: string | null; featured?: boolean; spotsLeft?: number } {
+export function toCard(c: ApiCampaign): Campaign & { id: string; stars?: number | null; city: string; urgent: boolean; payType?: ApiCampaign["payType"]; barter?: string; coverUrl?: string | null; logoUrl?: string | null; featured?: boolean; spotsLeft?: number } {
   const s = samples.find((x) => x.title === c.title);
   return {
     spotsLeft: c.filled === undefined ? undefined : Math.max(c.spots - c.filled, 0),
-    rating: c.agencyReviews ? ratingText(c.agencyRating, c.agencyReviews) : "",
+    stars: c.agencyReviews ? c.agencyRating : null,
+    city: c.city?.trim() || "Coimbatore",
+    urgent: new Date(c.deadline).getTime() - Date.now() < 2 * 86_400_000,
     id: c.id, slug: s?.slug ?? c.id, title: c.title, area: c.area, agency: c.agencyName, pay: c.payType === "barter" ? "Barter" : `${inr(c.minPaise)}-${inr(c.maxPaise)}`,
     payType: c.payType, barter: c.barter, coverUrl: c.coverUrl, logoUrl: c.logoUrl, featured: c.featured,
     deadline: new Date(c.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }),

@@ -75,15 +75,15 @@ test("discover filters open as a sheet on phones", { tag: "@phone" }, async ({ p
   const sheet = page.getByRole("dialog", { name: "Filters" });
   await expect(page.getByLabel("Category")).toBeHidden();
   await open.click();
-  await sheet.getByLabel("Pays at least (₹)").fill("99999999");
+  await sheet.getByLabel("Pays at least ₹").fill("99999999");
   await sheet.getByRole("button", { name: "Show 0 campaigns" }).click();
   await expect(sheet).toBeHidden();
-  await expect(open).toHaveText("Filters (1)");
+  await expect(open).toHaveAccessibleName("Filters (1)");
   await open.click();
-  await sheet.getByRole("button", { name: "Clear filters" }).click();
+  await sheet.getByRole("button", { name: "Clear all" }).click();
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
-  await expect(open).toHaveText("Filters");
+  await expect(open).toHaveAccessibleName("Filters");
 });
 
 test("new screens: save, notifications and deliverables", async ({ page }) => {

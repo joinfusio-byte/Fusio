@@ -1,5 +1,10 @@
 # Handoff
 
+## Page 4 (30 December 2026, not built or run)
+- /home and /discover follow the approved preview. Next: lint, typecheck, build, e2e, then check 390px and 1440px, signed in and guest, light and dark.
+- Kept from the app: dark mode, pay ranges, real dates and cities, ?area= links, City starting at All cities. No chat badge (no unread count).
+- Open: "brands shortlist complete profiles first" has no rule in code. apps/web/app/(app)/home/new-here.tsx is now unused.
+
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
 Latest: first screen at "/" reordered and role switch fixed for three choices (30 December 2026, first screen not built or run). Check "/" at 390px and 1280px, light and dark. Also check the Google button on phone sign-in, which looked cut off once.

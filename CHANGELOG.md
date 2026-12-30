@@ -1,5 +1,8 @@
 # Changelog
 
+## Page 4 - creator Home and Discover
+- New card, Home, Discover, filter sheet, creator top bar and phone bar (Home, Discover, Saved, Chat, Profile). Compensation filters by exact type, follower count applies only with its checkbox, Discover sorts Recommended by default. Guest Home shows a short Join strip. No migration or API change. Not built, typechecked, run or tried.
+
 ## Page 3 - welcome, onboarding, register and join
 - Restyled to the approved preview. API calls and routing unchanged. Not built, run or tried.
 
