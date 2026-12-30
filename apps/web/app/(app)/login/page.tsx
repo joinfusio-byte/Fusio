@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { supabase } from "../../../lib/auth";
+import { authFor, supabase } from "../../../lib/auth";
 import { GoogleSignIn, emailOpen } from "../google";
 import { RoleSwitch, useRole } from "../role-switch";
 import { afterSignIn } from "../../../lib/role";
@@ -16,7 +16,7 @@ export default function Login() {
     const fields = new FormData(event.currentTarget);
     setBusy(true);
     setFailed("");
-    const { error } = await supabase!.auth.signInWithPassword({ email: String(fields.get("email")), password: String(fields.get("password")) });
+    const { error } = await authFor()!.auth.signInWithPassword({ email: String(fields.get("email")), password: String(fields.get("password")) });
     if (!error) return location.assign(afterSignIn());
     setBusy(false);
     setFailed(error.status === 400 ? "Wrong email or password." : "Cannot sign in right now. Try again.");

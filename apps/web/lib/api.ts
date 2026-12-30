@@ -2,7 +2,7 @@
 // Calls the API with the Supabase sign-in when configured, and otherwise with the stand-in login.
 import { useCallback, useEffect, useState } from "react";
 import { campaigns as samples, type Campaign } from "../app/data";
-import { supabase } from "./auth";
+import { authFor, supabase } from "./auth";
 
 export const users = { creator: ["priya", "arun", "meena"], agency: ["owner", "viewer"], admin: ["admin"] } as const;
 export function devUser(side: keyof typeof users): string {
@@ -12,7 +12,7 @@ export function devUser(side: keyof typeof users): string {
 
 async function identity(side: keyof typeof users): Promise<Record<string, string>> {
   if (!supabase) return { "x-dev-user": devUser(side) };
-  const { data } = await supabase.auth.getSession();
+  const { data } = await authFor(side === "admin")!.auth.getSession();
   return data.session ? { authorization: `Bearer ${data.session.access_token}` } : {};
 }
 

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { supabase } from "../../lib/auth";
+import { authFor, supabase } from "../../lib/auth";
 import { afterSignIn } from "../../lib/role";
 
 type GoogleId = { initialize(options: object): void; renderButton(box: HTMLElement, options: object): void };
@@ -43,7 +43,7 @@ export function GoogleSignIn() {
         nonce: hashed,
         callback: async ({ credential }: { credential: string }) => {
           setFailed("");
-          const { error } = await supabase!.auth.signInWithIdToken({ provider: "google", token: credential, nonce });
+          const { error } = await authFor()!.auth.signInWithIdToken({ provider: "google", token: credential, nonce });
           if (error) return setFailed("Cannot sign in with Google right now. Reload and try again.");
           location.assign(afterSignIn());
         },

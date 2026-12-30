@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30 - Admin has its own sign-in
+- /admin now keeps a separate saved sign-in from creator and agency on the same address. Admins sign in once more. Admin sign out ends only that sign-in. Phone alerts are still one per phone and address. No migration. Not built, run or tried.
+
 ## 2026-12-30 - Menu and tab icons
 - Admin phone menu: Overview uses the home icon (the filled tick looked broken), and four items now fill the bar so the dot sits under its icon. Pages now name a tab icon, which should stop the favicon.ico 404. No migration. Not built, run or tried.
 

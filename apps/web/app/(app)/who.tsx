@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Select } from "@fusio/ui";
 import { devUser, users } from "../../lib/api";
-import { supabase } from "../../lib/auth";
+import { authFor, onAdmin, supabase } from "../../lib/auth";
 import { turnOff } from "../../lib/push";
 
 export function Who() {
@@ -12,14 +12,18 @@ export function Who() {
 }
 
 function Account() {
-  const admin = usePathname().startsWith("/admin");
+  const path = usePathname();
+  const [admin, setAdmin] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   useEffect(() => {
-    const { data } = supabase!.auth.onAuthStateChange((_event, session) => setEmail(session?.user.email ?? null));
+    const side = onAdmin();
+    setAdmin(side);
+    setEmail(null);
+    const { data } = authFor(side)!.auth.onAuthStateChange((_event, session) => setEmail(session?.user.email ?? null));
     return () => data.subscription.unsubscribe();
-  }, []);
+  }, [path]);
   if (!email) return <Link className="btn btn-soft" href={admin ? "/login?next=/admin" : "/login"}>Sign in</Link>;
-  return <button type="button" className="btn btn-outline" onClick={() => turnOff("creator").catch(() => {}).then(() => supabase!.auth.signOut()).then(() => location.assign("/login"))}>Sign out</button>;
+  return <button type="button" className="btn btn-outline" onClick={() => turnOff(admin ? "admin" : "creator").catch(() => {}).then(() => authFor(admin)!.auth.signOut(admin ? { scope: "local" } : undefined)).then(() => location.assign(admin ? "/login?next=/admin" : "/login"))}>Sign out</button>;
 }
 
 /** Stand-in login picker, for local testing only. */

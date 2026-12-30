@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "../../lib/api";
-import { supabase } from "../../lib/auth";
+import { authFor, supabase } from "../../lib/auth";
 import { Icon } from "./glyph";
 
 type Feed = { items: { readAt: string | null }[] };
@@ -19,7 +19,7 @@ export function Bell() {
     async function check() {
       if (document.hidden) return;
       try {
-        if (supabase && !(await supabase.auth.getSession()).data.session) { if (live) setCount(null); return; }
+        if (supabase && !(await authFor(side === "admin")!.auth.getSession()).data.session) { if (live) setCount(null); return; }
         let n: number;
         if (side === "admin") {
           const q = await api<Queue>("admin", "/admin/queue");
