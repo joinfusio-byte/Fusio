@@ -1,5 +1,9 @@
 # Changelog
 
+## PR tests and linking on Confirm (not run)
+- Confirm links an Instagram-only row to a Fusio profile whose Instagram an admin has checked.
+- Added apps/api/test/pr.test.js, e2e/pr.spec.mjs, one database test and a sample PR user (local and tests only). No SQL.
+
 ## PR access on taken-down campaigns (not run)
 - A PR can no longer open or export the sheet of a campaign an admin has taken down. The agency or brand team still can. Added checks in packages/db/test/pr.test.js.
 

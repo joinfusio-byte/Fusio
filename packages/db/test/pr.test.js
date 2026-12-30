@@ -93,3 +93,21 @@ test("export is safe for Excel and a removed PR loses access", async () => {
   await assert.rejects(sheet(db, pr, at), code("NOT_FOUND"));
   await assert.rejects(exportCsv(db, pr, at), code("NOT_FOUND"));
 });
+
+test("confirm links a person who joined after being added", async () => {
+  const late = "00000000-0000-4000-8000-000000000902";
+  const c = await createCampaign(db, owner, agency, { ...base, title: "Late joiner", prOn: true });
+  await publishCampaign(db, owner, c.id);
+  await accept(db, pr, (await invite(db, owner, c.id, terms)).token);
+  const row = await addRow(db, pr, c.id, { instagram: "late.joiner", name: "Late", quotePaise: 100000 });
+  await send(db, pr, c.id);
+  await review(db, owner, c.id, row.id, { decision: "approved", quotePaise: 100000 });
+  assert.equal((await confirm(db, owner, c.id)).needsJoin, 1);
+  await db.insert(s.users).values({ id: late, name: "Late Joiner" });
+  await db.insert(s.creatorProfiles).values({ userId: late, area: "RS Puram", niche: "Food", followers: 9000, instagram: "late.joiner" });
+  // An unchecked ID is only a claim, so it does not link.
+  assert.equal((await confirm(db, owner, c.id)).needsJoin, 1);
+  await db.update(s.creatorProfiles).set({ igVerified: "late.joiner", igCheckedAt: new Date() }).where(eq(s.creatorProfiles.userId, late));
+  assert.deepEqual(await confirm(db, owner, c.id), { selected: 0, waiting: 1, needsJoin: 0, priceChanged: 0 });
+  assert.equal((await sheet(db, owner, c.id)).rows[0].linked, true);
+});

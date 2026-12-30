@@ -7,7 +7,7 @@
     "start": "node dist/main.js",
     "start:supabase": "node --env-file-if-exists=../../.env dist/main.js",
     "typecheck": "tsc -p . --noEmit",
-    "test": "tsc -p . && node --test --test-concurrency=1 test/api.test.js test/marketplace.test.js test/auth.test.js test/storage.test.js test/retry.test.js test/alerts.test.js test/account.test.js"
+    "test": "tsc -p . && node --test --test-concurrency=1 test/api.test.js test/marketplace.test.js test/auth.test.js test/storage.test.js test/retry.test.js test/alerts.test.js test/account.test.js test/pr.test.js"
   },
   "dependencies": {
     "@fusio/db": "workspace:*",

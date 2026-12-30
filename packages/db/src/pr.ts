@@ -247,6 +247,16 @@ export function confirm(db: Db, userId: string, campaignId: string) {
     const picked: (typeof apps)[number][] = [];
     const result = { selected: 0, waiting: 0, needsJoin: 0, priceChanged: 0 };
     for (const row of rows) {
+      // Someone added by Instagram ID who has since joined is linked once an admin has checked that ID.
+      if (!row.creatorId) {
+        const match = (await profilesBy(tx, row.instagram)).find((m) => m.checked);
+        const [taken] = match ? await tx.select({ id: s.prRows.id }).from(s.prRows).where(and(eq(s.prRows.campaignId, campaignId), eq(s.prRows.creatorId, match.creatorId))) : [];
+        if (match && !taken) {
+          await tx.update(s.prRows).set({ creatorId: match.creatorId, name: match.name }).where(eq(s.prRows.id, row.id));
+          await audit(tx, userId, "pr.row_linked", row.id);
+          row.creatorId = match.creatorId;
+        }
+      }
       const theirs = apps.filter((a) => a.creatorId === row.creatorId);
       if (theirs.some((a) => FILLED.includes(a.status))) continue;
       const open = theirs.find((a) => a.status === "Applied" || a.status === "Shortlisted");

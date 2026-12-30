@@ -1,5 +1,10 @@
 # Handoff
 
+## PR tests and linking on Confirm (31 December 2026, written, not run)
+- Done: API, browser and database tests for PR; Confirm links admin-checked Instagram rows. No SQL.
+- This replaces the "Missing: API and browser tests" and "stays Needs to join Fusio" notes below.
+- Open: a new PR has to open the invite link again after first sign-in. Lawyer check on shortlist data.
+
 ## Batch 2 review (31 December 2026)
 - Owner's run before this review: lint, typecheck, unit, database and API tests and e2e (91 desktop, 94 phone) passed.
 - Fixed: PR access to a taken-down campaign. Not run.

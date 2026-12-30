@@ -11,6 +11,8 @@ import { ids, seed } from "./seed.ts";
 export const localUsers: Record<string, string> = {
   priya: ids.priya!, arun: ids.arun!, meena: "00000000-0000-4000-8000-000000000101",
   admin: "00000000-0000-4000-8000-000000000102", newcomer: "00000000-0000-4000-8000-000000000103", owner: ids.owner!, viewer: ids.viewer!, outsider: ids.outsider!,
+  // No profile and no agency, so this user can accept a PR invite in tests.
+  pr: "00000000-0000-4000-8000-000000000104",
 };
 export const localIds = { agency: ids.agency!, campaign: ids.campaign!, draft: ids.draft! };
 
