@@ -1,5 +1,13 @@
 # Changelog
 
+## Page 6 - My Campaigns, Saved, Deliverables, Notifications
+- One card layout on all four screens, with status, date, pay and a visible step bar. Shared tabs with counts. One rule decides status and next step, so the screens agree.
+- My Campaigns: needs action, waiting, past. Saved: closing soonest first, remove with undo. Deliverables: agency note, paste button. Notifications: new first, time ago, mark all read.
+- On these four routes the phone bar shows My campaigns in place of Chat, with counts.
+- API (additive, no SQL): /me/applications also returns area, deadline, postBy, payWithinDays, barter and paidAt. /me/notifications also returns createdAt and agencyName.
+- One browser test updated: the status list is now always visible, so it no longer opens "Status history".
+- Not built, typechecked, linted, run, tested or compared by screenshot.
+
 ## Page 5 - campaign detail and apply
 - New layout to the approved preview: facts and trust first, sticky summary card on desktop, fixed pay and Apply bar on phones, small cover banner.
 - Apply is now a sheet with guest, sent and applied views, quote filled from the reel rate, and checks under each field. The API request is unchanged.

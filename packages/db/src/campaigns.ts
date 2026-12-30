@@ -548,7 +548,19 @@ export async function myApplications(db: Db, userId: string, page: Page) {
       .orderBy(desc(s.applications.createdAt), desc(s.applications.id)).limit(page.limit + 1);
     return paged(rows, page.limit);
   });
-  return { ...found, items: await withReviews(db, false, found.items) };
+  return { ...found, items: await withDetails(db, await withReviews(db, false, found.items)) };
+}
+
+/** Dates and pay terms for the creator's own cards. Call with rows that the user was allowed to read. */
+async function withDetails<T extends { id: string }>(db: Db, rows: T[]) {
+  const extra = rows.length ? await db.select({
+    id: s.applications.id, area: s.campaigns.area, deadline: s.campaigns.deadline, postBy: s.campaigns.postBy,
+    payWithinDays: s.campaigns.payWithinDays, barter: s.campaigns.barter, paidAt: s.payments.paidAt,
+  }).from(s.applications)
+    .innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
+    .leftJoin(s.payments, eq(s.payments.applicationId, s.applications.id))
+    .where(inArray(s.applications.id, rows.map((r) => r.id))) : [];
+  return rows.map((row) => ({ ...row, ...extra.find((e) => e.id === row.id) }));
 }
 
 export async function listApplicants(db: Db, actorId: string, agencyId: string, campaignId: string, page: Page) {
@@ -600,12 +612,13 @@ export function listAgencyCampaigns(db: Db, actorId: string, agencyId: string) {
 // Notifications have no row rules, so every query here must filter on the signed-in user.
 export function myNotifications(db: Db, userId: string, page: Page = { limit: 50 }) {
   return db.transaction(async (tx) => {
-    const rows = await tx.select({ id: s.notifications.id, kind: s.notifications.kind, readAt: s.notifications.readAt, campaignTitle: s.campaigns.title, creatorName: s.users.name, campaignId: s.campaigns.id })
+    const rows = await tx.select({ id: s.notifications.id, kind: s.notifications.kind, readAt: s.notifications.readAt, campaignTitle: s.campaigns.title, creatorName: s.users.name, campaignId: s.campaigns.id, createdAt: s.notifications.createdAt, agencyName: s.agencies.name })
       .from(s.notifications)
       // A notification points at an application or at a community post.
       .leftJoin(s.applications, eq(s.applications.id, s.notifications.entityId))
       .leftJoin(s.communityPosts, and(eq(s.communityPosts.id, s.notifications.entityId), isNull(s.communityPosts.removedAt)))
       .innerJoin(s.campaigns, or(eq(s.campaigns.id, s.applications.campaignId), eq(s.campaigns.id, s.communityPosts.campaignId), eq(s.campaigns.id, s.notifications.entityId)))
+      .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
       .leftJoin(s.users, eq(s.users.id, s.applications.creatorId))
       .where(and(
         eq(s.notifications.userId, userId),

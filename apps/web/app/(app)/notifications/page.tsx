@@ -1,5 +1,45 @@
-import { Notices } from "../notices";
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { Pending } from "../load";
+import { PushToggle } from "../push-toggle";
+import { ago, sentence, target, type Notice } from "../p6/model";
+import { Empty, Group, send, Shell, Tile, useHub, type Chip } from "../p6/ui";
 
-export default function Page() {
-  return <Notices side="creator" />;
+const row = (n: Notice) => {
+  const [lead, rest] = sentence(n);
+  const [href, go] = target(n);
+  return (
+    <Link key={n.id} href={href} className={`p6-notice${n.readAt ? "" : " p6-unread"}`}>
+      <Tile name={n.agencyName ?? "Fusio"} />
+      <span>{!n.readAt && <span className="sr-only">Unread. </span>}<b>{lead}</b> {rest}</span>
+      <span className="p6-when">{!n.readAt && <i aria-hidden />}{n.createdAt ? ago(n.createdAt) : ""}</span>
+      <span className="p6-go">{go} →</span>
+    </Link>
+  );
+};
+
+export default function Notifications() {
+  const [failed, setFailed] = useState("");
+  const { data, error, reload } = useHub();
+  if (!data) return <Pending error={error} retry={reload} />;
+  const fresh = data.notices.filter((n) => !n.readAt);
+  const earlier = data.notices.filter((n) => n.readAt);
+  const markAll = () => {
+    setFailed("");
+    send("/me/notifications/read", "POST").then(() => { dispatchEvent(new Event("notices-read")); return reload(); }, (x: Error) => setFailed(x.message));
+  };
+  const chips: Chip[] = [];
+  if (fresh.length) chips.push({ to: "new", text: <b>{fresh.length} unread</b> });
+  if (fresh.length && earlier.length) chips.push({ to: "earlier", tone: "grey", text: "Earlier" });
+
+  return (
+    <Shell title="Notifications" data={data} chips={chips} answer={fresh.length ? <><b>{fresh.length} new.</b> Tap one to open it.</> : <b>Nothing new.</b>}>
+      {failed && <p role="alert" className="msg err">{failed}</p>}
+      {!data.notices.length && <Empty icon="bell" title="No notifications yet" line="Selections, changes and payments will show here." href="/my-campaigns" cta="View my campaigns" />}
+      {fresh.length > 0 && <Group id="new" list title="New for you" action={<button type="button" className="p6-link" onClick={markAll}>Mark all as read</button>}>{fresh.map(row)}</Group>}
+      {earlier.length > 0 && <Group id="earlier" list title="Earlier">{earlier.map(row)}</Group>}
+      <PushToggle side="creator" />
+    </Shell>
+  );
 }

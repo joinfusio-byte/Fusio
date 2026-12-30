@@ -1,47 +1,76 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { APPLICATION_STEPS, ConfirmDialog, EmptyState, StatusTracker } from "@fusio/ui";
-import { api, quoteText, toCard, useLoad, type ApiCampaign, type Application, apiAll } from "../../../lib/api";
+import { ConfirmDialog } from "@fusio/ui";
+import { inr } from "../../../lib/api";
 import { Pending } from "../load";
 import { Review } from "../review";
-
-const PAST = ["Paid", "Rejected", "Withdrawn", "Closed", "Cancelled"];
-// Barter work is finished once approved.
-const done = (a: Application) => a.status === "Paid" || (a.status === "Approved" && !a.quotePaise);
-const load = async () => {
-  const [mine, open] = await Promise.all([apiAll<Application>("creator", "/me/applications"), apiAll<ApiCampaign>("creator", "/campaigns")]);
-  return { items: mine.items, open: new Map(open.items.map((c) => [c.id, toCard(c).slug])) };
-};
+import { actionFirst, earned, money, payment, views, type View } from "../p6/model";
+import { Empty, Facts, Group, Head, send, Shell, Stepper, Title, useHub, type Chip } from "../p6/ui";
 
 export default function MyCampaigns() {
-  const [tab, setTab] = useState("Active");
   const [failed, setFailed] = useState("");
-  const { data, error, reload } = useLoad(load);
+  const { data, error, reload } = useHub();
   if (!data) return <Pending error={error} retry={reload} />;
-  const shown = data.items.filter((a) => (tab === "Past") === (PAST.includes(a.status) || done(a)));
-  const withdraw = (id: string) => { setFailed(""); api("creator", `/applications/${id}/withdraw`, "POST").then(reload, (x: Error) => setFailed(x.message)); };
-  const cancel = (id: string) => { setFailed(""); api("creator", `/applications/${id}/status`, "PATCH", { status: "Cancelled", reason: "Creator cancelled barter work" }).then(reload, (x: Error) => setFailed(x.message)); };
-  return (<>
-    <h1>My Campaigns</h1>
-    <div className="seg" style={{ justifySelf: "start" }}>{["Active", "Past"].map((t) => <button key={t} className={t === tab ? "on" : ""} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}</button>)}</div>
-    {failed && <p role="alert" className="msg err">{failed}</p>}
-    {!shown.length && <EmptyState title={`No ${tab.toLowerCase()} campaigns`} />}
-    {shown.map((a) => {
-      const step = APPLICATION_STEPS.find((s) => s === a.status);
-      const slug = data.open.get(a.campaignId);
-      return (
-        <article key={a.id} className="card col">
-          <div className="row" style={{ justifyContent: "space-between" }}><h2>{a.campaignTitle}</h2><span className="badge b-applied">{a.status}</span></div>
-          <p className="muted">{a.agencyName} · Your quote: {quoteText(a.quotePaise)}</p>
-          {step && <details><summary>Status history</summary><StatusTracker current={step} unpaid={!a.quotePaise} /></details>}
-          {done(a) && <Review side="creator" applicationId={a.id} about={a.agencyName} review={a} onSaved={reload} />}
-          {["Selected", "Content Submitted", "Approved"].includes(a.status) && !done(a) && <Link className="btn btn-primary" href="/deliverables">Deliverables</Link>}
-          {!a.quotePaise && (a.status === "Selected" || a.status === "Content Submitted") && <ConfirmDialog trigger="Cancel this work" title="Cancel this barter work?" onConfirm={() => cancel(a.id)}>Use this if you did not receive what was offered, or cannot do the work. This cannot be undone.</ConfirmDialog>}
-          {slug && <Link className="btn btn-outline" href={`/campaigns/${slug}`}>View campaign</Link>}
-          {(a.status === "Applied" || a.status === "Shortlisted") && <ConfirmDialog trigger="Withdraw" title="Withdraw this application?" onConfirm={() => withdraw(a.id)}>You can apply again while the campaign is open.</ConfirmDialog>}
-        </article>
-      );
-    })}
-  </>);
+  const all = views(data.apps, data.work);
+  const action = actionFirst(all);
+  const waiting = all.filter((v) => v.group === "waiting");
+  const past = all.filter((v) => v.group === "past");
+  const total = earned(data.apps);
+  const next = action.find((v) => v.due !== "9999");
+
+  const run = (path: string, method: string, body?: unknown) => { setFailed(""); send(path, method, body).then(reload, (x: Error) => setFailed(x.message)); };
+  const withdraw = (id: string) => run(`/applications/${id}/withdraw`, "POST");
+  const cancel = (id: string) => run(`/applications/${id}/status`, "PATCH", { status: "Cancelled", reason: "Creator cancelled barter work" });
+
+  const card = (v: View, wide: boolean) => {
+    const { a } = v;
+    const slug = data.slugs.get(a.campaignId);
+    const [pay, paySub] = payment(v);
+    return (
+      <article key={a.id} id={`item-${a.id}`} className={`p6-card${v.tone === "amber" ? " p6-attention" : ""}${wide ? " p6-wide" : ""}`}>
+        <Head word={v.word} tone={v.tone} pill={v.pill} />
+        <Title name={a.agencyName} title={a.campaignTitle} area={a.area} {...money(a)} />
+        <Facts items={[["What to do", v.todo, v.todoSub], ["By when", v.when, v.whenSub], ["Payment", pay, paySub]]} />
+        <Stepper v={v} />
+        <div className="p6-foot">
+          <div className="p6-quiet">
+            {slug && <Link href={`/campaigns/${slug}`}>View campaign</Link>}
+            {(a.status === "Applied" || a.status === "Shortlisted") && <ConfirmDialog trigger="Withdraw" title="Withdraw this application?" onConfirm={() => withdraw(a.id)}>You can apply again while the campaign is open.</ConfirmDialog>}
+            {!a.quotePaise && (a.status === "Selected" || a.status === "Content Submitted") && <ConfirmDialog trigger="Cancel this work" title="Cancel this barter work?" onConfirm={() => cancel(a.id)}>Use this if you did not receive what was offered, or cannot do the work. This cannot be undone.</ConfirmDialog>}
+          </div>
+          {v.cta && <Link className="btn btn-primary" href={`/deliverables#item-${a.id}`}>{v.cta}</Link>}
+        </div>
+      </article>
+    );
+  };
+
+  const chips: Chip[] = [];
+  if (action.length) chips.push({ to: "action", tone: "amber", text: <b>{action.length} need action</b> });
+  if (next) chips.push({ to: `item-${next.a.id}`, text: <span>Next due <b>{next.when}</b></span> });
+  if (waiting.length) chips.push({ to: "waiting", text: `${waiting.length} waiting` });
+  if (total) chips.push({ to: "past", tone: "green", text: <span><b>{inr(total)}</b> earned</span> });
+
+  return (
+    <Shell title="My Campaigns" data={data} chips={chips} answer={<><b>{action.length ? `${action.length} ${action.length === 1 ? "campaign needs" : "campaigns need"} your action.` : "Nothing needs your action."}</b>{waiting.length ? ` ${waiting.length} waiting on others.` : ""}</>}>
+      {failed && <p role="alert" className="msg err">{failed}</p>}
+      {!all.length && <Empty icon="clipboard" title="No campaigns yet" line="Your applications will show here with status, next step and payment." href="/home" cta="Browse campaigns" />}
+      {action.length > 0 && <Group id="action" title="Needs your action" note="Soonest date first.">{action.map((v, i) => card(v, action.length >= 3 && i === 0))}</Group>}
+      {waiting.length > 0 && <Group id="waiting" title="Waiting" note="Nothing to do. You will be notified.">{waiting.map((v) => card(v, false))}</Group>}
+      {past.length > 0 && <Group id="past" title="Past" note={total ? `${inr(total)} marked paid by agencies.` : undefined}>{past.map((v) => {
+        const { a } = v;
+        const slug = data.slugs.get(a.campaignId);
+        const done = a.status === "Paid" || (a.status === "Approved" && !a.quotePaise);
+        const paid = a.status === "Paid" && a.paidAt ? payment(v)[1] : undefined;
+        return (
+          <article key={a.id} id={`item-${a.id}`} className="p6-card">
+            <Head word={v.word} tone={v.tone} />
+            <Title name={a.agencyName} title={a.campaignTitle} area={a.area} {...money(a)} {...(paid ? { label: paid } : {})} />
+            {slug && <div className="p6-quiet"><Link href={`/campaigns/${slug}`}>View campaign</Link></div>}
+            {done && <details><summary>{a.reviewed ? "Reviews" : `Rate ${a.agencyName}`}</summary><Review side="creator" applicationId={a.id} about={a.agencyName} review={a} onSaved={reload} /></details>}
+          </article>
+        );
+      })}</Group>}
+    </Shell>
+  );
 }

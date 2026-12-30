@@ -1,5 +1,12 @@
 # Handoff
 
+## Page 6 (30 December 2026, written, not built or run)
+- /my-campaigns, /saved, /deliverables, /notifications follow the approved preview. Shared code in apps/web/app/(app)/p6/. No SQL. API and web must deploy together for dates and area.
+- Owner to do: lint, typecheck, build, test, e2e. Then check 390px and 1440px, light and dark, signed in and guest, against the preview.
+- Differs from the preview because the app has no such data: no content-submit deadline (the date shown is the campaign's post-by date), no "closing soon" or "new matching campaigns" notifications, tapping a notification does not mark it read (only Mark all), saved pay is a range.
+- Open questions for the owner: add a submit-by date? Add mark-one-read? Show My campaigns in the phone bar on every page?
+- Next session: "Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md and CHANGELOG.md. Page 6 is written but not built or tested. Here are my results: [paste]. Fix only the failures, without weakening rules or skipping tests. Do not run tests yourself."
+
 ## Page 5 (30 December 2026, built, not tested)
 - /campaigns/[slug] and the apply sheet follow the approved preview. No SQL to run.
 - Owner to do: lint, typecheck, test, build and e2e. Then on a phone: apply to a real campaign, a barter one, and as a guest from a shared link.

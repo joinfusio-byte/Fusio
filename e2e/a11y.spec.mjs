@@ -47,8 +47,7 @@ for (const theme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
     const check = async () => expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations.map((v) => v.id)).toEqual([]);
     await page.goto("/my-campaigns");
-    await page.getByText("Status history").first().click();
-    await expect(page.getByRole("list", { name: "Application status" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Application status" }).first()).toBeVisible();
     await check();
     await page.goto("/home");
     await page.getByLabel("Search campaigns").fill("zzz");
