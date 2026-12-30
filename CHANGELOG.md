@@ -1,5 +1,9 @@
 # Changelog
 
+## Header, Home top and campaign cards to the approved pictures (not run)
+- Wordmark header with lime-edged active link, bell and account circle. Signed-in creators find Theme and For agencies in the account menu.
+- Home: dot on the label, search icon, dark selected chip, blue progress bar. Cards: taller cover with circles and initial, icons on deadline and facts.
+
 ## Header redesign (not run)
 - Full-width header with a soft shadow, pill links, matching round controls and one account button when signed in. Restored the gap below it.
 

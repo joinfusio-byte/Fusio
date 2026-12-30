@@ -2,7 +2,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Select } from "@fusio/ui";
+import { Select, ThemeToggle } from "@fusio/ui";
 import { devUser, users } from "../../lib/api";
 import { api, type Me } from "../../lib/api";
 import { authFor, onAdmin, supabase } from "../../lib/auth";
@@ -36,7 +36,7 @@ function Account() {
   return (
     <details ref={menu} className="me-menu">
       <summary aria-label="Account menu">{photo ? <img src={photo} alt="" width={36} height={36} /> : <b aria-hidden>{email[0]!.toUpperCase()}</b>}<span aria-hidden>▾</span></summary>
-      <div><Link href="/profile">Profile</Link><Link href="/communities">Community</Link>{out}</div>
+      <div><Link href="/profile">Profile</Link><Link href="/communities">Community</Link><Link href="/agency">For agencies</Link><span className="me-theme">Theme <ThemeToggle /></span>{out}</div>
     </details>
   );
 }
