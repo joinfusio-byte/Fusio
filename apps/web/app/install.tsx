@@ -2,22 +2,28 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import "./(app)/kit.css";
+import { appFor, apps, type AppName } from "../lib/app";
+
+// The other apps' addresses. Without them, no link to them is offered.
+const address = { creator: "", agency: process.env.NEXT_PUBLIC_AGENCY_URL, admin: process.env.NEXT_PUBLIC_ADMIN_URL };
 
 type Prompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 // The root layout catches the browser's offer early and keeps it here.
-type Caught = Window & { fusioInstall?: { event: Prompt; admin: boolean } | null };
+type Caught = Window & { fusioInstall?: Prompt | null };
 
 export function InstallBanner() {
-  const admin = usePathname().startsWith("/admin");
-  const key = admin ? "install-admin-closed" : "install-closed";
+  const path = usePathname();
+  const [here, setHere] = useState<AppName>("creator");
   const [prompt, setPrompt] = useState<Prompt | null>(null);
   const [show, setShow] = useState(false);
   const [ios, setIos] = useState(false);
+  // The admin and agency screens of the main address point to their own app.
+  const wanted: AppName = here !== "creator" ? here : path.startsWith("/admin") ? "admin" : path.startsWith("/agency") ? "agency" : "creator";
+  const elsewhere = wanted !== here ? address[wanted] : undefined;
+  const key = `install-closed-${wanted}`;
   useEffect(() => {
-    const read = () => {
-      const caught = (window as Caught).fusioInstall;
-      setPrompt(caught && caught.admin === admin ? caught.event : null);
-    };
+    setHere(appFor(location.host));
+    const read = () => setPrompt((window as Caught).fusioInstall ?? null);
     const installed = () => setShow(false);
     let closed = false;
     try { closed = !!localStorage.getItem(key); } catch {}
@@ -27,9 +33,9 @@ export function InstallBanner() {
     addEventListener("fusio-install", read);
     addEventListener("appinstalled", installed);
     return () => { removeEventListener("fusio-install", read); removeEventListener("appinstalled", installed); };
-  }, [admin, key]);
-  // The admin app shows the banner even without an offer, as Chrome often withholds it once Fusio itself is installed.
-  if (!show || (!prompt && !ios && !admin)) return null;
+  }, [key]);
+  const offer = wanted === here ? prompt : null;
+  if (!show || (!offer && !ios && !elsewhere)) return null;
   const close = () => { setShow(false); try { localStorage.setItem(key, "1"); } catch {} };
   async function install() {
     if (!prompt) return;
@@ -41,13 +47,13 @@ export function InstallBanner() {
   }
   return (
     <aside className="install" aria-label="Install app">
-      <img src={admin ? "/admin-192.png" : "/icon-192.png"} alt="" />
+      <img src={apps[wanted].icon} alt="" />
       <div>
-        <strong>{admin ? "Install Fusio Admin" : "Install the Fusio app"}</strong>
-        <p>{ios ? "Tap the Share icon, then \u201cAdd to Home Screen\u201d."
-          : prompt ? (admin ? "Add the admin dashboard to your home screen." : "Add Fusio to your home screen for quick access.")
-          : "Open the browser menu and choose \u201cAdd to Home screen\u201d."}</p>
-        {prompt && <span className="row"><button type="button" className="btn btn-primary" onClick={install}>Install</button><button type="button" className="btn btn-soft" onClick={close}>Not now</button></span>}
+        <strong>Install {apps[wanted].title}</strong>
+        <p>{elsewhere ? "It has its own address. Open it, then install it from there."
+          : ios ? "Tap the Share icon, then “Add to Home Screen”." : "Add it to your home screen for quick access."}</p>
+        {elsewhere && <a className="btn btn-primary" href={`${elsewhere}${apps[wanted].start}`}>Open</a>}
+        {!elsewhere && offer && <span className="row"><button type="button" className="btn btn-primary" onClick={install}>Install</button><button type="button" className="btn btn-soft" onClick={close}>Not now</button></span>}
       </div>
       <button type="button" className="x" aria-label="Dismiss" onClick={close}>×</button>
     </aside>
