@@ -1,6 +1,6 @@
 import type { CallHandler, ExecutionContext, NestInterceptor } from "@nestjs/common";
 import { mergeMap } from "rxjs";
-import webpush from "web-push";
+import { sendNotification, setVapidDetails } from "web-push";
 import { adminDevices, claimUnsent, dropDevice } from "@fusio/db/push";
 import type { Context } from "./context.js";
 
@@ -20,7 +20,7 @@ const text: Record<string, string> = {
 
 async function send(db: Db, device: Device, body: string, url: string) {
   try {
-    await webpush.sendNotification({ endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } }, JSON.stringify({ title: "Fusio", body, url }), { TTL: 86_400, timeout: 3000 });
+    await sendNotification({ endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } }, JSON.stringify({ title: "Fusio", body, url }), { TTL: 86_400, timeout: 3000 });
   } catch (error) {
     // The phone has dropped this subscription.
     if ([404, 410].includes((error as { statusCode?: number }).statusCode ?? 0)) await dropDevice(db, device.endpoint);
@@ -30,7 +30,7 @@ async function send(db: Db, device: Device, body: string, url: string) {
 async function deliver(db: Db, path: string) {
   const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey } = process.env;
   if (!publicKey || !privateKey) return;
-  webpush.setVapidDetails("https://fusio-web.vercel.app", publicKey, privateKey);
+  setVapidDetails("https://fusio-web.vercel.app", publicKey, privateKey);
   const jobs = (await claimUnsent(db)).map((n) => send(db, n.device, text[n.kind] ?? "You have a new update.", n.agency ? "/agency/notifications" : "/notifications"));
   // Admins have no notification rows, so these requests alert them directly.
   if (path === "/agencies" || path === "/me/instagram-check" || path.endsWith("/report"))

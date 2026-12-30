@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30 - Fix: API returned 500
+- web-push 4 has no default export, so the default import in apps/api/src/push.ts can stop the API from starting. Now uses named imports. No migration. Not built, run or tried.
+
 ## 2026-12-30 - Header stays put, footer at the bottom
 - The top bar stays at the top while scrolling, and the Privacy and Terms footer sits at the bottom of short pages. CSS only. Not tried.
 

@@ -2,6 +2,7 @@
 
 ## Continuation prompt (paste into a new session with the project ZIP)
 Continue my Fusio app from the attached ZIP. Read first: CLAUDE.md, docs/HANDOFF.md, docs/ and CHANGELOG.md.
+Latest (30 December 2026): fixed the web-push import in apps/api/src/push.ts after Admin got 500 (untested). Check /health after the push. Confirm 0039.sql has been run.
 State (30 December 2026): live on Vercel (API https://fusio-two.vercel.app, web https://fusio-web.vercel.app). Every push to main deploys both.
 Also newest: short applicant cards, Admin tabs, creator or agency choice on /home, docs/04 updated (untested).
 Newest (not built, typechecked, run or tried): own controls in place of browser ones, creator or agency choice at "/" before sign-in, compact layout (no migration). Next: owner runs lint, typecheck, build and browser tests, then looks at it on a phone and laptop.
