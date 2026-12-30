@@ -13,7 +13,7 @@ const campaign = (page, title) => page.locator("article:not(.campaign)").filter(
 
 async function saveDraft(page, title) {
   await page.getByLabel("Title").fill(title);
-  await page.getByLabel("Area in Coimbatore").fill("Gandhipuram");
+  await page.getByLabel("Area", { exact: true }).fill("Gandhipuram");
   await pickDate(page, "Apply by", later());
   await page.getByLabel("Deliverables").fill("1 Reel");
   await page.getByLabel("Description").fill("Visit the shop and post one reel about your visit.");
@@ -63,7 +63,7 @@ test("a new agency can publish only after an admin verifies it", async ({ page }
   });
   await page.goto("/agency/new");
   await page.getByLabel("Agency name").fill("E2E Meena Media");
-  await page.getByLabel("Area in Coimbatore").fill("Peelamedu");
+  await page.getByLabel("Area", { exact: true }).fill("Peelamedu");
   await page.getByLabel("Phone or WhatsApp").fill("+919876543210");
   await page.getByRole("button", { name: "Register" }).click();
   await page.getByRole("button", { name: "Save a draft campaign" }).click();

@@ -1,0 +1,23 @@
+html .shell.shell .hm{display:grid;gap:20px}
+html .shell.shell .hm h1{margin:0;font-size:32px;font-weight:800;line-height:1.15}
+html .shell.shell .hm h1 span{font-weight:400}
+html .shell.shell .hm-head,html .shell.shell .hm-side,html .shell.shell .hm-main{display:grid;gap:16px;min-width:0;align-content:start}
+html .shell.shell .hm-head .btn{justify-self:start}
+html .shell.shell .hm-next{display:grid;gap:10px;padding:24px;border-radius:32px;background:var(--peach)}
+html .shell.shell .hm-next h2,html .shell.shell .hm-next p,html .shell.shell .hm-title h2{margin:0}
+html .shell.shell .hm-bar{display:flex;gap:10px;align-items:center}
+html .shell.shell .hm-bar progress{flex:1;height:10px;accent-color:var(--primary)}
+html .shell.shell .hm-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html .shell.shell .hm-stats a{display:grid;gap:2px;padding:14px;border-radius:24px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px}
+html .shell.shell .hm-stats b{font-size:24px}
+html .shell.shell .hm-search{display:flex;gap:8px}
+html .shell.shell .hm-search .input{flex:1;min-width:0;min-height:48px;border-radius:999px}
+html .shell.shell .hm-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+html .shell.shell .hm-chip{flex:none;min-height:48px;padding:0 20px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);cursor:pointer}
+html .shell.shell .hm-chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
+html .shell.shell .hm-title{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin-bottom:8px}
+html .shell.shell .hm-swipe{display:grid;grid-auto-flow:column;grid-auto-columns:min(85%,340px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory}
+html .shell.shell .hm-swipe>*{scroll-snap-align:start}
+html .shell.shell .hm-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+html .shell.shell .hm-empty{display:grid;justify-items:center;gap:8px;padding:32px;border-radius:28px;background:var(--surface);text-align:center}
+@media(min-width:1024px){html .shell.shell .hm-rail{grid-template-columns:minmax(0,1fr) 300px}html .shell.shell .hm-head,html .shell.shell .hm-main{grid-column:1}html .shell.shell .hm-side{grid-column:2;grid-row:1/span 2;position:sticky;top:80px}}

@@ -1,6 +1,7 @@
 "use client";
+import { ShareNetwork } from "@fusio/ui";
 import { useRef, useState } from "react";
-import { campaigns as samples } from "../data";
+import { slugs } from "../../lib/campaign";
 
 /** Our own share sheet: WhatsApp, Telegram or copy the link. */
 export function ShareButton({ id, title, icon }: { id: string; title: string; icon?: boolean }) {
@@ -9,14 +10,14 @@ export function ShareButton({ id, title, icon }: { id: string; title: string; ic
   const [note, setNote] = useState("");
   const open = () => {
     setNote("");
-    // A campaign named like a sample one has a word address instead of its id.
-    setUrl(`${location.origin}/campaigns/${samples.find((s) => s.title === title)?.slug ?? id}`);
+    // A few campaign titles have a word address instead of the id.
+    setUrl(`${location.origin}/campaigns/${slugs.find((s) => s.title === title)?.slug ?? id}`);
     sheet.current?.showModal();
   };
   const copy = () => navigator.clipboard.writeText(url).then(() => setNote("Link copied."), () => setNote("Select the link above and copy it."));
   const text = `${title} - Fusio`;
   return (<>
-    <button type="button" className="btn btn-outline" aria-haspopup="dialog" onClick={open}>{icon && <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>}Share</button>
+    <button type="button" className="btn btn-outline" aria-haspopup="dialog" onClick={open}>{icon && <ShareNetwork size={16} aria-hidden />}Share</button>
     <dialog ref={sheet} className="sheet" aria-label={`Share ${title}`} onClick={(e) => e.target === e.currentTarget && sheet.current?.close()}>
       <div className="sheet-body">
         <div className="grab" aria-hidden="true" />

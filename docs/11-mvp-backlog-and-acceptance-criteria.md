@@ -7,7 +7,7 @@
 - Set up monorepo and shared configuration.
 - Create design tokens and themes.
 - Build every UI-kit component and state.
-- Create `/ui-kit` showcase.
+- Create `/ui-kit` showcase. (Removed in UI reset 5c-5.)
 - Build responsive desktop/mobile shells.
 - Add CI, lint, typecheck, tests and build.
 
@@ -206,7 +206,7 @@ A feature is done only when:
 
 | Epic | Built | Not built |
 |---|---|---|
-| Foundation and UI kit | Shared shell, themes, components in use, `/ui-kit` | Complete component set, `packages/config` |
+| Foundation and UI kit | Shared shell, themes, components in use | Complete component set, `packages/config` |
 | Sign-in and profiles | Google-only sign-up and sign-in, creator profile with photo, languages, portfolio links and rates, Instagram check by an admin, agency registration, verification and team invites | Email sign-up (off), team role changes |
 | Campaigns | Draft, edit, publish, pause, close, featured, save, Discover filters, cities and categories, link previews | Discover filtering on the server, paid featured listings |
 | Applications | Apply, withdraw, track, shortlist, select, reject, compare, filter, bulk actions | - |

@@ -1,6 +1,6 @@
 "use client";
 // Border beam and number ticker, rewritten from the ideas in Magic UI (MIT, github.com/magicuidesign/magicui)
-// without the motion library. See THIRD_PARTY_NOTICES.md.
+// (and blur fade) without the motion library. See THIRD_PARTY_NOTICES.md.
 import { useEffect, useState } from "react";
 
 /** A light that travels once around the border of its positioned parent. */
@@ -24,4 +24,9 @@ export function NumberTicker({ value }: { value: number }) {
     return () => cancelAnimationFrame(frame);
   }, [value]);
   return <>{shown}</>;
+}
+
+/** A soft blur-in for the first screen. Styles are in features/public/public.css. */
+export function BlurFade({ delay = 0, children }: { delay?: number; children: React.ReactNode }) {
+  return <div className="fx-fade" style={{ animationDelay: `${delay}ms` }}>{children}</div>;
 }

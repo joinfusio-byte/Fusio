@@ -1,0 +1,36 @@
+.rm{display:grid;gap:16px;align-content:start;min-width:0;width:100%;max-width:760px;margin-inline:auto}
+.rm h1,.rm h2,.rm p{margin:0}
+.rm>*,.rm-main{min-width:0}
+.rm-head{display:grid;gap:8px;justify-items:start;padding:24px;overflow-wrap:anywhere;border-radius:32px;background:var(--peach)}
+.rm-head h1{font-size:32px;font-weight:800;line-height:1.15}
+.rm-main,.rm-side{display:grid;gap:12px;align-content:start}
+.rm-side:empty{display:none}
+.rm-side h2{font-size:18px}
+.rm-note{padding:12px 20px;border-radius:999px;background:var(--accent);color:var(--accent-foreground)}
+.rm-card{display:grid;gap:12px;min-width:0;padding:20px;overflow-wrap:anywhere;border:1px solid var(--border);border-radius:28px;background:var(--surface)}
+.rm-join{justify-items:center;text-align:center}
+.rm .btn,.rm .input{min-height:48px;border-radius:999px}
+.rm textarea.input{min-height:88px;border-radius:20px}
+.rm-end{justify-self:end}
+.rm-by{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rm-by span{padding:2px 10px;border-radius:999px;background:var(--accent);color:var(--accent-foreground);font-size:12px;font-weight:600}
+.rm-reply{display:grid;gap:4px;justify-items:start;padding:12px 16px;border-radius:20px;background:var(--primary-soft);font-size:14px}
+.rm-reply.ok{border:2px solid var(--success)}
+.rm-send{display:flex;gap:8px}
+.rm-send .input{flex:1;min-width:0}
+.rm .row{display:flex;flex-wrap:wrap;gap:8px}
+.rm .vote{display:flex;align-items:center;gap:4px;border-radius:999px;background:var(--primary-soft)}
+.rm .vote button{display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:999px;background:none;color:var(--text);cursor:pointer}
+.rm .vote button.on{background:var(--primary);color:var(--primary-foreground)}
+.rm dialog:not([open]){display:none}
+@media(max-width:767px){
+.rm-side .cc-grid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory}
+.rm-side .cc-grid>*{flex:0 0 86%;scroll-snap-align:start}
+}
+@media(min-width:1024px){
+.rm-split:has(.rm-side:not(:empty)){max-width:none;grid-template-columns:minmax(0,1fr) 340px;gap:16px 24px}
+.rm-split:has(.rm-side:not(:empty)) .rm-head{grid-column:1/-1}
+.rm-split:has(.rm-side:not(:empty)) .rm-side{grid-column:2;grid-row:2}
+.rm-split:has(.rm-side:not(:empty)) .rm-main{grid-column:1;grid-row:2}
+.rm-side .cc-grid{grid-template-columns:minmax(0,1fr)}
+}

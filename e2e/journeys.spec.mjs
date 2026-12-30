@@ -60,11 +60,14 @@ test("agency filters and compares applicants", async ({ page }) => {
   await priya.getByLabel("Compare").check();
   await arun.getByLabel("Compare").check();
   const comparison = page.getByRole("region", { name: "Comparison" });
-  await expect(comparison.getByRole("heading", { level: 3 })).toHaveText(["Priya (sample)", "Arun (sample)"]);
+  await expect(comparison.getByRole("columnheader")).toHaveText(["Comparison", "Priya (sample)", "Arun (sample)"]);
+  // On a phone the filters are folded away behind a button.
+  const filters = page.getByRole("button", { name: "Filters and sort" });
+  if (await filters.isVisible()) await filters.click();
   await page.getByLabel("Followers at least").fill("20000");
   await expect(arun).toBeVisible();
   await expect(priya).toBeHidden();
-  await expect(comparison.getByRole("heading", { level: 3 })).toHaveCount(2);
+  await expect(comparison.getByRole("columnheader")).toHaveCount(3);
   await page.getByLabel("Followers at least").fill("99999999");
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(priya).toBeVisible();
@@ -147,18 +150,18 @@ test("submit content, ask for changes, approve and mark paid", async ({ page }) 
 test("creator profile is saved and loads again", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("dev-creator", "meena"));
   await page.goto("/profile");
-  await page.getByLabel("Area in Coimbatore").fill("Gandhipuram");
+  await page.getByLabel("Area", { exact: true }).fill("Gandhipuram");
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByRole("status")).toHaveText("Profile saved.");
   await page.reload();
-  await expect(page.getByLabel("Area in Coimbatore")).toHaveValue("Gandhipuram");
+  await expect(page.getByLabel("Area", { exact: true })).toHaveValue("Gandhipuram");
 });
 
 // Changes API data. Desktop and phone run separately, each on a fresh server.
 test("agency saves a draft, publishes it, and creators see it", async ({ page }) => {
   await page.goto("/agency/new");
   await page.getByLabel("Title").fill("Bakery opening week");
-  await page.getByLabel("Area in Coimbatore").fill("Gandhipuram");
+  await page.getByLabel("Area", { exact: true }).fill("Gandhipuram");
   await pickDate(page, "Apply by", new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10));
   await page.getByLabel("Deliverables").fill("1 Reel");
   await page.getByLabel("Description").fill("Visit the shop and post one reel about your visit.");

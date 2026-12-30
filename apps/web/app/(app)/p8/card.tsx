@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import "./p8.css";
+import "../../../features/business/campaign.css";
 
 export const rupees = (value: number) => `\u20b9${value.toLocaleString("en-IN")}`;
 export const day = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }) : "");

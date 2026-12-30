@@ -1,7 +1,7 @@
 "use client";
 // Calls the API with the Supabase sign-in when configured, and otherwise with the stand-in login.
 import { useCallback, useEffect, useState } from "react";
-import { campaigns as samples, type Campaign } from "../app/data";
+import { slugs, type Campaign } from "./campaign";
 import { authFor, supabase } from "./auth";
 
 export const users = { creator: ["priya", "arun", "meena"], agency: ["owner", "viewer"], admin: ["admin"] } as const;
@@ -91,18 +91,17 @@ export const inr = (paise: number) => `\u20b9${(paise / 100).toLocaleString("en-
 /** A quote of zero means barter. */
 export const quoteText = (paise: number) => (paise ? inr(paise) : "Barter, no cash");
 
-/** The API has no category, deliverables or follower range yet, so those come from the matching sample. */
 export function toCard(c: ApiCampaign): Campaign & { id: string; stars?: number | null; city: string; urgent: boolean; payType?: ApiCampaign["payType"]; barter?: string; coverUrl?: string | null; logoUrl?: string | null; featured?: boolean; spotsLeft?: number } {
-  const s = samples.find((x) => x.title === c.title);
+  const s = slugs.find((x) => x.title === c.title);
   return {
     spotsLeft: c.filled === undefined ? undefined : Math.max(c.spots - c.filled, 0),
     stars: c.agencyReviews ? c.agencyRating : null,
-    city: c.city?.trim() || "Coimbatore",
+    city: c.city?.trim() || "",
     urgent: new Date(c.deadline).getTime() - Date.now() < 2 * 86_400_000,
     id: c.id, slug: s?.slug ?? c.id, title: c.title, area: c.area, agency: c.agencyName, pay: c.payType === "barter" ? "Barter" : `${inr(c.minPaise)}-${inr(c.maxPaise)}`,
     payType: c.payType, barter: c.barter, coverUrl: c.coverUrl, logoUrl: c.logoUrl, featured: c.featured,
     deadline: new Date(c.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }),
     category: c.category && c.category !== "Other" ? c.category : "Other", work: c.deliverables || "Deliverables not listed",
-    followers: c.minFollowers || c.maxFollowers ? `${(c.minFollowers ?? 0).toLocaleString("en-IN")}${c.maxFollowers ? ` to ${c.maxFollowers.toLocaleString("en-IN")}` : "+"} followers` : "Any follower count", cover: s?.cover ?? "",
+    followers: c.minFollowers || c.maxFollowers ? `${(c.minFollowers ?? 0).toLocaleString("en-IN")}${c.maxFollowers ? ` to ${c.maxFollowers.toLocaleString("en-IN")}` : "+"} followers` : "Any follower count",
   };
 }

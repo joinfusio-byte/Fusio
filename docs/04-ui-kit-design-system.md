@@ -1,5 +1,7 @@
 # UI Kit and Design System
 
+> **Superseded in part (31 December 2026):** colours, type, shapes and navigation now follow the Lilac Peach design rules in `CLAUDE.md`, `packages/ui/src/tokens.css` and `ui-reset/PLAN.md`. Where this file differs, those win.
+
 ## 1. Purpose
 
 The Fusio UI kit is the single source of truth for every visual element in the web app, PWA and future mobile app.
@@ -33,7 +35,7 @@ packages/ui/
     themes/
 ```
 
-Expose a development showcase at `/ui-kit`.
+Expose a development showcase at `/ui-kit`. (Removed in UI reset 5c-5.)
 
 ## 3. Foundations
 

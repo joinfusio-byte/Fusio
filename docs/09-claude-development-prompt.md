@@ -145,7 +145,7 @@ ARCHITECTURE RULES
 
 DESIGN SYSTEM: SINGLE SOURCE OF TRUTH
 
-Before building product screens, implement the complete Fusio UI kit in packages/ui and expose it at /ui-kit in development.
+Before building product screens, implement the complete Fusio UI kit in packages/ui and expose it at /ui-kit in development. (Removed in UI reset 5c-5.)
 
 Brand tokens:
 - Creator Violet: #6C3CE9
@@ -258,7 +258,7 @@ After I approve, build only:
 - NestJS API shell with health endpoint
 - Environment validation and .env.example
 - Design tokens and complete UI-kit package
-- /ui-kit showcase
+- /ui-kit showcase (Removed in UI reset 5c-5.)
 - Responsive desktop/mobile app shells
 - Light/dark theme
 - Error, loading and not-found states

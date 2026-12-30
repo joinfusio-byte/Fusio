@@ -1,5 +1,115 @@
 # Changelog
 
+## UI reset 5c-7 (owner reports passing)
+- Removed the old AppShell navigation, which only the deleted /ui-kit page used.
+- Removed outdated notes from docs/HANDOFF.md.
+- No API or SQL change.
+
+## UI reset 5c-6 (owner reports passing)
+- Icons are now Phosphor; lucide-react is removed. Run pnpm install.
+- Deleted the ui-kit/ reference folder and its mentions in CLAUDE.md and other docs.
+- No API or SQL change.
+
+## UI reset 5c-5 (owner reports passing)
+- Removed the /ui-kit route and the sample campaign data.
+- The three word addresses for campaigns (such as /campaigns/salon-makeover) are unchanged.
+- No API or SQL change.
+
+## UI reset 5c-4 (owner reports passing)
+- PR sheet: the result message now appears after the sheet reloads, and adding a creator no longer wipes an Instagram ID typed in the meantime.
+- Profile: fixed text in the Instagram card is no longer announced as a status message, so it does not compete with "Profile saved."
+- No API or SQL change.
+
+## UI reset 5c-3 (not run)
+- Dark: removed old cobalt overrides that made buttons, badges and links hard to read.
+- Campaign Apply button and badges no longer use a colour variable that did not exist. Campaign label on Applicants is readable.
+- Browser tests updated for the Area label, comparison table, admin Users menu and skip link. No logic, API or SQL change.
+
+## UI reset 5c-2
+- Fixed the build: wrong path to pr.css in the PR sheet.
+
+## UI reset 5c-1
+- Added docs/20-play-store-twa.md; updated the docs index, handoff and design docs. Documentation only.
+
+## UI reset 5b-2 (not run)
+- Performance: card covers, logos, applicant photos and report images load only when needed; the UI package is marked so unused components can be left out of the bundle.
+- Category chips on Create campaign are now 48px. No logic, API or SQL change.
+
+## UI reset 5b-1 (not run)
+- Accessibility: skip link, clearer focus and field borders, status colours readable in Dark, 48px targets on chips, theme, vote, sign-in and close controls.
+- Styles and markup only. No logic, API or SQL change.
+
+## UI reset 5a (not run)
+- New Lilac Peach icons and F mark; manifest, offline page and browser bar colours updated.
+- Offline page cache renamed so installed apps fetch the new page.
+
+## UI reset 4d-7 (not run)
+- kit.css removed. Its remaining rules moved unchanged to packages/ui/src/components.css.
+
+## UI reset 4d-6 (not run)
+- Form control and feedback rules moved from kit.css to packages/ui (controls.css, feedback.css).
+
+## UI reset 4d-5 (not run)
+- Dead rules removed from kit.css (95 KB to 39 KB). Live rules are unchanged apart from dropped comments.
+
+## UI reset 4d-4 (not run)
+- ds.css and chrome.css removed. Live rules moved to packages/ui/src/base.css; dead rules dropped.
+- The public homepage now loads the same base file as the app.
+
+## UI reset 4d-3 (not run)
+- p4.css removed: live rules moved to features/campaigns; dead old-navigation rules dropped.
+- pr.css moved to features/pr. Campaign cards no longer tint the whole body by category.
+
+## UI reset 4d-2 (not run)
+- Sign in, sign up, password, welcome and invite screens rebuilt in features/auth, one centred column using tokens.css.
+- App navigation is hidden on these screens. auth.css, p3.css, p3.tsx and auth-shell.tsx removed.
+- No SQL, no API change.
+
+## UI reset 4d-1 (not run)
+- Routes moved into (creator), (business), (pr), (admin), (auth) and (public) groups under app/(app). URLs unchanged.
+- Each group has its own loading and error file.
+- Old CSS stays until the screens using it are rebuilt (4d-2 onward).
+
+## UI reset 4c-2 (not run)
+- New layouts for Create campaign, registration, applicants, creator view, deliverables review, team and PR home.
+- Applicants compare side by side in a table; deliverables are grouped by what to do next.
+- No SQL, no API change.
+
+## UI reset 4c-1 (not run)
+- New layouts for Profile, preview, Work Passport, media kit and invoices, with one shared table.
+- Account menu, search (press /) and bell rebuilt in features/shell. Unused old navigation files removed.
+- No SQL, no API change.
+
+## UI reset 4b (not run)
+- New public homepage, brand page, terms and privacy in features/public. Magic UI border beam and blur fade on the homepage only.
+- Rebuilt onboarding, admin, circle and campaign room screens.
+- City names removed from interface copy. A campaign without a city now shows only its area. Example campaigns removed from the homepage, brand page and sign-in.
+- No SQL, no API change.
+
+## UI reset, batch 4a (not run)
+- Sign-in pages use theme tokens; Circles and Campaign rooms share two tabs; new 404. No logic, API or SQL change.
+
+## UI reset, batch 3b (not run)
+- Remaining Brand/Agency/PR screens restyled; publish bar stays in view. No logic, API or SQL change.
+
+## UI reset, batch 3a (not run)
+- Brand/Agency dashboard rebuilt; new `/agency/campaigns` and `/agency/me`; PR sheet restyled. No API or SQL change.
+
+## UI reset, batch 2d (not run)
+- Profile, Passport, Media kit, Invoices, header controls and skeletons restyled; invoice print hides the new navigation. No logic, API or SQL change.
+
+## UI reset, batch 2c (not run)
+- Campaign and apply restyled: floating apply bar above the phone menu, bottom sheet. Discover layout restyled. No logic, API or SQL change.
+
+## UI reset, batch 2b (not run)
+- Home rebuilt, new campaign card in `features/campaigns`, Discover views renamed. No API or SQL change.
+
+## UI reset, batch 2a (not run)
+- My campaigns, Saved, Deliverables and Updates restyled through `features/work`; status logic moved to `lib/work-status.ts`. No API or SQL change.
+
+## UI reset, batch 1 (not run)
+- Lilac Peach tokens, new phone and desktop navigation in `features/shell`, pill primitives. Screen bodies not yet rebuilt. No API or SQL change.
+
 
 ## Redesign v4 (not run in the app)
 - One new theme, `app/(app)/ds.css`, replaces look.css, pop.css and fusio.css: new light and dark colours, hero headers, pill buttons, cards, header and floating bar.

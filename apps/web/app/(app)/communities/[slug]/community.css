@@ -1,7 +1,0 @@
-.room{max-width:760px;width:100%;margin:0 auto;gap:16px}
-.room .post-actions button,.room .vote button,.room .btn-sm{min-height:44px;min-width:44px}
-.room textarea.input{min-height:72px}
-.room .vote{align-content:start}
-.room .announce{border-left:4px solid var(--ch-accent)}
-.room dialog:not([open]){display:none}
-.room dialog::backdrop{background:var(--ch-overlay,rgba(22,22,22,.52))}

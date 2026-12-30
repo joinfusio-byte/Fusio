@@ -25,6 +25,9 @@ Fusio connects influencers/content creators, PR and influencer-marketing agencie
 13. [Services and accounts](13-services-and-accounts.md)
 14. [Security review](14-security-review.md)
 15. [Lawyer pack](15-lawyer-pack.md)
+- [Instagram connection](19-instagram.md)
+- [Play Store release checklist](20-play-store-twa.md)
+- [UI reset plan](ui-reset/PLAN.md)
 - [Handoff](HANDOFF.md)
 - [Phase 0 Plan (approved)](PHASE-0-PLAN.md)
 - Proposals: [PR shortlist](proposals/16-pr-shortlist-proposal.md), [Circles](proposals/17-circles-proposal.md), [Passport and tools](proposals/18-passport-tools-proposal.md)
@@ -46,7 +49,7 @@ Fusio connects influencers/content creators, PR and influencer-marketing agencie
 
 ## Related design artifact
 
-A visual, interactive **Fusio UI Kit v1.1** has been created as the design-system reference and is included in the production handoff package as `ui-kit/fusio-ui-kit.html`. These Markdown files are the written source of truth for product, design and engineering decisions. If the visual kit and these documents ever disagree, update both in the same change.
+A visual, interactive **Fusio UI Kit v1.1** has been created as the design-system reference (the HTML file was removed in UI reset 5c-6). These Markdown files are the written source of truth for product, design and engineering decisions. If the visual kit and these documents ever disagree, update both in the same change.
 
 ## How to maintain these documents
 

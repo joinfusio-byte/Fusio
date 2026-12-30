@@ -8,7 +8,7 @@
 | packages/db/supabase | SQL to run in Supabase |
 | e2e | Browser tests |
 | docs | Product and engineering docs; proposals/ and archive/ inside |
-| ui-kit | Visual design reference |
+| packages/ui | Design tokens and shared components |
 | scripts | Maintenance scripts |
 | CLAUDE.md | Standing instructions |
 | START-HERE-CLAUDE-PROMPT.md | Original build prompt |

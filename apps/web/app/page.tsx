@@ -1,8 +1,11 @@
-import "./(app)/kit.css";
-import "./lp.css";
-import "./(app)/ds.css";
-import { Start } from "./start";
+import "@fusio/ui/components.css";
+import "@fusio/ui/controls.css";
+import "@fusio/ui/feedback.css";
+import "@fusio/ui/base.css";
+import { PublicHome } from "../features/public/home";
 
-export const metadata = { title: "Fusio - creator campaigns in Coimbatore", description: "Quick connections. Real collaborations. Paid and barter campaigns for creators, agencies and local businesses.", openGraph: { title: "Fusio - creator campaigns in Coimbatore", description: "Quick connections. Real collaborations. Paid and barter campaigns for creators, agencies and local businesses.", images: ["/icon-512.png"] } };
+const title = "Fusio - creator campaigns";
+const description = "Paid and barter campaigns for creators, agencies and local businesses.";
+export const metadata = { title, description, openGraph: { title, description, images: ["/icon-512.png"] } };
 
-export default function Page() { return <Start />; }
+export default function Page() { return <PublicHome />; }

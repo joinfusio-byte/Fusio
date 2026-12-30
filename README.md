@@ -3,7 +3,7 @@
 Node 22.18+ or 24, pnpm 10.
 
     pnpm install
-    pnpm dev        # web :3000 (kit at /ui-kit, development only)
+    pnpm dev        # web :3000
     pnpm typecheck && pnpm test && pnpm build
     pnpm lint
     pnpm e2e        # builds, then browser tests (uses Microsoft Edge on Windows)

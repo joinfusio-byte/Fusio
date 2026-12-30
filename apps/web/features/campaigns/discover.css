@@ -1,0 +1,27 @@
+html .shell.shell .hero-x{display:grid;gap:12px;padding:0;background:none}
+html .shell.shell .hero-x h1{margin:0;font-size:32px;font-weight:800}
+html .shell.shell .hero-x .lt{font-weight:400}
+html .shell.shell .seg-x{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--primary-soft)}
+html .shell.shell .p4-search{display:flex;gap:8px}
+html .shell.shell .p4-search .input{flex:1;min-width:0;min-height:48px;border-radius:999px}
+html .shell.shell .p4-layout{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);align-items:start}
+html .shell.shell .p4-panel{display:grid;gap:12px;padding:20px;border:1px solid var(--border);border-radius:28px;background:var(--surface)}
+html .shell.shell .p4-layout .cc-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+html .shell.shell .p4-empty{display:grid;justify-items:center;gap:8px;padding:32px;border-radius:28px;background:var(--surface);text-align:center}
+@media(min-width:768px){
+html .shell.shell .p4-layout{grid-template-columns:280px minmax(0,1fr)}
+html .shell.shell .p4-panel{position:sticky;top:80px;max-height:calc(100dvh - 100px);overflow-y:auto}
+}
+/* Discover basics, moved from p4.css. */
+.p4{display:grid;gap:20px;min-width:0}
+.p4>*,.p4-layout>*{min-width:0}
+.p4-fields,.p4-two{display:grid;gap:16px;align-content:start}
+.p4-two{grid-template-columns:1fr 1fr;align-items:end}
+.p4-filter{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;min-width:56px;padding:0 20px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-weight:600}
+.p4-filter b{position:absolute;top:-7px;right:-7px;min-width:20px;border-radius:99px;background:var(--primary);color:var(--primary-foreground);font-size:12px}
+.p4-section{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:12px}
+.p4-section h2{margin:0}
+.p4-count{margin-left:8px;padding:2px 8px;border-radius:99px;background:var(--accent);color:var(--accent-foreground)}
+.p4-empty{border:1px dashed var(--border)}
+.p4-empty>div{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+@media(max-width:767px){.p4-filter{padding:0}.p4-filter span{display:none}}

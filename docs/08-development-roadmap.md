@@ -39,7 +39,7 @@ Deliverables:
 - Shared configuration and environment validation
 - Design tokens
 - Complete UI-kit package
-- `/ui-kit` showcase
+- `/ui-kit` showcase (Removed in UI reset 5c-5.)
 - Responsive desktop/mobile shells
 - Light/dark themes
 - Loading, error and not-found states

@@ -1,7 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import "./(app)/kit.css";
+import "@fusio/ui/components.css";
 import { appFor, apps, type AppName } from "../lib/app";
 
 // The other apps' addresses. Without them, no link to them is offered.

@@ -1,4 +1,5 @@
 "use client";
+import { Bookmark } from "@fusio/ui";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useGuest } from "./load";
@@ -28,7 +29,7 @@ export function SaveButton({ id }: { id: string }) {
     api("creator", `/me/saved/${id}`, on ? "DELETE" : "PUT").then(() => { dispatchEvent(new CustomEvent("fusio-saved", { detail: { id, on: !on } })); if (!on) flyHeart(button); }, () => setFailed(true)).finally(() => setBusy(false));
   };
   return (<>
-    <button type="button" className="btn btn-outline" aria-pressed={on} disabled={busy} onClick={toggle}><svg viewBox="0 0 24 24" width="18" height="18" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M6 3h12v18l-6-4-6 4z" /></svg>{on ? "Saved" : "Save"}</button>
+    <button type="button" className="btn btn-outline" aria-pressed={on} disabled={busy} onClick={toggle}><Bookmark size={18} weight={on ? "fill" : "regular"} aria-hidden />{on ? "Saved" : "Save"}</button>
     {failed && <p role="alert" className="msg err">{guest ? <>Sign in to save campaigns. <Link href="/login">Sign in</Link></> : "Could not save. Try again."}</p>}
   </>);
 }

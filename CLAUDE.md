@@ -6,7 +6,6 @@ Fusio is a production hyperlocal influencer-marketing marketplace plus creator c
 
 - `START-HERE-CLAUDE-PROMPT.md`
 - All files in `docs/`, especially the PRD, UI/UX, UI kit, architecture, data model/API, roadmap, decisions and acceptance criteria
-- `ui-kit/fusio-ui-kit.html` as the visual design-system reference
 - Existing code, tests, migrations and git status
 
 If documentation, UI kit and code disagree, surface the conflict and update all affected sources in the same change after the correct decision is established.
@@ -28,18 +27,13 @@ Markdown docs are the living source of truth. Every meaningful code change must 
 - Secrets server-only and never committed/logged; validate environment at startup
 - Cursor pagination, database constraints/indexes, idempotency, audit logs, rate limits and PII-redacted structured logs
 
-## Design rules (31 December 2026, replace the old UI-kit rules)
+## Design rules (Lilac Peach, replaces all older colour, type and shape rules)
 
-- Follow `.claude/skills/unslop/SKILL.md`. Where it and older docs or `ui-kit/` disagree, unslop wins.
-
-- The current look is `apps/web/app/(app)/ds.css` (owner, 31 December 2026); it wins over older colour and shape rules.
-
-- Exception (owner, 31 December 2026): pastel cards, light and bold headlines and the floating pill bar stay. Base new components on shadcn/ui; Magic UI for at most 2 or 3 effects; record licences in THIRD_PARTY_NOTICES.md.
-
-- Structure, components and copy may be changed or removed when that makes a screen clearer.
-- Grey neutrals, one accent (cobalt), lime only as the next-step and highlight signature.
-- Weights 400 to 600, sentence case, 4px spacing, no eyebrow labels, greetings, gradients or glows.
-- Keep light and dark, phone to desktop, WCAG AA, 44px touch targets, visible focus and reduced motion.
+- Colours live only in `packages/ui/src/tokens.css`. No page-local colours or variants. Light, Dark and System, WCAG AA.
+- Soft pastel minimalism: 24-32px cards, pill buttons, breathing space, mixed-weight headlines, one next step per screen, inline status.
+- Phone: floating pill Home, Deals, +, Circles, Me; bottom sheets; safe areas; 48px targets. Desktop: grouped sidebar, no pill.
+- Fonts Plus Jakarta Sans and Inter; Phosphor icons; shadcn/ui primitives; Magic UI on the homepage only.
+- Where `unslop` or older docs disagree, these rules win.
 
 ## Workflow
 

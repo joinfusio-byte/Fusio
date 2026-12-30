@@ -23,8 +23,6 @@ Before planning or writing code, read all of these files completely:
 - docs/10-decisions-and-open-questions.md
 - docs/11-mvp-backlog-and-acceptance-criteria.md
 - docs/12-uikit-reference-gap-analysis.md
-- ui-kit/fusio-ui-kit.html
-- ui-kit/README.md
 
 Treat the Markdown documents as the living source of truth and the HTML UI kit as the visual/interactive design-system reference. If they disagree, stop, identify the conflict, recommend the correct version, and ask me before silently choosing one.
 
@@ -123,7 +121,7 @@ Do not scrape Instagram or invent social metrics.
 Do not invent credentials, provider limits, legal terms or production data.
 
 DESIGN SYSTEM RULES
-Implement the supplied Fusio UI Kit v1.1 in packages/ui and expose it at /ui-kit in development. The HTML file is a reference, not production code to copy blindly: rebuild it as typed, accessible, reusable React components with tests/stories or showcase states.
+Implement the supplied Fusio UI Kit v1.1 in packages/ui and expose it at /ui-kit in development. (Removed in UI reset 5c-5.) The HTML file is a reference, not production code to copy blindly: rebuild it as typed, accessible, reusable React components with tests/stories or showcase states.
 
 Brand tokens:
 - Creator Violet #6C3CE9
@@ -184,7 +182,7 @@ Never claim something works without running it. If a command fails, diagnose the
 PHASE GATES — DO NOT SKIP
 Phase 0: Inspect the repository and handoff package. Present architecture, monorepo structure, database entities/relationships, auth/permission model, route map, UI-kit inventory, phase plan, risks, open decisions and exact commands. Update docs only if you find conflicts or missing decisions. Then STOP for my approval. Do not scaffold or install packages in Phase 0.
 
-Phase 1: After approval, build monorepo foundation, web/API shells, environment validation, design tokens, complete packages/ui UI kit, /ui-kit showcase, responsive shells, themes, error/loading/not-found states, README, CI and documentation updates. Verify screenshots and all checks. STOP for approval.
+Phase 1: After approval, build monorepo foundation, web/API shells, environment validation, design tokens, complete packages/ui UI kit, responsive shells, themes, error/loading/not-found states, README, CI and documentation updates. Verify screenshots and all checks. STOP for approval.
 
 Phase 2: After approval, implement database schema/migrations, Supabase Auth, creator/agency/admin roles, agency memberships/permissions, RLS, realistic Coimbatore seed data, authorization/database tests and setup docs. STOP for approval.
 

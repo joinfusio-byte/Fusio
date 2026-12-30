@@ -110,7 +110,7 @@ Creators act only on their own profile, applications and deliverables. Platform 
 - **Creator:** `/onboarding`, `/home`, `/discover`, `/saved`, `/campaigns/[slug]/apply`, `/communities`, `/communities/[campaignId]`, `/my-campaigns`, `/my-campaigns/[id]`, `/profile`, `/notifications`, `/settings`
 - **Agency:** `/agency/[slug]/{dashboard,campaigns,campaigns/new,team,settings,billing}`, `/agency/[slug]/campaigns/[id]/{edit,applicants,compare,community,deliverables,payments}`
 - **Admin:** `/admin/{verifications,reports,users,campaigns,catalogue,audit,metrics}`
-- **Development only:** `/ui-kit`
+- **Development only:** `/ui-kit` (Removed in UI reset 5c-5.)
 
 ## 9. UI-kit inventory and build order
 1. Tokens, themes, type, spacing, icons (Lucide)

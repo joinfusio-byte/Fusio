@@ -1,7 +1,7 @@
 "use client";
-// Themed replacements for the browser's own controls. Styles are in apps/web/app/(app)/kit.css.
+// Themed replacements for the browser's own controls. Styles are in controls.css.
 import { useCallback, useEffect, useId, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from "react";
-import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Star, Upload } from "lucide-react";
+import { CalendarDots as CalendarDays, Check, CaretDown as ChevronDown, CaretLeft as ChevronLeft, CaretRight as ChevronRight, Star, UploadSimple as Upload } from "@phosphor-icons/react/ssr";
 
 /** A panel in the browser's top layer, so it is never cut off, including inside a sheet. */
 function usePopover(anchor: RefObject<HTMLElement | null>, minWidth = 0) {
@@ -81,13 +81,13 @@ export function Select({ label, options, value, defaultValue, onChange, name, pl
       <button ref={trigger} type="button" role="combobox" className="input fx-trigger" disabled={disabled} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-list`} popoverTarget={`${id}-list`}
         aria-label={label ? undefined : rest["aria-label"]} aria-labelledby={label ? `${id}-l` : undefined}
         onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); show(); } }}>
-        <span className={text === undefined ? "fx-placeholder" : undefined}>{text ?? placeholder}</span><ChevronDown aria-hidden />
+        <span className={text === undefined ? "fx-placeholder" : undefined}>{text ?? placeholder}</span><ChevronDown size={24} aria-hidden />
       </button>
       {name && <input type="hidden" name={name} value={current} />}
       <div ref={panel} id={`${id}-list`} popover="auto" role="listbox" aria-label={label ?? rest["aria-label"]} className="fx-pop" onKeyDown={keys}>
         {list.map(([v, t], i) => (
           <button key={v} type="button" role="option" tabIndex={-1} aria-selected={v === current} data-current={v === current || (text === undefined && i === 0) ? "" : undefined} className="fx-option" onClick={() => pick(v)}>
-            <span>{t}</span>{v === current && <Check aria-hidden />}
+            <span>{t}</span>{v === current && <Check size={24} aria-hidden />}
           </button>
         ))}
       </div>
@@ -137,14 +137,14 @@ export function DateField({ label, value, onChange, min, required }: DateProps) 
       <span className="fx-label" id={`${id}-l`}>{label}</span>
       <button ref={trigger} type="button" className="input fx-trigger" aria-haspopup="dialog" aria-expanded={open} aria-labelledby={`${id}-l ${id}-v`} popoverTarget={`${id}-cal`}
         onClick={() => { if (!open) setFocus(start()); }}>
-        <span id={`${id}-v`} className={value ? undefined : "fx-placeholder"}>{value ? nice(value) : "Pick a date"}</span><CalendarDays aria-hidden />
+        <span id={`${id}-v`} className={value ? undefined : "fx-placeholder"}>{value ? nice(value) : "Pick a date"}</span><CalendarDays size={24} aria-hidden />
       </button>
       {required && <input className="fx-proxy" tabIndex={-1} aria-hidden required value={value} onChange={() => {}} />}
       <div ref={panel} id={`${id}-cal`} popover="auto" role="dialog" aria-label={`${label} calendar`} className="fx-pop fx-cal">
         <div className="fx-cal-head">
-          <button type="button" className="fx-nav" aria-label="Previous month" disabled={!!min && iso(new Date(year, month, 0)) < min} onClick={() => step(-1)}><ChevronLeft aria-hidden /></button>
+          <button type="button" className="fx-nav" aria-label="Previous month" disabled={!!min && iso(new Date(year, month, 0)) < min} onClick={() => step(-1)}><ChevronLeft size={24} aria-hidden /></button>
           <b aria-live="polite">{shown.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</b>
-          <button type="button" className="fx-nav" aria-label="Next month" onClick={() => step(1)}><ChevronRight aria-hidden /></button>
+          <button type="button" className="fx-nav" aria-label="Next month" onClick={() => step(1)}><ChevronRight size={24} aria-hidden /></button>
         </div>
         <div className="fx-days" onKeyDown={keys}>
           {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => <span key={d} className="fx-weekday" aria-hidden>{d}</span>)}
@@ -184,7 +184,7 @@ export function NumberField({ value, defaultValue, onChange, min, max, decimal, 
 /** Our own button in front of the file input. The device's file chooser still opens. */
 export function FileButton({ label, accept, disabled, onFile }: { label: string; accept: string; disabled?: boolean; onFile: (file: File) => void }) {
   return <label className={`btn btn-outline fx-file${disabled ? " disabled" : ""}`}>
-    <Upload aria-hidden />{label}
+    <Upload size={24} aria-hidden />{label}
     <input type="file" className="sr-only" accept={accept} disabled={disabled} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) onFile(file); }} />
   </label>;
 }
@@ -192,7 +192,7 @@ export function FileButton({ label, accept, disabled, onFile }: { label: string;
 export function StarRating({ label, name }: { label: string; name: string }) {
   return <fieldset className="stars" data-field>
     <legend className="fx-label">{label}</legend>
-    {[1, 2, 3, 4, 5].map((n) => <label key={n}><input type="radio" className="sr-only" name={name} value={n} required /><Star aria-hidden /><span className="sr-only">{n} out of 5</span></label>)}
+    {[1, 2, 3, 4, 5].map((n) => <label key={n}><input type="radio" className="sr-only" name={name} value={n} required /><Star size={24} className="st-off" aria-hidden /><Star size={24} weight="fill" className="st-on" aria-hidden /><span className="sr-only">{n} out of 5</span></label>)}
   </fieldset>;
 }
 

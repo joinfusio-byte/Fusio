@@ -1,14 +1,14 @@
 "use client";
 import { useId, useRef, type ReactNode } from "react";
-import { Check, Inbox } from "lucide-react";
+import { Check, Tray as Inbox } from "@phosphor-icons/react/ssr";
 
 const tones = { info: "border-primary", success: "border-success", warning: "border-warning", danger: "border-danger" };
 export function Alert({ tone = "info", title, children }: { tone?: keyof typeof tones; title: string; children: ReactNode }) {
   return <div role={tone === "danger" ? "alert" : "status"} className={`rounded-xl border-l-4 bg-surface p-3 ${tones[tone]}`}><b>{title}</b><p className="text-text-muted">{children}</p></div>;
 }
-// The components below use the class names in apps/web/app/(app)/kit.css; load that file with them.
+// The components below use the class names in feedback.css and components.css; load both with them.
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
-  return <div className="card empty"><span className="ill"><Inbox aria-hidden /></span><h2>{title}</h2>{children}</div>;
+  return <div className="card empty"><span className="ill"><Inbox size={24} aria-hidden /></span><h2>{title}</h2>{children}</div>;
 }
 export function Skeleton() {
   // Shaped like the cards that are coming, so the page does not jump.
@@ -21,7 +21,7 @@ export function StatusTracker({ current, unpaid }: { current: (typeof APPLICATIO
   const at = steps.indexOf(current);
   return <ol aria-label="Application status" className="step-flow">{steps.map((s, i) => (
     <li key={s} aria-current={i === at ? "step" : undefined} className={`st${i < at ? " done" : i === at ? " now" : ""}`}>
-      <span className="bubble" aria-hidden>{i < at ? <Check /> : i + 1}</span><span>{s}<span className="sr-only">: {i < at ? "Done" : i === at ? "Current" : "Pending"}</span></span>
+      <span className="bubble" aria-hidden>{i < at ? <Check size={16} weight="bold" /> : i + 1}</span><span>{s}<span className="sr-only">: {i < at ? "Done" : i === at ? "Current" : "Pending"}</span></span>
     </li>
   ))}</ol>;
 }

@@ -1,5 +1,7 @@
 # UI/UX Design
 
+> **Superseded in part (31 December 2026):** colours, type, shapes and navigation now follow the Lilac Peach design rules in `CLAUDE.md`, `packages/ui/src/tokens.css` and `ui-reset/PLAN.md`. Where this file differs, those win.
+
 ## 1. Experience principles
 
 Fusio should feel like a professional creator marketplace, not another social-media clone.

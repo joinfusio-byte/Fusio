@@ -1,0 +1,66 @@
+/* Base element and component styles, after components.css. Was ds.css and chrome.css, dead rules removed. Colours come from tokens.css. */
+html{scrollbar-gutter:stable}
+body{overflow-x:clip}
+html .shell .grid>.card,html .shell>main>.card{animation:none}
+html .shell.shell>main{padding-top:24px}
+html .shell:has(.home){background:none}
+html .shell:has(.home)::before{display:none}
+@media(min-width:768px){
+html .shell:not(:has(.top-nav)){grid-template-rows:auto 1fr}
+html .shell .p7-rail{top:92px}
+}
+@media(max-width:767px){
+html .shell.shell>main{padding-top:16px}
+}
+html .shell img{animation:none}
+@media(max-width:767px){
+html .shell .p6-answer{min-height:3em}
+}
+html body,html body:has(.shell){background:var(--background);color:var(--text);font-family:var(--font-body)}
+html :is(h1,h2,h3){font-family:var(--font-body);color:var(--text)}
+html h1{font-size:clamp(32px,9vw,44px);line-height:1.1;font-weight:800}
+html h1 .lt{font-weight:300}
+html h2{font-size:20px;font-weight:700}
+html .btn{min-height:48px;padding:0 24px;border-radius:999px;border:1px solid transparent;font-weight:700;box-shadow:none}
+html .btn-primary{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
+html .btn-primary:hover{background:var(--fill);color:var(--on-fill);filter:brightness(1.08)}
+html .btn-outline,html .btn-soft{background:var(--surface);color:var(--text);border-color:var(--border)}
+html :is(.input,select.input,textarea.input){min-height:52px;border-radius:16px;border:1px solid var(--border-strong);background-color:var(--surface);color:var(--text)}
+html .chip{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px}
+html .chip.sel{background:var(--text);border-color:var(--text);color:var(--background)}
+html .shell :is(.card,.p4-panel,.p4-empty,.p6-card,.p6-notice,.p7-card,.p8-card,.p8-section-card,.p8-strip,.p8-faq,.p8-empty,.p8-how li,.notif,.sk-card,.cd-card){background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:24px;box-shadow:none}
+html .shell :is(.p8,.p8-hero){background:transparent;color:var(--text);border:0;padding-inline:0}
+html .shell.shell>main{width:100%;max-width:1040px;margin-inline:auto;padding:16px 16px 112px;gap:20px}
+.hero-x{display:grid;gap:16px;padding:28px 24px;border-radius:32px;background:var(--hero)}
+.hero-x h1{margin:0}
+.hero-x p{margin:0;max-width:36rem;font-size:16px;color:var(--text)}
+.hero-x .btn{justify-self:start}
+.seg-x{display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--surface)}
+.shell .seg-x a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 8px;border-radius:999px;color:var(--text);font-weight:700;font-size:14px;text-align:center}
+.shell .seg-x a[aria-current="page"]{background:var(--fill);color:var(--on-fill)}
+.cc-top{display:flex;gap:16px;align-items:flex-start}
+.cc-logo{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--blush);color:var(--text);font-size:22px;font-weight:800}
+.cc-logo img{width:100%;height:100%;object-fit:cover}
+.cc-food .cc-logo{background:var(--sand)}
+.cc-fashion .cc-logo{background:var(--sky)}
+.cc-fitness .cc-logo{background:var(--sage)}
+.cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+html .shell .p4-search .input{border-radius:16px}
+html .shell .p4-filter{border-radius:16px;background:var(--surface-2)}
+.theme-label{margin:0 0 12px;font-weight:700}
+.theme-choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px;border-radius:999px;background:var(--surface-2)}
+.theme-choice button{min-height:48px;border:0;border-radius:999px;background:transparent;color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.theme-choice button[aria-pressed="true"]{background:var(--fill);color:var(--on-fill)}
+.fx-beam{position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--fx-angle),transparent 0 80%,var(--primary) 92%,transparent);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;opacity:0;animation:fx-beam 2.4s cubic-bezier(.22,1,.36,1) 2}
+@property --fx-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes fx-beam{0%{--fx-angle:0deg;opacity:1}90%{opacity:1}100%{--fx-angle:360deg;opacity:0}}
+@media(prefers-reduced-motion:reduce){
+.fx-beam{display:none}
+}
+.fx-overlay{position:fixed;inset:0;z-index:60;background:rgba(10,9,12,.56)}
+.fx-sheet{position:fixed;inset:0 auto 0 0;z-index:61;width:min(100%,400px);overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));background:var(--background);color:var(--text)}
+.fx-sheet svg{width:20px;height:20px;flex:none}
+html .shell .hero-x h1{font-size:clamp(34px,9.5vw,48px);line-height:1.08}
+html .input:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+html .vote button{min-width:48px;min-height:48px}
+html .install .x{width:48px;height:48px}

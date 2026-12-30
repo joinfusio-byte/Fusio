@@ -1,0 +1,46 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { supabase } from "../../../../lib/auth";
+import { Alert, AuthShell, Field } from "../../../../features/auth/shell";
+
+export default function Reset() {
+  // undefined while the link in the address is still being read.
+  const [signedIn, setSignedIn] = useState<boolean>();
+  const [failed, setFailed] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [invalid, setInvalid] = useState("");
+  useEffect(() => {
+    if (!supabase) return;
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(!!session));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  async function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    if (busy) return;
+    const bad = String(fields.get("password")).length >= 8 ? "" : "Use 8 characters or more.";
+    setInvalid(bad);
+    if (bad) return setFailed("");
+    setBusy(true);
+    setFailed("");
+    const { error } = await supabase!.auth.updateUser({ password: String(fields.get("password")) });
+    if (!error) return location.assign("/home");
+    setBusy(false);
+    setFailed(error.code === "same_password" ? "Use a password you have not used before."
+      : error.code === "weak_password" ? "Choose a stronger password."
+      : "Cannot save the password. Ask for a new link and try again.");
+  }
+  if (!supabase) return (<><h1>Set a new password</h1><p className="muted">Sign-in is not set up here. Pick a test user at the top of the screen.</p></>);
+  if (signedIn === undefined) return (<AuthShell promises={false}><h1>Set a new password</h1><p role="status" className="fa-sub">Checking your link</p></AuthShell>);
+  if (!signedIn) return (<AuthShell promises={false}><h1>Set a new password</h1><p className="fa-sub">This link has expired or was already used.</p><Link className="fa-button" href="/forgot">Send a new link</Link></AuthShell>);
+  const submit = <button type="submit" form="au-form" className="fa-button" disabled={busy} aria-busy={busy}>{busy ? "Saving" : "Save password"}</button>;
+  return (<AuthShell promises={false}>
+    <h1>Set a new password</h1>
+    <form id="au-form" noValidate onSubmit={save}>
+      <Field label="New password" name="password" type="password" autoComplete="new-password" placeholder="Your password" error={invalid}><p className="fa-hint">8 characters or more</p></Field>
+      {failed && <Alert><b>{failed}</b></Alert>}
+      {submit}
+    </form>
+  </AuthShell>);
+}

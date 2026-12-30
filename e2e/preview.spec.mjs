@@ -48,11 +48,11 @@ test("the share button gives the campaign link", async ({ page }, info) => {
 
 test("the admin lists show campaigns and users", async ({ page }) => {
   await page.goto("/admin");
-  await page.getByRole("link", { name: "Users, agencies and campaigns" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Users" }).click();
   await expect(page.getByRole("heading", { name: "Users", exact: true })).toBeVisible();
-  await expect(page.getByRole("article").first()).toBeVisible();
+  await expect(page.locator(".fl-table tbody tr").first()).toBeVisible();
   await page.getByRole("button", { name: "Campaigns" }).click();
-  await expect(page.getByRole("heading", { name: "Salon Makeover Series" })).toBeVisible();
+  await expect(page.locator(".fl-table tbody th").filter({ hasText: "Salon Makeover Series" })).toBeVisible();
 });
 
 // SEARCH_INDEXING is not set for tests.

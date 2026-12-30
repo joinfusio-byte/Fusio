@@ -2,18 +2,15 @@
 
 Current state only. Older notes: archive/HANDOFF-history.md.
 
+## UI reset (31 December 2026)
+- Batches 0 to 5c-7 are applied; the owner reports that the checks pass. Removed /ui-kit, the sample campaign data and the ui-kit/ folder; icons are Phosphor. No SQL or API change.
+- Open (owner will check later): Play Store checklist in 20-play-store-twa.md.
+
 ## State (31 December 2026)
 - Live on Vercel: API https://fusio-two.vercel.app, web https://fusio-web.vercel.app. Every push to main deploys both.
 - Built: marketplace, community, PR shortlist, circles, Work Passport, media kit, invoices.
 - SQL is in packages/db/supabase/, latest 0047.sql. The owner replied "done" after being asked to run 0045 and 0046; no output was seen.
-- Unslop polish pass: CSS, copy and one Instagram fix. Not run; check light, dark and phone by eye. No SQL.
-- The 30 December e2e run (142 passed, 26 failed) has no later full result.
-- Unslop redesign on top: not run. Check every main screen at phone and desktop width, light and dark, for wrapping and overflow.
-- Redesign v4: only a static preview of Home and Profile was viewed. Not built or run.
-- New layout still needed: campaign detail, My campaigns, Saved, sign-in, landing and agency screens (they get the new theme only).
 
-- ui-kit/fusio-ui-kit.html colours and sizes were updated by script; not viewed.
-- Last reported full pass was before Circles. pnpm build passed with Circles. No results for Batch 3, the readiness pass or this tidy.
 
 ## Not built
 Payments, store mobile app, AI matching, advanced analytics. The official Instagram connection is built but not switched on or tested. Email notifications and local backup restore checks were skipped by the owner's choice.

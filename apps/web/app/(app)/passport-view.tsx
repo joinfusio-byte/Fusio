@@ -1,5 +1,5 @@
 "use client";
-import "./tools.css";
+import "../../features/profile/profile.css";
 
 export type Summary = { completed: number; onTime: number; onTimeOf: number; rating: number | null; ratings: number; cities: string[] };
 export type Stamp = { applicationId: string; brand: string; city: string; deliverable: string; barter: boolean; paidOnTime: boolean | null; rating: number | null; liveUrl: string | null; finishedOn: string | null };

@@ -1,0 +1,11 @@
+.ci{display:grid;gap:16px;align-content:start;min-width:0}
+.ci h1,.ci h2,.ci p{margin:0}
+.ci h1,.nf h1{font-size:32px;font-weight:800;line-height:1.15}
+.ci-tabs{display:flex;gap:4px;padding:4px;max-width:420px;border-radius:999px;background:var(--primary-soft)}
+.ci-tabs a{display:grid;flex:1;place-items:center;min-height:48px;border-radius:999px;color:var(--text);font-weight:600}
+.ci-tabs a[aria-current]{background:var(--primary);color:var(--primary-foreground)}
+.ci-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start}
+.ci-card{display:grid;gap:12px;min-width:0;overflow-wrap:anywhere;padding:20px;border:1px solid var(--border);border-radius:28px;background:var(--surface)}
+.ci-card p{color:var(--text-muted)}
+.ci .btn,.nf .btn,.nf .input{min-height:48px;border-radius:999px}
+.nf{display:grid;gap:16px;max-width:420px;min-height:100dvh;margin-inline:auto;padding:24px;align-content:center;text-align:center;justify-items:stretch}
