@@ -1,5 +1,11 @@
 # Handoff
 
+## Batch 3 proposed (31 December 2026, documents only)
+- Batch 2: owner's pnpm build passed. Lint, unit tests, browser tests and hand-check results not received.
+- Not pushed as far as known. Run packages/db/supabase/0045.sql before pushing.
+- docs/18-passport-tools-proposal.md. Waiting for approval and three decisions.
+- Next session: "Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md, CHANGELOG.md and docs/18-passport-tools-proposal.md. My decisions: [answers]. Build Batch 3 only. Do not run tests yourself."
+
 ## Batch 2 - Circles (31 December 2026, written, not run)
 - Built as docs/17-circles-proposal.md, approved by the owner.
 - **Run packages/db/supabase/0045.sql before deploying.** Restart the local API after pulling.

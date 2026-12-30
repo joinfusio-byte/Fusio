@@ -1,5 +1,8 @@
 # Changelog
 
+## Batch 3 proposal (documents only)
+- Added docs/18-passport-tools-proposal.md for Work Passport, media kit, invoice and the Instagram state. Not approved, nothing built.
+
 ## Batch 2 - Circles (not run)
 - Hashtag circles anyone can join, at /circles. Discussion, announcement and question posts, replies, votes, report and block.
 - A campaign can target up to 3 circles. The circle shows its open campaigns with View details and apply.
