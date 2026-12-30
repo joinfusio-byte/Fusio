@@ -940,3 +940,8 @@ textarea.input[data-ok]{background-position:right 10px top 10px}
 .shell footer a,.start p a{display:inline-flex;align-items:center;min-height:44px}
 /* Active phone tab in dark mode needs 4.5:1 contrast. */
 [data-theme="dark"] .shell .bottom-nav a.on:not(.mid){color:#C4B0FF}
+
+/* Role switch: equal choices in one row. */
+.seg-role{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.seg-role::before{display:none}
+.seg-role button[aria-pressed="true"]{background:var(--ch-surface);box-shadow:var(--sh-xs)}

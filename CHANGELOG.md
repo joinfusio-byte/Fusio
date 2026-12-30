@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30 - Sign-in role switch
+- Three choices now sit in one row with the right one highlighted. CSS only.
+
 ## 2026-12-30 - Lint fix
 - Removed duplicate keys in e2e/agency-admin.spec.mjs.
 
