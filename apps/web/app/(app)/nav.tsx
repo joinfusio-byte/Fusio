@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { CreateSheet } from "./create-sheet";
 import { Icon } from "./glyph";
 import { useGuest } from "./load";
 
@@ -36,7 +37,9 @@ export function Nav({ className }: { className: string }) {
     addEventListener("fusio-counts", take);
     return () => removeEventListener("fusio-counts", take);
   }, []);
-  const list = bar ? [...side].sort((a, b) => (phoneOrder[a[0]] ?? 4) - (phoneOrder[b[0]] ?? 4)) : side;
+  // The centre button carries New campaign and Saved, so the phone bar leaves them out.
+  const sheet = bar && !path.startsWith("/admin");
+  const list = bar ? [...side].sort((a, b) => (phoneOrder[a[0]] ?? 4) - (phoneOrder[b[0]] ?? 4)).filter(([href]) => !sheet || (href !== "/saved" && href !== "/agency/new")) : side;
   const badge = (href: string) => (!mineRoutes.includes(path) ? 0 : href === "/saved" ? counts?.saved : href === "/my-campaigns" ? counts?.action : 0) ?? 0;
   // "/home" is also the agency menu's way back to the creator side.
   // The highlight moves as soon as a tab is tapped, without waiting for the next page to load.
@@ -49,10 +52,10 @@ export function Nav({ className }: { className: string }) {
   if (creator ? className === "col" : className === "top-nav") return null;
   return (
     <nav className={bar ? `${className} flat` : className} aria-label="Main">
-      {list.map(([href, label, icon]) => {
+      {list.map(([href, label, icon], i) => {
         const on = isOn(href);
         const shape = bar && (href === "/agency" || href === "/admin" || (href === "/home" && creator)) ? "home" : icon;
-        return <Link key={href} href={href} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) setTapped(href); }} className={on ? "on" : ""} aria-current={on ? "page" : undefined} ><Icon name={shape} />{bar ? <span>{label}</span> : label}{badge(href) > 0 && <b className="nav-badge">{badge(href)}</b>}</Link>;
+        return <Fragment key={href}>{sheet && i === 2 && <CreateSheet agency={!creator} />}<Link href={href} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) setTapped(href); }} className={on ? "on" : ""} aria-current={on ? "page" : undefined} ><Icon name={shape} />{bar ? <span>{label}</span> : label}{badge(href) > 0 && <b className="nav-badge">{badge(href)}</b>}</Link></Fragment>;
       })}
     </nav>
   );

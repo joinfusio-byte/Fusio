@@ -1,5 +1,11 @@
 # Handoff
 
+## Batch 1, part 1 (31 December 2026, written, not built or run)
+- Code: apps/web/app/(app)/create-sheet.tsx, soft.css, nav.tsx. No SQL.
+- Not done: app-wide headline and spacing polish, deal card changes, desktop sidebar and top search, screenshots.
+- Waiting for the owner: the brief says light only, but the app and its tests have dark mode. It also asks for a desktop sidebar, but creators have the approved top header.
+- Check Vercel shows the latest commit for both fusio and fusio-web before testing live.
+
 ## Desktop browser run (30 December 2026)
 - Owner's CI run: 85 passed, 6 failed (accessibility only). Fixes written, not re-run. The phone run was not reached.
 
