@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Select } from "@fusio/ui";
 import { devUser, users } from "../../lib/api";
+import { api, type Me } from "../../lib/api";
 import { authFor, onAdmin, supabase } from "../../lib/auth";
 import { turnOff } from "../../lib/push";
 
@@ -15,6 +16,11 @@ function Account() {
   const path = usePathname();
   const [admin, setAdmin] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const creator = !path.startsWith("/agency") && !path.startsWith("/admin");
+  useEffect(() => {
+    if (email && creator) api<Me>("creator", "/me").then((me) => setPhoto(me.creatorProfile?.photoUrl ?? null), () => {});
+  }, [email, creator]);
   useEffect(() => {
     const side = onAdmin();
     setAdmin(side);
@@ -23,7 +29,14 @@ function Account() {
     return () => data.subscription.unsubscribe();
   }, [path]);
   if (!email) return <Link className="btn btn-soft" href={admin ? "/admin/login?next=/admin" : path.startsWith("/agency") ? "/login?as=agency" : "/login"}>Sign in</Link>;
-  return <button type="button" className="btn btn-outline" onClick={() => turnOff(admin ? "admin" : "creator").catch(() => {}).then(() => authFor(admin)!.auth.signOut(admin ? { scope: "local" } : undefined)).then(() => location.assign(admin ? "/admin/login?next=/admin" : "/login"))}>Sign out</button>;
+  const out = <button type="button" className="btn btn-outline" onClick={() => turnOff(admin ? "admin" : "creator").catch(() => {}).then(() => authFor(admin)!.auth.signOut(admin ? { scope: "local" } : undefined)).then(() => location.assign(admin ? "/admin/login?next=/admin" : "/login"))}>Sign out</button>;
+  if (!creator || admin) return out;
+  return (
+    <details key={path} className="me-menu">
+      <summary aria-label="Account menu">{photo ? <img src={photo} alt="" width={36} height={36} /> : <b aria-hidden>{email[0]!.toUpperCase()}</b>}<span aria-hidden>▾</span></summary>
+      <div><Link href="/profile">Profile</Link>{out}</div>
+    </details>
+  );
 }
 
 /** Stand-in login picker, for local testing only. */

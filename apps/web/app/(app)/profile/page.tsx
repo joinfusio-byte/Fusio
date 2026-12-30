@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect } from "react";
-import { api, useLoad, type Me } from "../../../lib/api";
+import { api, profileDone, useLoad, type Me } from "../../../lib/api";
 import { Pending } from "../load";
 import { AccountData } from "./account";
 import { PhotoField } from "./photo";
@@ -27,8 +27,7 @@ export default function Profile() {
     <DeleteAccount />
   </>);
   const c = data.me?.creatorProfile;
-  const extras = c ? [c.instagram, c.bio, c.languages, c.portfolio?.length, c.reelPaise, c.avgViews, c.engagementRate] : [];
-  const done = c ? Math.round(40 + (60 * extras.filter(Boolean).length) / extras.length) : 0;
+  const done = profileDone(c);
   return (
     <div className="profile-grid">
       <aside className="profile-side">

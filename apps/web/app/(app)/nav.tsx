@@ -4,10 +4,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon } from "./glyph";
 
-// The phone bar has icons only, with the main action raised in the middle. Screen readers hear the names.
-const phoneOrder: Record<string, number> = { "/home": 0, "/communities": 1, "/discover": 2, "/my-campaigns": 3, "/profile": 4, "/agency": 0, "/agency/applicants": 1, "/agency/new": 2, "/agency/community": 3 };
+// The phone bar shows each icon with its name.
+const phoneOrder: Record<string, number> = { "/home": 0, "/discover": 1, "/my-campaigns": 2, "/communities": 3, "/profile": 4, "/agency": 0, "/agency/applicants": 1, "/agency/new": 2, "/agency/community": 3 };
 
-const items = [["/home", "Home", "campaigns"], ["/discover", "Discover", "search"], ["/communities", "Communities", "community"], ["/my-campaigns", "My Campaigns", "mine"], ["/profile", "Profile", "profile"]] as const;
+const items = [["/home", "Home", "campaigns"], ["/discover", "Discover", "search"], ["/communities", "Community", "people"], ["/my-campaigns", "Applications", "clipboard"], ["/profile", "Profile", "profile"]] as const;
 const agency = [["/agency", "Dashboard", "campaigns"], ["/agency/new", "New campaign", "plus"], ["/agency/applicants", "Applicants", "people"], ["/agency/community", "Community", "community"], ["/home", "Creator view", "profile"]] as const;
 const admin = [["/admin", "Overview", "check"], ["/admin/lists", "Users", "people"], ["/admin/options", "Options", "mine"], ["/home", "Creator view", "profile"]] as const;
 

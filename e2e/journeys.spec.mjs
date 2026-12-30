@@ -6,7 +6,7 @@ test("apply, shortlist, and see the new status", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("dev-creator", "meena"));
   await page.goto("/home");
   await page.getByLabel("Search campaigns").fill("restaurant");
-  await page.getByRole("link", { name: "View and apply" }).click();
+  await page.getByRole("link", { name: "View details" }).click();
   await page.getByLabel("Your quote").fill("4000");
   await page.getByLabel("Message").fill("Happy to visit on Saturday");
   await page.getByRole("button", { name: "Submit application" }).click();

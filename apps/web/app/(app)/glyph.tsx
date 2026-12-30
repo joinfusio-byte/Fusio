@@ -13,6 +13,13 @@ const paths = {
   heart: "M12 20.5S3.5 15.5 3.5 9.3A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.5 3.3c0 6.2-8.5 11.2-8.5 11.2Z",
   bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
   check: "m4.5 12.5 5 5 10-11",
+  send: "M21 3 3 10.5l7 3.5 3.5 7zM10 14l4-4",
+  done: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l3 3 5-6",
+  bookmark: "M6 3h12v18l-6-4-6 4z",
+  clipboard: "M9 4H6v17h12V4h-3M9 3h6v3H9zM9 11h6M9 15h4",
+  pin: "M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  star: "m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.500l6.3-.7z",
+  chevron: "m9 5 7 7-7 7",
 };
 export type IconName = keyof typeof paths;
 export const Icon = ({ name }: { name: IconName }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={paths[name]} /></svg>;

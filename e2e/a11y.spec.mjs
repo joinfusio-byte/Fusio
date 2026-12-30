@@ -18,7 +18,7 @@ for (const theme of ["light", "dark"]) {
 
 test("keyboard reaches a campaign with a visible focus ring", async ({ page }) => {
   await page.goto("/home");
-  const link = page.getByRole("link", { name: "View and apply" }).first();
+  const link = page.getByRole("link", { name: "View details" }).first();
   for (let i = 0; i < 30 && !(await link.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Tab");
   await expect(link).toBeFocused();
   expect(await link.evaluate((el) => { const s = getComputedStyle(el); return s.outlineStyle !== "none" || s.boxShadow !== "none"; })).toBeTruthy();
