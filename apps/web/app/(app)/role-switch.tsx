@@ -18,7 +18,7 @@ export function useRole() {
 export function RoleSwitch({ role, onChange }: { role: Role | ""; onChange: (role: Role) => void }) {
   return (
     <div className="seg-role" role="group" aria-label="I am">
-      {(["creator", "agency"] as const).map((r) => <button key={r} type="button" aria-pressed={role === r} onClick={() => onChange(r)}>{r === "creator" ? "Creator" : "Agency"}</button>)}
+      {(["creator", "agency", "brand"] as const).map((r) => <button key={r} type="button" aria-pressed={role === r} onClick={() => onChange(r)}>{r === "creator" ? "Creator" : r === "agency" ? "Agency" : "Brand / local business"}</button>)}
     </div>
   );
 }

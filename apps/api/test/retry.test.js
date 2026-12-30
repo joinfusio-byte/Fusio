@@ -5,7 +5,7 @@ const { devContext } = require("../dist/context.js");
 
 const agency = "00000000-0000-4000-8000-000000000006";
 const deadline = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
-const campaign = { title: "Retry week", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 1, deadline };
+const campaign = { description: "A complete test campaign description.", deliverables: "1 reel", title: "Retry week", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 1, deadline };
 
 test("sending a create twice with one key makes one campaign", async () => {
   const context = await devContext({ NODE_ENV: "test", DEV_LOGIN: "1" });

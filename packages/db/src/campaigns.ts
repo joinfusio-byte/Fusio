@@ -91,7 +91,17 @@ export function listCampaigns(db: Db, page: Page & { area?: string }, today = to
       ))
       .orderBy(asc(s.campaigns.deadline), asc(s.campaigns.id)).limit(page.limit + 1);
     return paged(rows, page.limit);
+  }).then(async (list) => {
+    const filled = await filledCounts(db, list.items.map((c) => c.id));
+    return { ...list, items: list.items.map((c) => ({ ...c, filled: filled.get(c.id) ?? 0 })) };
   });
+}
+
+/** Places taken per campaign. A total only, counted outside the row rules. */
+async function filledCounts(db: Db, ids: string[]) {
+  if (!ids.length) return new Map<string, number>();
+  const rows = await db.select({ id: s.applications.campaignId, n: count() }).from(s.applications).where(and(inArray(s.applications.campaignId, ids), inArray(s.applications.status, FILLED))).groupBy(s.applications.campaignId);
+  return new Map(rows.map((r) => [r.id, r.n]));
 }
 
 // An unmarked payment counts against an agency only after this many extra days, and nothing shows until there are enough results.
@@ -123,7 +133,7 @@ export async function getCampaign(db: Db, userId: string | null, campaignId: str
   const [applicants] = await db.select({ n: count() }).from(s.applications).where(and(eq(s.applications.campaignId, campaignId), ne(s.applications.status, "Withdrawn")));
   const [paid] = await db.select({ n: count() }).from(s.applications).innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
     .where(and(eq(s.campaigns.agencyId, campaign.agencyId), eq(s.applications.status, "Paid")));
-  return { ...campaign, applicants: applicants!.n, agencyPaid: paid!.n, payments: await paymentRecord(db, campaign.agencyId, today) };
+  return { ...campaign, filled: (await filledCounts(db, [campaignId])).get(campaignId) ?? 0, applicants: applicants!.n, agencyPaid: paid!.n, payments: await paymentRecord(db, campaign.agencyId, today) };
 }
 
 /** A first sign-in gets a row. The id is the one in the verified token. False for a deleted account. */
@@ -140,7 +150,7 @@ export function me(db: Db, userId: string) {
     const [user] = await tx.select({ id: s.users.id, name: s.users.name }).from(s.users).where(eq(s.users.id, userId));
     if (!user) throw new StatusError("NOT_FOUND");
     const [profile] = await tx.select({ area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, photoAt: s.creatorProfiles.photoAt, ...portfolioColumns }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
-    const agencies = await tx.select({ agencyId: s.agencies.id, name: s.agencies.name, role: s.agencyMembers.role, about: s.agencies.about, website: s.agencies.website, logoAt: s.agencies.logoAt }).from(s.agencyMembers)
+    const agencies = await tx.select({ agencyId: s.agencies.id, kind: s.agencies.kind, name: s.agencies.name, role: s.agencyMembers.role, about: s.agencies.about, website: s.agencies.website, logoAt: s.agencies.logoAt }).from(s.agencyMembers)
       .innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId)).where(eq(s.agencyMembers.userId, userId));
     const [contact] = await tx.select({ phone: s.userContacts.phone }).from(s.userContacts).where(eq(s.userContacts.userId, userId));
     const [check] = await tx.select({ verified: igVerified, waiting: sql<boolean>`coalesce("creator_profiles"."ig_requested" = "creator_profiles"."instagram", false)` }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
@@ -410,6 +420,8 @@ export function publishCampaign(db: Db, actorId: string, campaignId: string, tod
     const [agency] = await tx.select({ verifiedAt: s.agencies.verifiedAt }).from(s.agencies).where(eq(s.agencies.id, current.agencyId));
     if (!agency?.verifiedAt) throw new StatusError("AGENCY_NOT_VERIFIED");
     if (current.deadline < today) throw new StatusError("DEADLINE_PASSED");
+    if (current.description.trim().length < 30 || !current.deliverables.trim()) throw new StatusError("INCOMPLETE_CAMPAIGN");
+    withPay(current);
     const [campaign] = await tx.update(s.campaigns).set({ status: "published" }).where(eq(s.campaigns.id, campaignId)).returning();
     await audit(tx, actorId, "campaign.published", campaignId);
     return campaign!;
@@ -630,7 +642,7 @@ export async function setSaved(db: Db, userId: string, campaignId: string, on: b
 }
 
 /** One agency per person for now. It starts unverified. */
-export function createAgency(db: Db, userId: string, name: string) {
+export function createAgency(db: Db, userId: string, name: string, kind: "agency" | "brand" = "agency") {
   return db.transaction(async (tx) => {
     const [member] = await tx.select().from(s.agencyMembers).where(eq(s.agencyMembers.userId, userId));
     if (member) throw new StatusError("FORBIDDEN");
@@ -638,7 +650,7 @@ export function createAgency(db: Db, userId: string, name: string) {
     const [creator] = await tx.select({ userId: s.creatorProfiles.userId }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
     if (creator) throw new StatusError("ROLE_TAKEN");
     await requirePlace(tx, "agency");
-    const [agency] = await tx.insert(s.agencies).values({ name }).returning();
+    const [agency] = await tx.insert(s.agencies).values({ name, kind }).returning();
     await tx.insert(s.agencyMembers).values({ agencyId: agency!.id, userId, role: "owner" });
     await audit(tx, userId, "agency.created", agency!.id);
     return { id: agency!.id };
@@ -679,6 +691,7 @@ export async function adminAgencies(db: Db, userId: string, page: Search) {
   await requireAdmin(db, userId);
   const rows = await db.select({
     id: s.agencies.id, name: s.agencies.name, verifiedAt: s.agencies.verifiedAt,
+    kind: s.agencies.kind,
     members: sql<number>`(select count(*)::int from agency_members m where m.agency_id = "agencies"."id")`,
     campaigns: sql<number>`(select count(*)::int from campaigns c where c.agency_id = "agencies"."id")`,
   }).from(s.agencies)

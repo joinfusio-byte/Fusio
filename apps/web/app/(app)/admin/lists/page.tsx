@@ -6,7 +6,7 @@ import { api, apiAll, useLoad } from "../../../../lib/api";
 import { Pending } from "../../load";
 
 type User = { id: string; name: string; createdAt: string; suspended: boolean; creator: boolean; agency: boolean };
-type Agency = { id: string; name: string; verifiedAt: string | null; members: number; campaigns: number };
+type Agency = { kind: "agency" | "brand"; id: string; name: string; verifiedAt: string | null; members: number; campaigns: number };
 type Campaign = { id: string; title: string; agencyName: string; status: string; deadline: string; removed: boolean; featured: boolean; applications: number };
 type Kind = "users" | "agencies" | "campaigns";
 
@@ -22,7 +22,7 @@ function describe(kind: Kind, row: User | Agency | Campaign) {
   if (kind === "agencies") {
     const a = row as Agency;
     // A closed agency keeps its row but has no members.
-    return { title: a.name, detail: [!a.members ? "Closed" : a.verifiedAt ? `Verified ${day(a.verifiedAt)}` : "Not verified", many(a.members, "member"), many(a.campaigns, "campaign")] };
+    return { title: a.name, detail: [a.kind === "brand" ? "Brand" : "Agency", !a.members ? "Closed" : a.verifiedAt ? `Verified ${day(a.verifiedAt)}` : "Not verified", many(a.members, "member"), many(a.campaigns, "campaign")] };
   }
   const c = row as Campaign;
   return { title: c.title, detail: [c.agencyName, c.removed ? "Taken down" : c.status, c.featured && "Featured", `Apply by ${day(c.deadline)}`, many(c.applications, "application")] };

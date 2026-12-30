@@ -15,7 +15,7 @@ await migrate(db, { migrationsFolder: fileURLToPath(new URL("../migrations", imp
 await seed(db);
 const code = (c) => (e) => e.code === c;
 const { owner, arun, agency } = ids;
-const base = { title: "Dinner for a reel", area: "RS Puram", spots: 1, deadline: "2099-01-01", payType: "barter", minPaise: 0, maxPaise: 0 };
+const base = { description: "A complete test campaign description.", deliverables: "1 reel", title: "Dinner for a reel", area: "RS Puram", spots: 1, deadline: "2099-01-01", payType: "barter", minPaise: 0, maxPaise: 0 };
 
 test("barter ends at approval, with reviews and nothing to pay", async () => {
   await assert.rejects(createCampaign(db, owner, agency, base), code("BARTER_DETAILS"));

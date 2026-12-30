@@ -11,6 +11,7 @@ const domain: Record<StatusError["code"], [number, string]> = {
   FORBIDDEN: [403, "You are not allowed to do this."],
   PROFILE_REQUIRED: [403, "Create a creator profile first."],
   INVALID_TRANSITION: [409, "This change is not allowed from the current state."],
+  INCOMPLETE_CAMPAIGN: [422, "Before publishing, add a description of at least 30 characters and the deliverables."],
   AGENCY_NOT_VERIFIED: [403, "Your agency must be verified before publishing."],
   NO_SPOTS: [409, "All creator spots are filled."],
   CAMPAIGN_CLOSED: [409, "This campaign is no longer open."],

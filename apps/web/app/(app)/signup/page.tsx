@@ -37,6 +37,7 @@ export default function SignUp() {
   return (<div className="auth">
     <h1>Create account</h1>
     <RoleSwitch role={role} onChange={setRole} />
+    <p className="small">{role === "agency" || role === "brand" ? "After sign-up you register your business. Publishing starts once it is verified." : "After sign-up you set up your creator profile, then apply."}</p>
     {emailOpen && <form className="card col" onSubmit={create}>
       <label>Name<input className="input" name="name" autoComplete="name" maxLength={80} required /></label>
       <label>Email<input className="input" name="email" type="email" autoComplete="email" required /></label>
@@ -45,7 +46,7 @@ export default function SignUp() {
       {failed && <p role="alert" className="msg err">{failed}</p>}
       <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Creating account" : "Create account"}</button>
     </form>}
-    <GoogleSignIn />
+    <div style={{ minHeight: 104 }}><GoogleSignIn /></div>
     <Link className="btn btn-soft" href={`/login${query}`}>I already have an account</Link>
     <Link className="btn btn-ghost" href="/home">Skip for now</Link>
   </div>);

@@ -221,3 +221,9 @@ A feature is done only when:
 - Lawyer check of the privacy notice and terms (docs/15).
 - Vercel Pro, as the free plan is for non-commercial use.
 - Supabase Pro, for daily backups.
+
+## UX Batch 1 (30 Dec 2026)
+Code written, not verified: guest states, landing and footer, brand entry, publish validation, sign-in and 404, labelled phone bar. Batches 2 and 3 not started.
+
+## UX Batch 2 (30 Dec 2026)
+Code written, not verified. Left out: language filter, notify-me. Batch 3 not started.

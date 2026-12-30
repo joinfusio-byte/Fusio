@@ -27,7 +27,7 @@ export function InstallBanner() {
     const read = () => setPrompt((window as Caught).fusioInstall ?? null);
     const installed = () => setShow(false);
     let closed = false;
-    try { closed = !!localStorage.getItem(key); } catch {}
+    try { closed = !!localStorage.getItem(key); } catch { /* storage is blocked: the banner just shows again */ }
     setShow(!closed && !matchMedia("(display-mode: standalone)").matches && !(navigator as Navigator & { standalone?: boolean }).standalone);
     setIos(/iPad|iPhone|iPod/.test(navigator.userAgent));
     read();
@@ -37,7 +37,7 @@ export function InstallBanner() {
   }, [key, path]);
   const offer = wanted === here ? prompt : null;
   if (!show || (!offer && !ios && !elsewhere)) return null;
-  const close = () => { setShow(false); try { localStorage.setItem(key, "1"); } catch {} };
+  const close = () => { setShow(false); try { localStorage.setItem(key, "1"); } catch { /* storage is blocked: the banner just shows again */ } };
   async function install() {
     if (!prompt) return;
     await prompt.prompt();

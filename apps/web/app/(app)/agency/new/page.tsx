@@ -5,9 +5,10 @@ import { ConfirmDialog, DateField, EmptyState, NumberField, Select } from "@fusi
 import { CampaignCard } from "../../../card";
 import { api, toCard, useLoad, type ApiCampaign, type Options, apiAll } from "../../../../lib/api";
 import { Pending } from "../../load";
+import { readRole } from "../../../../lib/role";
 import { ShareButton } from "../../share";
 
-type Agency = { agencyId: string; name: string; role: string };
+type Agency = { kind?: "agency" | "brand"; agencyId: string; name: string; role: string };
 type Own = { id: string; title: string; status: string; spots: number; removed?: boolean };
 const load = async () => {
   const [me, options] = await Promise.all([api<{ agencies: Agency[] }>("agency", "/me"), api<Options>("agency", "/options")]);
@@ -20,15 +21,19 @@ const empty = { title: "", area: "", min: "3000", max: "5000", spots: "2", deadl
 export default function NewCampaign() {
   const { data, error, reload } = useLoad(load);
   const [f, setF] = useState(empty);
+  const [picked, setKind] = useState("");
   const [result, setResult] = useState<{ ok: boolean; text: string }>();
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState("");
   if (!data) return <Pending error={error} retry={reload} />;
   const { agency, own, options } = data;
+  // Read in the browser only: this form shows after the data has loaded.
+  const kind = picked || (typeof location !== "undefined" && readRole() === "brand" ? "brand" : "agency");
   if (!agency) return (
-    <form className="card col" onSubmit={(e) => { e.preventDefault(); api("agency", "/agencies", "POST", { name: String(new FormData(e.currentTarget).get("name")) }).then(reload, (x: Error) => setResult({ ok: false, text: x.message })); }}>
-      <h1>Register your agency</h1>
-      <label>Agency name<input className="input" name="name" required maxLength={80} /></label>
+    <form className="card col" onSubmit={(e) => { e.preventDefault(); api("agency", "/agencies", "POST", { name: String(new FormData(e.currentTarget).get("name")), kind }).then(reload, (x: Error) => setResult({ ok: false, text: x.message })); }}>
+      <h1>{kind === "brand" ? "Register your business" : "Register your agency"}</h1>
+      <Select label="Business type" value={kind} onChange={setKind} options={[["agency", "Agency"], ["brand", "Brand / local business"]]} />
+      <label>{kind === "brand" ? "Brand or business name" : "Agency name"}<input className="input" name="name" required maxLength={80} /></label>
       <p className="muted">You can save drafts straight away. Publishing needs verification.</p>
       {result && <p role="alert" className="msg err">{result.text}</p>}
       <button className="btn btn-primary">Register</button>

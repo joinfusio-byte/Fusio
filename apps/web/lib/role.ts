@@ -1,10 +1,10 @@
 import { appFor } from "./app";
 /** The side a new visitor picked before signing in. It travels in the address as ?as=, and is only a starting point. */
-export type Role = "creator" | "agency";
+export type Role = "creator" | "agency" | "brand";
 
 export const readRole = (): Role | "" => {
   const value = new URLSearchParams(location.search).get("as");
-  return value === "creator" || value === "agency" ? value : "";
+  return value === "creator" || value === "agency" || value === "brand" ? value : "";
 };
 
 // Only back to a campaign page, so a link cannot send someone to another site after signing in.

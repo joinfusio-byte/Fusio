@@ -84,7 +84,7 @@ test("an admin dismisses, removes and suspends from reports, and a suspended acc
     return res.json().catch(() => null);
   };
   const me = await (await page.request.get("/api/me", { headers: as("owner") })).json();
-  const { id } = await send("owner", `/agencies/${me.agencies[0].agencyId}/campaigns`, { title: "E2E reports", area: "Gandhipuram", minPaise: 100000, maxPaise: 200000, spots: 2, deadline: later() });
+  const { id } = await send("owner", `/agencies/${me.agencies[0].agencyId}/campaigns`, { description: "A complete test campaign description.", deliverables: "1 reel", title: "E2E reports", area: "Gandhipuram", minPaise: 100000, maxPaise: 200000, spots: 2, deadline: later() });
   await send("owner", `/campaigns/${id}/publish`);
   await send("arun", `/campaigns/${id}/join`);
   await send("meena", `/campaigns/${id}/join`);

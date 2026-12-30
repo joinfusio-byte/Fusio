@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { authFor, onAdmin, supabase } from "../../../lib/auth";
 import { GoogleSignIn, emailOpen } from "../google";
-import { useRole } from "../role-switch";
+import { RoleSwitch, useRole } from "../role-switch";
 import { afterSignIn } from "../../../lib/role";
 
 export default function Login() {
@@ -29,12 +29,15 @@ export default function Login() {
   if (admin === undefined) return <div className="auth" />;
   const [title, text] = admin ? ["Fusio Admin", "Sign in with your admin account."]
     : agency ? ["Agency sign in", "Publish campaigns and choose creators."]
+    : role === "brand" ? ["Brand sign in", "Run campaigns for your own business."]
     : ["Creator sign in", "Find paid and barter campaigns near you."];
   return (<div className="auth">
     <h1>{title}</h1>
     <p className="muted">{text}</p>
+    {!admin && <RoleSwitch role={role || "creator"} onChange={setRole} />}
+    {!admin && <p className="small">{agency || role === "brand" ? "New here? Next you register your business. Publishing starts once it is verified." : "New here? Next you set up your creator profile, then apply."}</p>}
     <div className="card col">
-      <GoogleSignIn />
+      <div style={{ minHeight: 104 }}><GoogleSignIn /></div>
       {emailOpen && <form className="col" onSubmit={signIn}>
         <label>Email<input className="input" name="email" type="email" autoComplete="email" required /></label>
         <label>Password<input className="input" name="password" type="password" autoComplete="current-password" required /></label>
@@ -44,8 +47,7 @@ export default function Login() {
     </div>
     {!admin && <>
       {emailOpen && <div className="row"><Link className="btn btn-soft" href={`/signup${query}`}>Create account</Link><Link className="btn btn-soft" href="/forgot">Forgot password?</Link></div>}
-      <button type="button" className="btn btn-soft" onClick={() => setRole(agency ? "creator" : "agency")}>{agency ? "I am a creator" : "I am an agency"}</button>
-      {!agency && <Link className="btn btn-ghost" href="/home">Browse campaigns first</Link>}
+      {(!role || role === "creator") && <Link className="btn btn-ghost" href="/home">Browse campaigns first</Link>}
     </>}
   </div>);
 }

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-30 - Agency or brand type
+- New agencies.kind column, chosen at registration and shown in Admin lists. Run packages/db/supabase/0040.sql before pushing. Invite test fixed; API tests now run one file at a time. Not run.
+
+## 2026-12-30 - Batch 2: creator decisions
+- Home shows closing-soon and matched campaigns; Discover holds the filters, now with deadline and follower count.
+- Cards show spots left, one deadline and an agency initial. Sample fallback details removed. Campaign page lists requirements and terms.
+- Sign-in action on Save. Contact is joinfusio@gmail.com. Fixed Batch 1 lint, type and payment test errors. No migration.
+
+## 2026-12-30 - Batch 1: guest experience and brand entry
+- Signed-out screens show a guest state instead of a load error.
+- Landing explanation, fee and payment wording, site footer, /brand page and a brand role choice.
+- Publishing needs a 30+ character description and deliverables. Zero stats and empty ratings are hidden.
+- Labelled phone bar, 404 page with search, sign-in explanation. No migration. Not built, typechecked, linted or tested.
+
 ## 2026-12-30 - Install admin from /admin
 - /admin pages use the admin app name, icon and manifest on any address. The admin app covers /admin only and signs in at /admin/login. On one address, install admin before creator. No migration. Not built, run or tried.
 

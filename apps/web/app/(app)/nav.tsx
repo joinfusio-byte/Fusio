@@ -7,7 +7,7 @@ import { Icon } from "./glyph";
 // The phone bar has icons only, with the main action raised in the middle. Screen readers hear the names.
 const phoneOrder: Record<string, number> = { "/home": 0, "/communities": 1, "/discover": 2, "/my-campaigns": 3, "/profile": 4, "/agency": 0, "/agency/applicants": 1, "/agency/new": 2, "/agency/community": 3 };
 
-const items = [["/home", "Campaigns", "campaigns"], ["/discover", "Discover", "search"], ["/communities", "Communities", "community"], ["/my-campaigns", "My Campaigns", "mine"], ["/profile", "Profile", "profile"]] as const;
+const items = [["/home", "Home", "campaigns"], ["/discover", "Discover", "search"], ["/communities", "Communities", "community"], ["/my-campaigns", "My Campaigns", "mine"], ["/profile", "Profile", "profile"]] as const;
 const agency = [["/agency", "Dashboard", "campaigns"], ["/agency/new", "New campaign", "plus"], ["/agency/applicants", "Applicants", "people"], ["/agency/community", "Community", "community"], ["/home", "Creator view", "profile"]] as const;
 const admin = [["/admin", "Overview", "check"], ["/admin/lists", "Users", "people"], ["/admin/options", "Options", "mine"], ["/home", "Creator view", "profile"]] as const;
 
@@ -37,14 +37,14 @@ export function Nav({ className }: { className: string }) {
   const isOn = (href: string) => (href === "/agency" || href === "/admin" ? now === href : now.startsWith(href === "/home" && now.startsWith("/campaigns") ? "/campaigns" : href));
   const at = list.findIndex(([href]) => isOn(href));
   // Admin has four tabs, so it has no middle button or bump.
-  const middle = bar && list.length === 5 ? 2 : -1;
+  const middle: number = -1;
   return (
     <nav className={`${className}${bar && hidden ? " away" : ""}${bar && middle < 0 ? " flat" : ""}`} aria-label="Main" style={bar ? ({ "--i": Math.max(at, 0), "--n": list.length } as React.CSSProperties) : undefined}>
       {bar && <span className={`nav-glide${at < 0 || at === middle ? " off" : ""}`} aria-hidden />}
       {list.map(([href, label, icon], i) => {
         const on = isOn(href);
         const shape = bar && (href === "/agency" || href === "/admin" || (href === "/home" && side === items)) ? "home" : icon;
-        return <Link key={href} href={href} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) setTapped(href); }} className={`${on ? "on" : ""}${i === middle ? " mid" : ""}`} aria-current={on ? "page" : undefined} aria-label={bar ? label : undefined}><Icon name={shape} />{!bar && label}</Link>;
+        return <Link key={href} href={href} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) setTapped(href); }} className={`${on ? "on" : ""}${i === middle ? " mid" : ""}`} aria-current={on ? "page" : undefined} ><Icon name={shape} />{bar ? <span>{label}</span> : label}</Link>;
       })}
     </nav>
   );

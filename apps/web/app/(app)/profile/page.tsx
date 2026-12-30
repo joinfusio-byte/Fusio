@@ -21,7 +21,7 @@ export default function Profile() {
   if (!data) return <Pending error={error} retry={reload} />;
   // Agency accounts have no creator profile, only their account settings.
   if (data.me && data.me.agencies.length && !data.me.creatorProfile) return (<>
-    <h1>Your account</h1>
+    <h1>Profile</h1>
     <Link className="btn btn-outline" href="/agency">Agency dashboard</Link>
     <AccountData />
     <DeleteAccount />

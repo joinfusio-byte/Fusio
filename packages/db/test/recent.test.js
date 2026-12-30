@@ -37,10 +37,12 @@ test("an invite works once and members can be removed", async () => {
   await assert.rejects(createInvite(db, viewer, agency, "member"), code("FORBIDDEN"));
   const { token } = await createInvite(db, owner, agency, "member");
   await assert.rejects(acceptInvite(db, outsider, token), code("ALREADY_IN_AGENCY"));
-  await acceptInvite(db, arun, token);
+  const joiner = "00000000-0000-4000-8000-000000000099";
+  await db.insert(s.users).values({ id: joiner, name: "Team member" });
+  await acceptInvite(db, joiner, token);
   await assert.rejects(acceptInvite(db, priya, token), code("INVITE_INVALID"));
   assert.equal((await team(db, owner, agency)).items.length, 3);
-  await removeMember(db, owner, agency, arun);
+  await removeMember(db, owner, agency, joiner);
   assert.equal((await team(db, owner, agency)).items.length, 2);
 });
 

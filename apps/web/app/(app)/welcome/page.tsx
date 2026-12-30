@@ -16,7 +16,7 @@ export default function Welcome() {
   const to = !data ? ""
     : data.agencies.length && !(role === "creator" && data.creatorProfile) ? "/agency"
     : data.creatorProfile ? "/home"
-    : role === "agency" ? "/agency/new"
+    : role === "brand" ? "/agency/new?as=brand" : role === "agency" ? "/agency/new"
     : role === "creator" ? "/onboarding"
     : "";
   useEffect(() => { if (to) location.replace(to); }, [to]);

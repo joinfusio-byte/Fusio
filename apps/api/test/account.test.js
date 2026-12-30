@@ -129,7 +129,7 @@ test("an Instagram link is saved as the username, and other text is refused", ()
 
 test("a campaign description is saved, edited and shown, up to 2000 characters", () => withApi(async (ok, fails) => {
   const create = `/agencies/${agency}/campaigns`;
-  const campaign = { title: "Described", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 1, deadline: new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10) };
+  const campaign = { description: "A complete test campaign description.", deliverables: "1 reel", title: "Described", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 1, deadline: new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10) };
   await fails(400, "VALIDATION_FAILED", "owner", "POST", create, { ...campaign, description: "a".repeat(2001) });
   const { id } = await ok("owner", "POST", create, { ...campaign, description: "  Visit on Saturday.  " });
   const description = async (who) => (await ok(who, "GET", `/campaigns/${id}`)).description;
@@ -182,7 +182,7 @@ test("only an admin can list users, agencies and campaigns, without contact deta
 test("deliverables carry the campaign's post-by date to both sides", () => withApi(async (ok) => {
   const create = `/agencies/${agency}/campaigns`;
   const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
-  const { id } = await ok("owner", "POST", create, { title: "Dated", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 1, deadline: day(10), postBy: day(20) });
+  const { id } = await ok("owner", "POST", create, { description: "A complete test campaign description.", deliverables: "1 reel", title: "Dated", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 1, deadline: day(10), postBy: day(20) });
   await ok("owner", "POST", `/campaigns/${id}/publish`);
   await ok("priya", "POST", `/campaigns/${id}/applications`, { quotePaise: 150000, availableOn: day(12), deliveryDays: 3, message: "" });
   const applied = (await ok("owner", "GET", `${create}/${id}/applications`)).items[0].id;
@@ -224,7 +224,7 @@ test("admins manage cities and categories, and only listed names can be chosen",
   await ok("admin", "POST", "/admin/options", { kind: "city", name: "tiruppur" });
   assert.deepEqual((await ok("priya", "GET", "/options")).cities, ["Coimbatore", "Tiruppur"]);
 
-  const fields = { title: "Listed only", area: "RS Puram", minPaise: 100000, maxPaise: 200000, spots: 1, deadline: "2099-01-01" };
+  const fields = { description: "A complete test campaign description.", deliverables: "1 reel", title: "Listed only", area: "RS Puram", minPaise: 100000, maxPaise: 200000, spots: 1, deadline: "2099-01-01" };
   const create = `/agencies/${agency}/campaigns`;
   await fails(422, "UNKNOWN_CATEGORY", "owner", "POST", create, { ...fields, category: "Travel" });
   await fails(422, "UNKNOWN_CITY", "owner", "POST", create, { ...fields, city: "Erode" });
@@ -243,7 +243,7 @@ test("admins manage cities and categories, and only listed names can be chosen",
 
 test("an admin takes a campaign down, and everyone involved is told", () => withApi(async (ok, fails) => {
   const create = `/agencies/${agency}/campaigns`;
-  const { id } = await ok("owner", "POST", create, { title: "Bad one", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 2, deadline: "2099-01-01" });
+  const { id } = await ok("owner", "POST", create, { description: "A complete test campaign description.", deliverables: "1 reel", title: "Bad one", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 2, deadline: "2099-01-01" });
   const remove = `/admin/campaigns/${id}/remove`;
   await fails(409, "INVALID_TRANSITION", "admin", "POST", remove);
   await ok("owner", "POST", `/campaigns/${id}/publish`);
@@ -262,7 +262,7 @@ test("an admin takes a campaign down, and everyone involved is told", () => with
 }));
 
 test("an admin features a published campaign, and stops", () => withApi(async (ok, fails) => {
-  const { id } = await ok("owner", "POST", `/agencies/${agency}/campaigns`, { title: "Star one", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 2, deadline: "2099-01-01" });
+  const { id } = await ok("owner", "POST", `/agencies/${agency}/campaigns`, { description: "A complete test campaign description.", deliverables: "1 reel", title: "Star one", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 2, deadline: "2099-01-01" });
   const feature = `/admin/campaigns/${id}/feature`;
   const listed = async () => (await ok("priya", "GET", "/campaigns?limit=50")).items.find((c) => c.id === id);
   await fails(409, "INVALID_TRANSITION", "admin", "POST", feature, { featured: true });

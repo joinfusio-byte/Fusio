@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { EmptyState, NumberField, Select } from "@fusio/ui";
 import { CampaignCard } from "../../card";
 import { api, toCard, useLoad, type ApiCampaign, type Me, apiAll } from "../../../lib/api";
@@ -12,9 +12,9 @@ const load = async () => {
 };
 type Item = Awaited<ReturnType<typeof load>>["items"][number];
 
-const none = { q: "", city: "", category: "", pay: "", min: "", max: "", fits: false };
+const none = { q: "", city: "", category: "", pay: "", min: "", max: "", days: "", followers: "", fits: false };
 type Filters = typeof none;
-const LABELS: Record<keyof Filters, string> = { q: "search words", city: "city", category: "category", pay: "compensation", min: "lowest pay", max: "highest pay", fits: "follower fit" };
+const LABELS: Record<keyof Filters, string> = { q: "search words", city: "city", category: "category", pay: "compensation", min: "lowest pay", max: "highest pay", days: "deadline", followers: "follower count", fits: "follower fit" };
 
 // Phones get the filters in a bottom sheet (same width as the bottom menu in kit.css).
 const PHONE = "(max-width:767px)";
@@ -34,11 +34,14 @@ function matches({ raw, card, city }: Item, f: Filters, followers?: number) {
     && (!f.pay || (f.pay === "cash" ? !barterOnly : barterOnly || raw.payType === "mixed"))
     && (!f.min || (!barterOnly && raw.maxPaise >= Number(f.min) * 100))
     && (!f.max || (!barterOnly && raw.minPaise <= Number(f.max) * 100))
+    && (!f.days || raw.deadline.slice(0, 10) <= new Date(Date.now() + Number(f.days) * 86_400_000).toISOString().slice(0, 10))
+    && (!f.followers || (Number(f.followers) >= (raw.minFollowers ?? 0) && (!raw.maxFollowers || Number(f.followers) <= raw.maxFollowers)))
     && (!f.fits || followers === undefined || (followers >= (raw.minFollowers ?? 0) && (!raw.maxFollowers || followers <= raw.maxFollowers)));
 }
 
 export default function Discover() {
   const [f, setF] = useState(none);
+  useEffect(() => { const q = new URLSearchParams(location.search).get("q"); if (q) setF((old) => ({ ...old, q })); }, []);
   const [sort, setSort] = useState("soon");
   const phone = useSyncExternalStore(watchPhone, isPhone, () => false);
   const sheet = useRef<HTMLDialogElement>(null);
@@ -50,10 +53,10 @@ export default function Discover() {
   // For an empty result: how many would show if one filter were cleared.
   const suggestions = shown.length ? [] : (Object.keys(none) as (keyof Filters)[]).filter((key) => f[key] !== none[key])
     .map((key) => ({ key, count: items.filter((i) => matches(i, { ...f, [key]: none[key] }, followers)).length })).filter((s) => s.count);
-  const select = (key: "city" | "category" | "pay", label: string, options: [string, string][]) => (
+  const select = (key: "city" | "category" | "pay" | "days", label: string, options: [string, string][]) => (
     <Select label={label} value={f[key]} onChange={(v) => setF({ ...f, [key]: v })} options={[["", "All"], ...options]} />
   );
-  const amount = (key: "min" | "max", label: string) => (
+  const amount = (key: "min" | "max" | "followers", label: string) => (
     <label>{label}<NumberField min={0} value={f[key]} onChange={(v) => setF({ ...f, [key]: v })} /></label>
   );
   const same = (values: string[]) => [...new Set(values)].sort().map((v): [string, string] => [v, v]);
@@ -67,12 +70,16 @@ export default function Discover() {
       {select("pay", "Compensation", [["cash", "Includes cash"], ["barter", "Includes barter or product"]])}
       {amount("min", "Pays at least (₹)")}
       {amount("max", "Pays up to (₹)")}
+      {select("days", "Closes within", [["3", "3 days"], ["7", "7 days"], ["14", "14 days"]])}
+      {amount("followers", "Your follower count")}
       <Select label="Sort by" value={sort} onChange={setSort} options={[["soon", "Closing soonest"], ["late", "Closing latest"], ["pay", "Highest pay"]]} />
     </div>
+    <p className="muted small">Pay limits are in rupees and leave out barter-only campaigns.</p>
+    {f.min && f.max && Number(f.min) > Number(f.max) && <p role="alert" className="msg err">The lowest pay is more than the highest pay.</p>}
     {followers !== undefined && <label className="check"><input type="checkbox" checked={f.fits} onChange={(e) => setF({ ...f, fits: e.target.checked })} />Only campaigns my follower count fits</label>}
   </>);
   return (<>
-    <h1>Discover campaigns</h1>
+    <h1>Discover</h1>
     <Link className="btn btn-outline" href="/saved">Saved campaigns</Link>
     {phone ? (<>
       {keyword}

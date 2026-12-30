@@ -10,7 +10,7 @@ const draft = "00000000-0000-4000-8000-000000000009";
 const priyaApplication = "00000000-0000-4000-8000-000000000010";
 const arunApplication = "00000000-0000-4000-8000-000000000011";
 const deadline = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
-const newCampaign = { title: "Cafe week", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 1, deadline };
+const newCampaign = { description: "A complete test campaign description.", deliverables: "1 reel", title: "Cafe week", area: "Peelamedu", minPaise: 100000, maxPaise: 200000, spots: 1, deadline };
 
 /** Each test gets its own server and sample data. */
 async function withApi(run) {

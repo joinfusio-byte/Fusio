@@ -928,3 +928,9 @@ textarea.input[data-ok]{background-position:right 10px top 10px}
 .shell:has(.auth) .app-side,.shell:has(.auth) .bottom-nav,.shell:has(.auth) .app-top>a:not(.brand),.shell:has(.auth) .app-top>.btn-outline{display:none}
 .shell .auth{text-align:center;padding-top:6vh}
 .shell .auth form{text-align:left}
+/* Labelled phone bar */
+.shell .bottom-nav a{font-size:10px;line-height:1.2;text-align:center;gap:2px}
+.shell .bottom-nav a.on{color:var(--ch-primary);background:var(--ch-surface-2)}
+.shell .bottom-nav a.on svg{fill:none}
+.shell .bottom-nav .nav-glide{display:none}
+@media(max-width:767px){.shell>main{padding-bottom:calc(106px + env(safe-area-inset-bottom,0px))}}
