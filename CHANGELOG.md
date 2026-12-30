@@ -1,5 +1,8 @@
 # Changelog
 
+## Batch 2 proposal (documents only)
+- Added docs/17-circles-proposal.md for Circles. Not approved, nothing built.
+
 ## Batch 1 - Soft Pop, remaining parts (not run)
 - Campaign cards: brand first, bigger pay, shorter cover, details as chips, button reads "View details and apply".
 - Creator Home shows one next step (content, Instagram or profile) instead of the profile card only.

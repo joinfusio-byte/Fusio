@@ -1,5 +1,10 @@
 # Handoff
 
+## Batch 2 proposed (31 December 2026, documents only)
+- Owner reports the app works on the local run after Batches 0 and 1. Lint, typecheck, tests, build and e2e results not received.
+- docs/17-circles-proposal.md. Waiting for approval of the schema and three decisions.
+- Next session: "Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md, CHANGELOG.md and docs/17-circles-proposal.md. My decisions: [answers]. Build Batch 2 only. Do not run tests yourself."
+
 ## Batch 1 - remaining Soft Pop parts (31 December 2026, written, not run)
 - Owner asked to continue and test at the end. Batch 0 is also untested.
 - Kept from earlier owner decisions, against the new brief: dark mode (brief says light only) and the creator top header (brief says desktop sidebar).
