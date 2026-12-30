@@ -1,5 +1,8 @@
 # Handoff
 
+## Desktop browser run (30 December 2026)
+- Owner's CI run: 85 passed, 6 failed (accessibility only). Fixes written, not re-run. The phone run was not reached.
+
 ## Screen-shaped skeletons (30 December 2026, written, not built or run)
 - Code: apps/web/app/(app)/page-skeleton.tsx. Add a row there for a new screen.
 - Owner to do: lint, typecheck, build, e2e. Then on a slow connection check each screen at 390px and 1440px for jumps. Sizes are estimates. The "/" opening check also uses the default shape.

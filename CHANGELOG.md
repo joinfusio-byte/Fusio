@@ -1,5 +1,8 @@
 # Changelog
 
+## Accessibility fixes from the desktop browser run (not re-run)
+- Dark mode: readable category tag, profile "Done" label and Page 8 buttons. Profile preview link is underlined again.
+
 ## Loading placeholders match each screen (not run)
 - One `PageSkeleton` picks the blocks for the current screen, replacing the shared three-card placeholder. Not built, tested or compared on screen.
 

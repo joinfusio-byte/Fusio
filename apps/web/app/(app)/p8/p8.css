@@ -16,6 +16,10 @@
 .p8 .p8-primary>.btn{background:#2B4BFF;color:#FFFFFF;border-color:#2B4BFF}
 .p8 .p8-danger>.btn{color:#B3261E;border-color:#EBC5C2}
 .p8 .btn:disabled{opacity:.45;cursor:not-allowed}
+/* The app's dark-theme link colour would otherwise show on these light buttons. */
+:root[data-theme] .p8 .btn-outline{color:#171321}
+:root[data-theme] .p8 .p8-primary>.btn{color:#FFFFFF}
+:root[data-theme] .p8 .p8-danger>.btn{color:#B3261E}
 .p8-primary,.p8-danger{display:contents}
 .p8-muted{color:#5C5A6B;font-size:14px}
 

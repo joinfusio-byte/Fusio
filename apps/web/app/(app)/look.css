@@ -48,7 +48,7 @@ html .shell .p4-profile progress::-moz-progress-bar{background:var(--cobalt);bor
 .shell .cc-facts .cc-ico,.shell .cc-facts svg{color:var(--cobalt)}
 .shell .cc-star{color:#8A5A00}
 html[data-theme="dark"] .shell .cc-star{color:#FFCB6B}
-.shell .cc-tag{background:var(--mist)}
+.shell .cc-tag{background:var(--mist);color:var(--ink)}
 .shell .cc-tag.cc-featured{background:var(--lime)}
 .shell .cc-receive{background:#FFF7F1;border:1px solid #FFD9C7;color:#171321}
 .shell .cc-actions .btn{border-radius:14px}
