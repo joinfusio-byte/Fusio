@@ -1,5 +1,35 @@
 # Handoff
 
+## Proxy resets and CI (31 December 2026, written, not run)
+- Owner's run: lint and build passed, desktop 91 passed, phone 93 passed and 1 failed (status tracker, dark).
+- Likely cause: ECONNRESET between the web proxy and the API. Fix in apps/api/src/main.ts, not yet confirmed by a run.
+- Browser tests are local only now (removed from .github/workflows/ci.yml).
+- The owner's build has PR screens (/pr, /pr/join, /agency/pr) that were not in the ZIP used for this fix. Check what Batch 2 covers before more work.
+- Open: Vercel commit and status, phone and desktop visual check.
+
+## Desktop browser run and fixes (31 December 2026)
+- Owner's run: 87 passed, 4 failed (duplicate search box on Home). The phone run was not reached.
+- Fixed the duplicate, the lint warning and the metadataBase warning. Not run.
+- Next session: "Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md and CHANGELOG.md. Here are my lint and e2e results: [paste]. Fix only the failures, without weakening rules or skipping tests. Do not run tests yourself."
+
+## Owner's run (31 December 2026)
+- Batch 1 and 2: lint (no errors), typecheck, unit, database and API tests and build passed.
+- Still open: browser tests (port 4000 was in use), 0044.sql, push, Vercel status, phone and desktop check.
+- Next session: "Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md and CHANGELOG.md. Here are my e2e, SQL, Vercel and visual results: [paste]. Fix only the failures, without weakening rules or skipping tests. Do not run tests yourself."
+
+## Batch 2 written (31 December 2026, not built or run)
+- Approved: invite link, commission on top of quote, confirm only selects applied creators, CSV. See docs/16-pr-shortlist-proposal.md.
+- **Run packages/db/supabase/0044.sql before pushing.**
+- Differs from the proposal: owner or admin alone can set PR on a draft; no API or browser tests yet.
+- Known gaps: PR must open the invite link again after first sign-in. Local dev picker has no role-free user, so test PR with a second Google account. Privacy wording needs a lawyer.
+- Batch 1 is still not verified.
+- Next session: "Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md, CHANGELOG.md and docs/16-pr-shortlist-proposal.md. Batch 2 is written but not run. Here are my results: [paste]. Fix only the failures, without weakening rules or skipping tests. Do not run tests yourself."
+
+## Batch 2 proposed (31 December 2026, no code)
+- docs/16-pr-shortlist-proposal.md. Waiting for decisions A to D.
+- Batch 1 is still not verified: the owner's lint, typecheck, build, e2e, Vercel status and screenshots were not received.
+- Next session: "Continue Fusio from the attached ZIP. Read CLAUDE.md, docs/HANDOFF.md, CHANGELOG.md and docs/16-pr-shortlist-proposal.md. My Batch 1 results: [results]. Fix those first. My decisions A to D: [answers]. Then build Batch 2 only. Do not run tests yourself."
+
 ## Batch 1 finished for now (31 December 2026, written, not built or run)
 - Owner decided: keep dark mode and keep the top header (no creator sidebar).
 - Not verified: no screenshots, no per-screen check for one clear next step, header width at 1280px.

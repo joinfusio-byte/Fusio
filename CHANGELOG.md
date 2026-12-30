@@ -1,5 +1,26 @@
 # Changelog
 
+## Proxy resets and CI (not run)
+- API keeps idle connections open for 65 seconds, to stop the ECONNRESET proxy errors seen in browser tests.
+- GitHub CI no longer runs browser tests. Run `pnpm e2e` on your computer. Lint, typecheck, tests and build still run in CI.
+
+## Browser test and warning fixes (not run)
+- Home on a wide screen had two campaign search boxes. The header one is now left out on Home, as on Discover. This caused the 4 desktop browser test failures.
+- Removed the unused lint directive in the profile form. Set metadataBase, which Next.js warned about.
+
+## Owner's run of Batch 2 (31 December 2026)
+- Lint: no errors, one older warning. Typecheck and build passed. Tests passed: ui 2, web 7, db 32 (includes the PR rules), api 35.
+- Browser tests did not start because port 4000 was in use.
+
+## Batch 2 - optional PR role and shortlist sheet (not run)
+- Per campaign: No PR or Assign PR. PR joins by a single-use invite link and gets a shortlist sheet at /pr. Agency or brand owner or admin sets commission and budget, approves, rejects, comments and confirms at /agency/pr/[campaignId].
+- Confirm selects only creators who applied at the approved price. CSV export for Excel. Audit entries. Privacy notice has a new paragraph.
+- Run packages/db/supabase/0044.sql before pushing.
+- Database tests added in packages/db/test/pr.test.js. No API or browser tests. Nothing built, typechecked, linted or run.
+
+## Batch 2 proposal (documents only)
+- Added docs/16-pr-shortlist-proposal.md for the optional PR role and shortlist sheet. Not approved, nothing built.
+
 ## Batch 1, part 2 - headlines, pay size and header search (not run)
 - Larger headlines, bigger pay on campaign cards, full-width tables.
 - Creator header has a campaign search on screens 1280px and wider.

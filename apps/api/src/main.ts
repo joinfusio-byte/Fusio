@@ -8,6 +8,11 @@ async function main() {
   const { NODE_ENV, PORT, DEV_LOGIN, SUPABASE_URL } = readEnv(process.env);
   const context = DEV_LOGIN ? await devContext(process.env, true) : SUPABASE_URL ? await authContext(process.env, true) : noContext;
   const app = await createApp(true, context);
+  // Keep idle connections open longer than the web proxy does. With Node's 5 second default the proxy
+  // can reuse a connection just as it closes, which shows as ECONNRESET and a failed screen.
+  const server = app.getHttpServer();
+  server.keepAliveTimeout = 65_000;
+  server.headersTimeout = 66_000;
   // The stand-in login trusts a header, so it listens on this computer only.
   if (DEV_LOGIN) {
     await app.listen(PORT, "127.0.0.1");
