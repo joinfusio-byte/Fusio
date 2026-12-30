@@ -1,5 +1,7 @@
 # Handoff
 
+- To check (not run): run e2e a11y after the link underline change, and look at the campaign page and footer on a phone.
+
 ## Skeleton and tab switching (30 December 2026, written, not built or run)
 - Owner to do: lint, typecheck, build, e2e. Then on a phone switch bottom tabs, campaign tabs and Edit/Preview, and check sign in and sign out.
 

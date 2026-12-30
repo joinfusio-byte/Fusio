@@ -78,7 +78,7 @@
 .shell .cd .cd-community .cd-btn{width:auto;margin:0;min-height:48px;font-size:14px}
 .cd-report{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:32px;padding-top:16px;border-top:1px solid var(--cd-line)}
 .cd-report:empty{display:none}
-.shell .cd-report .btn{min-height:48px;padding:0;border:0;background:none;color:var(--cd-muted);font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.shell .cd-report .btn{min-height:48px;padding:0;border:0;background:none;color:var(--cd-muted);font-size:14px;font-weight:500;text-decoration:none;}
 
 /* One primary button style, with explicit text colours. */
 .shell .cd .cd-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:12px 24px;border-radius:12px;border:1.5px solid var(--cobalt);background:var(--cobalt);color:var(--white);font:600 16px/24px var(--font-body);text-align:center;text-decoration:none;cursor:pointer}
@@ -150,7 +150,7 @@ body:has(.cd-sheet[open]) .bottom-nav{visibility:hidden}
 .cd-check-row input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--cobalt)}
 .cd-asrow{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;margin:16px 0 24px;font-size:14px;color:var(--cd-muted)}
 .cd-asrow b{color:var(--ch-text)}
-.shell .cd .cd-asrow a{display:inline-flex;align-items:center;min-height:48px;font-weight:600;color:var(--cd-link);text-decoration:underline;text-underline-offset:4px}
+.shell .cd .cd-asrow a{display:inline-flex;align-items:center;min-height:48px;font-weight:600;color:var(--cd-link);text-decoration:none;}
 .shell .cd form .cd-err+.cd-btn,.shell .cd form .cd-err+.cd-btn+.cd-btn{margin-top:16px}
 .shell .cd .cd-note{margin-top:16px;text-align:center;font-size:14px;color:var(--cd-muted)}
 .cd-note b{color:var(--ch-text)}

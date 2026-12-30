@@ -1,5 +1,8 @@
 # Changelog
 
+## Fewer link underlines (not run)
+- Links no longer underline on tap or hover, including the two underlined actions on the campaign page. Keyboard focus outlines are unchanged.
+
 ## One loading placeholder and steadier tab switching (not run)
 - Every screen uses the same skeleton.
 - Home, Discover, My campaigns, Saved, Deliverables and Notifications show the last result when you come back and refresh quietly.

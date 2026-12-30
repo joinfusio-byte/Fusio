@@ -31,7 +31,7 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;background:var(--ch-bg);color:var(--ch-text);font-family:var(--font-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 h1,h2,h3,h4{font-family:var(--font-head);line-height:1.15;margin:0;letter-spacing:-.01em}
-p{margin:0}a{color:var(--ch-primary);text-decoration:none}a:hover{text-decoration:underline}
+p{margin:0}a{color:var(--ch-primary);text-decoration:none}a:hover{text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ch-focus);outline-offset:2px;border-radius:var(--r-xs)}
 ::selection{background:var(--ch-violet-200)}
