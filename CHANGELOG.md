@@ -1,5 +1,8 @@
 # Changelog
 
+## PR invite after sign-in (not run)
+- A new PR who signs in from the invite page is brought back to the invite, without opening the link again.
+
 ## PR tests and linking on Confirm (not run)
 - Confirm links an Instagram-only row to a Fusio profile whose Instagram an admin has checked.
 - Added apps/api/test/pr.test.js, e2e/pr.spec.mjs, one database test and a sample PR user (local and tests only). No SQL.

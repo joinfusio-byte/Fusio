@@ -1,5 +1,9 @@
 # Handoff
 
+## PR invite after sign-in (31 December 2026, written, not run)
+- apps/web/lib/role.ts and apps/web/app/(app)/pr/join/page.tsx. No SQL.
+- To check by hand with a second Google account: open an invite signed out, tap Sign in first, then Accept invite.
+
 ## PR tests and linking on Confirm (31 December 2026, written, not run)
 - Done: API, browser and database tests for PR; Confirm links admin-checked Instagram rows. No SQL.
 - This replaces the "Missing: API and browser tests" and "stays Needs to join Fusio" notes below.
