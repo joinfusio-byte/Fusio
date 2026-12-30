@@ -68,8 +68,8 @@ export function Group({ id, title, note, action, list, children }: { id: string;
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 export const Tile = ({ name }: { name: string }) => <span className={`p6-tile p6-tile${[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % 4}`} aria-hidden>{initials(name)}</span>;
 
-export function Head({ word, tone, pill }: { word: string; tone: Tone; pill?: Pill }) {
-  return <div className="p6-head"><p className={`p6-status p6-${tone}`}><i aria-hidden />{word}</p>{pill && <span className={`p6-pill p6-${pill.tone}`}>{pill.text}</span>}</div>;
+export function Head({ word, tone, pill, tick }: { word: string; tone: Tone; pill?: Pill; tick?: boolean }) {
+  return <div className="p6-head"><p className={`p6-status p6-${tone}`}>{tick ? <span className="p6-tick" aria-hidden><Icon name="check" /></span> : <i aria-hidden />}{word}</p>{pill && <span className={`p6-pill p6-${pill.tone}`}>{pill.text}</span>}</div>;
 }
 export function Title({ name, title, area, amount, label }: { name: string; title: string; area?: string; amount: string; label: string }) {
   return (

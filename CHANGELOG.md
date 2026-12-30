@@ -8,6 +8,14 @@
 - One browser test updated: the status list is now always visible, so it no longer opens "Status history".
 - Not built, typechecked, linted, run, tested or compared by screenshot.
 
+## Page 6 follow-up - closer to the preview
+- Campaigns have an optional "Submit content by" date (run packages/db/supabase/0043.sql before pushing). Agencies set it on a draft; creators see it on the campaign page and their cards. It does not block a late submission.
+- Opening a notification marks it read (POST /me/notifications/:id/read). Added one database test.
+- The creator phone bar now shows My campaigns instead of Chat on every page. Community is in the account menu and the footer.
+- Saved button, submit rows, done ticks, all-caught-up banner and card shading follow the preview.
+- Browser test updated for the new live post label and button.
+- Not built, typechecked, linted, run, tested or compared by screenshot.
+
 ## Page 5 - campaign detail and apply
 - New layout to the approved preview: facts and trust first, sticky summary card on desktop, fixed pay and Apply bar on phones, small cover banner.
 - Apply is now a sheet with guest, sent and applied views, quote filled from the reel rate, and checks under each field. The API request is unchanged.

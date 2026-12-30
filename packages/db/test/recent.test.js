@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { closeAgency, exportAccount } from "../src/account.ts";
-import { adminQueue, apply, ensureUser, getCampaign, liftSuspension, listAgencyCampaigns, myNotifications, reportAgency, suspendReported, resolveReport, saveAgencyProfile } from "../src/campaigns.ts";
+import { adminQueue, apply, ensureUser, getCampaign, liftSuspension, listAgencyCampaigns, myNotifications, readNotification, reportAgency, suspendReported, resolveReport, saveAgencyProfile } from "../src/campaigns.ts";
 import { addComment, addPost, join, removeComment, reportComment, room } from "../src/community.ts";
 import * as s from "../src/schema.ts";
 import { ids, seed } from "../src/seed.ts";
@@ -121,6 +121,15 @@ test("notifications are read a page at a time", async () => {
   assert.equal(first.items[0].id, all[0].id);
   assert.equal(first.nextCursor, all[0].id);
   assert.equal((await myNotifications(db, priya, { limit: 1, cursor: first.nextCursor })).items[0].id, all[1].id);
+});
+
+test("one notification can be marked read, only by its owner", async () => {
+  const unread = async () => (await myNotifications(db, priya)).items.filter((n) => !n.readAt);
+  const [first, ...rest] = await unread();
+  await readNotification(db, arun, first.id);
+  assert.equal((await unread()).length, rest.length + 1);
+  await readNotification(db, priya, first.id);
+  assert.equal((await unread()).length, rest.length);
 });
 
 test("admin sees recent activity", async () => {

@@ -117,6 +117,7 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
         <ul className="cd-ticks">
           {found.visitOn && <li><Tick badge /><span>Visit on <b>{date(found.visitOn, { weekday: "long", day: "numeric", month: "short" })}</b>.</span></li>}
           <li><Tick badge /><span>Deliver: <b>{card.work}</b>.</span></li>
+          {found.submitBy && <li><Tick badge /><span>Submit content by <b>{date(found.submitBy, { weekday: "long", day: "numeric", month: "short" })}</b>.</span></li>}
           {found.postBy && <li><Tick badge /><span>Post by <b>{date(found.postBy, { weekday: "long", day: "numeric", month: "short" })}</b>.</span></li>}
         </ul>
       </section>
@@ -127,6 +128,7 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
           <div><dt>Followers</dt><dd>{followerRange}{card.category !== "Other" && <small>{card.category} campaign</small>}</dd></div>
           <div><dt>Area</dt><dd>{card.city} - {found.area}</dd></div>
           {found.visitOn && <div><dt>Visit</dt><dd>{date(found.visitOn)}</dd></div>}
+          {found.submitBy && <div><dt>Submit by</dt><dd>{date(found.submitBy)}</dd></div>}
           {found.postBy && <div><dt>Post by</dt><dd>{date(found.postBy)}</dd></div>}
           <div><dt>Deliverables</dt><dd>{card.work}</dd></div>
           <div><dt>Slots</dt><dd>{found.spots} {found.spots === 1 ? "creator" : "creators"} will be selected<small>{spotsText(spotsLeft) || "Applications open"}</small></dd></div>

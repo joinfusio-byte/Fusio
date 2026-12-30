@@ -17,7 +17,7 @@ const load = async () => {
   const own = agency ? (await apiAll<Own>("agency", `/agencies/${agency.agencyId}/campaigns`)).items : [];
   return { agency, own, options };
 };
-const empty = { title: "", area: "", min: "3000", max: "5000", spots: "2", deadline: "", category: "Food", work: "", followers: "0", followersMax: "", about: "", city: "", visitOn: "", postBy: "", rights: "", payDays: "", payType: "paid", barter: "" };
+const empty = { title: "", area: "", min: "3000", max: "5000", spots: "2", deadline: "", category: "Food", work: "", followers: "0", followersMax: "", about: "", city: "", visitOn: "", submitBy: "", postBy: "", rights: "", payDays: "", payType: "paid", barter: "" };
 
 export default function NewCampaign() {
   const { data, error, reload } = useLoad(load);
@@ -96,14 +96,14 @@ export default function NewCampaign() {
     if (badRange || badFollowers) return;
     setBusy(true);
     setResult(undefined);
-    api("agency", editing ? `/campaigns/${editing}` : `/agencies/${agency!.agencyId}/campaigns`, editing ? "PATCH" : "POST", { title: f.title, area: f.area, ...payFields, spots: Number(f.spots), deadline: f.deadline, category, deliverables: f.work, minFollowers: Number(f.followers), maxFollowers, description: f.about, city: f.city, visitOn: f.visitOn || null, postBy: f.postBy || null, usageRights: f.rights, payWithinDays: isBarter || f.payDays === "" ? null : Number(f.payDays) })
+    api("agency", editing ? `/campaigns/${editing}` : `/agencies/${agency!.agencyId}/campaigns`, editing ? "PATCH" : "POST", { title: f.title, area: f.area, ...payFields, spots: Number(f.spots), deadline: f.deadline, category, deliverables: f.work, minFollowers: Number(f.followers), maxFollowers, description: f.about, city: f.city, visitOn: f.visitOn || null, submitBy: f.submitBy || null, postBy: f.postBy || null, usageRights: f.rights, payWithinDays: isBarter || f.payDays === "" ? null : Number(f.payDays) })
       .then(() => { setF(empty); setEditing(""); setResult({ ok: true, text: canPublish ? "Draft saved. Publish it below." : "Draft saved. An owner or admin can publish it." }); return reload(); }, failed)
       .finally(() => setBusy(false));
   }
   const publish = (id: string) => { setResult(undefined); api("agency", `/campaigns/${id}/publish`, "POST").then(() => { setResult({ ok: true, text: "Campaign published." }); return reload(); }, failed); };
   const close = (id: string) => { setResult(undefined); api("agency", `/campaigns/${id}/close`, "POST").then(() => { setResult({ ok: true, text: "Campaign closed." }); return reload(); }, failed); };
   const move = (id: string, action: "pause" | "resume", done: string) => { setResult(undefined); api("agency", `/campaigns/${id}/${action}`, "POST").then(() => { setResult({ ok: true, text: done }); return reload(); }, failed); };
-  const edit = (id: string) => { setResult(undefined); api<ApiCampaign>("agency", `/campaigns/${id}`).then((c) => { setEditing(id); setF({ title: c.title, area: c.area, min: String(c.minPaise / 100), max: String(c.maxPaise / 100), spots: String(c.spots), deadline: c.deadline, category: c.category ?? "Other", work: c.deliverables ?? "", followers: String(c.minFollowers ?? 0), followersMax: c.maxFollowers ? String(c.maxFollowers) : "", about: c.description ?? "", city: c.city ?? "", visitOn: c.visitOn ?? "", postBy: c.postBy ?? "", rights: c.usageRights ?? "", payDays: c.payWithinDays == null ? "" : String(c.payWithinDays), payType: c.payType ?? "paid", barter: c.barter ?? "" }); window.scrollTo(0, 0); }, failed); };
+  const edit = (id: string) => { setResult(undefined); api<ApiCampaign>("agency", `/campaigns/${id}`).then((c) => { setEditing(id); setF({ title: c.title, area: c.area, min: String(c.minPaise / 100), max: String(c.maxPaise / 100), spots: String(c.spots), deadline: c.deadline, category: c.category ?? "Other", work: c.deliverables ?? "", followers: String(c.minFollowers ?? 0), followersMax: c.maxFollowers ? String(c.maxFollowers) : "", about: c.description ?? "", city: c.city ?? "", visitOn: c.visitOn ?? "", submitBy: c.submitBy ?? "", postBy: c.postBy ?? "", rights: c.usageRights ?? "", payDays: c.payWithinDays == null ? "" : String(c.payWithinDays), payType: c.payType ?? "paid", barter: c.barter ?? "" }); window.scrollTo(0, 0); }, failed); };
   const preview = toCard({ id: "preview", agencyId: agency.agencyId, agencyName: agency.name, title: f.title || "Your campaign title", area: f.area || "Area", ...payFields, spots: Number(f.spots), deadline: f.deadline || new Date().toISOString().slice(0, 10), category, deliverables: f.work, minFollowers: Number(f.followers), maxFollowers });
 
   return (<>
@@ -131,7 +131,8 @@ export default function NewCampaign() {
         {date("deadline", "Apply by", true, new Date().toLocaleDateString("en-CA"))}
         <Select label="City (optional)" value={f.city} onChange={set("city")} options={[["", "Not set"], ...choices(options.cities, f.city)]} />
         {date("visitOn", "Visit date (optional)", false)}
-        {date("postBy", "Post by (optional)", false, f.visitOn || undefined)}
+        {date("submitBy", "Submit content by (optional)", false, f.visitOn || undefined)}
+        {date("postBy", "Post by (optional)", false, f.submitBy || f.visitOn || undefined)}
         {field("rights", "Usage rights (optional), for example: we may repost for 3 months", { required: false, maxLength: 500 })}
         {!isBarter && count("payDays", "Pay within how many days of approval (optional)", 0, 180, false)}
         <button className="btn btn-primary span" disabled={busy} aria-busy={busy}>{busy ? "Saving" : editing ? "Save changes" : "Save draft"}</button>

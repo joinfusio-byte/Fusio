@@ -3,7 +3,7 @@ import { inr, type Application, type ApiCampaign } from "../../../lib/api";
 import type { Work } from "../../../lib/work";
 
 // The extra fields are optional, so the screens still work while an older API is deployed.
-export type Mine = Application & { area?: string; deadline?: string; postBy?: string | null; payWithinDays?: number | null; barter?: string; paidAt?: string | null };
+export type Mine = Application & { area?: string; deadline?: string; postBy?: string | null; submitBy?: string | null; payWithinDays?: number | null; barter?: string; paidAt?: string | null };
 export type Notice = { id: string; kind: string; readAt: string | null; campaignTitle: string; campaignId: string; createdAt?: string; agencyName?: string };
 export type Tone = "green" | "amber" | "cobalt" | "grey" | "red";
 export type Pill = { text: string; tone: Tone };
@@ -30,14 +30,16 @@ export function view(a: Mine, w?: Work): View {
   const base = { a, w, todo: "Nothing to do", todoSub: "", when: "No date set", whenSub: "", due: "9999", rank: 9 };
   const post = a.postBy ?? w?.postBy;
   const byPost = post ? { when: longDay(post), whenSub: daysTo(post) < 0 ? "post date passed" : "post by", pill: pill("Post by", post), due: post } : {};
+  // Before approval the submit-by date leads, when the campaign has one.
+  const bySubmit = a.submitBy ? { when: longDay(a.submitBy), whenSub: daysTo(a.submitBy) < 0 ? "submit date passed" : "submit by", pill: pill("Due", a.submitBy), due: a.submitBy } : byPost;
   const closing = a.deadline ? { when: longDay(a.deadline), whenSub: daysTo(a.deadline) < 0 ? "applications closed" : "applications close" } : {};
   switch (a.status) {
     case "Applied": return { ...base, ...closing, group: "waiting", word: "Applied", tone: "cobalt", step: 0, todoSub: "Wait for shortlist" };
     case "Shortlisted": return { ...base, ...closing, group: "waiting", word: "Shortlisted", tone: "cobalt", step: 1, todoSub: "Wait for selection" };
-    case "Selected": return { ...base, ...byPost, group: "action", word: "Selected", tone: "green", step: 2, todo: "Submit content", todoSub: "Send your link", cta: "Submit content", rank: 2 };
+    case "Selected": return { ...base, ...bySubmit, group: "action", word: "Selected", tone: "green", step: 2, todo: "Submit content", todoSub: "Send your link", cta: "Submit content", rank: 2 };
     case "Content Submitted":
       return w?.latest?.status === "changes_requested"
-        ? { ...base, ...byPost, group: "action", word: "Changes requested", tone: "amber", step: 3, todo: "Re-submit content", todoSub: "See their note", cta: "Re-submit content", rank: 0 }
+        ? { ...base, ...bySubmit, group: "action", word: "Changes requested", tone: "amber", step: 3, todo: "Re-submit content", todoSub: "See their note", cta: "Re-submit content", rank: 0 }
         : { ...base, group: "waiting", word: "Waiting for review", tone: "cobalt", step: 3, todoSub: "Wait for approval", when: "-" };
     case "Approved":
       if (!w?.latest?.liveUrl) return { ...base, ...byPost, group: "action", word: "Approved, post it", tone: "green", step: 4, todo: "Post content", todoSub: "Then add the live link", cta: "Add live link", rank: 1 };

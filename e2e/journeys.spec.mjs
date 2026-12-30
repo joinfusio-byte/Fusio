@@ -136,8 +136,8 @@ test("submit content, ask for changes, approve and mark paid", async ({ page }) 
   await expect(card.getByText("Paid", { exact: true })).toBeVisible();
   await page.goto("/deliverables");
   const mine = page.getByRole("article").filter({ hasText: "Weekend Fashion Edit" });
-  await mine.getByLabel("Link to the live post").fill("https://example.com/live");
-  await mine.getByRole("button", { name: "Save live link" }).click();
+  await mine.getByLabel("Live post link").fill("https://example.com/live");
+  await mine.getByRole("button", { name: "Save live post link" }).click();
   await expect(page.getByRole("link", { name: "https://example.com/live" })).toBeVisible();
   await page.goto("/agency/deliverables");
   await expect(card.getByRole("link", { name: "https://example.com/live" })).toBeVisible();

@@ -6,15 +6,14 @@ import { Icon } from "./glyph";
 import { useGuest } from "./load";
 
 // The phone bar shows each icon with its name.
-const phoneOrder: Record<string, number> = { "/home": 0, "/discover": 1, "/saved": 2, "/communities": 3, "/profile": 4, "/agency": 0, "/agency/applicants": 1, "/agency/new": 2, "/agency/community": 3 };
+const phoneOrder: Record<string, number> = { "/home": 0, "/discover": 1, "/saved": 2, "/my-campaigns": 3, "/profile": 4, "/agency": 0, "/agency/applicants": 1, "/agency/new": 2, "/agency/community": 3 };
 
 const items = [["/home", "Home", "campaigns"], ["/discover", "Discover", "search"], ["/saved", "Saved", "bookmark"], ["/my-campaigns", "My campaigns", "clipboard"], ["/communities", "Community", "community"], ["/profile", "Profile", "profile"]] as const;
 // The phone bar and the desktop top bar each leave out what the other carries.
-const phoneBar = [items[0], items[1], items[2], ["/communities", "Chat", "community"], items[5]] as const;
+const phoneBar = [items[0], items[1], items[2], items[3], items[5]] as const;
 const topBar = items.slice(0, 5);
-// On the campaign screens the phone bar carries My campaigns in place of Chat, and shows counts.
+// The campaign screens show counts in the menus.
 const mineRoutes = ["/my-campaigns", "/saved", "/deliverables", "/notifications"];
-const mineBar = [items[0], items[1], items[2], items[3], items[5]] as const;
 
 /** Join for a visitor, profile for a member. Creator side only. */
 export function TopEnd() {
@@ -30,7 +29,7 @@ export function Nav({ className }: { className: string }) {
   const path = usePathname();
   const bar = className === "bottom-nav";
   const creator = !path.startsWith("/admin") && !path.startsWith("/agency");
-  const side = path.startsWith("/admin") ? admin : path.startsWith("/agency") ? agency : bar ? (mineRoutes.includes(path) ? mineBar : phoneBar) : className === "top-nav" ? topBar : items;
+  const side = path.startsWith("/admin") ? admin : path.startsWith("/agency") ? agency : bar ? phoneBar : className === "top-nav" ? topBar : items;
   const [counts, setCounts] = useState<{ action: number; saved: number }>();
   useEffect(() => {
     const take = (e: Event) => setCounts((e as CustomEvent<{ action: number; saved: number }>).detail);
@@ -50,8 +49,7 @@ export function Nav({ className }: { className: string }) {
     addEventListener("scroll", scroll, { passive: true });
     return () => removeEventListener("scroll", scroll);
   }, [path]);
-  const order = mineRoutes.includes(path) ? { ...phoneOrder, "/my-campaigns": 3 } : phoneOrder;
-  const list = bar ? [...side].sort((a, b) => (order[a[0]] ?? 4) - (order[b[0]] ?? 4)) : side;
+  const list = bar ? [...side].sort((a, b) => (phoneOrder[a[0]] ?? 4) - (phoneOrder[b[0]] ?? 4)) : side;
   const badge = (href: string) => (!mineRoutes.includes(path) ? 0 : href === "/saved" ? counts?.saved : href === "/my-campaigns" ? counts?.action : 0) ?? 0;
   // "/home" is also the agency menu's way back to the creator side.
   // The dot moves as soon as a tab is tapped, without waiting for the next page to load.

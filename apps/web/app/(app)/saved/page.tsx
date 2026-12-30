@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { inr, toCard, type ApiCampaign } from "../../../lib/api";
+import { Icon } from "../glyph";
 import { Pending } from "../load";
 import { byClosing, closingText, daysTo, longDay, shortDay } from "../p6/model";
 import { Empty, Facts, Group, Head, send, Shell, Title, useHub, type Chip } from "../p6/ui";
@@ -43,8 +44,8 @@ export default function Saved() {
   return (
     <Shell title="Saved" data={data} chips={chips} answer={first ? <><b>{first.agencyName} closes first.</b> {closingText(first.deadline)} to apply.</> : <b>Nothing saved.</b>}>
       {failed && <p role="alert" className="msg err">{failed}</p>}
-      {!first && <Empty icon="bookmark" title="Nothing saved yet" line="Save a campaign you like and it waits here, closing soonest first." href="/home" cta="Browse campaigns" />}
-      {first && <Group id="saved" title="Closing soonest first">{list.map((c, i) => {
+      {!first && <Empty icon="bookmark" title="Nothing saved yet" line="Save a campaign you like and it will wait here, sorted by deadline, so a good one never slips past you." href="/home" cta="Browse campaigns" />}
+      {first && <Group id="saved" title="Closing soonest first" note="Apply before the deadline. Spots fill up.">{list.map((c, i) => {
         const days = daysTo(c.deadline);
         const card = toCard(c);
         const mine = data.apps.find((a) => a.campaignId === c.id && !ended.includes(a.status));
@@ -55,7 +56,7 @@ export default function Saved() {
             <Title name={c.agencyName} title={c.title} area={c.area} {...payOf(c)} />
             <Facts items={[["Apply by", longDay(c.deadline)], ["Spots left", card.spotsLeft === undefined ? "Not stated" : full ? "None" : String(card.spotsLeft)], ["Deliverables", c.deliverables || "Not listed"]]} />
             <div className="p6-foot">
-              <div className="p6-quiet"><button type="button" className="p6-link" disabled={busy === c.id} aria-label={`Remove from saved: ${c.title}`} onClick={() => change(c, false)}>Remove from saved</button></div>
+              <div className="p6-quiet"><button type="button" className="p6-save" aria-pressed disabled={busy === c.id} aria-label={`Saved. Remove ${c.title}`} onClick={() => change(c, false)}><Icon name="bookmark" />Saved</button></div>
               {mine ? <Link className="btn btn-outline" href={`/my-campaigns#item-${mine.id}`}>You applied. View status</Link>
                 : <Link className={`btn ${full ? "btn-outline" : "btn-primary"}`} href={`/campaigns/${card.slug}`}>{full ? "View campaign" : "Apply now"}</Link>}
             </div>

@@ -26,6 +26,7 @@ export const campaigns = pgTable("campaigns", { coverAt: timestamp("cover_at", {
   payWithinDays: integer("pay_within_days"),
   visitOn: date("visit_on"),
   postBy: date("post_by"),
+  submitBy: date("submit_by"),
   // Set while an admin features the campaign. It then comes first on Home.
   featuredAt: timestamp("featured_at", { withTimezone: true }),
   // Set when an admin takes a campaign down. The status is then closed.

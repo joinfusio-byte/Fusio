@@ -12,7 +12,7 @@ type Page = { cursor?: string; limit: number };
 type Search = Page & { q?: string };
 // The search words are plain text, so pattern characters in them are escaped.
 const like = (q: string) => `%${q.replace(/[\\%_]/g, "\\$&")}%`;
-type Fields = { payType?: "paid" | "barter" | "mixed"; barter?: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string; city?: string; visitOn?: string | null; postBy?: string | null; usageRights?: string; payWithinDays?: number | null };
+type Fields = { payType?: "paid" | "barter" | "mixed"; barter?: string; title: string; area: string; minPaise: number; maxPaise: number; spots: number; deadline: string; category?: string; deliverables?: string; minFollowers?: number; maxFollowers?: number | null; description?: string; city?: string; visitOn?: string | null; postBy?: string | null; submitBy?: string | null; usageRights?: string; payWithinDays?: number | null };
 
 const EDITORS: AgencyRole[] = ["owner", "admin", "member"];
 const MANAGERS: AgencyRole[] = ["owner", "admin"];
@@ -76,7 +76,7 @@ const campaignColumns = {
   coverAt: s.campaigns.coverAt, logoAt: s.agencies.logoAt,
   minPaise: s.campaigns.minPaise, maxPaise: s.campaigns.maxPaise, spots: s.campaigns.spots, deadline: s.campaigns.deadline, status: s.campaigns.status,
   category: s.campaigns.category, deliverables: s.campaigns.deliverables, minFollowers: s.campaigns.minFollowers, maxFollowers: s.campaigns.maxFollowers, description: s.campaigns.description,
-  city: s.campaigns.city, visitOn: s.campaigns.visitOn, postBy: s.campaigns.postBy,
+  city: s.campaigns.city, visitOn: s.campaigns.visitOn, postBy: s.campaigns.postBy, submitBy: s.campaigns.submitBy,
   usageRights: s.campaigns.usageRights, payWithinDays: s.campaigns.payWithinDays,
   payType: s.campaigns.payType, barter: s.campaigns.barter,
   featured: sql<boolean>`"campaigns"."featured_at" is not null`,
@@ -554,7 +554,7 @@ export async function myApplications(db: Db, userId: string, page: Page) {
 /** Dates and pay terms for the creator's own cards. Call with rows that the user was allowed to read. */
 async function withDetails<T extends { id: string }>(db: Db, rows: T[]) {
   const extra = rows.length ? await db.select({
-    id: s.applications.id, area: s.campaigns.area, deadline: s.campaigns.deadline, postBy: s.campaigns.postBy,
+    id: s.applications.id, area: s.campaigns.area, deadline: s.campaigns.deadline, postBy: s.campaigns.postBy, submitBy: s.campaigns.submitBy,
     payWithinDays: s.campaigns.payWithinDays, barter: s.campaigns.barter, paidAt: s.payments.paidAt,
   }).from(s.applications)
     .innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
@@ -630,6 +630,11 @@ export function myNotifications(db: Db, userId: string, page: Page = { limit: 50
 }
 export async function readNotifications(db: Db, userId: string) {
   await db.update(s.notifications).set({ readAt: new Date() }).where(eq(s.notifications.userId, userId));
+  return { ok: true };
+}
+
+export async function readNotification(db: Db, userId: string, notificationId: string) {
+  await db.update(s.notifications).set({ readAt: new Date() }).where(and(eq(s.notifications.id, notificationId), eq(s.notifications.userId, userId), isNull(s.notifications.readAt)));
   return { ok: true };
 }
 

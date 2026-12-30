@@ -165,6 +165,10 @@ export class MeController {
     const { db, userId } = signedIn(this.context, req);
     return service.readNotifications(db, userId);
   }
+  @Post("notifications/:id/read") @HttpCode(200) readOne(@Req() req: IncomingMessage, @Param("id") notificationId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.readNotification(db, userId, id(notificationId));
+  }
   @Get("applications") applications(@Req() req: IncomingMessage, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);
     return service.myApplications(db, userId, parse(pageQuery, query));

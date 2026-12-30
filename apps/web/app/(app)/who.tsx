@@ -34,7 +34,7 @@ function Account() {
   return (
     <details key={path} className="me-menu">
       <summary aria-label="Account menu">{photo ? <img src={photo} alt="" width={36} height={36} /> : <b aria-hidden>{email[0]!.toUpperCase()}</b>}<span aria-hidden>▾</span></summary>
-      <div><Link href="/profile">Profile</Link>{out}</div>
+      <div><Link href="/profile">Profile</Link><Link href="/communities">Community</Link>{out}</div>
     </details>
   );
 }
