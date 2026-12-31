@@ -121,3 +121,9 @@
 .fa-role-change{color:var(--text-muted);font-size:13px}
 .fa-terms{text-align:center;font-size:12px;line-height:1.55}
 .fa-terms a{font-weight:700}
+
+/* Batch 22: login card never changes size between roles. */
+@media(min-width:1024px){
+.fa-brand{align-items:start;padding-top:56px}
+.fa-brand .fa-card{min-height:430px;align-content:start}
+}

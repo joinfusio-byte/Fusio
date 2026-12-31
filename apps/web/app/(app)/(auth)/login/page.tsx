@@ -51,7 +51,6 @@ export default function Login() {
     </div>
   </div>);
   const submit = <button type="submit" form="au-form" className="fa-button" disabled={busy} aria-busy={busy}>{busy ? "Logging in" : "Log in"}</button>;
-  const browse = side === "creator" && <p className="fa-center"><Link href="/home">Browse campaigns first</Link></p>;
   const lede = side === "creator" ? "Your next deal is waiting." : side === "brand" ? "Your next creator is nearby." : "Your campaigns are waiting.";
   return (<AuthShell brand promises={false}>
     <span className="fa-mobile-logo"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</span>
@@ -72,6 +71,5 @@ export default function Login() {
       </form>
       <p className="fa-center">New to Fusio? <Link href={`/signup${query}`}>Create account</Link></p>
     </>}
-    {browse}
   </AuthShell>);
 }
