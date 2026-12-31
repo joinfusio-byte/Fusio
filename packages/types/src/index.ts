@@ -87,7 +87,19 @@ export const reportInput = z.strictObject({ reason: text(500) });
 export const featureInput = z.strictObject({ featured: z.boolean() });
 export const moderateInput = z.strictObject({ pinned: z.boolean().optional(), removed: z.literal(true).optional() }).refine((v) => v.pinned !== undefined || v.removed, { message: "Send pinned or removed" });
 export const agencyInput = z.strictObject({ name: text(80), area: text(80).optional(), phone: text(20).optional(), kind: z.enum(["agency", "brand"]).optional() });
-export const agencyProfileInput = z.strictObject({ about: z.string().trim().max(500), website: z.union([z.literal(""), link]) });
+export const agencyProfileInput = z.strictObject({
+  about: z.string().trim().max(500),
+  website: z.union([z.literal(""), link]),
+  category: z.string().trim().max(80).optional(),
+  // Last four characters only. A full PAN is refused by the length check.
+  panLast4: z.string().trim().regex(/^[A-Za-z0-9]{4}$/, "Enter only the last 4 characters of the PAN").nullable().optional(),
+  proofFileKey: z.string().trim().max(300).regex(/^[A-Za-z0-9/_.-]+$/, "Invalid proof file").nullable().optional(),
+});
+export const rejectAgencyInput = z.strictObject({ reason: text(500) });
+export const panSeenInput = z.strictObject({ seen: z.boolean() });
+export const planInput = z.strictObject({ plan: z.enum(["free", "paid"]) });
+export const assignAgencyInput = z.strictObject({ agencyId: z.uuid(), brandBudgetPaise: cash.nullable().optional() });
+export const assignmentRespondInput = z.strictObject({ accept: z.boolean() });
 export const resolveInput = z.strictObject({ remove: z.boolean() });
 export const voteInput = z.strictObject({ value: z.union([z.literal(-1), z.literal(0), z.literal(1)]) });
 export const acceptInput = z.strictObject({ accepted: z.boolean() });

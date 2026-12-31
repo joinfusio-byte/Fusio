@@ -11,7 +11,7 @@ import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
 import { claimRequest, finishRequest, releaseRequest } from "@fusio/db/ops";
 import { addReview, reportReview } from "@fusio/db/reviews";
-import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, agencyProfileInput, resolveInput, pageQuery, commentInput, featureInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, instagramDecision, adminListQuery, optionInput, limitInput, inviteInput, joinInput, photoInput } from "@fusio/types";
+import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, agencyProfileInput, resolveInput, pageQuery, commentInput, featureInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, instagramDecision, adminListQuery, optionInput, limitInput, inviteInput, joinInput, photoInput, rejectAgencyInput, panSeenInput, planInput, assignAgencyInput, assignmentRespondInput } from "@fusio/types";
 import { acceptInvite, createInvite, removeMember, team } from "@fusio/db/team";
 import type { Context } from "./context.js";
 import { PHOTO_MAX_BYTES } from "./storage.js";
@@ -205,6 +205,15 @@ export class CampaignsController {
   @Post(":id/close") @HttpCode(200) close(@Req() req: IncomingMessage, @Param("id") campaignId: string) {
     const { db, userId } = signedIn(this.context, req);
     return service.closeCampaign(db, userId, id(campaignId));
+  }
+  @Post(":id/assign") @HttpCode(200) assign(@Req() req: IncomingMessage, @Param("id") campaignId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    const { agencyId, brandBudgetPaise } = parse(assignAgencyInput, body);
+    return service.assignAgency(db, userId, id(campaignId), agencyId, brandBudgetPaise);
+  }
+  @Post(":id/assignment/respond") @HttpCode(200) respondAssignment(@Req() req: IncomingMessage, @Param("id") campaignId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.respondAssignment(db, userId, id(campaignId), parse(assignmentRespondInput, body).accept);
   }
   @Post(":id/applications") apply(@Req() req: IncomingMessage, @Param("id") campaignId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
@@ -514,9 +523,33 @@ export class AdminController {
     const { photos } = this.context;
     return { ...queue, reports: queue.reports.map(({ imageKey, ...r }) => ({ ...r, imageUrl: photos && imageKey ? photos.viewUrl(imageKey) : null })) };
   }
+  @Get("agencies/assignable") assignable(@Req() req: IncomingMessage) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.listAssignableAgencies(db, userId);
+  }
+  @Get("agencies/:id/assignments") assignments(@Req() req: IncomingMessage, @Param("id") agencyId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.listAssignments(db, userId, id(agencyId));
+  }
   @Post("admin/agencies/:id/verify") @HttpCode(200) verify(@Req() req: IncomingMessage, @Param("id") agencyId: string) {
     const { db, userId } = signedIn(this.context, req);
     return service.verifyAgency(db, userId, id(agencyId));
+  }
+  @Post("admin/agencies/:id/approve") @HttpCode(200) approve(@Req() req: IncomingMessage, @Param("id") agencyId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.verifyAgency(db, userId, id(agencyId));
+  }
+  @Post("admin/agencies/:id/reject") @HttpCode(200) reject(@Req() req: IncomingMessage, @Param("id") agencyId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.rejectAgency(db, userId, id(agencyId), parse(rejectAgencyInput, body).reason);
+  }
+  @Post("admin/agencies/:id/pan-seen") @HttpCode(200) panSeen(@Req() req: IncomingMessage, @Param("id") agencyId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.setPanSeen(db, userId, id(agencyId), parse(panSeenInput, body).seen);
+  }
+  @Post("admin/agencies/:id/plan") @HttpCode(200) plan(@Req() req: IncomingMessage, @Param("id") agencyId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    return service.setPlan(db, userId, id(agencyId), parse(planInput, body).plan);
   }
   @Post("admin/instagram/:id") @HttpCode(200) instagram(@Req() req: IncomingMessage, @Param("id") creatorId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);

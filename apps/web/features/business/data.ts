@@ -1,9 +1,13 @@
 import { api } from "../../lib/api";
 
-export type Row = { id: string; title: string; status: string; removed?: boolean; spots: number; waiting: number; filled: number; toReview: number; toPay: number; coverUrl?: string | null };
+export type Row = { id: string; title: string; status: string; removed?: boolean; spots: number; waiting: number; filled: number; toReview: number; toPay: number; coverUrl?: string | null; brandId?: string | null; assignedAgencyId?: string | null; assignmentStatus?: string; brandBudgetPaise?: number | null };
+export type Assignment = { id: string; title: string; status: string; deadline: string; brandName: string | null; assignmentStatus: string; brandBudgetPaise: number | null };
+export type Assignable = { id: string; name: string; category: string };
 export const load = async () => {
-  const me = await api<{ photos?: boolean; agencies: { agencyId: string; name: string; role: string; about: string; website: string; logoUrl?: string | null }[] }>("agency", "/me");
+  const me = await api<{ photos?: boolean; agencies: { agencyId: string; kind?: string; name: string; role: string; about: string; website: string; logoUrl?: string | null; category?: string; approvalStatus?: string; rejectionReason?: string | null; panLast4?: string | null; panSeen?: boolean; proofUploaded?: boolean; plan?: string }[] }>("agency", "/me");
   const agency = me.agencies[0];
-  return { agency, photos: me.photos, campaigns: agency ? (await api<{ items: Row[] }>("agency", `/agencies/${agency.agencyId}/campaigns`)).items : [] };
+  const campaigns = agency ? (await api<{ items: Row[] }>("agency", `/agencies/${agency.agencyId}/campaigns`)).items : [];
+  const assignments = agency?.kind === "agency" ? (await api<{ items: Assignment[] }>("agency", `/agencies/${agency.agencyId}/assignments`).catch(() => ({ items: [] as Assignment[] }))).items : [];
+  const assignable = agency?.kind === "brand" ? (await api<{ items: Assignable[] }>("agency", "/agencies/assignable").catch(() => ({ items: [] as Assignable[] }))).items : [];
+  return { agency, photos: me.photos, campaigns, assignments, assignable };
 };
-

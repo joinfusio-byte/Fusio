@@ -6,7 +6,7 @@ import { Pending } from "../../load";
 import { PushToggle } from "../../push-toggle";
 import "../../../../features/admin/admin.css";
 
-type Queue = { limits?: Partial<Record<"creator" | "agency", number>>; instagram?: { userId: string; name: string; handle: string; code: string; followers: number; verified: boolean }[]; counts?: Record<"people" | "newPeople" | "creators" | "agencies" | "verifiedAgencies" | "publishedCampaigns" | "applications" | "finishedWork", number>; agencies: { id: string; name: string }[]; reports: { id: string; reason: string; kind: string; body: string; imageUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
+type Queue = { limits?: Partial<Record<"creator" | "agency", number>>; instagram?: { userId: string; name: string; handle: string; code: string; followers: number; verified: boolean }[]; counts?: Record<"people" | "newPeople" | "creators" | "agencies" | "verifiedAgencies" | "publishedCampaigns" | "applications" | "finishedWork", number>; agencies: { id: string; name: string; kind?: string; category?: string; approvalStatus?: string; rejectionReason?: string | null; panLast4?: string | null; panSeen?: boolean; proofUploaded?: boolean; plan?: string }[]; reports: { id: string; reason: string; kind: string; body: string; imageUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
 const load = () => api<Queue>("admin", "/admin/queue");
 
 export default function Admin() {
@@ -58,10 +58,26 @@ export default function Admin() {
       </article>
     ))}
     </div>
-    <h2>Agencies to verify</h2>
+    <h2>Brands and agencies to approve</h2>
     <div className="ad-grid">
-    {!data.agencies.length && <EmptyState title="No agencies waiting" />}
-    {data.agencies.map((a) => <article key={a.id} className="card col"><h3>{a.name}</h3><button type="button" className="btn btn-primary" onClick={() => act(`/admin/agencies/${a.id}/verify`)}>Verify</button></article>)}
+    {!data.agencies.length && <EmptyState title="No organisations waiting" />}
+    {data.agencies.map((a) => (
+      <article key={a.id} className="card col">
+        <h3>{a.name}</h3>
+        <p className="muted small">{a.kind === "brand" ? "Brand" : "Agency"}{a.category ? ` · ${a.category}` : ""} · {a.approvalStatus ?? "pending"} · Plan {a.plan ?? "free"}</p>
+        <p className="muted small">PAN last 4: {a.panLast4 ?? "not given"} {a.panSeen ? "(seen)" : "(not seen)"} · Proof: {a.proofUploaded ? "uploaded" : "not uploaded"}</p>
+        {a.rejectionReason && <p className="muted small">Last rejection: {a.rejectionReason}</p>}
+        <div className="row">
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/admin/agencies/${a.id}/approve`)}>Approve</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/agencies/${a.id}/pan-seen`, { seen: !a.panSeen })}>{a.panSeen ? "PAN not seen" : "PAN seen"}</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/agencies/${a.id}/plan`, { plan: a.plan === "paid" ? "free" : "paid" })}>Plan: {a.plan ?? "free"}</button>
+        </div>
+        <form className="row" onSubmit={(e) => { e.preventDefault(); act(`/admin/agencies/${a.id}/reject`, { reason: String(new FormData(e.currentTarget).get("reason") ?? "") }); }}>
+          <label>Reject reason<input className="input" name="reason" required maxLength={500} /></label>
+          <button className="btn btn-outline btn-sm">Reject</button>
+        </form>
+      </article>
+    ))}
     </div>
     </>)}
     {tab === "reports" && (<>

@@ -129,7 +129,7 @@ async function paymentRecord(db: Db, agencyId: string, today: string) {
 
 export async function getCampaign(db: Db, userId: string | null, campaignId: string, today = todayIn()) {
   const campaign = await asUser(db, userId, async (tx) => {
-    const [row] = await tx.select({ ...campaignColumns, agencyAbout: s.agencies.about, agencyWebsite: s.agencies.website }).from(s.campaigns).innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId)).where(eq(s.campaigns.id, campaignId));
+    const [row] = await tx.select({ ...campaignColumns, brandId: s.campaigns.brandId, assignedAgencyId: s.campaigns.assignedAgencyId, assignmentStatus: s.campaigns.assignmentStatus, agencyAbout: s.agencies.about, agencyWebsite: s.agencies.website }).from(s.campaigns).innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId)).where(eq(s.campaigns.id, campaignId));
     if (!row) throw new StatusError("NOT_FOUND");
     return row;
   });
@@ -154,7 +154,7 @@ export function me(db: Db, userId: string) {
     const [user] = await tx.select({ id: s.users.id, name: s.users.name }).from(s.users).where(eq(s.users.id, userId));
     if (!user) throw new StatusError("NOT_FOUND");
     const [profile] = await tx.select({ area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, photoAt: s.creatorProfiles.photoAt, ...portfolioColumns }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
-    const agencies = await tx.select({ agencyId: s.agencies.id, kind: s.agencies.kind, name: s.agencies.name, role: s.agencyMembers.role, about: s.agencies.about, website: s.agencies.website, logoAt: s.agencies.logoAt, verified: sql<boolean>`"agencies"."verified_at" is not null` }).from(s.agencyMembers)
+    const agencies = await tx.select({ agencyId: s.agencies.id, kind: s.agencies.kind, name: s.agencies.name, role: s.agencyMembers.role, about: s.agencies.about, website: s.agencies.website, logoAt: s.agencies.logoAt, category: s.agencies.category, approvalStatus: s.agencies.approvalStatus, rejectionReason: s.agencies.rejectionReason, panLast4: s.agencies.panLast4, panSeen: sql<boolean>`"agencies"."pan_seen_at" is not null`, proofUploaded: sql<boolean>`"agencies"."proof_file_key" is not null`, plan: s.agencies.plan, verified: sql<boolean>`"agencies"."approval_status" = 'approved'` }).from(s.agencyMembers)
       .innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId)).where(eq(s.agencyMembers.userId, userId));
     const [contact] = await tx.select({ phone: s.userContacts.phone }).from(s.userContacts).where(eq(s.userContacts.userId, userId));
     const [check] = await tx.select({ followersCheckedOn: followersChecked, verified: igVerified, waiting: sql<boolean>`coalesce("creator_profiles"."ig_requested" = "creator_profiles"."instagram", false)` }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
@@ -238,11 +238,17 @@ export function saveProfile(db: Db, userId: string, { name, phone, ...profile }:
   });
 }
 
-/** The name is not editable here, because verification was given to it. */
-export function saveAgencyProfile(db: Db, actorId: string, agencyId: string, fields: { about: string; website: string }) {
+/** The name is not editable here, because verification was given to it. Changing the PAN clears the admin tick. */
+export function saveAgencyProfile(db: Db, actorId: string, agencyId: string, fields: { about: string; website: string; category?: string; panLast4?: string | null; proofFileKey?: string | null }) {
   return db.transaction(async (tx) => {
     await requireRole(tx, actorId, agencyId, MANAGERS);
-    await tx.update(s.agencies).set(fields).where(eq(s.agencies.id, agencyId));
+    const [current] = await tx.select({ panLast4: s.agencies.panLast4 }).from(s.agencies).where(eq(s.agencies.id, agencyId));
+    const { proofFileKey, ...rest } = fields;
+    await tx.update(s.agencies).set({
+      ...rest,
+      ...(fields.panLast4 !== undefined && fields.panLast4 !== current?.panLast4 ? { panSeenAt: null, panSeenBy: null } : {}),
+      ...(proofFileKey !== undefined ? { proofFileKey, proofUploadedAt: proofFileKey ? new Date() : null } : {}),
+    }).where(eq(s.agencies.id, agencyId));
     await audit(tx, actorId, "agency.profile_saved", agencyId);
     return { ok: true };
   });
@@ -308,7 +314,7 @@ export async function reportCover(db: Db, userId: string, campaignId: string, re
 async function requireVerifiedMember(db: Db, userId: string) {
   const [found] = await db.select({ id: s.agencies.id }).from(s.agencyMembers)
     .innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId))
-    .where(and(eq(s.agencyMembers.userId, userId), isNotNull(s.agencies.verifiedAt))).limit(1);
+    .where(and(eq(s.agencyMembers.userId, userId), eq(s.agencies.approvalStatus, "approved"))).limit(1);
   if (!found) throw new StatusError("NOT_FOUND");
 }
 
@@ -394,6 +400,13 @@ async function checkOptions(tx: Db, next: { category?: string; city?: string }, 
   if (next.city && next.city !== current.city && !cities.includes(next.city)) throw new StatusError("UNKNOWN_CITY");
 }
 
+/** The brand budget is for the assigned agency and admins only, so plain campaign answers never carry it. */
+const withoutBudget = <T extends { brandBudgetPaise?: number | null }>(campaign: T) => {
+  const rest = { ...campaign };
+  delete rest.brandBudgetPaise;
+  return rest;
+};
+
 export function createCampaign(db: Db, actorId: string, agencyId: string, fields: Fields, today = todayIn()) {
   return db.transaction(async (tx) => {
     await requireRole(tx, actorId, agencyId, EDITORS);
@@ -401,10 +414,11 @@ export function createCampaign(db: Db, actorId: string, agencyId: string, fields
     if (fields.deadline < today) throw new StatusError("DEADLINE_PASSED");
     await checkOptions(tx, fields);
     const { circleIds, ...columns } = fields;
-    const [campaign] = await tx.insert(s.campaigns).values({ ...columns, ...withPay(columns), agencyId }).returning();
+    const [org] = await tx.select({ kind: s.agencies.kind }).from(s.agencies).where(eq(s.agencies.id, agencyId));
+    const [campaign] = await tx.insert(s.campaigns).values({ ...columns, ...withPay(columns), agencyId, brandId: org?.kind === "brand" ? agencyId : null }).returning();
     if (circleIds) await setTargets(tx, campaign!.id, circleIds);
     await audit(tx, actorId, "campaign.created", campaign!.id);
-    return campaign!;
+    return withoutBudget(campaign!);
   });
 }
 
@@ -424,7 +438,7 @@ export function updateDraft(db: Db, actorId: string, campaignId: string, fields:
     const [campaign] = await tx.update(s.campaigns).set({ ...columns, ...pay }).where(eq(s.campaigns.id, campaignId)).returning();
     if (circleIds) await setTargets(tx, campaignId, circleIds);
     await audit(tx, actorId, "campaign.updated", campaignId);
-    return campaign!;
+    return withoutBudget(campaign!);
   });
 }
 
@@ -432,14 +446,14 @@ export function publishCampaign(db: Db, actorId: string, campaignId: string, tod
   return db.transaction(async (tx) => {
     const current = await lockOwnCampaign(tx, actorId, campaignId, MANAGERS);
     if (current.status !== "draft") throw new StatusError("INVALID_TRANSITION");
-    const [agency] = await tx.select({ verifiedAt: s.agencies.verifiedAt }).from(s.agencies).where(eq(s.agencies.id, current.agencyId));
-    if (!agency?.verifiedAt) throw new StatusError("AGENCY_NOT_VERIFIED");
+    const [agency] = await tx.select({ approvalStatus: s.agencies.approvalStatus }).from(s.agencies).where(eq(s.agencies.id, current.agencyId));
+    if (agency?.approvalStatus !== "approved") throw new StatusError("AGENCY_NOT_VERIFIED");
     if (current.deadline < today) throw new StatusError("DEADLINE_PASSED");
     if (current.description.trim().length < 30 || !current.deliverables.trim()) throw new StatusError("INCOMPLETE_CAMPAIGN");
     withPay(current);
     const [campaign] = await tx.update(s.campaigns).set({ status: "published" }).where(eq(s.campaigns.id, campaignId)).returning();
     await audit(tx, actorId, "campaign.published", campaignId);
-    return campaign!;
+    return withoutBudget(campaign!);
   });
 }
 
@@ -450,7 +464,7 @@ export function pauseCampaign(db: Db, actorId: string, campaignId: string) {
     if (current.status !== "published") throw new StatusError("INVALID_TRANSITION");
     const [campaign] = await tx.update(s.campaigns).set({ status: "paused" }).where(eq(s.campaigns.id, campaignId)).returning();
     await audit(tx, actorId, "campaign.paused", campaignId);
-    return campaign!;
+    return withoutBudget(campaign!);
   });
 }
 
@@ -461,7 +475,7 @@ export function resumeCampaign(db: Db, actorId: string, campaignId: string, toda
     if (current.deadline < today) throw new StatusError("DEADLINE_PASSED");
     const [campaign] = await tx.update(s.campaigns).set({ status: "published" }).where(eq(s.campaigns.id, campaignId)).returning();
     await audit(tx, actorId, "campaign.resumed", campaignId);
-    return campaign!;
+    return withoutBudget(campaign!);
   });
 }
 
@@ -474,7 +488,7 @@ export function closeCampaign(db: Db, actorId: string, campaignId: string) {
     const waiting = await tx.select().from(s.applications).where(and(eq(s.applications.campaignId, campaignId), inArray(s.applications.status, ["Applied", "Shortlisted"]))).for("update");
     for (const app of waiting) await record(tx, app, "Closed", actorId);
     await audit(tx, actorId, "campaign.closed", campaignId);
-    return campaign!;
+    return withoutBudget(campaign!);
   });
 }
 
@@ -614,12 +628,14 @@ const inStatus = (statuses: ReturnType<typeof sql>) => sql<number>`(select count
 export function listAgencyCampaigns(db: Db, actorId: string, agencyId: string) {
   return db.transaction(async (tx) => {
     await requireRole(tx, actorId, agencyId, [...EDITORS, "viewer"]);
-    const items = await tx.select({ id: s.campaigns.id, prOn: s.campaigns.prOn, title: s.campaigns.title, status: s.campaigns.status, spots: s.campaigns.spots, coverAt: s.campaigns.coverAt, removed: sql<boolean>`"campaigns"."removed_at" is not null`,
+    const rows = await tx.select({ id: s.campaigns.id, brandId: s.campaigns.brandId, assignedAgencyId: s.campaigns.assignedAgencyId, assignmentStatus: s.campaigns.assignmentStatus, brandBudgetPaise: s.campaigns.brandBudgetPaise, prOn: s.campaigns.prOn, title: s.campaigns.title, status: s.campaigns.status, spots: s.campaigns.spots, coverAt: s.campaigns.coverAt, removed: sql<boolean>`"campaigns"."removed_at" is not null`,
       area: s.campaigns.area, deadline: s.campaigns.deadline, minPaise: s.campaigns.minPaise, maxPaise: s.campaigns.maxPaise, payType: s.campaigns.payType, barter: s.campaigns.barter,
       deliverables: s.campaigns.deliverables, city: s.campaigns.city, visitOn: s.campaigns.visitOn, postBy: s.campaigns.postBy, payWithinDays: s.campaigns.payWithinDays,
       waiting: inStatus(sql`'Applied', 'Shortlisted'`), filled: inStatus(sql`'Selected', 'Content Submitted', 'Approved', 'Paid'`),
       toReview: inStatus(sql`'Content Submitted'`), toPay: sql<number>`(select count(*)::int from applications a where a.campaign_id = "campaigns"."id" and a.status = 'Approved' and a.quote_paise > 0)` }).from(s.campaigns)
       .where(eq(s.campaigns.agencyId, agencyId)).orderBy(asc(s.campaigns.deadline), asc(s.campaigns.id)).limit(50);
+    // Only the assigned agency reads the budget. A brand running its own campaign never sees it here.
+    const items = rows.map((row) => row.assignedAgencyId === agencyId ? row : withoutBudget(row));
     return { items };
   });
 }
@@ -705,7 +721,7 @@ async function counts(db: Db, now = Date.now()) {
   const [people] = await db.select({ total: count(), week: sql<number>`count(*) filter (where ${s.users.createdAt} >= ${weekAgo})`.mapWith(Number) }).from(s.users).where(isNull(s.users.deletedAt));
   const [creators] = await db.select({ total: count() }).from(s.creatorProfiles).innerJoin(s.users, eq(s.users.id, s.creatorProfiles.userId)).where(isNull(s.users.deletedAt));
   // A closed agency keeps its row but has no members.
-  const [agencies] = await db.select({ total: count(), verified: sql<number>`count(${s.agencies.verifiedAt})`.mapWith(Number) }).from(s.agencies).where(sql`exists (select 1 from agency_members m where m.agency_id = "agencies"."id")`);
+  const [agencies] = await db.select({ total: count(), verified: sql<number>`count(*) filter (where ${s.agencies.approvalStatus} = 'approved')`.mapWith(Number) }).from(s.agencies).where(sql`exists (select 1 from agency_members m where m.agency_id = "agencies"."id")`);
   const [campaigns] = await db.select({ published: count() }).from(s.campaigns).where(eq(s.campaigns.status, "published"));
   const [applications] = await db.select({ total: count(), done: sql<number>`count(*) filter (where ${s.applications.status} in ('Approved', 'Paid'))`.mapWith(Number) }).from(s.applications);
   return { people: people!.total, newPeople: people!.week, creators: creators!.total, agencies: agencies!.total, verifiedAgencies: agencies!.verified, publishedCampaigns: campaigns!.published, applications: applications!.total, finishedWork: applications!.done };
@@ -728,7 +744,8 @@ export async function adminAgencies(db: Db, userId: string, page: Search) {
   await requireAdmin(db, userId);
   const rows = await db.select({
     id: s.agencies.id, name: s.agencies.name, verifiedAt: s.agencies.verifiedAt,
-    kind: s.agencies.kind,
+    kind: s.agencies.kind, category: s.agencies.category, approvalStatus: s.agencies.approvalStatus, rejectionReason: s.agencies.rejectionReason,
+    panLast4: s.agencies.panLast4, panSeen: sql<boolean>`"agencies"."pan_seen_at" is not null`, proofUploaded: sql<boolean>`"agencies"."proof_file_key" is not null`, plan: s.agencies.plan,
     members: sql<number>`(select count(*)::int from agency_members m where m.agency_id = "agencies"."id")`,
     campaigns: sql<number>`(select count(*)::int from campaigns c where c.agency_id = "agencies"."id")`,
   }).from(s.agencies)
@@ -753,7 +770,7 @@ export async function adminCampaigns(db: Db, userId: string, page: Search) {
 
 export async function adminQueue(db: Db, userId: string) {
   await requireAdmin(db, userId);
-  const agencies = await db.select({ id: s.agencies.id, name: s.agencies.name }).from(s.agencies).where(and(isNull(s.agencies.verifiedAt), sql`exists (select 1 from agency_members m where m.agency_id = "agencies"."id")`)).limit(50);
+  const agencies = await db.select({ id: s.agencies.id, name: s.agencies.name, kind: s.agencies.kind, category: s.agencies.category, approvalStatus: s.agencies.approvalStatus, rejectionReason: s.agencies.rejectionReason, panLast4: s.agencies.panLast4, panSeen: sql<boolean>`"agencies"."pan_seen_at" is not null`, proofUploaded: sql<boolean>`"agencies"."proof_file_key" is not null`, plan: s.agencies.plan }).from(s.agencies).where(and(ne(s.agencies.approvalStatus, "approved"), sql`exists (select 1 from agency_members m where m.agency_id = "agencies"."id")`)).limit(50);
   const rows = await db.select({ id: s.reports.id, reason: s.reports.reason, post: s.communityPosts.body, reply: s.communityComments.body, rating: s.reviews.rating, review: s.reviews.comment, agencyName: s.agencies.name, about: s.agencies.about, website: s.agencies.website, photoOf: s.reports.photoOf, creatorName: s.users.name, photoAt: s.creatorProfiles.photoAt, agencyId: s.reports.agencyId, logoAt: s.agencies.logoAt, coverOf: s.reports.coverOf, coverTitle: s.campaigns.title, coverAt: s.campaigns.coverAt }).from(s.reports)
     .leftJoin(s.campaigns, eq(s.campaigns.id, s.reports.coverOf))
     .leftJoin(s.users, eq(s.users.id, s.reports.photoOf))
@@ -789,13 +806,109 @@ export async function setLimit(db: Db, adminId: string, kind: "creator" | "agenc
     return { ok: true };
   });
 }
+/** Approving also sets verifiedAt, so older reads stay in step. */
 export function verifyAgency(db: Db, userId: string, agencyId: string) {
   return db.transaction(async (tx) => {
     await requireAdmin(tx, userId);
-    const [agency] = await tx.update(s.agencies).set({ verifiedAt: new Date() }).where(eq(s.agencies.id, agencyId)).returning();
+    const [agency] = await tx.update(s.agencies).set({ approvalStatus: "approved", rejectionReason: null, verifiedAt: new Date() }).where(eq(s.agencies.id, agencyId)).returning({ id: s.agencies.id });
     if (!agency) throw new StatusError("NOT_FOUND");
-    await audit(tx, userId, "agency.verified", agencyId);
+    await audit(tx, userId, "agency.approved", agencyId);
     return { ok: true };
+  });
+}
+
+/** Rejecting needs a reason the organisation can read, and clears verifiedAt so it cannot publish. */
+export async function rejectAgency(db: Db, userId: string, agencyId: string, reason: string) {
+  if (!reason?.trim()) throw new StatusError("REASON_REQUIRED");
+  return db.transaction(async (tx) => {
+    await requireAdmin(tx, userId);
+    const [agency] = await tx.update(s.agencies).set({ approvalStatus: "rejected", rejectionReason: reason.trim(), verifiedAt: null }).where(eq(s.agencies.id, agencyId)).returning({ id: s.agencies.id });
+    if (!agency) throw new StatusError("NOT_FOUND");
+    await audit(tx, userId, "agency.rejected", agencyId);
+    return { ok: true };
+  });
+}
+
+export function setPanSeen(db: Db, userId: string, agencyId: string, seen: boolean) {
+  return db.transaction(async (tx) => {
+    await requireAdmin(tx, userId);
+    const [agency] = await tx.update(s.agencies).set({ panSeenAt: seen ? new Date() : null, panSeenBy: seen ? userId : null }).where(eq(s.agencies.id, agencyId)).returning({ id: s.agencies.id });
+    if (!agency) throw new StatusError("NOT_FOUND");
+    await audit(tx, userId, seen ? "agency.pan_seen" : "agency.pan_unseen", agencyId);
+    return { ok: true };
+  });
+}
+
+/** Design only for now: everyone is free at launch, and this switch is where paid plans will attach. */
+export function setPlan(db: Db, userId: string, agencyId: string, plan: "free" | "paid") {
+  return db.transaction(async (tx) => {
+    await requireAdmin(tx, userId);
+    const [agency] = await tx.update(s.agencies).set({ plan, planUpdatedAt: new Date() }).where(eq(s.agencies.id, agencyId)).returning({ id: s.agencies.id });
+    if (!agency) throw new StatusError("NOT_FOUND");
+    await audit(tx, userId, `agency.plan_${plan}`, agencyId);
+    return { ok: true };
+  });
+}
+
+/** Approved agencies a brand may assign. Names and categories only. */
+export async function listAssignableAgencies(db: Db, actorId: string) {
+  const [brand] = await db.select({ id: s.agencies.id }).from(s.agencyMembers)
+    .innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId))
+    .where(and(eq(s.agencyMembers.userId, actorId), eq(s.agencies.kind, "brand"))).limit(1);
+  if (!brand) throw new StatusError("NOT_FOUND");
+  const items = await db.select({ id: s.agencies.id, name: s.agencies.name, category: s.agencies.category }).from(s.agencies)
+    .where(and(eq(s.agencies.kind, "agency"), eq(s.agencies.approvalStatus, "approved"))).orderBy(asc(s.agencies.name)).limit(50);
+  return { items };
+}
+
+/**
+ * A brand owner or admin assigns its campaign to an agency. The brand stays the runner until the agency accepts.
+ * Reassigning is allowed while pending or after a decline, never after acceptance.
+ */
+export function assignAgency(db: Db, actorId: string, campaignId: string, assignedAgencyId: string, brandBudgetPaise?: number | null) {
+  return db.transaction(async (tx) => {
+    const [campaign] = await tx.select().from(s.campaigns).where(eq(s.campaigns.id, campaignId)).for("update");
+    if (!campaign) throw new StatusError("NOT_FOUND");
+    const brandId = campaign.brandId ?? campaign.agencyId;
+    await requireRole(tx, actorId, brandId, MANAGERS);
+    const [brand] = await tx.select({ kind: s.agencies.kind }).from(s.agencies).where(eq(s.agencies.id, brandId));
+    if (brand?.kind !== "brand") throw new StatusError("FORBIDDEN");
+    if (campaign.assignmentStatus === "accepted") throw new StatusError("INVALID_TRANSITION");
+    const [agency] = await tx.select({ kind: s.agencies.kind, approvalStatus: s.agencies.approvalStatus }).from(s.agencies).where(eq(s.agencies.id, assignedAgencyId));
+    if (!agency || agency.kind !== "agency" || assignedAgencyId === brandId) throw new StatusError("FORBIDDEN");
+    if (agency.approvalStatus !== "approved") throw new StatusError("AGENCY_NOT_VERIFIED");
+    const [updated] = await tx.update(s.campaigns).set({ brandId, assignedAgencyId, assignmentStatus: "pending", assignmentRespondedAt: null, ...(brandBudgetPaise !== undefined ? { brandBudgetPaise } : {}) }).where(eq(s.campaigns.id, campaignId)).returning();
+    await audit(tx, actorId, "campaign.agency_assigned", campaignId);
+    return withoutBudget(updated!);
+  });
+}
+
+/**
+ * The assigned agency accepts or declines. Accepting makes it the runner.
+ * Declining keeps the assigned agency on record with status declined, and the brand stays the runner.
+ */
+export function respondAssignment(db: Db, actorId: string, campaignId: string, accept: boolean) {
+  return db.transaction(async (tx) => {
+    const [campaign] = await tx.select().from(s.campaigns).where(eq(s.campaigns.id, campaignId)).for("update");
+    if (!campaign?.assignedAgencyId) throw new StatusError("NOT_FOUND");
+    await requireRole(tx, actorId, campaign.assignedAgencyId, MANAGERS);
+    if (campaign.assignmentStatus !== "pending") throw new StatusError("INVALID_TRANSITION");
+    const [updated] = await tx.update(s.campaigns).set(accept
+      ? { agencyId: campaign.assignedAgencyId, assignmentStatus: "accepted", assignmentRespondedAt: new Date() }
+      : { assignmentStatus: "declined", assignmentRespondedAt: new Date() }).where(eq(s.campaigns.id, campaignId)).returning();
+    await audit(tx, actorId, accept ? "campaign.assignment_accepted" : "campaign.assignment_declined", campaignId);
+    return withoutBudget(updated!);
+  });
+}
+
+/** Campaigns assigned to this agency, with the budget only its own members may read. */
+export function listAssignments(db: Db, actorId: string, agencyId: string) {
+  return db.transaction(async (tx) => {
+    await requireRole(tx, actorId, agencyId, [...EDITORS, "viewer"]);
+    const items = await tx.select({ id: s.campaigns.id, title: s.campaigns.title, status: s.campaigns.status, deadline: s.campaigns.deadline, brandId: s.campaigns.brandId, brandName: s.agencies.name, assignmentStatus: s.campaigns.assignmentStatus, brandBudgetPaise: s.campaigns.brandBudgetPaise })
+      .from(s.campaigns).leftJoin(s.agencies, eq(s.agencies.id, s.campaigns.brandId))
+      .where(eq(s.campaigns.assignedAgencyId, agencyId)).orderBy(asc(s.campaigns.deadline), asc(s.campaigns.id)).limit(50);
+    return { items };
   });
 }
 export function resolveReport(db: Db, userId: string, reportId: string, remove: boolean) {

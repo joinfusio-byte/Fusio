@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { EmptyState } from "@fusio/ui";
-import { useLoad } from "../../../../../lib/api";
+import { useState } from "react";
+import { api, inr, useLoad } from "../../../../../lib/api";
 import { Pending } from "../../../load";
 import { ShareButton } from "../../../share";
 import { ImageField } from "../image-field";
@@ -10,11 +11,28 @@ import "../../../../../features/business/business.css";
 
 export default function Campaigns() {
   const { data, error, reload } = useLoad(load);
+  const [failed, setFailed] = useState("");
+  const act = (path: string, body: object) => { setFailed(""); api("agency", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   if (!data) return <Pending error={error} retry={reload} />;
-  const { agency, campaigns, photos } = data;
+  const { agency, campaigns, photos, assignments, assignable } = data;
   return (<div className="bz">
     <h1>Your campaigns</h1>
     <Link className="btn btn-primary" href="/agency/new">New campaign</Link>
+    {failed && <p role="alert" className="msg err">{failed}</p>}
+    {assignments.length > 0 && (<>
+      <h2>Assigned to you</h2>
+      <div className="bz-grid">{assignments.map((a) => (
+        <article key={a.id} className="bz-card">
+          <span className="bz-pill">{a.assignmentStatus}</span>
+          <h2>{a.title}</h2>
+          <p>{a.brandName ? `From ${a.brandName}. ` : ""}Apply by {a.deadline}.{a.brandBudgetPaise != null ? ` Brand budget ${inr(a.brandBudgetPaise)}.` : ""}</p>
+          {a.assignmentStatus === "pending" && <div className="row">
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/campaigns/${a.id}/assignment/respond`, { accept: true })}>Accept</button>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/campaigns/${a.id}/assignment/respond`, { accept: false })}>Decline</button>
+          </div>}
+        </article>
+      ))}</div>
+    </>)}
     {!campaigns.length && <EmptyState title="No campaigns yet" />}
     <div className="bz-grid">{campaigns.map((c) => (
       <article key={c.id} className="bz-card">
@@ -24,6 +42,14 @@ export default function Campaigns() {
         {photos && agency && agency.role !== "viewer" && c.status !== "closed" && <ImageField path={`/campaigns/${c.id}/cover`} url={c.coverUrl} name="cover photo" width={1200} height={675} onDone={reload} />}
         {c.status !== "draft" && <Link className="btn btn-primary" href="/agency/applicants" onClick={() => sessionStorage.setItem("agency-campaign", c.id)}>View applicants</Link>}
         {c.status === "published" && <ShareButton id={c.id} title={c.title} />}
+        {agency?.kind === "brand" && c.assignmentStatus !== "accepted" && assignable.length > 0 && (
+          <form className="col" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const rupees = Number(f.get("budget")); act(`/campaigns/${c.id}/assign`, { agencyId: String(f.get("agencyId")), ...(rupees > 0 ? { brandBudgetPaise: Math.round(rupees * 100) } : {}) }); }}>
+            <p className="muted small">Assignment: {c.assignmentStatus ?? "none"}. The agency sees the budget; creators never do.</p>
+            <label>Assign to agency<select className="input" name="agencyId" required>{assignable.map((a) => <option key={a.id} value={a.id}>{a.name}{a.category ? ` (${a.category})` : ""}</option>)}</select></label>
+            <label>Brand budget in rupees (optional)<input className="input" name="budget" type="number" min={0} step={1} /></label>
+            <button className="btn btn-outline btn-sm">Assign agency</button>
+          </form>
+        )}
       </article>
     ))}</div>
   </div>);

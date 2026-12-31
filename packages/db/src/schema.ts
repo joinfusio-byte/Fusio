@@ -18,7 +18,17 @@ export const creatorProfiles = pgTable("creator_profiles", { userId: uuid("user_
   igSyncedAt: timestamp("ig_synced_at", { withTimezone: true }) });
 // Server only: no read rules grant this table, and the token is stored encrypted.
 export const instagramLinks = pgTable("instagram_links", { userId: uuid("user_id").primaryKey().references(() => creatorProfiles.userId), igId: text("ig_id").notNull().unique(), username: text().notNull(), tokenEnc: text("token_enc").notNull(), tokenExpiresAt: timestamp("token_expires_at", { withTimezone: true }), connectedAt: timestamp("connected_at", { withTimezone: true }).notNull().defaultNow(), needsReconnect: boolean("needs_reconnect").notNull().default(false) });
-export const agencies = pgTable("agencies", { kind: text({ enum: ["agency", "brand"] }).notNull().default("agency"), logoAt: timestamp("logo_at", { withTimezone: true }), id: id(), name: text().notNull(), verifiedAt: timestamp("verified_at", { withTimezone: true }), about: text().notNull().default(""), website: text().notNull().default("") }, () => [check("agencies_kind_check", sql`"agencies"."kind" in ('agency', 'brand')`)]);
+// Organisations: kind is "brand" or "agency". Approval gates publishing; verifiedAt is kept in step for older reads.
+export const agencies = pgTable("agencies", { kind: text({ enum: ["agency", "brand"] }).notNull().default("agency"), logoAt: timestamp("logo_at", { withTimezone: true }), id: id(), name: text().notNull(), verifiedAt: timestamp("verified_at", { withTimezone: true }), about: text().notNull().default(""), website: text().notNull().default(""),
+  category: text().notNull().default(""),
+  approvalStatus: text("approval_status", { enum: ["pending", "approved", "rejected"] }).notNull().default("pending"),
+  rejectionReason: text("rejection_reason"),
+  // Private proof file in object storage. The key never goes to creators or the public.
+  proofFileKey: text("proof_file_key"), proofUploadedAt: timestamp("proof_uploaded_at", { withTimezone: true }),
+  // Last four characters only, never the full PAN.
+  panLast4: text("pan_last4"), panSeenAt: timestamp("pan_seen_at", { withTimezone: true }), panSeenBy: uuid("pan_seen_by").references(() => users.id),
+  plan: text({ enum: ["free", "paid"] }).notNull().default("free"), planUpdatedAt: timestamp("plan_updated_at", { withTimezone: true }),
+}, () => [check("agencies_kind_check", sql`"agencies"."kind" in ('agency', 'brand')`), check("agencies_approval_check", sql`"agencies"."approval_status" in ('pending', 'approved', 'rejected')`), check("agencies_plan_check", sql`"agencies"."plan" in ('free', 'paid')`), check("agencies_pan_last4_check", sql`"agencies"."pan_last4" is null or char_length("agencies"."pan_last4") = 4`)]);
 export const agencyMembers = pgTable("agency_members", {
   agencyId: uuid("agency_id").notNull().references(() => agencies.id),
   userId: uuid("user_id").notNull().references(() => users.id),
@@ -51,7 +61,14 @@ export const campaigns = pgTable("campaigns", { prOn: boolean("pr_on").notNull()
   minFollowers: integer("min_followers").notNull().default(0),
   maxFollowers: integer("max_followers"),
   description: text().notNull().default(""),
-}, (t) => [check("pay_range", sql`case when ${t.payType} = 'barter' then ${t.minPaise} = 0 and ${t.maxPaise} = 0 else ${t.minPaise} > 0 and ${t.maxPaise} >= ${t.minPaise} end`), check("pay_type_known", sql`${t.payType} in ('paid', 'barter', 'mixed')`), check("spots_positive", sql`${t.spots} > 0`), index("campaigns_status_deadline").on(t.status, t.deadline)]);
+  // Brand owner and assigned agency. agencyId stays the runner: the brand until an agency accepts.
+  brandId: uuid("brand_id").references(() => agencies.id),
+  assignedAgencyId: uuid("assigned_agency_id").references(() => agencies.id),
+  assignmentStatus: text("assignment_status", { enum: ["none", "pending", "accepted", "declined"] }).notNull().default("none"),
+  assignmentRespondedAt: timestamp("assignment_responded_at", { withTimezone: true }),
+  // What the brand pays the agency. Only the assigned agency and admins may read it; never the brand or creators.
+  brandBudgetPaise: integer("brand_budget_paise"),
+}, (t) => [check("campaigns_assignment_check", sql`"campaigns"."assignment_status" in ('none', 'pending', 'accepted', 'declined')`), check("campaigns_brand_budget_check", sql`"campaigns"."brand_budget_paise" is null or "campaigns"."brand_budget_paise" >= 0`), check("pay_range", sql`case when ${t.payType} = 'barter' then ${t.minPaise} = 0 and ${t.maxPaise} = 0 else ${t.minPaise} > 0 and ${t.maxPaise} >= ${t.minPaise} end`), check("pay_type_known", sql`${t.payType} in ('paid', 'barter', 'mixed')`), check("spots_positive", sql`${t.spots} > 0`), index("campaigns_status_deadline").on(t.status, t.deadline)]);
 export const applications = pgTable("applications", {
   deliveryDays: integer("delivery_days"),
   termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),

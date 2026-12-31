@@ -130,8 +130,8 @@ async function rowsOf(db: Db, campaignId: string, ratings: Ratings = "none") {
 export async function sheet(db: Db, userId: string, campaignId: string) {
   const { campaign, assignment, as } = await access(db, userId, campaignId);
   // Ratings follow the creator profile rule: a verified agency or brand team sees them, the PR does not.
-  const [agency] = as === "pr" ? [] : await db.select({ verifiedAt: s.agencies.verifiedAt }).from(s.agencies).where(eq(s.agencies.id, campaign.agencyId));
-  const rows = campaign.prOn || as !== "pr" ? await rowsOf(db, campaignId, agency?.verifiedAt ? "agency" : "none") : [];
+  const [agency] = as === "pr" ? [] : await db.select({ approvalStatus: s.agencies.approvalStatus }).from(s.agencies).where(eq(s.agencies.id, campaign.agencyId));
+  const rows = campaign.prOn || as !== "pr" ? await rowsOf(db, campaignId, agency?.approvalStatus === "approved" ? "agency" : "none") : [];
   const bps = assignment?.commissionBps ?? 0;
   const [filled] = await db.select({ n: count() }).from(s.applications).where(and(eq(s.applications.campaignId, campaignId), inArray(s.applications.status, FILLED)));
   const [pr] = assignment?.userId ? await db.select({ name: s.users.name }).from(s.users).where(eq(s.users.id, assignment.userId)) : [];

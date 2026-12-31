@@ -17,6 +17,6 @@ export default function BusinessMe() {
     <h1>{agency.name}</h1>
     <Link className="btn btn-outline" href="/agency/team">Manage your team</Link>
     {photos && (agency.role === "owner" || agency.role === "admin") && <section className="card col" aria-label={(agency as { kind?: string }).kind === "brand" ? "Business logo" : "Agency logo"}><h2>{(agency as { kind?: string }).kind === "brand" ? "Business logo" : "Agency logo"}</h2><p className="muted small">Creators see this on your campaigns.</p><ImageField path={`/agencies/${agency.agencyId}/logo`} url={agency.logoUrl} name="logo" width={512} height={512} onDone={reload} /></section>}
-    {(agency.role === "owner" || agency.role === "admin") && <ProfileForm agencyId={agency.agencyId} about={agency.about} website={agency.website} />}
+    {(agency.role === "owner" || agency.role === "admin") && <ProfileForm agencyId={agency.agencyId} about={agency.about} website={agency.website} category={agency.category} panLast4={agency.panLast4} approvalStatus={agency.approvalStatus} rejectionReason={agency.rejectionReason} />}
   </div>);
 }

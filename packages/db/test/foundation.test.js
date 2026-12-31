@@ -1,0 +1,71 @@
+import test from "node:test";
+import assert from "node:assert";
+import { fileURLToPath } from "node:url";
+import { PGlite } from "@electric-sql/pglite";
+import { drizzle } from "drizzle-orm/pglite";
+import { migrate } from "drizzle-orm/pglite/migrator";
+import { eq } from "drizzle-orm";
+import { assignAgency, createAgency, createCampaign, getCampaign, listAgencyCampaigns, listAssignments, publishCampaign, rejectAgency, respondAssignment, saveAgencyProfile, setPanSeen, setPlan, verifyAgency } from "../src/campaigns.ts";
+import * as s from "../src/schema.ts";
+import { ids, seed } from "../src/seed.ts";
+
+const db = drizzle(new PGlite());
+await migrate(db, { migrationsFolder: fileURLToPath(new URL("../migrations", import.meta.url)) });
+await seed(db);
+const code = (c) => (e) => e.code === c;
+const admin = "00000000-0000-4000-8000-000000000101";
+const brandOwner = "00000000-0000-4000-8000-000000000102";
+await db.insert(s.users).values([{ id: admin, name: "Admin" }, { id: brandOwner, name: "Brand Owner" }]);
+await db.insert(s.platformAdmins).values({ userId: admin });
+const brand = await createAgency(db, brandOwner, "Sample Brand", "brand");
+const fields = { title: "Brand launch", area: "RS Puram", minPaise: 100000, maxPaise: 200000, spots: 1, deadline: "2027-02-01", category: "Food", deliverables: "1 Reel", description: "A sample brand campaign with enough detail to publish." };
+
+test("plan defaults to free and approval gates publishing", async () => {
+  const [org] = await db.select().from(s.agencies).where(eq(s.agencies.id, brand.id));
+  assert.equal(org.plan, "free");
+  assert.equal(org.approvalStatus, "pending");
+  const draft = await createCampaign(db, brandOwner, brand.id, fields);
+  assert.equal(draft.brandId, brand.id);
+  await assert.rejects(publishCampaign(db, brandOwner, draft.id), code("AGENCY_NOT_VERIFIED"));
+  await assert.rejects(rejectAgency(db, admin, brand.id, "  "), code("REASON_REQUIRED"));
+  await rejectAgency(db, admin, brand.id, "Proof is not readable.");
+  await assert.rejects(publishCampaign(db, brandOwner, draft.id), code("AGENCY_NOT_VERIFIED"));
+  await saveAgencyProfile(db, brandOwner, brand.id, { about: "", website: "", category: "Food", panLast4: "123F", proofFileKey: `proof/${brand.id}.pdf` });
+  await setPanSeen(db, admin, brand.id, true);
+  await setPlan(db, admin, brand.id, "paid");
+  await verifyAgency(db, admin, brand.id);
+  const [approved] = await db.select().from(s.agencies).where(eq(s.agencies.id, brand.id));
+  assert.equal(approved.approvalStatus, "approved");
+  assert.equal(approved.rejectionReason, null);
+  assert.ok(approved.verifiedAt && approved.panSeenAt && approved.proofUploadedAt);
+  assert.equal(approved.plan, "paid");
+  const published = await publishCampaign(db, brandOwner, draft.id);
+  assert.equal(published.status, "published");
+  assert.ok(!("brandBudgetPaise" in published));
+});
+
+test("assignment accept and decline, with the budget hidden from the brand", async () => {
+  const campaign = await createCampaign(db, brandOwner, brand.id, { ...fields, title: "Assigned launch" });
+  // Kind checks: a brand cannot be assigned, and only the brand side can assign.
+  await assert.rejects(assignAgency(db, brandOwner, campaign.id, brand.id), code("FORBIDDEN"));
+  await assert.rejects(assignAgency(db, ids.owner, campaign.id, ids.agency), code("NOT_FOUND"));
+  const assigned = await assignAgency(db, brandOwner, campaign.id, ids.agency, 900000);
+  assert.equal(assigned.assignmentStatus, "pending");
+  assert.equal(assigned.agencyId, brand.id);
+  assert.ok(!("brandBudgetPaise" in assigned));
+  const seen = await getCampaign(db, brandOwner, campaign.id);
+  assert.ok(!("brandBudgetPaise" in seen));
+  const brandList = await listAgencyCampaigns(db, brandOwner, brand.id);
+  assert.ok(brandList.items.every((c) => !("brandBudgetPaise" in c)));
+  const inbox = await listAssignments(db, ids.owner, ids.agency);
+  assert.equal(inbox.items.find((c) => c.id === campaign.id)?.brandBudgetPaise, 900000);
+  const declined = await respondAssignment(db, ids.owner, campaign.id, false);
+  assert.equal(declined.assignmentStatus, "declined");
+  assert.equal(declined.agencyId, brand.id);
+  assert.equal(declined.assignedAgencyId, ids.agency);
+  await assignAgency(db, brandOwner, campaign.id, ids.agency, 950000);
+  const accepted = await respondAssignment(db, ids.owner, campaign.id, true);
+  assert.equal(accepted.assignmentStatus, "accepted");
+  assert.equal(accepted.agencyId, ids.agency);
+  await assert.rejects(assignAgency(db, brandOwner, campaign.id, ids.other), code("INVALID_TRANSITION"));
+});
