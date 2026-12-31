@@ -82,3 +82,42 @@
 .fw-map{height:230px}
 .shell .fa h1.fw-head{font-size:48px}
 }
+
+/* Batch 20: login visual. Google pill, icon fields, brand desktop. */
+.fa-role-pill{justify-self:start;padding:7px 13px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.shell .fa h1.fa-welcome{font-size:34px;font-weight:300;line-height:1.12}
+.fa-welcome b{font-weight:800;color:var(--primary)}
+.fa-google{width:100%}
+.fa-google>div{border-radius:999px;overflow:hidden;box-shadow:0 10px 24px rgba(61,53,72,.10)}
+.fa-field label{font-size:12px;margin-left:4px}
+.fa-input{min-height:56px;padding:0 6px 0 16px;border:1.5px solid var(--border);border-radius:16px;gap:10px}
+.fa-input:focus-within{outline:0;border-color:var(--primary);box-shadow:0 0 0 4px rgba(227,220,236,.8)}
+.fa-field-icon{display:grid;place-items:center;color:#8E82A3;flex:none}
+.shell .fa .fa-input input{min-height:54px;padding:0}
+.shell .fa .fa-input button{display:grid;place-items:center;min-width:44px;min-height:44px;color:#8E82A3}
+.fa .fa-button{min-height:56px;box-shadow:0 14px 28px rgba(61,53,72,.28)}
+.fa-brand-side{display:none}
+@media(max-width:767px){
+.fa:has(.fa-role-pill){align-content:start;padding:26px 22px calc(22px + env(safe-area-inset-bottom,0px))}
+.fa:has(.fa-role-pill) .fa-card{border:0;background:transparent;padding:0;max-width:none;min-height:calc(100dvh - 48px);grid-template-rows:auto auto auto auto auto 1fr auto}
+.fa:has(.fa-role-pill) .fa-center{align-self:end}
+}
+@media(min-width:1024px){
+.fa-brand{grid-template-columns:1fr 440px;gap:48px;align-items:center;max-width:1180px;margin:0 auto;width:100%}
+.fa-brand-side{display:grid;gap:16px;align-content:center}
+.fa-brand-logo{display:flex;align-items:center;gap:10px;font:800 20px var(--font-head)}
+.fa-brand-logo img{width:36px;height:36px;border-radius:12px}
+.shell .fa .fa-brand-side h2{font-size:46px;font-weight:300;line-height:1.08}
+.fa-brand-side h2 b{font-weight:800;color:var(--primary)}
+.fa-brand-side p{color:var(--text-muted);font-size:16px}
+.fa-brand .fa-card{padding:30px;border-radius:28px;box-shadow:0 24px 50px rgba(61,53,72,.10)}
+}
+.fa-mobile-logo{display:flex;align-items:center;gap:9px;font:800 18px var(--font-head)}
+.fa-mobile-logo img{width:34px;height:34px;border-radius:11px}
+@media(min-width:1024px){.fa-mobile-logo{display:none}}
+
+/* Batch 21: change-role option + Google terms line. */
+.fa-role-row{display:flex;align-items:center;gap:12px}
+.fa-role-change{color:var(--text-muted);font-size:13px}
+.fa-terms{text-align:center;font-size:12px;line-height:1.55}
+.fa-terms a{font-weight:700}

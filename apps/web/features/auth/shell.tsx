@@ -1,5 +1,5 @@
 "use client";
-import { Check, EnvelopeSimple, Storefront, Users, VideoCamera } from "@fusio/ui";
+import { Check, EnvelopeSimple, Eye, EyeSlash, Lock, MapPin, Star, Storefront, Users, VideoCamera } from "@fusio/ui";
 import Link from "next/link";
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
 import type { Role } from "../../lib/role";
@@ -14,7 +14,24 @@ export const ROLE_COPY = {
 const trust = [["Verified publishers", "ID and business checked before publishing."], ["No platform fee today", "Payment is direct between you and the brand."], ["Browse before signup", "See real pay and deadlines first."]];
 
 /** One centred column on every width, with no app navigation. */
-export function AuthShell({ children, wide, promises = true }: { children: ReactNode; wide?: boolean; promises?: boolean }) {
+export function AuthShell({ children, wide, promises = true, brand = false }: { children: ReactNode; wide?: boolean; promises?: boolean; brand?: boolean }) {
+  if (brand) return (
+    <div className="fa fa-brand">
+      <section className="fa-brand-side" aria-hidden>
+        <span className="fa-brand-logo"><img src="/favicon.svg" alt="" width={36} height={36} />Fusio</span>
+        <h2>Quick connections.<br /><b>Real collaborations.</b></h2>
+        <p>Same city. Real pay. Zero DM chase.</p>
+        <div className="fw-map">
+          <span className="fw-road fw-road-a" /><span className="fw-road fw-road-b" />
+          <span className="fw-pin fw-pin-a"><i><Storefront size={13} /></i>Cafe</span>
+          <span className="fw-pin fw-pin-b"><i><Star size={13} /></i>Salon</span>
+          <span className="fw-pin fw-pin-c"><i><VideoCamera size={13} /></i>Boutique</span>
+          <span className="fw-you"><MapPin size={24} /></span>
+        </div>
+      </section>
+      <div className="fa-card">{children}</div>
+    </div>
+  );
   return (
     <div className={wide ? "fa fa-wide" : "fa"}>
       <Link className="fa-logo" href="/home">fus<span>io</span></Link>
@@ -40,8 +57,9 @@ export function Field({ label, error, children, ...input }: InputHTMLAttributes<
     <div className="fa-field">
       <label htmlFor={id}>{label}</label>
       <div className="fa-input">
+        <span className="fa-field-icon" aria-hidden>{password ? <Lock size={19} /> : <EnvelopeSimple size={19} />}</span>
         <input id={id} {...input} type={password && show ? "text" : input.type} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} />
-        {password && <button type="button" aria-pressed={show} onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</button>}
+        {password && <button type="button" aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} onClick={() => setShow(!show)}>{show ? <EyeSlash size={20} /> : <Eye size={20} />}</button>}
       </div>
       {error && <p id={`${id}-error`} className="fa-error" role="alert">{error}</p>}
       {children}

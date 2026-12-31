@@ -48,7 +48,7 @@ export function GoogleSignIn({ consent = true }: { consent?: boolean }) {
           location.assign(afterSignIn());
         },
       });
-      window.google!.accounts.id.renderButton(box.current, { theme: "outline", size: "large", text: "continue_with", width: Math.min(box.current.clientWidth, 400) });
+      window.google!.accounts.id.renderButton(box.current, { theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: Math.min(box.current.clientWidth, 400) });
     };
     show().catch(() => setFailed("Cannot use Google right now. Reload and try again."));
     return () => { gone = true; };

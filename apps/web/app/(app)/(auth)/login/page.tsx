@@ -50,16 +50,19 @@ export default function Login() {
       </form>}
     </div>
   </div>);
-  const submit = <button type="submit" form="au-form" className="fa-button" disabled={busy} aria-busy={busy}>{busy ? "Signing in" : "Sign in"}</button>;
+  const submit = <button type="submit" form="au-form" className="fa-button" disabled={busy} aria-busy={busy}>{busy ? "Logging in" : "Log in"}</button>;
   const browse = side === "creator" && <p className="fa-center"><Link href="/home">Browse campaigns first</Link></p>;
-  return (<AuthShell>
+  const lede = side === "creator" ? "Your next deal is waiting." : side === "brand" ? "Your next creator is nearby." : "Your campaigns are waiting.";
+  return (<AuthShell brand promises={false}>
+    <span className="fa-mobile-logo"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</span>
+    <div className="fa-role-row"><span className="fa-role-pill">{copy.label}</span><span className="fa-role-change">Not a {side}? Change:</span></div>
     <Roles role={side} onChange={(next) => { setRole(next); setFailed(""); setErrors({}); }} />
-    <h1>{copy.title}</h1>
-    <p className="fa-sub">{copy.sub}</p>
-    <p className="fa-hint"><b>New here?</b> {copy.helper}</p>
-    <div className="fa-google"><GoogleSignIn /></div>
+    <h1 className="fa-welcome">Welcome <b>back.</b></h1>
+    <p className="fa-sub">{lede}</p>
+    <div className="fa-google"><GoogleSignIn consent={false} /></div>
+    <p className="fa-terms">By continuing with Google, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
     {emailOpen && <>
-      {googleOn && <div className="fa-divider">or continue with email</div>}
+      {googleOn && <div className="fa-divider">or with email</div>}
       <form id="au-form" noValidate onSubmit={signIn}>
         <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email} />
         <Field label="Password" name="password" type="password" autoComplete="current-password" placeholder="Your password" error={errors.password} />
