@@ -5,7 +5,7 @@ import { Pending } from "../../load";
 import { actionFirst, money, payment, shortDay, views, type View } from "../../../../lib/work-status";
 import { Empty, Facts, Group, Head, send, Shell, Title, useHub, type Chip } from "../../../../features/work/ui";
 
-const Out = ({ url }: { url: string }) => <a href={url} target="_blank" rel="noreferrer noopener">{url}</a>;
+const Out = ({ url }: { url: string }) => <a className="break-all" href={url} target="_blank" rel="noreferrer noopener">{url}</a>;
 
 /** One https link, with a paste button for phones. */
 function LinkForm({ id, label, button, hint, primary, onSend }: { id: string; label: string; button: string; hint?: string; primary?: boolean; onSend: (url: string) => Promise<unknown> }) {
@@ -24,9 +24,9 @@ function LinkForm({ id, label, button, hint, primary, onSend }: { id: string; la
       <div className="p6-input">
         <div className="p6-field">
         <input id={`link-${id}`} className="input" type="url" inputMode="url" pattern="https://.*" placeholder="https://" maxLength={500} required value={url} onChange={(e) => setUrl(e.target.value)} />
-        <button type="button" className="btn btn-outline" onClick={paste}>Paste</button>
+        <button type="button" className="btn btn-outline" onClick={paste}>Paste link</button>
         </div>
-        <button className={`btn ${primary ? "btn-primary" : "btn-outline"}`} disabled={busy} aria-busy={busy}>{button}</button>
+        <button type="submit" className={`btn ${primary ? "btn-primary" : "btn-outline"}`} disabled={busy} aria-busy={busy}>{button}</button>
       </div>
       {note ? <p role="status" className="muted small">{note}</p> : hint && <p className="muted small">{hint}</p>}
     </form>
@@ -56,11 +56,11 @@ export default function Deliverables() {
         <Head word={v.word} tone={v.tone} pill={v.pill} />
         <Title name={a.agencyName} title={a.campaignTitle} area={a.area} {...money(a)} />
         <Facts items={[["What to do", v.todo, v.todoSub], ["By when", v.when, v.whenSub], ["Payment", pay, paySub]]} />
-        {changes && w.latest?.note && <figure className="p6-note" style={{ marginInline: 0, marginBottom: 0 }}><figcaption>What {a.agencyName} said</figcaption><blockquote>{w.latest.note}</blockquote></figure>}
+        {changes && w.latest?.note && <figure className="p6-note mx-0 mb-0"><figcaption>What {a.agencyName} said</figcaption><blockquote>{w.latest.note}</blockquote></figure>}
         {w.latest && <p className="p6-sent">You sent: <Out url={w.latest.url} /></p>}
         {a.status === "Approved"
           ? <LinkForm id={a.id} label="Live post link" button="Save live post link" hint={a.quotePaise ? "Post it, then paste the live link so the agency can see it." : "Post it, then paste the live link."} primary onSend={post(a.id, "live")} />
-          : <LinkForm key={w.latest?.id ?? "first"} id={a.id} label={changes ? "Updated content link" : "Content link"} button={changes ? "Send updated link" : "Send link"} hint="Paste a Drive, Instagram or YouTube link. The agency reviews it here." primary onSend={post(a.id, "deliverables")} />}
+          : <LinkForm key={w.latest?.id ?? "first"} id={a.id} label={changes ? "Updated content link" : "Content link"} button={changes ? "Send updated link" : "Send content link"} hint="Paste a Drive, Instagram or YouTube link. The agency reviews it here." primary onSend={post(a.id, "deliverables")} />}
       </article>
     );
   };

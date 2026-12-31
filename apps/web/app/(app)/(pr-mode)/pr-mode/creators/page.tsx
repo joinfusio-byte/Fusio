@@ -24,11 +24,11 @@ export default function PrCreators() {
             <h1>Creators</h1>
             <p>Creators on your shortlists. Payment details stay hidden until each creator approves sharing them.</p>
           </div>
-          <Link className="btn btn-primary" href="/pr-mode/new-shortlist">+ New shortlist</Link>
+          <Link className="btn btn-primary" href="/pr-mode/new-shortlist">Create shortlist</Link>
         </div>
         <input className="input" type="search" aria-label="Search creators on your shortlists" placeholder="Search creators, campaigns…" value={q} onChange={(e) => setQ(e.target.value)} />
         {!data ? <Pending noTitle error={error} retry={reload} /> : <>
-          {!creators.length && <EmptyState title={needle ? "No creator matches that search" : "No creators on your shortlists yet"}><p>Add a creator to a shortlist below, with their quote and payment details.</p></EmptyState>}
+          {!creators.length && <EmptyState title={needle ? "No creator matches that search" : "No creators on your shortlists yet"}>{needle ? <><p>Check the spelling, or clear the search to see every creator.</p><button type="button" className="btn btn-primary" onClick={() => setQ("")}>Clear search</button></> : <p>Add a creator to a shortlist below, with their quote and payment details.</p>}</EmptyState>}
           {!!creators.length && (
             <ul className="prr-rows">
               {creators.map(({ row, shortlist }) => (

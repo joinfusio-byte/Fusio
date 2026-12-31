@@ -31,7 +31,7 @@ export function ImageField({ path, url, name, width, height, onDone }: Props) {
   });
   return (
     <div className="col">
-      {url && <img src={url} alt={`Current ${name}`} style={{ width: "100%", maxWidth: width > height ? 320 : 96, aspectRatio: `${width} / ${height}`, objectFit: "cover", borderRadius: 12 }} />}
+      {url && <img src={url} alt={`Current ${name}`} className="w-full object-cover rounded-xl" style={{ maxWidth: width > height ? 320 : 96, aspectRatio: `${width} / ${height}` }} />}
       <FileButton label={`${url ? "Change" : "Add"} ${name}`} accept="image/jpeg,image/png,image/webp" disabled={busy} onFile={(file) => void upload(file)} />
       {url && <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => void run(async () => { await api("agency", path, "DELETE"); return "Removed."; })}>Remove {name}</button>}
       {(busy || note) && <p role="status" className="small">{busy ? "Working" : note}</p>}

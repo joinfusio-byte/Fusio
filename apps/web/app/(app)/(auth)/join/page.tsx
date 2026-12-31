@@ -14,7 +14,7 @@ export default function Join() {
       {state.done ? <><Icon name="check" /><h1>You have joined</h1><p className="fa-sub" role="status">You are now part of the agency team. Campaigns, drafts and creator applications are shared with your team.</p><Link className="fa-button" href="/agency/team">See the team</Link></> : <>
         <Icon name="mail" />
         <h1>Join an agency</h1>
-        <p className="fa-sub">You have been invited to join an agency team on Fusio. Sign in first. If you had to sign in, open the invite link again.</p>
+        <p className="fa-sub">You have been invited to join an agency team on Fusio. Log in first. If you had to log in, open the invite link again.</p>
         {state.failed && <p role="alert" className="msg err">{state.failed}</p>}
         <button type="button" className="fa-button" disabled={state.busy} aria-busy={state.busy} onClick={join}>{state.busy ? "Accepting" : "Accept invite"}</button>
       </>}

@@ -26,7 +26,7 @@ export function AgencyCard({ data, live }: { data: CardData; live?: boolean }) {
         <p className="p7-muted">Followers: {followerSource(data.followersCheckedOn)}.{(data.avgViews != null || data.engagementRate != null) && ` Views and engagement: ${isSynced(data.followersCheckedOn) ? "Synced from Instagram" : "Self-reported"}.`}</p>
         {data.reviewText && <p className="p7-muted">{data.reviewText}</p>}
         {data.bio && <><h3>About</h3><p>{data.bio}</p></>}
-        {links.length > 0 && <><h3>Portfolio</h3><ul>{links.map((url, i) => <li key={i}>{live ? url : <a href={url} target="_blank" rel="noreferrer">{url}</a>}</li>)}</ul></>}
+        {links.length > 0 && <><h3>Portfolio</h3><ul className="col">{links.map((url, i) => <li key={i} className="break-all">{live ? url : <a href={url} target="_blank" rel="noreferrer">{url}</a>}</li>)}</ul></>}
         {data.fromPaise !== null && <p className="p7-from"><span>Rates from</span><b>{inr(data.fromPaise)}</b></p>}
       </div>
     </article>

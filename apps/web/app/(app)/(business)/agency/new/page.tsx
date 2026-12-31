@@ -29,7 +29,7 @@ function CirclePicker({ value, onChange }: { value: string; onChange: (value: st
   return (<section className="p8-section-card" aria-label="Circles">
     <h2>Circles (optional)</h2>
     <p>Show this campaign in up to 3 circles once it is published.</p>
-    <div className="row" style={{ flexWrap: "wrap" }} role="group" aria-label="Circles">{data.items.map((c) => {
+    <div className="row" role="group" aria-label="Circles">{data.items.map((c) => {
       const on = picked.includes(c.id);
       return <button key={c.id} type="button" className={`chip${on ? " sel" : ""}`} aria-pressed={on} disabled={!on && picked.length >= 3} onClick={() => onChange((on ? picked.filter((x) => x !== c.id) : [...picked, c.id]).join(","))}>{c.name}</button>;
     })}</div>
@@ -91,7 +91,7 @@ export default function NewCampaign() {
         <label>Phone or WhatsApp<input className="input" name="phone" type="tel" autoComplete="tel" placeholder="+91 " required maxLength={20} /></label>
         <p>Used for verification. Not shown publicly.</p>
         {result && <p role="alert" className="msg err">{result.text}</p>}
-        <button className="btn btn-primary" disabled={sending} aria-busy={sending}>{sending ? "Registering" : "Register"}</button>
+        <button type="submit" className="btn btn-primary" disabled={sending} aria-busy={sending}>{sending ? "Registering" : "Register"}</button>
       </form>}
       <aside className="p8-section-card"><h2>What happens next</h2><ol>
         {[["Register", "Tell us who you are. It takes a minute."], ["Save drafts", "Draft campaigns straight away, pay and deliverables included."], ["Verification", "We check your business before anything goes live."], ["Publish", "Verified publishers can publish and choose creators."]].map(([head, text], i) =>
@@ -168,12 +168,12 @@ export default function NewCampaign() {
   return (<div className="p8">
     <div className="p8-head">
       <div><h1>{heading[0]}</h1><p>{heading[1]}</p></div>
-      <Link className="btn btn-outline" href="/agency/team">Team · {agency.name}</Link>
+      <Link className="btn btn-outline" href="/agency/team">Manage team</Link>
     </div>
-    <p><Link href="/agency/campaigns">Back to campaign pipeline</Link></p>
+    <p><Link className="btn btn-ghost btn-sm" href="/agency/campaigns">Back to campaign pipeline</Link></p>
     {result && <p ref={message} role={result.ok ? "status" : "alert"} className={result.ok ? "done" : "msg err"}>{result.text}</p>}
 
-    {!canCreate && <EmptyState title="Viewers cannot create campaigns" />}
+    {!canCreate && <EmptyState title="Viewers cannot create campaigns"><p>Your team role is viewer. Ask an owner or admin to change it, or browse the campaigns your team runs.</p><Link className="btn btn-primary" href="/agency/campaigns">Open campaigns</Link></EmptyState>}
     {canCreate && <div className="p8-create">
       <div className="p8-col">
         <ol className="p8-stepper" aria-label="Progress">{["Details", "Pay & spots", "Dates & terms"].map((label, i) => (
@@ -240,7 +240,7 @@ export default function NewCampaign() {
           </section>}
 
           <div className={canPublish && !blocked ? "p8-save" : "p8-save stick"}>
-            <button className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Saving" : editing ? "Save changes" : "Save draft"}</button>
+            <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Saving" : editing ? "Save changes" : "Save draft"}</button>
             {editing && <button type="button" className="btn btn-outline" onClick={() => { if (fromList) { location.assign("/agency/campaigns"); return; } clear(); setResult(undefined); }}>{fromList ? "Cancel editing" : "Start a new campaign"}</button>}
           </div>
         </form>

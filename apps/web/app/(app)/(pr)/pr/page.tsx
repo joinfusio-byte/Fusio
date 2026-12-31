@@ -11,7 +11,7 @@ export default function PrHome() {
   const { data, error, reload } = useLoad(load);
   if (!data) return <div className="ph"><Pending error={error} retry={reload} /></div>;
   return (<div className="ph">
-    <p className="bz-eyebrow">PR sheet</p><h1>Agency-invited sheets</h1>
+    <h1>Agency-invited sheets</h1>
     <p className="muted">{data.items.length} {data.items.length === 1 ? "campaign" : "campaigns"} an agency or brand invited you to build a creator list for. Expected and earned commission are on each sheet. This is separate from the approved PR role, which lives in PR mode.</p>
     {!data.items.length && <EmptyState title="No invited sheets yet"><p>Open the invite link an agency or brand sent you, and the campaign sheet will appear here. Creators can also <Link href="/pr-mode/request">request the PR role</Link> to run their own shortlists.</p></EmptyState>}
     <div className="grid g2">{data.items.map((c) => (

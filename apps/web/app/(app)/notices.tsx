@@ -32,8 +32,8 @@ export function Notices({ side }: { side: "creator" | "agency" }) {
   return (<>
     <h1>Notifications</h1>
     <PushToggle side={side} />
-    {!data.items.length && <EmptyState title="No notifications yet" />}
+    {!data.items.length && <EmptyState title="No notifications yet"><p>{side === "agency" ? "Applicants, content and payments that need your answer will appear here." : "Selections, changes and payments will appear here."}</p><Link className="btn btn-primary" href={side === "agency" ? "/agency" : "/home"}>{side === "agency" ? "Open dashboard" : "Browse campaigns"}</Link></EmptyState>}
     {data.items.some((n) => !n.readAt) && <button type="button" className="btn btn-outline" onClick={() => void api(side, "/me/notifications/read", "POST").then(() => { dispatchEvent(new Event("notices-read")); return reload(); })}>Mark all as read</button>}
-    {data.items.map((n) => <Link key={n.id} href={href(n)} className={`notif${n.readAt ? "" : " unread"}`}><span className="ic av-a"><Icon name="check" /></span><span style={{ flex: 1 }}>{describe(n, side)}</span>{!n.readAt && <span className="badge b-applied">New</span>}</Link>)}
+    {data.items.map((n) => <Link key={n.id} href={href(n)} className={`notif${n.readAt ? "" : " unread"}`}><span className="ic av-a"><Icon name="check" /></span><span className="flex-1">{describe(n, side)}</span>{!n.readAt && <span className="badge b-applied">New</span>}</Link>)}
   </>);
 }

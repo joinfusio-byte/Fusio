@@ -25,7 +25,7 @@ export default function Consents() {
           <h1>PR consent requests</h1>
           <p>A PR added you to a shortlist. Your payment details stay hidden from the brand or agency until you approve sharing them.</p>
         </div>
-        <Link className="btn btn-outline" href="/my-campaigns">My campaigns</Link>
+        <Link className="btn btn-outline" href="/my-campaigns">Open My campaigns</Link>
       </div>
       {failed && <p role="alert" className="msg err">{failed}</p>}
       {!data ? <Pending noTitle error={error} retry={reload} /> : <>
@@ -45,7 +45,7 @@ export default function Consents() {
                 <label>Your UPI / bank details<textarea className="input" rows={3} maxLength={500} value={details[c.rowId] ?? ""} onChange={(e) => setDetails({ ...details, [c.rowId]: e.target.value })} placeholder="Shared only if you approve" /></label>
                 <div className="prr-actions">
                   <button type="button" className="btn btn-primary" disabled={busy === c.rowId} onClick={() => decide(c.rowId, "approved")}>Approve sharing</button>
-                  <button type="button" className="btn btn-outline" disabled={busy === c.rowId} onClick={() => decide(c.rowId, "declined")}>Decline</button>
+                  <button type="button" className="btn btn-outline" disabled={busy === c.rowId} onClick={() => decide(c.rowId, "declined")}>Decline sharing</button>
                 </div></>
               )}
             </li>

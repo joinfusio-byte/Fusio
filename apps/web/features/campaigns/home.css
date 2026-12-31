@@ -6,7 +6,7 @@ html .shell.shell .hm-head{display:grid;gap:var(--space-1);min-width:0;align-con
 html .shell.shell .hm-head .btn{justify-self:start}
 html .shell.shell .hm-hello{margin:0;color:var(--text-muted);font-size:var(--fs-small)}
 html .shell.shell .hm-hello b{color:var(--text)}
-html .shell.shell .hm-progress{justify-self:start;display:inline-flex;align-items:center;min-height:48px;color:var(--text-muted);font-size:var(--fs-small);text-decoration:underline}
+html .shell.shell .hm-progress{justify-self:start;display:inline-flex;align-items:center;min-height:var(--control);color:var(--text-muted);font-size:var(--fs-small);text-decoration:underline}
 html .shell.shell .hm-title{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);margin-bottom:10px}
 html .shell.shell .hm-title h2{margin:0;font-size:var(--fs-body);font-weight:800}
 html .shell.shell .hm-title a{color:var(--text-muted);font-size:var(--fs-caption);font-weight:700;white-space:nowrap}
@@ -18,7 +18,7 @@ html .shell.shell .hm-pill{justify-self:start;padding:4px 10px;border-radius:var
 html .shell.shell .hm-action-text{min-width:0}
 html .shell.shell .hm-action h3{margin:0;font-size:var(--fs-body);font-weight:800;overflow-wrap:anywhere}
 html .shell.shell .hm-action p{margin:2px 0 0;color:var(--text);font-size:var(--fs-small)}
-html .shell.shell .hm-action .btn{min-height:48px}
+html .shell.shell .hm-action .btn{min-height:var(--control)}
 @media(min-width:768px){
   html .shell.shell .hm-action{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--space-4)}
   html .shell.shell .hm-action .btn{justify-self:end}
@@ -28,7 +28,7 @@ html .shell.shell .hm-action .btn{min-height:48px}
 html .shell.shell .hm-next{display:grid;gap:6px;padding:14px var(--space-4);border:1px solid var(--border);border-radius:var(--radius-2xl);background:var(--surface);color:var(--text)}
 html .shell.shell .hm-next h2{margin:0;font-size:var(--fs-body-lg)}
 html .shell.shell .hm-next p{margin:0;font-size:var(--fs-small)}
-html .shell.shell .hm-next .btn{justify-self:start;min-height:48px;margin-top:var(--space-1)}
+html .shell.shell .hm-next .btn{justify-self:start;min-height:var(--control);margin-top:var(--space-1)}
 html .shell.shell .hm-bar{display:flex;gap:10px;align-items:center}
 html .shell.shell .hm-bar progress{flex:1;height:10px;accent-color:var(--primary);background:var(--surface)}
 html .shell.shell .hm-bar progress::-webkit-progress-bar{background:var(--surface)}

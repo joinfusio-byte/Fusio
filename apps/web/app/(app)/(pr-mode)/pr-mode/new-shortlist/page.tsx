@@ -8,10 +8,10 @@ export default function NewShortlist() {
       <div className="prr">
         <div className="prr-head">
           <div>
-            <h1>New shortlist</h1>
+            <h1>Create a shortlist</h1>
             <p>For an agency on Fusio, or an external agency you reach on WhatsApp.</p>
           </div>
-          <Link className="btn btn-outline" href="/pr-mode/shortlists">All shortlists</Link>
+          <Link className="btn btn-outline" href="/pr-mode/shortlists">View all shortlists</Link>
         </div>
         <ShortlistForm />
       </div>

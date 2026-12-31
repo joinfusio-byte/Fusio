@@ -68,11 +68,11 @@ export default function Home() {
       <Link className="btn btn-primary" href={next.href}>{next.action}</Link>
     </section>}
     {soon.length > 0 && <section aria-label="Closing this week">
-      <div className="hm-title"><h2>Closing this week</h2><Link href="/discover?days=7">View all</Link></div>
+      <div className="hm-title"><h2>Closing this week</h2><Link href="/discover?days=7">View all closing soon</Link></div>
       <div className="hm-swipe">{soon.map((c) => <CampaignCard key={c.id} c={toCard(c)} heading="h3" />)}</div>
     </section>}
     {(shown.length > 0 || !items.length) && <section aria-label="Campaigns" id="campaigns">
-      <div className="hm-title"><h2>{data.profile ? "Recommended for you" : "All campaigns"}</h2>{items.length > 0 && <Link href="/discover">View all</Link>}</div>
+      <div className="hm-title"><h2>{data.profile ? "Recommended for you" : "All campaigns"}</h2>{items.length > 0 && <Link href="/discover">View all campaigns</Link>}</div>
       <div className="hm-grid">{shown.map((c) => <CampaignCard key={c.id} c={c} heading="h3" />)}</div>
       {!items.length && <div className="hm-empty">
         <span className="hm-icon" aria-hidden><Tag size={24} /></span>

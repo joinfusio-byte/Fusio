@@ -28,7 +28,7 @@ export default function Admin() {
   const act = (path: string, body?: object) => { setFailed(""); api("admin", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   const viewProof = (agencyId: string) => { setFailed(""); api<{ url: string }>("admin", `/admin/agencies/${agencyId}/proof`).then((r) => window.open(r.url, "_blank", "noopener"), (e: Error) => setFailed(e.message)); };
   return (<div className="ad">
-    <div className="ad-head"><div><p className="bz-eyebrow">Admin</p><h1>Overview</h1><p className="muted">Approvals first — queues that block real people, then numbers.</p></div></div>
+    <div className="ad-head"><div><h1>Overview</h1><p className="muted">Approvals first — queues that block real people, then numbers.</p></div></div>
     {failed && <p role="alert" className="msg err">{failed}</p>}
     <div className="ad-alerts"><span>Phone alerts for new queues</span><PushToggle side="admin" /></div>
     <Tabs label="Admin sections" value={tab} onChange={setTab} tabs={[{ key: "overview", label: "Summary" }, { key: "checks", label: "Approvals", count: checks }, { key: "pr", label: "PR requests", count: prPending }, { key: "reports", label: "Reports", count: reports }, { key: "logs", label: "Logs" }]} />
@@ -63,7 +63,7 @@ export default function Admin() {
         <form key={`${kind}-${data.limits![kind]}`} className="card col" onSubmit={(e) => { e.preventDefault(); act("/admin/limits", { kind, max: Number(new FormData(e.currentTarget).get("max")) }); }}>
           <p>{label} places taken: {used} (same live total as above){data.limits![kind] === undefined ? ". No limit set." : ` of ${data.limits![kind]} cap${used > data.limits![kind]! ? " — over cap, existing people stay" : ""}`}</p>
           <label>{label} limit<NumberField name="max" min={0} max={1000000} required defaultValue={data.limits![kind]} /></label>
-          <button className="btn btn-outline">Save {label.toLowerCase()} limit</button>
+          <button type="submit" className="btn btn-outline">Save {label.toLowerCase()} limit</button>
         </form>
       ))}
       </div>
@@ -72,7 +72,7 @@ export default function Admin() {
     {tab === "checks" && (<>
     <h2>Creator verification{data.instagram?.length ? ` (${data.instagram.length})` : ""}</h2>
     <div className="ad-grid">
-    {!data.instagram?.length && <EmptyState title="No checks waiting" />}
+    {!data.instagram?.length && <EmptyState title="No checks waiting"><p>New creator Instagram checks will appear here.</p></EmptyState>}
     {data.instagram?.map((i) => (
       <article key={i.userId} className="card col">
         <h3>{i.name}</h3>
@@ -80,16 +80,16 @@ export default function Admin() {
         <p>{i.verified ? "Username already verified." : <>Look for <b>{i.code}</b> in the bio.</>}</p>
         <p>Profile says <b>{i.followers.toLocaleString("en-IN")}</b> followers. Compare with Instagram.</p>
         <div className="row">
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/admin/instagram/${i.userId}`, { handle: i.handle, approve: true, followers: i.followers })}>{i.verified ? "Count matches" : "Verify, count matches"}</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/admin/instagram/${i.userId}`, { handle: i.handle, approve: true, followers: i.followers })}>{i.verified ? "Verify count" : "Verify, count matches"}</button>
           {!i.verified && <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/instagram/${i.userId}`, { handle: i.handle, approve: true })}>Verify username only</button>}
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/instagram/${i.userId}`, { handle: i.handle, approve: false })}>{i.verified ? "Count does not match" : "Decline"}</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/instagram/${i.userId}`, { handle: i.handle, approve: false })}>{i.verified ? "Decline, count differs" : "Decline"}</button>
         </div>
       </article>
     ))}
     </div>
     <h2>Publish approval — brands and agencies{data.agencies.length ? ` (${data.agencies.length})` : ""}</h2>
     <div className="ad-grid">
-    {!data.agencies.length && <EmptyState title="No organisations waiting" />}
+    {!data.agencies.length && <EmptyState title="No organisations waiting"><p>Brands and agencies waiting to publish will appear here.</p></EmptyState>}
     {data.agencies.map((a) => (
       <article key={a.id} className="card col">
         <h3>{a.name}</h3>
@@ -99,12 +99,12 @@ export default function Admin() {
         <div className="row">
           <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/admin/agencies/${a.id}/approve`)}>Approve</button>
           {a.proofUploaded && <button type="button" className="btn btn-outline btn-sm" onClick={() => viewProof(a.id)}>View proof</button>}
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/agencies/${a.id}/pan-seen`, { seen: !a.panSeen })}>{a.panSeen ? "PAN not seen" : "PAN seen"}</button>
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/agencies/${a.id}/plan`, { plan: a.plan === "paid" ? "free" : "paid" })}>Plan: {a.plan ?? "free"}</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/agencies/${a.id}/pan-seen`, { seen: !a.panSeen })}>{a.panSeen ? "Mark PAN not seen" : "Mark PAN seen"}</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/agencies/${a.id}/plan`, { plan: a.plan === "paid" ? "free" : "paid" })}>{a.plan === "paid" ? "Switch to free plan" : "Switch to paid plan"}</button>
         </div>
         <form className="row" onSubmit={(e) => { e.preventDefault(); act(`/admin/agencies/${a.id}/reject`, { reason: String(new FormData(e.currentTarget).get("reason") ?? "") }); }}>
           <label>Reject reason<input className="input" name="reason" required maxLength={500} /></label>
-          <button className="btn btn-outline btn-sm">Reject</button>
+          <button type="submit" className="btn btn-outline btn-sm">Reject</button>
         </form>
       </article>
     ))}
@@ -118,7 +118,7 @@ export default function Admin() {
     {tab === "reports" && (<>
     <h2>Reported content{reports ? ` (${reports})` : ""}</h2>
     <div className="ad-grid">
-    {!data.reports.length && <EmptyState title="No open reports" />}
+    {!data.reports.length && <EmptyState title="No open reports"><p>Reported content will appear here for moderation.</p></EmptyState>}
     {data.reports.map((r) => (
       <article key={r.id} className="card col">
         <p className="muted small">Reported {r.kind}</p><p>{r.body}</p>
@@ -134,16 +134,16 @@ export default function Admin() {
     </div>
     <h2>Suspended accounts</h2>
     <div className="ad-grid">
-    {!data.suspended.length && <EmptyState title="Nobody is suspended" />}
+    {!data.suspended.length && <EmptyState title="Nobody is suspended"><p>Suspended accounts will appear here, where you can lift the suspension.</p></EmptyState>}
     {data.suspended.map((u) => <article key={u.id} className="card col"><h3>{u.name}</h3><button type="button" className="btn btn-outline" onClick={() => act(`/admin/users/${u.id}/unsuspend`)}>Lift suspension</button></article>)}
     </div>
     </>)}
     {tab === "logs" && (<>
     <h2>Audit trail — recent activity</h2><p className="muted small">Who did what, and when. Every admin action is recorded here.</p>
-    {!data.activity?.length && <EmptyState title="No activity yet" />}
+    {!data.activity?.length && <EmptyState title="No activity yet"><p>Admin actions will be recorded here.</p></EmptyState>}
     <div className="ad-list">{data.activity?.map((a) => <p key={a.id} className="ad-log">{new Date(a.createdAt).toLocaleString()} - {a.actorName}: {a.action} ({a.entityId.slice(0, 8)})</p>)}</div>
     <h2>Recent server errors</h2>
-    {!data.errors.length && <EmptyState title="No errors recorded" />}
+    {!data.errors.length && <EmptyState title="No errors recorded"><p>Recent server errors will appear here.</p></EmptyState>}
     <div className="ad-list">{data.errors.map((e) => <p key={e.id} className="ad-log">{new Date(e.createdAt).toLocaleString()} - {e.name} on {e.path} (request {e.requestId})</p>)}</div>
     </>)}
   </div>);

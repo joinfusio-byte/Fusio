@@ -72,7 +72,7 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
   return <div className="cd">
     <div className="cd-main">
       <div className="cd-top">
-        <Link className="cd-back" href="/discover">&larr; Discover</Link>
+        <Link className="cd-back" href="/discover">Back to Discover</Link>
         <div className="cd-actions">{share}{save}</div>
       </div>
       <h1>{found.title}</h1>
@@ -132,7 +132,7 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
           {found.submitBy && <div><dt>Submit by</dt><dd>{date(found.submitBy)}</dd></div>}
           {found.postBy && <div><dt>Post by</dt><dd>{date(found.postBy)}</dd></div>}
           <div><dt>Deliverables</dt><dd>{card.work}</dd></div>
-          <div><dt>Slots</dt><dd>{found.spots} {found.spots === 1 ? "creator" : "creators"} will be selected<small>{spotsText(spotsLeft) || "Applications open"}</small></dd></div>
+          <div><dt>Spots</dt><dd>{found.spots} {found.spots === 1 ? "creator" : "creators"} will be selected<small>{spotsText(spotsLeft) || "Applications open"}</small></dd></div>
         </dl>
       </section>
 
@@ -153,7 +153,7 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
         <div className="cd-biz">{logo}<div><p className="cd-bizname">{found.agencyName} <Verified label="Verified business" /></p></div></div>
         {totals?.agencyAbout && <p className="cd-prose">{totals.agencyAbout}</p>}
         {(paidCount > 0 || payments) && <p className="cd-record">{shield}<span>{paidCount > 0 && <><b>{paidCount} {paidCount === 1 ? "collaboration" : "collaborations"} marked as paid</b> by this business on Fusio. </>}{payments?.text}</span></p>}
-        {totals?.agencyWebsite && <a className="cd-link" href={totals.agencyWebsite} target="_blank" rel="noreferrer">Visit website &#8599;</a>}
+        {totals?.agencyWebsite && <a className="cd-link" href={totals.agencyWebsite} target="_blank" rel="noreferrer">Visit website</a>}
       </section>
 
       {!signedOut && <section className="cd-section">
@@ -185,8 +185,8 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
         {payments?.clean && <li><Tick badge />Payments marked on time</li>}
         {!barterOnly && <li><Tick badge />{payDays != null ? `Paid within ${payDays} days of approval` : "Agree payment timing before you start"}</li>}
       </ul>
-      {signedOut ? <><Link className="cd-btn" href={next}>Sign in to apply</Link><Link className="cd-btn outline" href="/signup">Create account</Link></>
-        : application ? <><p className="cd-applied"><b>You applied</b> <span className="cd-pill">Status: {application.status}</span></p>{application.status === "Applied" && <p className="cd-meta">You will be notified if you are shortlisted.</p>}<Link className="cd-btn" href="/my-campaigns">Track in My Campaigns</Link></>
+      {signedOut ? <><Link className="cd-btn" href={next}>Log in to apply</Link><Link className="cd-btn outline" href="/signup">Create account</Link></>
+        : application ? <><p className="cd-applied"><b>You applied</b> <span className="cd-pill">Status: {application.status}</span></p>{application.status === "Applied" && <p className="cd-meta">You will be notified if you are shortlisted.</p>}<Link className="cd-btn" href="/my-campaigns">Track in My campaigns</Link></>
         : <button type="button" className="cd-btn" disabled={full} onClick={openSheet}>{full ? "All spots filled" : "Apply now"}</button>}
       <div className="cd-cardactions">{save}{share}</div>
       {!signedOut && !application && me && <p className="cd-as">Applying as <b>{me.name}</b>{profile && ` · ${profile.followers.toLocaleString("en-IN")} followers · ${profile.area}`}</p>}
@@ -196,10 +196,10 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
       {application ? <>
         <div role="status" className="full"><p className="cd-barpay">You applied <span className="cd-pill">Status: {application.status}</span></p>
           <p className="cd-barsub">{totals?.applicants ? `${totals.applicants} ${totals.applicants === 1 ? "application" : "applications"} so far` : ""}{totals?.applicants && spotsLeft !== undefined ? " · " : ""}{spotsText(spotsLeft)}</p></div>
-        <Link className="cd-btn" href="/my-campaigns">Track in My Campaigns</Link>
+        <Link className="cd-btn" href="/my-campaigns">Track in My campaigns</Link>
       </> : <>
         <div><p className="cd-barpay">{barterOnly ? "Barter" : c.pay}</p><p className="cd-barsub"><b>{spotsText(spotsLeft) || `${spots} spots`}</b> &middot; apply by {applyByShort}</p></div>
-        <button type="button" className="cd-btn" disabled={full && !signedOut} onClick={openSheet}>{signedOut ? "Sign in and apply" : full ? "All spots filled" : "Apply now"}</button>
+        <button type="button" className="cd-btn" disabled={full && !signedOut} onClick={openSheet}>{signedOut ? "Log in to apply" : full ? "All spots filled" : "Apply now"}</button>
       </>}
     </div>
 

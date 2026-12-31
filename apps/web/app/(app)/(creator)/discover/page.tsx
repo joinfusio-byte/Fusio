@@ -91,16 +91,16 @@ export default function Discover() {
     {phone && <FilterSheet sheet={sheet} shown={shown.length} {...filterProps} />}
     <div className="p4-layout">
       {!phone && <section className="p4-panel" aria-label="Filters">
-        <div className="p4-section"><h2>Filters</h2><button type="button" className="btn btn-ghost" disabled={!active} onClick={() => setF({ ...none, q: f.q })}>Clear all</button></div>
+        <div className="p4-section"><h2>Filters</h2><button type="button" className="btn btn-ghost" disabled={!active} onClick={() => setF({ ...none, q: f.q })}>Clear all filters</button></div>
         <FilterFields {...filterProps} />
       </section>}
       <div>
         {items.length > 0 && <p role="status" className="muted small">{shown.length} of {items.length} campaigns</p>}
-        {removable.length > 0 && <div className="row" aria-label="Active filters" style={{ flexWrap: "wrap" }}>
+        {removable.length > 0 && <div className="row" aria-label="Active filters">
           {removable.map((key) => (
             <button key={key} type="button" className="chip sel" aria-label={`Clear ${LABELS[key]} filter`} onClick={() => setF({ ...f, [key]: none[key] })}>{LABELS[key][0]!.toUpperCase() + LABELS[key].slice(1)}: {key === "fits" ? "fits me" : String(f[key])} ×</button>
           ))}
-          <button type="button" className="btn btn-ghost" onClick={() => setF({ ...none, q: f.q })}>Clear all</button>
+          <button type="button" className="btn btn-ghost" onClick={() => setF({ ...none, q: f.q })}>Clear all filters</button>
         </div>}
         <div className="cc-grid two">{shown.map((i) => <CampaignCard key={i.card.id} c={i.card} />)}</div>
         {!items.length && <div className="p4-empty">

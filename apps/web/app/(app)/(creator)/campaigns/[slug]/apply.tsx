@@ -11,7 +11,7 @@ export type ApplyHandle = { open: (panel: Panel) => void };
 type Props = { ref: Ref<ApplyHandle>; campaign: ApiCampaign; me?: Me; next: string; status?: string; onSent: () => void };
 type Errors = { quote?: string; days?: string; terms?: string };
 
-const titles: Record<Panel, string> = { form: "Apply for this campaign", guest: "Sign in to apply", sent: "Application sent", applied: "Your application" };
+const titles: Record<Panel, string> = { form: "Apply for this campaign", guest: "Log in to apply", sent: "Application sent", applied: "Your application" };
 
 export function ApplySheet({ ref, campaign, me, next, status, onSent }: Props) {
   const id = useId();
@@ -143,20 +143,20 @@ export function ApplySheet({ ref, campaign, me, next, status, onSent }: Props) {
             <Link href="/profile">Edit profile</Link>
           </div>
           {error && <p role="alert" className="cd-err">{error}</p>}
-          {needsProfile && <Link className="cd-btn outline" href="/onboarding">Set up profile</Link>}
-          <button className="cd-btn" disabled={busy || sent} aria-busy={busy}>{sent ? "✓ Sent" : busy ? "Sending" : "Send application"}</button>
+          {needsProfile && <Link className="cd-btn outline" href="/onboarding">Set up your profile</Link>}
+          <button type="submit" className="cd-btn" disabled={busy || sent} aria-busy={busy}>{sent ? "Application sent" : busy ? "Sending" : "Send application"}</button>
           {closing}
         </form>}
 
         {panel === "guest" && <div>
           <h3 className="cd-big">Want to apply?</h3>
-          <p className="cd-lede">Sign in to send your application. You can read everything on this page before signing in.</p>
+          <p className="cd-lede">Log in to send your application. You can read everything on this page before logging in.</p>
           <ul className="cd-ticks">
             <li><Tick badge /><span>Browse campaigns before signup</span></li>
             <li><Tick badge /><span>{barterOnly ? "Barter campaign, no cash payment" : "No platform fee today, payment is direct"}</span></li>
             <li><Tick badge /><span>Your number is shared only if selected</span></li>
           </ul>
-          <Link className="cd-btn" href={next}>Sign in to apply</Link>
+          <Link className="cd-btn" href={next}>Log in to apply</Link>
           <Link className="cd-btn outline" href="/signup">Create account</Link>
           {closing}
         </div>}
@@ -171,7 +171,7 @@ export function ApplySheet({ ref, campaign, me, next, status, onSent }: Props) {
             <button type="button" className="cd-btn" onClick={() => show("applied")}>See application status</button>
             <Link className="cd-btn outline" href="/discover">Browse more campaigns</Link>
           </> : <>
-            <Link className="cd-btn" href="/my-campaigns">Track in My Campaigns</Link>
+            <Link className="cd-btn" href="/my-campaigns">Track in My campaigns</Link>
             <Link className="cd-btn outline" href={next.replace("/login?next=/campaigns/", "/communities/")}>Open campaign community</Link>
           </>}
         </div>}

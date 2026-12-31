@@ -14,7 +14,7 @@ const row = (n: Notice, open: (n: Notice) => void) => {
       <Tile name={n.agencyName ?? "Fusio"} />
       <span>{!n.readAt && <span className="sr-only">Unread. </span>}<b>{lead}</b> {rest}</span>
       <span className="p6-when">{!n.readAt && <i aria-hidden />}{n.createdAt ? ago(n.createdAt) : ""}</span>
-      <span className="p6-go">{go} →</span>
+      <span className="p6-go">{go}</span>
     </Link>
   );
 };

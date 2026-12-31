@@ -88,7 +88,7 @@ export function FilterSheet({ sheet, shown, ...props }: Props & { sheet: RefObje
           <h2 id="filters-title">Filters</h2>
           <FilterFields {...props} />
           <div className="sheet-actions">
-            <button type="button" className="btn btn-outline" disabled={!active} onClick={() => setF({ ...none, q: f.q })}>Clear all</button>
+            <button type="button" className="btn btn-outline" disabled={!active} onClick={() => setF({ ...none, q: f.q })}>Clear all filters</button>
             <button type="button" className="btn btn-primary" onClick={() => sheet.current?.close()}>Show {shown} {shown === 1 ? "campaign" : "campaigns"}</button>
           </div>
         </div>

@@ -17,7 +17,7 @@
 .shell .fa .fa-button{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:0 var(--space-6);border:0;border-radius:var(--radius-full);background:var(--primary);color:var(--primary-foreground);font:700 16px var(--font-body);text-decoration:none;cursor:pointer}
 .fa .fa-button:disabled{opacity:.6;cursor:progress}
 .fa-roles{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-1);padding:var(--space-1);border-radius:var(--radius-full);background:var(--primary-soft)}
-.shell .fa .fa-roles button{min-height:48px;border:0;border-radius:var(--radius-full);background:none;color:var(--text);font-weight:600;cursor:pointer}
+.shell .fa .fa-roles button{min-height:var(--control);border:0;border-radius:var(--radius-full);background:none;color:var(--text);font-weight:600;cursor:pointer}
 .shell .fa .fa-roles button[aria-pressed=true]{background:none;color:var(--primary-foreground)}
 .fa-roles{position:relative}
 .fa-roles::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 16px)/3);border-radius:var(--radius-full);background:var(--primary);transform:translateX(calc(var(--at,0)*(100% + 4px)))}
@@ -51,7 +51,7 @@
 .fa-choices{display:grid;gap:var(--space-3)}
 .fa-choice{display:flex;gap:var(--space-4);padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-lg)}
 .fa-choice>div{display:grid;gap:var(--space-1)}
-.fa-choice a{display:inline-flex;align-items:center;min-height:48px}
+.fa-choice a{display:inline-flex;align-items:center;min-height:var(--control)}
 
 /* Welcome: city map + tagline headline (A x C, locked 2026-12-31). */
 .shell .fa h1.fw-head{font-size:clamp(30px,8vw,40px);line-height:1.1;font-weight:300}

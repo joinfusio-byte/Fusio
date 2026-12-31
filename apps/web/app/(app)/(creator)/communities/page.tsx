@@ -16,8 +16,8 @@ export default function Communities() {
   return (<>
     <div className="ci"><h1>Campaign rooms</h1><CircleTabs on="rooms" /></div>
     {!data.items.length && <EmptyState title="No campaign rooms yet"><Link className="btn btn-primary" href="/home">Browse campaigns</Link></EmptyState>}
-    {data.items.map((c) => <article key={c.id} className="card col"><h2>{c.title}</h2><p className="muted">{c.agencyName}</p><Link className="btn btn-primary" href={`/communities/${c.id}`}>Open community</Link></article>)}
+    <div className="ci-grid">{data.items.map((c) => <article key={c.id} className="card col"><h2>{c.title}</h2><p className="muted">{c.agencyName}</p><Link className="btn btn-primary" href={`/communities/${c.id}`} aria-label={`Open ${c.title} room`}>Open room</Link></article>)}</div>
     {data.blocked.length > 0 && <h2>Blocked accounts</h2>}
-    {data.blocked.map((b) => <article key={b.id} className="card row" style={{ justifyContent: "space-between" }}><span>{b.name}</span><button type="button" className="btn btn-outline btn-sm" onClick={() => void api("creator", `/me/blocks/${b.id}`, "DELETE").then(reload, reload)}>Unblock</button></article>)}
+    {data.blocked.map((b) => <article key={b.id} className="card row justify-between"><span>{b.name}</span><button type="button" className="btn btn-outline btn-sm" aria-label={`Unblock ${b.name}`} onClick={() => void api("creator", `/me/blocks/${b.id}`, "DELETE").then(reload, reload)}>Unblock</button></article>)}
   </>);
 }

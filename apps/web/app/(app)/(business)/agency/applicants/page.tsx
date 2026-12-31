@@ -34,7 +34,7 @@ export default function Applicants() {
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;
   const { campaigns, campaign, list } = data;
-  if (!campaign) return <EmptyState title="No published campaign" />;
+  if (!campaign) return <EmptyState title="No published campaign"><p>Publish a campaign and its applicants will appear here.</p><Link className="btn btn-primary" href="/agency/campaigns">Open campaigns</Link></EmptyState>;
   const set = (id: string, status: string) => { setFailed(""); api("agency", `/applications/${id}/status`, "PATCH", { status }).then(reload, (x: Error) => setFailed(x.message)); };
   const reportPhoto = (id: string) => { setFailed(""); api("agency", `/applications/${id}/photo/report`, "POST", { reason: "Reported from applicants" }).then(() => setReported((r) => [...r, id]), (x: Error) => setFailed(x.message)); };
   const shown = shownApplicants(list, f);
@@ -71,7 +71,7 @@ export default function Applicants() {
     </header>
     {failed && <p role="alert" className="msg err">{failed}</p>}
     {!list.length && <EmptyState title="No applicants yet"><p>Share your campaign so creators can apply. New applicants appear here.</p><Link className="btn btn-primary" href="/agency/campaigns">Open campaigns</Link></EmptyState>}
-    {list.length > 0 && <button type="button" className="btn btn-outline ap-toggle" aria-expanded={filtering} onClick={() => setFiltering(!filtering)}>{filtering ? "Hide filters" : "Filters and sort"}</button>}
+    {list.length > 0 && <button type="button" className="btn btn-outline ap-toggle" aria-expanded={filtering} onClick={() => setFiltering(!filtering)}>{filtering ? "Hide filters" : "Show filters"}</button>}
     <div className="ap-layout">
     {list.length > 0 && <section className={filtering ? "card ap-filters open" : "card ap-filters"} aria-label="Filter applicants">
         {pick("status", "Status", [...new Set(list.map((a) => a.status))].map((s) => [s, deriveStep({ status: s }).label] as const))}
@@ -103,7 +103,7 @@ export default function Applicants() {
       return (
         <article key={a.id} className="card col">
           <div className="who-line">
-            {a.photoUrl && <img className="avatar" loading="lazy" decoding="async" src={a.photoUrl} alt={`Photo of ${a.name}`} style={{ objectFit: "cover" }} />}
+            {a.photoUrl && <img className="avatar object-cover" loading="lazy" decoding="async" src={a.photoUrl} alt={`Photo of ${a.name}`} />}
             <div><h2>{a.name}</h2><p className="muted small">{a.niche} · {a.area}</p></div>
             <span className={`badge ${badge[a.status] ?? "b-closed"}`}>{deriveStep(a).label}</span>
           </div>
@@ -111,16 +111,16 @@ export default function Applicants() {
           <p className="muted small">{ratingText(a.creatorRating, a.creatorReviews)}</p>
           {a.phone && <p>Phone: {a.phone}</p>}
           {a.exitReason && ["Rejected", "Withdrawn", "Closed", "Cancelled"].includes(a.status) && <p className="muted small">{a.status} — {a.exitReason}</p>}
-          {a.status === "Approved" && !a.postedAt && <button type="button" className="btn btn-primary" onClick={() => { setFailed(""); api("agency", `/applications/${a.id}/posted`, "POST", {}).then(reload, (x: Error) => setFailed(x.message)); }}>Mark Posted</button>}
-          {a.status === "Approved" && a.postedAt && !a.verifiedAt && <button type="button" className="btn btn-primary" onClick={() => { setFailed(""); api("agency", `/applications/${a.id}/verified`, "POST").then(reload, (x: Error) => setFailed(x.message)); }}>Mark Verified</button>}
+          {a.status === "Approved" && !a.postedAt && <button type="button" className="btn btn-primary" onClick={() => { setFailed(""); api("agency", `/applications/${a.id}/posted`, "POST", {}).then(reload, (x: Error) => setFailed(x.message)); }}>Mark as posted</button>}
+          {a.status === "Approved" && a.postedAt && !a.verifiedAt && <button type="button" className="btn btn-primary" onClick={() => { setFailed(""); api("agency", `/applications/${a.id}/verified`, "POST").then(reload, (x: Error) => setFailed(x.message)); }}>Mark as verified</button>}
           {(a.status === "Paid" || (a.status === "Approved" && !a.quotePaise)) && <Review side="agency" applicationId={a.id} about={a.name} review={a} onSaved={reload} />}
           {more && <div className="col more" id={`more-${a.id}`}>
-            {a.message && <p style={{ overflowWrap: "anywhere" }}>{a.message}</p>}
+            {a.message && <p className="break-all">{a.message}</p>}
             {engagementText(a) && <p>{engagementText(a)} ({isSynced(a.followersCheckedOn) ? "synced from Instagram" : "self-reported"})</p>}
             {a.instagram && <p><a href={`https://www.instagram.com/${a.instagram}/`} target="_blank" rel="noreferrer">@{a.instagram} on Instagram</a>{a.instagramVerified && <> <span className="badge b-selected">Verified</span></>}</p>}
-            {a.languages && <p style={{ overflowWrap: "anywhere" }}>Languages: {a.languages}</p>}
-            {a.bio && <p style={{ overflowWrap: "anywhere" }}>{a.bio}</p>}
-            {a.portfolio && <ul className="col">{a.portfolio.split("\n").map((url) => <li key={url} style={{ overflowWrap: "anywhere" }}><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ul>}
+            {a.languages && <p className="break-all">Languages: {a.languages}</p>}
+            {a.bio && <p className="break-all">{a.bio}</p>}
+            {a.portfolio && <ul className="col">{a.portfolio.split("\n").map((url) => <li key={url} className="break-all"><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ul>}
             {a.fromPaise !== null && <p>Rates from {inr(a.fromPaise)}{[["Reel", a.reelPaise], ["Story", a.storyPaise], ["Post", a.postPaise]].map(([label, value]) => (typeof value === "number" ? ` · ${label} ${inr(value)}` : ""))}</p>}
             {!a.phone && <p className="muted">Contact hidden — available after Selected</p>}
             {a.availableOn && <p>Available from {a.availableOn}</p>}

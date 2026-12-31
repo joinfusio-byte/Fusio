@@ -56,7 +56,7 @@ export default function Saved() {
             <Title name={c.agencyName} title={c.title} area={c.area} {...payOf(c)} />
             <Facts items={[["Apply by", longDay(c.deadline)], ["Spots left", card.spotsLeft === undefined ? "Not stated" : full ? "None" : String(card.spotsLeft)], ["Deliverables", c.deliverables || "Not listed"]]} />
             <div className="p6-foot">
-              <div className="p6-quiet"><button type="button" className="p6-save" aria-pressed disabled={busy === c.id} aria-label={`Saved. Remove ${c.title}`} onClick={() => change(c, false)}><Icon name="bookmark" />Saved</button></div>
+              <div className="p6-quiet"><button type="button" className="p6-save" aria-pressed disabled={busy === c.id} aria-label={`Saved. Remove ${c.title}`} onClick={() => change(c, false)}><Icon name="bookmark" /><span className="sr-only">Saved</span></button></div>
               {mine ? <Link className="btn btn-outline" href={`/my-campaigns#item-${mine.id}`}>You applied. View status</Link>
                 : <Link className={`btn ${full ? "btn-outline" : "btn-primary"}`} href={`/campaigns/${card.slug}`}>{full ? "View campaign" : "Apply now"}</Link>}
             </div>

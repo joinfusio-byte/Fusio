@@ -16,7 +16,7 @@ export default function Shortlists() {
             <h1>Shortlists</h1>
             <p>Creator lists for brands and agencies. Payment details stay hidden until each creator approves sharing them.</p>
           </div>
-          <Link className="btn btn-primary" href="/pr-mode/new-shortlist">+ New shortlist</Link>
+          <Link className="btn btn-primary" href="/pr-mode/new-shortlist">Create shortlist</Link>
         </div>
         {!data ? <Pending noTitle error={error} retry={reload} /> : <>
           {!data.length && <EmptyState title="No shortlists yet"><p>Create your first shortlist for a brand or agency, then add creators with their quotes.</p><Link className="btn btn-primary" href="/pr-mode/new-shortlist">Create a shortlist</Link></EmptyState>}

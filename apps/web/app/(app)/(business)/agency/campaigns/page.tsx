@@ -23,9 +23,9 @@ export default function Campaigns() {
   return (<div className="bz">
     <h1>Your campaigns</h1>
     {agency && agency.approvalStatus !== "approved"
-      ? <><Link className="btn btn-primary" href="/agency/new" aria-describedby="create-reason">New campaign draft</Link>
+      ? <><Link className="btn btn-primary" href="/agency/new" aria-describedby="create-reason">Create campaign draft</Link>
         <p id="create-reason" className="muted small">Publishing unlocks after approval. You can save drafts now and publish them once approved.</p></>
-      : <Link className="btn btn-primary" href="/agency/new">New campaign</Link>}
+      : <Link className="btn btn-primary" href="/agency/new">Create campaign</Link>}
     {failed && <p role="alert" className="msg err">{failed}</p>}
     {q && <p role="status" className="muted small">{campaigns.length} {campaigns.length === 1 ? "campaign" : "campaigns"} matching “{q}”. <Link href="/agency/campaigns" onClick={() => setQ("")}>Show all</Link></p>}
     {assignments.length > 0 && (<>
@@ -36,8 +36,8 @@ export default function Campaigns() {
           <h3>{a.title}</h3>
           <p>{a.brandName ? `From ${a.brandName}. ` : ""}Apply by {a.deadline}.{a.brandBudgetPaise != null ? ` Brand budget ${inr(a.brandBudgetPaise)}.` : ""}</p>
           {a.assignmentStatus === "pending" && <div className="row">
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/campaigns/${a.id}/assignment/respond`, { accept: true })}>Accept</button>
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/campaigns/${a.id}/assignment/respond`, { accept: false })}>Decline</button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/campaigns/${a.id}/assignment/respond`, { accept: true })}>Accept assignment</button>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/campaigns/${a.id}/assignment/respond`, { accept: false })}>Decline assignment</button>
           </div>}
         </article>
       ))}</div>
@@ -51,7 +51,7 @@ export default function Campaigns() {
           {c.status === "draft" && (agency.role === "owner" || agency.role === "admin") && <ConfirmDialog trigger="Publish" title={`Publish ${c.title}?`} onConfirm={() => act(`/campaigns/${c.id}/publish`)}>Creators will be able to see it and apply. A published campaign cannot be edited.</ConfirmDialog>}
           {c.status === "paused" && (agency.role === "owner" || agency.role === "admin") && <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/campaigns/${c.id}/resume`)}>Resume</button>}
           {c.status === "published" && (agency.role === "owner" || agency.role === "admin") && <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/campaigns/${c.id}/pause`)}>Pause</button>}
-          {(c.prOn || ((agency.role === "owner" || agency.role === "admin") && c.status !== "closed")) && <Link className="btn btn-outline btn-sm" href={`/agency/pr/${c.id}`}>{c.prOn ? "Invited PR sheet" : "Invite a PR"}</Link>}
+          {(c.prOn || ((agency.role === "owner" || agency.role === "admin") && c.status !== "closed")) && <Link className="btn btn-outline btn-sm" href={`/agency/pr/${c.id}`}>{c.prOn ? "Open invited PR sheet" : "Invite a PR"}</Link>}
           {(c.status === "published" || c.status === "paused") && (agency.role === "owner" || agency.role === "admin") && <ConfirmDialog trigger="Close" title={`Close ${c.title}?`} onConfirm={() => act(`/campaigns/${c.id}/close`)}>No one else can apply. Waiting applications are marked Closed. This cannot be undone.</ConfirmDialog>}
         </div>}
         {agency?.kind === "brand" && c.assignmentStatus !== "accepted" && assignable.length > 0 && (
@@ -59,7 +59,7 @@ export default function Campaigns() {
             <p className="muted small">Assignment: {c.assignmentStatus ?? "none"}. The agency sees the budget; creators never do.</p>
             <label>Assign to agency<select className="input" name="agencyId" required>{assignable.map((a) => <option key={a.id} value={a.id}>{a.name}{a.category ? ` (${a.category})` : ""}</option>)}</select></label>
             <label>Brand budget in rupees (optional)<input className="input" name="budget" type="number" min={0} step={1} /></label>
-            <button className="btn btn-outline btn-sm">Assign agency</button>
+            <button type="submit" className="btn btn-outline btn-sm">Assign agency</button>
           </form>
         )}
       </PipelineCard>

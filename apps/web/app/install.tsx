@@ -53,8 +53,8 @@ export function InstallBanner() {
         <strong>Install {apps[wanted].title}</strong>
         <p>{elsewhere ? "It has its own address. Open it, then install it from there."
           : ios ? "Tap the Share icon, then “Add to Home Screen”." : "Add it to your home screen for quick access."}</p>
-        {elsewhere && <a className="btn btn-primary" href={`${elsewhere}${apps[wanted].start}`}>Open</a>}
-        {!elsewhere && offer && <span className="row"><button type="button" className="btn btn-primary" onClick={install}>Install</button><button type="button" className="btn btn-soft" onClick={close}>Not now</button></span>}
+        {elsewhere && <a className="btn btn-primary" href={`${elsewhere}${apps[wanted].start}`}>Open {apps[wanted].title}</a>}
+        {!elsewhere && offer && <span className="row"><button type="button" className="btn btn-primary" onClick={install}>Install app</button><button type="button" className="btn btn-soft" onClick={close}>Not now</button></span>}
       </div>
       <button type="button" className="x" aria-label="Dismiss" onClick={close}>×</button>
     </aside>

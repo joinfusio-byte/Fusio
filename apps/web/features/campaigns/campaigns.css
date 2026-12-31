@@ -12,7 +12,7 @@ html :is(.shell.shell,.pb) .cc-receive{margin:0;padding:var(--space-3) var(--spa
 html :is(.shell.shell,.pb) .cc-facts{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 html :is(.shell.shell,.pb) .cc-facts>span{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 var(--space-3);border-radius:var(--radius-full);background:var(--primary-soft);font-size:var(--fs-small)}
 html :is(.shell.shell,.pb) .cc-actions{display:flex;gap:var(--space-2);align-items:center;margin-top:auto}
-html :is(.shell.shell,.pb) .cc-actions .btn-primary{flex:1;min-height:48px;border-radius:var(--radius-full)}
+html :is(.shell.shell,.pb) .cc-actions .btn-primary{flex:1;min-height:var(--control);border-radius:var(--radius-full)}
 /* Card basics, moved from p4.css. */
 .cc-grid.two{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .cc-cover{position:relative;display:block;width:100%;object-fit:cover}
@@ -43,7 +43,7 @@ html :is(.shell.shell,.pb) .cc-meta{display:flex;flex-wrap:wrap;gap:6px var(--sp
 html :is(.shell.shell,.pb) .cc-meta>span{display:inline-flex;align-items:center;gap:6px}
 html :is(.shell.shell,.pb) .cc-meta svg{width:16px;height:16px}
 html :is(.shell.shell,.pb) .cc-actions{display:grid;grid-template-columns:1fr 48px;gap:10px;padding-top:var(--space-1)}
-html :is(.shell.shell,.pb) .cc-actions .btn-primary{min-height:48px;background:var(--primary);color:var(--primary-foreground);font-weight:800;box-shadow:var(--shadow-2)}
+html :is(.shell.shell,.pb) .cc-actions .btn-primary{min-height:var(--control);background:var(--primary);color:var(--primary-foreground);font-weight:800;box-shadow:var(--shadow-2)}
 .cc-heart{display:grid;place-items:center;width:48px;height:48px;border:1.5px solid var(--border);border-radius:50%;background:var(--surface);color:var(--primary);cursor:pointer;transition:transform .15s,background .15s,color .15s}
 .cc-heart:hover{transform:scale(1.06);border-color:var(--blush)}
 .cc-heart[aria-pressed="true"]{background:var(--blush);border-color:var(--blush);color:var(--danger)}

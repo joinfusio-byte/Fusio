@@ -31,7 +31,7 @@ export default function MediaKit({ params }: { params: Promise<{ code: string }>
       {data.fromPaise !== null && <p><b>Rates from {inr(data.fromPaise)}</b> <span className="tl-muted">(set by the creator)</span></p>}
       <h2>Work on Fusio</h2>
       <Figures summary={data.summary} />
-      {data.portfolio.length > 0 && <><h2>Portfolio</h2><p className="tl-muted">Links added by the creator.</p><ul className="tl-links">{data.portfolio.map((url) => <li key={url}><a href={url} target="_blank" rel="noreferrer nofollow">{url}</a></li>)}</ul></>}
+      {data.portfolio.length > 0 && <><h2>Portfolio</h2><p className="tl-muted">Links added by the creator.</p><ul className="tl-links">{data.portfolio.map((url) => <li key={url} className="break-all"><a href={url} target="_blank" rel="noreferrer nofollow">{url}</a></li>)}</ul></>}
     </article>
   );
 }

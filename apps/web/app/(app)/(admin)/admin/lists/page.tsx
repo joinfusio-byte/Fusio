@@ -48,11 +48,11 @@ function List({ kind }: { kind: Kind }) {
   return (<>
     <form role="search" className="ad-search" onSubmit={(e) => { e.preventDefault(); setQ(typed.trim()); }}>
       <label>{kind === "campaigns" ? "Title or agency" : "Name"}<input className="input" type="text" inputMode="search" enterKeyHint="search" maxLength={80} value={typed} onChange={(e) => setTyped(e.target.value)} /></label>
-      <button className="btn btn-outline">Search</button>
+      <button type="submit" className="btn btn-outline">Search {kind}</button>
     </form>
     {error && <p role="alert" className="msg err">{error}</p>}
     <p role="status" className="muted small">{q ? `${many(shown.length, "result")} for "${q}"` : `${many(shown.length, "result")} shown`}{shown.length >= 500 ? " (first 500 — search to find the rest)" : ""}</p>
-    {!shown.length && <EmptyState title={q ? "No matches" : `No ${kind} yet`} />}
+    {!shown.length && <EmptyState title={q ? "No matches" : `No ${kind} yet`}>{q ? <><p>No {kind} match “{q}”. Check the spelling, or clear the search.</p><button type="button" className="btn btn-primary" onClick={() => { setTyped(""); setQ(""); }}>Clear search</button></> : <p>{names[kind]} will appear here as people join.</p>}</EmptyState>}
     {failed && <p role="alert" className="msg err">{failed}</p>}
     {shown.length > 0 && <table className="fl-table">
       <thead><tr><th scope="col">{kind === "campaigns" ? "Title" : "Name"}</th><th scope="col">Details</th>{kind === "campaigns" && <th scope="col">Actions</th>}</tr></thead>
@@ -61,7 +61,7 @@ function List({ kind }: { kind: Kind }) {
           <th scope="row">{title}</th>
           <td>{detail.filter(Boolean).join(" · ")}</td>
           {kind === "campaigns" && <td><div className="row">
-            {live && <Link className="btn btn-outline btn-sm" href={`/campaigns/${id}`}>Open</Link>}
+            {live && <Link className="btn btn-outline btn-sm" href={`/campaigns/${id}`}>Open campaign</Link>}
             {(live || featured) && <button type="button" className="btn btn-outline btn-sm" aria-label={`${featured ? "Stop featuring" : "Feature"} ${title}`} onClick={() => feature(id, !featured)}>{featured ? "Stop featuring" : "Feature"}</button>}
             {removable && <ConfirmDialog trigger={`Take down ${title}`} title={`Take down ${title}?`} onConfirm={() => takeDown(id)}>It is closed for good and waiting applications are closed. The agency and creators are told. Work already agreed can still be finished or cancelled. This cannot be undone.</ConfirmDialog>}
           </div></td>}

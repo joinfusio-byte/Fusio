@@ -39,18 +39,18 @@ export default function Kit() {
         <section className="card">
           <h2>What it shows</h2>
           <p>Your name, photo, niche, area, followers, lowest rate, portfolio links and Work Passport summary. Your phone number is never added.</p>
-          {url && <Link className="btn btn-outline" href={`/kit/${data.code}`}>See your page</Link>}
+          {url && <Link className="btn btn-outline" href={`/kit/${data.code}`}>View media kit</Link>}
         </section>
         <section className="card">
           <h2>Share it</h2>
           {url ? <>
             <label>Your link<input className="input" readOnly value={url} onFocus={(e) => e.target.select()} /></label>
             <div className="tl-sticky">
-              <button type="button" className="btn btn-primary" onClick={() => void share()}>Share</button>
+              <button type="button" className="btn btn-primary" onClick={() => void share()}>Share media kit</button>
               <button type="button" className="btn btn-outline" onClick={() => void copy()}>Copy link</button>
             </div>
             <ConfirmDialog trigger="Make a new link" title="Make a new link?" onConfirm={() => run("/me/kit/new", "POST", "New link made. The old one no longer works.")}>The old link stops working at once.</ConfirmDialog>
-            <ConfirmDialog trigger="Turn off" title="Turn your media kit off?" onConfirm={() => run("/me/kit", "DELETE", "Media kit is off.")}>The link stops working at once. Turning it on again makes a new link.</ConfirmDialog>
+            <ConfirmDialog trigger="Turn off media kit" title="Turn your media kit off?" onConfirm={() => run("/me/kit", "DELETE", "Media kit is off.")}>The link stops working at once. Turning it on again makes a new link.</ConfirmDialog>
           </> : <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run("/me/kit", "POST", "Media kit is on.")}>Turn on media kit</button>}
         </section>
       </div>

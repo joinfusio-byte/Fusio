@@ -43,7 +43,7 @@ export default function SignUp() {
       : error.status === 429 ? "Too many attempts. Wait a few minutes and try again."
       : "Cannot create the account right now. Try again.");
   }
-  if (!supabase) return (<><h1>Create account</h1><p className="muted">Sign-in is not set up here. Pick a test user at the top of the screen.</p></>);
+  if (!supabase) return (<><h1>Create account</h1><p className="muted">Log-in is not set up here. Pick a test user at the top of the screen.</p></>);
   // The same words for a new and an existing address, so nobody can check who has an account.
   if (sent) return <Sent text="If this address can be registered, we have sent it a link to confirm the account." email={sent} back={`/login${query}`} />;
   const side = role || "creator";

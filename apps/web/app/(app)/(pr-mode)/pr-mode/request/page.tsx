@@ -13,7 +13,7 @@ export default function RequestPrRole() {
   const [failed, setFailed] = useState("");
   const [sent, setSent] = useState(false);
   if (guest === undefined || (guest === false && !status)) return <Pending retry={() => location.reload()} />;
-  if (guest) return <Pending error="Sign in first." retry={() => location.reload()} />;
+  if (guest) return <Pending error="Log in first." retry={() => location.reload()} />;
   if (status!.status === "approved") return (
     <section className="card col gate">
       <h1>You are an approved PR</h1>
@@ -53,7 +53,7 @@ export default function RequestPrRole() {
         <label>Why do you want the PR role?<textarea className="input" name="justification" required maxLength={1000} rows={4} placeholder="The brands, creators and campaigns you already connect" /></label>
         <label>Agencies you have worked with<textarea className="input" name="agenciesWorked" required maxLength={1000} rows={3} placeholder="Agency names and what you did with them" /></label>
         <label>WhatsApp number<input className="input" name="whatsapp" required inputMode="tel" autoComplete="tel" placeholder="+91 …" /><small>Fusio may message you here about your request.</small></label>
-        <button className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Sending" : "Send request"}</button>
+        <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Sending" : "Send request"}</button>
       </form>
     </div>
   );

@@ -20,10 +20,10 @@ export default function PrJoin() {
       {state.done ? <><Icon name="check" /><h1>You are in</h1><p className="fa-sub" role="status">You can now build the shortlist sheet for this campaign.</p><Link className="fa-button" href={`/pr/${state.done}`}>Open sheet</Link></> : <>
         <Icon name="mail" />
         <h1>Agency invite</h1>
-        <p className="fa-sub">An agency or brand invited you to build a creator shortlist for one campaign. Sign in with your Fusio account first, and you will come back here to accept. This invite is separate from the approved PR role.</p>
+        <p className="fa-sub">An agency or brand invited you to build a creator shortlist for one campaign. Log in with your Fusio account first, and you will come back here to accept. This invite is separate from the approved PR role.</p>
         {state.failed && <p role="alert" className="msg err">{state.failed}</p>}
         <button type="button" className="fa-button" disabled={state.busy} aria-busy={state.busy} onClick={join}>{state.busy ? "Accepting" : "Accept invite"}</button>
-        <Link href="/login">Sign in first</Link>
+        <Link className="btn btn-ghost" href="/login">Log in first</Link>
       </>}
   </AuthShell>);
 }

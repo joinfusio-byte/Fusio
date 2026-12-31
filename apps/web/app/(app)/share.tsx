@@ -25,12 +25,12 @@ export function ShareButton({ id, title, icon }: { id: string; title: string; ic
         <p className="muted small">{title}</p>
         <input className="input" aria-label="Campaign link" readOnly value={url} onFocus={(e) => e.target.select()} />
         <div className="grid g2">
-          <a className="btn btn-soft" href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`} target="_blank" rel="noreferrer">WhatsApp</a>
-          <a className="btn btn-soft" href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">Telegram</a>
+          <a className="btn btn-soft" href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`} target="_blank" rel="noreferrer">Share on WhatsApp</a>
+          <a className="btn btn-soft" href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">Share on Telegram</a>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => void copy()}>Copy link</button>
         {note && <p role="status" className="muted small">{note}</p>}
-        <button type="button" className="btn btn-ghost" onClick={() => sheet.current?.close()}>Close</button>
+        <button type="button" className="btn btn-ghost" onClick={() => sheet.current?.close()}>Close share options</button>
       </div>
     </dialog>
   </>);

@@ -7,6 +7,6 @@ export const NeedsProfile = ({ title }: { title: string }) => (
   <div className="tl">
     <h1>{title}</h1>
     <p>Set up your creator profile first.</p>
-    <Link className="btn btn-primary" href="/profile">Set up profile</Link>
+    <Link className="btn btn-primary" href="/profile">Set up your profile</Link>
   </div>
 );

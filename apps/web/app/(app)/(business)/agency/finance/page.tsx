@@ -28,7 +28,7 @@ export default function FinancePage() {
   const [campaignId, setCampaignId] = useState("");
   const act = (path: string, body?: object) => { setFailed(""); api("agency", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   if (!data) return <Pending error={error} retry={reload} />;
-  if (!data.agency || !data.finance) return (<div className="bz"><h1>Finance</h1><EmptyState title="Finance is for agencies">{data.brand ? "Your brand account sees investment, posts and cost per post on the Growth page." : "Register an agency to see invoices and profit here."}</EmptyState>{data.brand && <Link className="btn btn-primary" href="/agency/growth">Open Growth</Link>}</div>);
+  if (!data.agency || !data.finance) return (<div className="bz"><h1>Finance</h1><EmptyState title="Finance is for agencies"><p>{data.brand ? "Your brand account sees investment, posts and cost per post on the Growth page." : "Register an agency to see invoices and profit here."}</p>{data.brand ? <Link className="btn btn-primary" href="/agency/growth">Open Growth</Link> : <Link className="btn btn-primary" href="/agency/new">Register your agency</Link>}</EmptyState></div>);
   const f = data.finance;
   const chosen = data.campaigns.find((c) => c.id === campaignId) ?? data.campaigns[0];
   const peak = Math.max(...f.monthly.map((m) => Math.abs(m.profitPaise)), 1);
@@ -74,7 +74,7 @@ export default function FinancePage() {
           <label>Description<input className="input" name="description" maxLength={500} defaultValue={chosen?.title ?? ""} key={`d-${chosen?.id}`} required /></label>
           <label>GSTIN (only if adding GST)<input className="input" name="gstin" maxLength={15} autoCapitalize="characters" /></label>
           <label>GST percent (optional)<input className="input" name="gstPercent" type="number" min={0} max={40} step="0.01" placeholder="18" /></label>
-          <button className="btn btn-primary">Create invoice</button>
+          <button type="submit" className="btn btn-primary">Create invoice</button>
         </form>
       )}
     </section>
@@ -87,7 +87,7 @@ export default function FinancePage() {
         <p>{invoice.description}</p>
         <p className="muted small">To {invoice.billTo} · {invoice.issuedOn}{invoice.gstPaise ? ` · includes ${inr(invoice.gstPaise)} GST` : ""}</p>
         {invoice.status === "pending" && <div className="row">
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/agency/invoices/${invoice.id}/paid`)}>Mark paid</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/agency/invoices/${invoice.id}/paid`)}>Mark as paid</button>
           <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/agency/invoices/${invoice.id}/cancel`)}>Cancel invoice</button>
         </div>}
       </article>

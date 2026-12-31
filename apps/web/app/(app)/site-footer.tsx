@@ -7,7 +7,7 @@ import { useGuest } from "./load";
 export function SiteFooter() {
   const member = useGuest() === false;
   return (
-    <footer className="row" style={{ flexWrap: "wrap" }}>
+    <footer className="fl-foot">
       {member ? (<>
         <a href="mailto:joinfusio@gmail.com">Contact</a><Link href="/#pricing">Fees</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link>
       </>) : (<><Link href="/circles">Circles</Link><Link href="/communities">Campaign rooms</Link><SiteLinks /></>)}

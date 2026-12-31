@@ -1,7 +1,8 @@
 @import "tailwindcss";
 @import "@fusio/ui/tokens.css";
 @source "../../../packages/ui/src";
-@theme inline{--font-sans:var(--font-body);--font-heading:var(--font-display);--color-background:var(--background);--color-surface:var(--surface);--color-text:var(--text);--color-text-muted:var(--text-muted);--color-border:var(--border);--color-border-strong:var(--border-strong);--color-primary:var(--primary);--color-primary-foreground:var(--primary-foreground);--color-accent:var(--accent);--color-accent-foreground:var(--accent-foreground);--color-success:var(--success);--color-warning:var(--warning);--color-danger:var(--danger);--color-on-status:var(--primary-foreground);--color-danger-text:var(--danger)}
-body{background:var(--background);color:var(--text);font-family:var(--font-body)}
+@theme inline{--container-guest:var(--container-guest);--container-app:var(--container-app);--font-sans:var(--font-body);--font-heading:var(--font-display);--color-background:var(--background);--color-surface:var(--surface);--color-text:var(--text);--color-text-muted:var(--text-muted);--color-border:var(--border);--color-border-strong:var(--border-strong);--color-primary:var(--primary);--color-primary-foreground:var(--primary-foreground);--color-accent:var(--accent);--color-accent-foreground:var(--accent-foreground);--color-success:var(--success);--color-warning:var(--warning);--color-danger:var(--danger);--color-on-status:var(--primary-foreground);--color-danger-text:var(--danger)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--background);color:var(--text);font-family:var(--font-body);min-width:0;overflow-x:clip}
 h1,h2,h3{font-family:var(--font-display);letter-spacing:var(--tracking-heading)}
 h1{letter-spacing:var(--tracking-display)}

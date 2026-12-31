@@ -22,9 +22,9 @@ export default function ShortlistDetail() {
   return (
     <PrGuard>
       <div className="prr">
-        <p><Link href="/pr-mode/shortlists">Back to shortlists</Link></p>
+        <p><Link className="btn btn-ghost btn-sm" href="/pr-mode/shortlists">Back to shortlists</Link></p>
         {data === undefined ? <Pending noTitle error={error} retry={reload} />
-          : data === null ? <EmptyState title="Shortlist not found"><p>It may have been removed, or the link is wrong.</p><Link className="btn btn-primary" href="/pr-mode/shortlists">All shortlists</Link></EmptyState>
+          : data === null ? <EmptyState title="Shortlist not found"><p>It may have been removed, or the link is wrong.</p><Link className="btn btn-primary" href="/pr-mode/shortlists">View all shortlists</Link></EmptyState>
           : <>
             <div className="prr-head">
               <div>

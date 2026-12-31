@@ -42,7 +42,7 @@ export function CreatorView({ id }: { id: string }) {
           <h2>About</h2>
           <p>{data.bio || "No description yet."}</p>
           {data.languages && <p>Languages: {data.languages}</p>}
-          {data.portfolio && <><h2>Portfolio</h2><ul>{data.portfolio.split("\n").map((url) => <li key={url}><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ul></>}
+          {data.portfolio && <><h2>Portfolio</h2><ul className="col">{data.portfolio.split("\n").map((url) => <li key={url} className="break-all"><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ul></>}
           {side === "agency" && data.photoUrl && (reported ? <p role="status" className="muted small">Photo reported.</p> : <button type="button" className="btn btn-ghost btn-sm" onClick={report}>Report photo</button>)}
           {failed && <p role="alert" className="msg err">{failed}</p>}
         </div>

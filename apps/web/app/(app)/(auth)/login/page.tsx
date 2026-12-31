@@ -35,14 +35,14 @@ export default function Login() {
     const { error } = await authFor()!.auth.signInWithPassword({ email: String(fields.get("email")), password: String(fields.get("password")) });
     if (!error) return location.assign(afterSignIn());
     setBusy(false);
-    setFailed(error.status === 400 ? "Wrong email or password." : "Cannot sign in right now. Try again.");
+    setFailed(error.status === 400 ? "Wrong email or password." : "Cannot log in right now. Try again.");
   }
-  if (!supabase) return (<><h1>Sign in</h1><p className="muted">Sign-in is not set up here. Pick a test user at the top of the screen.</p></>);
+  if (!supabase) return (<><h1>Log in</h1><p className="muted">Log-in is not set up here. Pick a test user at the top of the screen.</p></>);
   // Admin has its own wording and sign-in, in the same layout as the other logins.
   if (admin) return (<AuthShell brand promises={false}>
     <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
     <h1 className="fa-welcome">Fusio <b>Admin</b></h1>
-    <p className="fa-sub">Sign in with your admin account.</p>
+    <p className="fa-sub">Log in with your admin account.</p>
     <div className="fa-google"><GoogleSignIn consent={false} /></div>
     {emailOpen && <>
       {googleOn && <div className="fa-divider">or with email</div>}
@@ -50,8 +50,8 @@ export default function Login() {
         <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required onChange={(e) => setTyped({ ...typed, email: e.target.value })} />
         <Field label="Password" name="password" type="password" autoComplete="current-password" placeholder="Your password" required onChange={(e) => setTyped({ ...typed, password: e.target.value })} />
         {failed && <Alert><b>{failed}</b></Alert>}
-        {empty && <p className="fa-hint" id="au-empty">Enter your email and password to sign in.</p>}
-        <button type="submit" className="fa-button" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Signing in" : "Sign in"}</button>
+        {empty && <p className="fa-hint" id="au-empty">Enter your email and password to log in.</p>}
+        <button type="submit" className="fa-button" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Logging in" : "Log in"}</button>
       </form>
     </>}
   </AuthShell>);
@@ -65,7 +65,7 @@ export default function Login() {
       <p>I am a</p>
       <Roles role={side} onChange={(next) => { setRole(next); setFailed(""); setErrors({}); }} />
     </div>
-    <p className="fa-terms">You agree to our <Link href="/terms">Terms</Link> and <span style={{ whiteSpace: "nowrap" }}><Link href="/privacy">Privacy Policy</Link>.</span></p>
+    <p className="fa-terms">You agree to our <Link href="/terms">Terms</Link> and <span className="whitespace-nowrap"><Link href="/privacy">Privacy Policy</Link>.</span></p>
     {emailOpen && <>
       {googleOn && <div className="fa-divider">or with email</div>}
       <form id="au-form" noValidate onSubmit={signIn}>

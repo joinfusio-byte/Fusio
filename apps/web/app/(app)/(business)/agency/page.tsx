@@ -38,11 +38,10 @@ export default function Dashboard() {
   return (<div className="bz">
     <div className="bz-head">
       <div>
-        <p className="bz-eyebrow">{brand ? "Brand" : "Agency"} dashboard</p>
         <h1>{agency.name}</h1>
         <p className="muted">{brand ? "Your campaigns, creators and growth." : "Campaigns for every brand you run, in one pipeline."}</p>
       </div>
-      <Link className="btn btn-outline" href={brand ? "/agency/growth" : "/agency/finance"}>{brand ? "Growth" : "Finance"}</Link>
+      <Link className="btn btn-outline" href={brand ? "/agency/growth" : "/agency/finance"}>{brand ? "Open Growth" : "Open Finance"}</Link>
     </div>
     {!brand && brands.length > 1 && (
       <label className="bz-switch">Brand
@@ -62,7 +61,7 @@ export default function Dashboard() {
       </div>
     )}
     <section className="bz-pipeline" aria-label="Campaign pipeline">
-      <div className="bz-head"><h2>Campaign pipeline</h2><Link href="/agency/campaigns">All campaigns</Link></div>
+      <div className="bz-head"><h2>Campaign pipeline</h2><Link className="btn btn-ghost btn-sm" href="/agency/campaigns">View all campaigns</Link></div>
       {!campaigns.length
         ? <EmptyState title={brandFilter ? `No campaigns for ${brandFilter}` : "No campaigns yet"}><p>{pending ? "Save your first draft now. Creators can apply once you are approved and publish it." : "Post a brief with pay, deliverables and deadline, and creators can start applying."}</p><Link className="btn btn-primary" href="/agency/new">{pending ? "Create campaign draft" : "Create campaign"}</Link></EmptyState>
         : <div className="bz-grid">{pipelineOrder(campaigns).slice(0, 6).map((c) => <PipelineCard key={c.id} c={c} agency={!brand} />)}</div>}

@@ -16,7 +16,7 @@ const load = async () => {
 export default function GrowthPage() {
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;
-  if (!data.brand || !data.growth) return (<div className="bz"><h1>Growth</h1><EmptyState title="Growth is for brands">{data.agency ? "Your agency account sees invoices, profit and money due on the Finance page." : "Register a brand to see investment and posts here."}</EmptyState>{data.agency && <Link className="btn btn-primary" href="/agency/finance">Open Finance</Link>}</div>);
+  if (!data.brand || !data.growth) return (<div className="bz"><h1>Growth</h1><EmptyState title="Growth is for brands"><p>{data.agency ? "Your agency account sees invoices, profit and money due on the Finance page." : "Register a brand to see investment and posts here."}</p>{data.agency ? <Link className="btn btn-primary" href="/agency/finance">Open Finance</Link> : <Link className="btn btn-primary" href="/agency/new?as=brand">Register your brand</Link>}</EmptyState></div>);
   const g = data.growth;
   // Zero / unknown tiles hide; only real, sourced numbers show.
   const cards: [string, string, string][] = [
@@ -33,7 +33,7 @@ export default function GrowthPage() {
     {cards.length > 0 && <div className="bz-grid">{cards.map(([label, value, hint]) => (
       <article key={label} className="bz-card"><span className="bz-pill">{label}</span><h2>{value}</h2><p className="muted small">{hint}</p></article>
     ))}</div>}
-    {!g.campaigns && <EmptyState title="No campaigns yet">Post a campaign, or assign one to an agency, and your numbers start here.</EmptyState>}
+    {!g.campaigns && <EmptyState title="No campaigns yet"><p>Post a campaign, or assign one to an agency, and your numbers start here.</p><Link className="btn btn-primary" href="/agency/new">Create campaign</Link></EmptyState>}
     <p className="muted small">{g.definitions}</p>
   </div>);
 }

@@ -34,7 +34,7 @@ p{text-wrap:pretty}
 /* Creator|PR toggle + segmented controls animate their chosen state. */
 
 /* Hierarchy: page titles, stats and hero cards read first. */
-.shell main h1{font-size:clamp(var(--fs-h1),4.6vw,var(--fs-display-sm));font-weight:var(--fw-bold);letter-spacing:var(--tracking-display);line-height:1.12;color:var(--text)}
+.shell main h1{font-size:clamp(var(--fs-h1),2.6vw,var(--fs-h1-desktop));font-weight:var(--fw-bold);letter-spacing:var(--tracking-display);line-height:var(--lh-heading);color:var(--text)}
 .bz-stats b,.ad-stats dd:first-of-type,.prr-totals b,.cv-stats b{letter-spacing:var(--tracking-display);font-variant-numeric:tabular-nums}
 .bz-hero,.hm-next,.prr-note{box-shadow:var(--shadow-1)}
 .cc-pay,.bz-pill,.prr-pill{font-variant-numeric:tabular-nums}
@@ -68,12 +68,23 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--border-strong
 /* No page-level enter animation: animating main>* double-moved every
    section (visible shake). Geometry reserves are at the end of this file. */
 
+/* Desktop type: body steps up from the dense 14px component default,
+   headings keep one scale, prose keeps a readable measure. Feature
+   classes still win over these shell-level defaults. */
+@media(min-width:1024px){ /* hardcoded-ok: desktop breakpoint */
+  html body{font-size:var(--fs-body);line-height:var(--lh-body)}
+  :where(.shell main) :is(h2,h3){line-height:var(--lh-subheading)}
+}
+@media(max-width:1023px){ /* hardcoded-ok: below-desktop breakpoint */
+  html body{font-size:var(--fs-body);line-height:var(--lh-body)}
+}
+
 /* Mobile: completely app-like. Header spacing lives only in shell.css. */
 @media(max-width:1023px){
-  .shell main{padding-inline:var(--space-4)}
+  .shell main{padding-inline:var(--gutter-mobile)}
   .shell main h1{font-size:clamp(24px,7vw,var(--fs-display-sm))} /* hardcoded-ok: fluid phone title floor */
-  .btn{min-height:48px} /* hardcoded-ok: 48px touch target */
-  .input,textarea.input,select.input{min-height:52px;font-size:var(--fs-body-lg)} /* hardcoded-ok: 16px stops iOS focus zoom */
+  .btn{min-height:var(--control)} /* hardcoded-ok: 48px touch target */
+  .input,textarea.input,select.input{min-height:var(--control);font-size:var(--fs-body-lg)} /* hardcoded-ok: 16px stops iOS focus zoom */
   .fl-list a,.fl-actions a{min-height:52px} /* hardcoded-ok: sheet rows are thumb targets */
   /* Sticky primary action above the bottom pill on form screens. */
   .prr-form>.btn-primary,.gate>.btn-primary{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:5;box-shadow:var(--shadow-2)} /* hardcoded-ok: clears the bottom pill */

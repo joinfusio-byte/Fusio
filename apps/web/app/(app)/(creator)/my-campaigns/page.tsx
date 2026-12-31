@@ -38,7 +38,7 @@ export default function MyCampaigns() {
         <div className="p6-foot">
           <div className="p6-quiet">
             {slug && <Link href={`/campaigns/${slug}`}>View campaign</Link>}
-            {(a.status === "Applied" || a.status === "Shortlisted") && <ConfirmDialog danger trigger="Withdraw" title="Withdraw this application?" onConfirm={() => withdraw(a.id)}>You can apply again while the campaign is open.</ConfirmDialog>}
+            {(a.status === "Applied" || a.status === "Shortlisted") && <ConfirmDialog danger trigger="Withdraw application" title="Withdraw this application?" onConfirm={() => withdraw(a.id)}>You can apply again while the campaign is open.</ConfirmDialog>}
             {!a.quotePaise && (a.status === "Selected" || a.status === "Content Submitted") && <ConfirmDialog danger trigger="Cancel this work" title="Cancel this barter work?" onConfirm={() => cancel(a.id)}>Use this if you did not receive what was offered, or cannot do the work. This cannot be undone.</ConfirmDialog>}
           </div>
           {v.cta && <Link className="btn btn-primary" href={`/deliverables#item-${a.id}`}>{v.cta}</Link>}
@@ -54,7 +54,7 @@ export default function MyCampaigns() {
   if (total) chips.push({ to: "past", tone: "green", text: <span><b>{inr(total)}</b> earned</span> });
 
   return (
-    <Shell title="My Campaigns" data={data} chips={chips} answer={<><b>{action.length ? `${action.length} ${action.length === 1 ? "campaign needs" : "campaigns need"} your action.` : "Nothing needs your action."}</b>{waiting.length ? ` ${waiting.length} waiting on others.` : ""}</>}>
+    <Shell title="My campaigns" data={data} chips={chips} answer={<><b>{action.length ? `${action.length} ${action.length === 1 ? "campaign needs" : "campaigns need"} your action.` : "Nothing needs your action."}</b>{waiting.length ? ` ${waiting.length} waiting on others.` : ""}</>}>
       {failed && <p role="alert" className="msg err">{failed}</p>}
       {!all.length && <Empty icon="clipboard" title="No campaigns yet" line="Your first application will live here - status, next step and payment in one glance. Start with one near you." href="/home" cta="Browse campaigns" />}
       {!action.length && waiting.length > 0 && <p className="p6-clear"><span aria-hidden><Icon name="check" /></span><span><b>All caught up.</b> Nothing needs your action right now.</span></p>}

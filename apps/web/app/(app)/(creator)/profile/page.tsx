@@ -25,8 +25,8 @@ export default function Profile() {
   // Agency accounts have no creator profile, only their account settings.
   if (data.me && data.me.agencies.length && !data.me.creatorProfile) return (<div className="pf">
     <h1>Profile</h1>
-    <Link className="btn btn-primary" href="/agency">Agency dashboard</Link>
-    <Link className="btn btn-outline" href="/settings">Settings</Link>
+    <Link className="btn btn-primary" href="/agency">Open agency dashboard</Link>
+    <Link className="btn btn-outline" href="/settings">Open settings</Link>
     <AccountData />
     <DeleteAccount />
   </div>);
@@ -36,7 +36,7 @@ export default function Profile() {
       <ProfileForm
         side={<><ProfileHero me={data.me} /><ProfileTabs on="edit" /></>}
         reachExtra={<><InstagramConnection hasProfile={!!c} /><InstagramCheck /></>}
-        account={<><Link className="btn btn-outline" href="/settings">Settings</Link><AccountData /><DeleteAccount /></>}
+        account={<><Link className="btn btn-outline" href="/settings">Open settings</Link><AccountData /><DeleteAccount /></>}
       />
     </div>
   );

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog, EmptyState, Select } from "@fusio/ui";
 import { api, useLoad } from "../../../../../lib/api";
@@ -18,7 +19,7 @@ export default function Team() {
   const [failed, setFailed] = useState("");
   if (!data) return <><h1>Team</h1><Pending noTitle error={error} retry={reload} /></>;
   const { agency, members } = data;
-  if (!agency) return <EmptyState title="You are not in an agency" />;
+  if (!agency) return <EmptyState title="You are not in an agency"><p>Set up your business, or open an invite link from your team.</p><Link className="btn btn-primary" href="/agency/new">Set up your business</Link></EmptyState>;
   const fail = (e: Error) => setFailed(e.message);
   // The token goes after # so it is not sent to the server or written to its logs.
   const invite = () => { setFailed(""); api<{ token: string }>("agency", `/agencies/${agency.agencyId}/invites`, "POST", { role }).then((r) => setLink(`${location.origin}/join#${r.token}`), fail); };
@@ -41,12 +42,12 @@ export default function Team() {
         </table>
       </section>
       {canInvite && (
-        <div className="card col">
+        <section className="card col" aria-label="Invite someone">
           <h2>Invite someone</h2>
           <Select label="Role" value={role} onChange={(v) => { setRole(v); setLink(""); }} options={[...(agency.role === "owner" ? ["admin"] : []), "member", "viewer"]} />
           <button type="button" className="btn btn-primary" onClick={invite}>Create invite link</button>
-          {link && <label>Send this link. It works once, for 7 days.<input className="input" readOnly value={link} onFocus={(e) => e.target.select()} /></label>}
-        </div>
+          {link && <><label>Send this link. It works once, for 7 days.<input className="input" readOnly value={link} onFocus={(e) => e.target.select()} /></label><button type="button" className="btn btn-outline" onClick={() => void navigator.clipboard.writeText(link)}>Copy invite link</button></>}
+        </section>
       )}
     </div>
   </div>);

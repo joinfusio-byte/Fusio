@@ -27,7 +27,7 @@ export default function Forgot() {
     if (!error) return setSent(String(fields.get("email")));
     setFailed(error.status === 429 ? "Too many attempts. Wait a few minutes and try again." : "Cannot send the email right now. Try again.");
   }
-  if (!supabase) return (<><h1>Reset password</h1><p className="muted">Sign-in is not set up here. Pick a test user at the top of the screen.</p></>);
+  if (!supabase) return (<><h1>Reset password</h1><p className="muted">Log-in is not set up here. Pick a test user at the top of the screen.</p></>);
   if (sent) return <Sent text="If this address has an account, we have sent it a link to set a new password." email={sent} back={back} />;
   const empty = !email.trim();
   const submit = <><p className="fa-hint" id="au-empty" hidden={!empty}>Enter your email to get a reset link.</p><button type="submit" form="au-form" className="fa-button" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Sending" : "Send reset link"}</button></>;

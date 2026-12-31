@@ -155,7 +155,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, 
       {!rail && <div className="p7-status">
         {result ? <p role={result.ok ? "status" : "alert"} className={result.ok ? "done" : "msg err"}>{result.text}</p> : <span>{dirty ? "Unsaved changes" : "No changes to save"}</span>}
       </div>}
-      <button className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Saving" : "Save profile"}</button>
+      <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Saving" : "Save profile"}</button>
       </div>
       {!rail && result?.ok && <Link className="btn btn-outline span" href="/home">Browse campaigns</Link>}
     </form>

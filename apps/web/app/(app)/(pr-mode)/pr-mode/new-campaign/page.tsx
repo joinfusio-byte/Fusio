@@ -27,7 +27,7 @@ export default function NewPrCampaign() {
             <h1>Post a Circle campaign</h1>
             <p>Circle only — not on Discover. Only members of the Circle you pick will see it.</p>
           </div>
-          <Link className="btn btn-outline" href="/pr-mode/campaigns">My campaigns</Link>
+          <Link className="btn btn-outline" href="/pr-mode/campaigns">View my Circle campaigns</Link>
         </div>
         <p className="prr-note"><b>Circle only — not on Discover</b>PR campaigns are never posted publicly. Pick the one Circle this campaign belongs to; there is no public option.</p>
         {!circles ? <Pending noTitle error={error} retry={reload} /> : !pickable.length ? (
@@ -70,7 +70,7 @@ export default function NewPrCampaign() {
             <label>Niche<input className="input" name="niche" required maxLength={60} placeholder="e.g. Food" /></label>
             <label>Deadline<input className="input" name="deadline" type="date" required /></label>
             <label>Budget ₹<input className="input" name="budget" type="number" min="0" step="1" required /></label>
-            <button className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Posting" : "Post in Circle only"}</button>
+            <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Posting" : "Post in Circle only"}</button>
           </form>
         )}
       </div>

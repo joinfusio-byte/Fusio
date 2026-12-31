@@ -27,7 +27,7 @@ export default function Preview() {
     return () => removeEventListener("photo-changed", refresh);
   }, [reload]);
   // With data already in memory, do not wait for the sign-in check again.
-  if (guest || (guest === undefined && !data)) return <Pending error={guest ? "Sign in first." : undefined} retry={() => {}} />;
+  if (guest || (guest === undefined && !data)) return <Pending error={guest ? "Log in first." : undefined} retry={() => {}} />;
   if (!data) return <Pending error={error} retry={reload} />;
   const { me, card } = data;
   const copy = () => navigator.clipboard.writeText(`${location.origin}/agency/creators/${me.id}`)

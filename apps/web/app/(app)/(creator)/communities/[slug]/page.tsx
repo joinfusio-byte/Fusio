@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { use, useCallback } from "react";
 import { EmptyState } from "@fusio/ui";
 import { api, toCard, useLoad, type ApiCampaign, type Page, apiAll } from "../../../../../lib/api";
@@ -15,5 +16,5 @@ export default function CommunityPage({ params }: { params: Promise<{ slug: stri
   }, [slug]);
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;
-  return data.id ? <Room campaignId={data.id} side="creator" /> : <EmptyState title="Page not found" />;
+  return data.id ? <Room campaignId={data.id} side="creator" /> : <EmptyState title="Page not found"><p>This campaign room may have closed, or the link is wrong.</p><Link className="btn btn-primary" href="/communities">Open campaign rooms</Link></EmptyState>;
 }

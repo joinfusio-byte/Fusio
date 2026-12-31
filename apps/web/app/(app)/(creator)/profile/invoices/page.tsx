@@ -51,7 +51,7 @@ export default function Invoices() {
       <Link className="tl-back" href="/profile">Back to profile</Link>
       <header className="tl-hero">
         <h1>Your <b>invoices</b></h1>
-        {!none && <a className="btn btn-primary" href="#new-invoice">New invoice</a>}
+        {!none && <a className="btn btn-primary" href="#new-invoice">Create invoice</a>}
       </header>
       <div className={none ? "tl-one" : "tl-split"}>
       {!(none && open) && <section aria-label="Your invoices">
@@ -73,7 +73,7 @@ export default function Invoices() {
       </table>}
       </section>}
       {(!none || open) && <form id="new-invoice" className="card col" onSubmit={submit}>
-        <h2>New invoice</h2>
+        <h2>Create an invoice</h2>
         <p className="tl-muted">It cannot be edited after you make it. You can cancel it and make another. Fusio does not collect or track the payment.</p>
         {data.from.length > 0 && <Select label="Fill from a campaign (optional)" value={f.applicationId} onChange={fill} options={[["", "None"], ...data.from.map((w) => [w.applicationId, `${w.billTo}: ${w.title}`] as const)]} />}
         <Textarea label="Bill to (brand name and address)" maxLength={200} required value={f.billTo} onChange={(e) => set("billTo")(e.target.value)} />
@@ -82,7 +82,7 @@ export default function Invoices() {
         <label>Your GSTIN (only if you are registered)<input className="input" maxLength={15} autoCapitalize="characters" value={f.gstin} onChange={(e) => set("gstin")(e.target.value.toUpperCase())} /></label>
         {f.gstin.trim() && <label>GST % (optional)<NumberField value={f.gst} onChange={set("gst")} min={0} max={40} decimal /></label>}
         {failed && <p role="alert" className="msg err">{failed}</p>}
-        <button className="btn btn-primary" disabled={busy}>Make invoice</button>
+        <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Creating" : "Create invoice"}</button>
       </form>}
       </div>
     </div>

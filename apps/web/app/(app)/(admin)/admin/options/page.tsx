@@ -30,9 +30,9 @@ export default function AdminOptions() {
     <h2>{title} ({names.length})</h2>
     <form className="card ad-add" onSubmit={(e) => { e.preventDefault(); const form = e.currentTarget; change("/admin/options", kind, String(new FormData(form).get("name")), () => form.reset()); }}>
       <label>New {one}<input className="input" name="name" required maxLength={40} /></label>
-      <button className="btn btn-primary">Add {one}</button>
+      <button type="submit" className="btn btn-primary">Add {one}</button>
     </form>
-    {!names.length && <EmptyState title={`No ${title.toLowerCase()} yet`} />}
+    {!names.length && <EmptyState title={`No ${title.toLowerCase()} yet`}><p>Add the first {one} with the form above.</p></EmptyState>}
     <div className="ad-list">{names.map((name) => (
       <article key={name} className="ad-item">
         <h3>{name}</h3>
@@ -65,8 +65,9 @@ export default function AdminOptions() {
     }}>
       <label>Circle name (letters and numbers)<input className="input" name="name" required maxLength={41} /></label>
       <label>Short description<input className="input" name="description" required maxLength={200} /></label>
-      <button className="btn btn-primary">Add circle</button>
+      <button type="submit" className="btn btn-primary">Add circle</button>
     </form>
+    {!data.circles.length && <EmptyState title="No circles yet"><p>Add the first circle with the form above.</p></EmptyState>}
     <div className="ad-list">{data.circles.map((c) => (
       <article key={c.id} className="ad-item">
         <h3><Link href={`/circles/${c.name.slice(1)}`}>{c.name}</Link></h3>

@@ -1,7 +1,7 @@
 .bz{display:grid;gap:var(--space-4);align-content:start;min-width:0}
 .bz h1{margin:0;font-size:var(--fs-display-sm);font-weight:800;line-height:1.15}
 .bz h2,.bz p{margin:0}
-.shell .bz .btn{min-height:48px;border-radius:var(--radius-full)}
+.shell .bz .btn{min-height:var(--control);border-radius:var(--radius-full)}
 .bz-next{display:grid;gap:10px;padding:var(--space-6);border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface)}
 .bz-next .btn{justify-self:start}
 .bz-stats,.bz-grid{display:grid;gap:var(--space-3)}

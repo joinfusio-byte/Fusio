@@ -27,7 +27,7 @@ export function SaveButton({ id }: { id: string }) {
     api("creator", `/me/saved/${id}`, on ? "DELETE" : "PUT").then(() => { dispatchEvent(new CustomEvent("fusio-saved", { detail: { id, on: !on } })); }, () => setFailed(true)).finally(() => setBusy(false));
   };
   return (<>
-    <button type="button" className="cc-heart" aria-pressed={on} aria-label={on ? "Remove from wishlist" : "Save to wishlist"} title={on ? "Saved" : "Save"} disabled={busy} onClick={toggle}><Heart size={20} weight={on ? "fill" : "regular"} aria-hidden /></button>
+    <button type="button" className="cc-heart" aria-pressed={on} aria-label={on ? "Remove from Saved" : "Save campaign"} title={on ? "Saved" : "Save campaign"} disabled={busy} onClick={toggle}><Heart size={20} weight={on ? "fill" : "regular"} aria-hidden /></button>
     {failed && <p role="alert" className="msg err">{guest ? <>Log in to save campaigns. <Link href="/login">Log in</Link></> : "Could not save. Try again."}</p>}
   </>);
 }

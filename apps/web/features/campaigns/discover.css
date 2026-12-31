@@ -3,7 +3,7 @@ html .shell.shell .hero-x h1{margin:0;font-size:var(--fs-display-sm);font-weight
 html .shell.shell .hero-x .lt{font-weight:400}
 html .shell.shell .seg-x{display:flex;gap:var(--space-1);padding:var(--space-1);border-radius:var(--radius-full);background:var(--primary-soft)}
 html .shell.shell .p4-search{display:flex;gap:var(--space-2)}
-html .shell.shell .p4-search .input{flex:1;min-width:0;min-height:48px;border-radius:var(--radius-full)}
+html .shell.shell .p4-search .input{flex:1;min-width:0;min-height:var(--control);border-radius:var(--radius-full)}
 html .shell.shell .p4-layout{display:grid;gap:var(--space-5);grid-template-columns:minmax(0,1fr);align-items:start}
 html .shell.shell .p4-panel{display:grid;gap:var(--space-3);padding:var(--space-5);border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface)}
 html .shell.shell .p4-layout .cc-grid{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
@@ -17,7 +17,7 @@ html .shell.shell .p4-panel{position:sticky;top:80px;max-height:calc(100dvh - 10
 .p4>*,.p4-layout>*{min-width:0}
 .p4-fields,.p4-two{display:grid;gap:var(--space-4);align-content:start}
 .p4-two{grid-template-columns:1fr 1fr;align-items:end}
-.p4-filter{position:relative;display:flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:56px;min-width:56px;padding:0 var(--space-5);border:1.5px solid var(--border);border-radius:var(--radius-md);background:var(--surface);color:var(--text);font-weight:600}
+.p4-filter{position:relative;display:flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--control);min-width:56px;padding:0 var(--space-5);border:1.5px solid var(--border);border-radius:var(--radius-md);background:var(--surface);color:var(--text);font-weight:600}
 .p4-filter b{position:absolute;top:-7px;right:-7px;min-width:20px;border-radius:var(--radius-full);background:var(--primary);color:var(--primary-foreground);font-size:var(--fs-caption)}
 .p4-section{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-3)}
 .p4-section h2{margin:0}
@@ -35,8 +35,8 @@ html .shell.shell .seg-x a{padding:11px 0;border-radius:var(--radius-full);font-
 html .shell.shell .seg-x a[aria-current]{background:var(--primary);color:var(--primary-foreground)}
 html .shell.shell .p4-count{background:var(--blush);color:var(--primary);font-size:var(--fs-micro)}
 html .shell.shell .p4-search{display:grid;grid-template-columns:1fr 48px;gap:9px}
-html .shell.shell .p4-search .input{min-height:48px;border:1.5px solid var(--border);background:var(--surface);padding:0 var(--space-4)}
-html .shell.shell .p4-filter{width:48px;min-width:48px;min-height:48px;padding:0;border:0;border-radius:50%;background:var(--primary);color:var(--primary-foreground)}
+html .shell.shell .p4-search .input{min-height:var(--control);border:1.5px solid var(--border);background:var(--surface);padding:0 var(--space-4)}
+html .shell.shell .p4-filter{width:48px;min-width:48px;min-height:var(--control);padding:0;border:0;border-radius:50%;background:var(--primary);color:var(--primary-foreground)}
 html .shell.shell .p4-filter span{display:none}
 html .shell.shell .p4-filter b{top:-3px;right:-3px;min-width:18px;height:18px;background:var(--blush);color:var(--primary);font-size:var(--fs-micro)}
 html .shell.shell .p4-counts{display:flex;gap:7px;flex-wrap:wrap}
@@ -52,6 +52,9 @@ html .shell.shell .p4-ill svg{width:32px;height:32px}
 
 /* Quick chips: one row, scrolls on a phone, pressed chip is plum. */
 html .shell.shell .p4-quick{display:flex;gap:var(--space-2);overflow-x:auto;scrollbar-width:none;padding:2px;min-width:0}
-html .shell.shell .p4-quick .chip{flex:none;min-height:48px;padding:0 var(--space-4);border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;font-size:var(--fs-small)}
+html .shell.shell .p4-quick .chip{flex:none;min-height:var(--control);padding:0 var(--space-4);border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;font-size:var(--fs-small)}
 html .shell.shell .p4-quick .chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
 html .shell.shell .p4-count-chip{color:var(--text)}
+
+html .shell.shell .p4-count-chip.paid{color:var(--primary)}
+html .shell.shell .p4-count-chip.barter{color:var(--text-muted)}

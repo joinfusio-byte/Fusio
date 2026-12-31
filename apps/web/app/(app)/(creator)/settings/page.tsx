@@ -21,7 +21,7 @@ const load = async () => {
 };
 
 const Row = ({ label, value, href, action }: { label: string; value: string; href?: string; action?: string }) => (
-  <div className="st-row"><span><small>{label}</small><b>{value}</b></span>{href && <Link href={href} aria-label={`${action}: ${label}`}>{action}</Link>}</div>
+  <div className="st-row"><span><small>{label}</small><b>{value}</b></span>{href && <Link className="btn btn-ghost btn-sm" href={href} aria-label={`${action}: ${label}`}>{action}</Link>}</div>
 );
 
 export default function Settings() {
@@ -34,7 +34,7 @@ export default function Settings() {
     void supabase?.auth.getSession().then(({ data }) => setEmail(data.session?.user.email ?? ""));
     setAlerts(!!pushKey && "PushManager" in window);
   }, []);
-  if (guest) return <Pending error="Sign in first." retry={() => {}} />;
+  if (guest) return <Pending error="Log in first." retry={() => {}} />;
   if (!data) return <Pending error={error} retry={reload} />;
   const { me, insta, kit } = data;
   const profile = me.creatorProfile;
@@ -62,14 +62,14 @@ export default function Settings() {
       {alerts && <section className="card col"><h2>Notifications</h2><p>Phone alerts on this device.</p><PushToggle side="creator" /></section>}
       <section className="card col">
         <h2>Privacy</h2>
-        {profile && <Row label="Creator card" value="Verified agencies can see it" href="/profile/preview" action="Preview" />}
-        {profile && <Row label="Media kit" value={!kit ? "Could not load" : kit.code ? "On. Anyone with the link can see it" : "Off. No one can see it"} href="/profile/kit" action="Manage" />}
+        {profile && <Row label="Creator card" value="Verified agencies can see it" href="/profile/preview" action="Preview card" />}
+        {profile && <Row label="Media kit" value={!kit ? "Could not load" : kit.code ? "On. Anyone with the link can see it" : "Off. No one can see it"} href="/profile/kit" action="Manage media kit" />}
         <Row label="Phone number" value="Shared with a business only when it selects you" />
       </section>
-      {profile && <section className="card col"><h2>Instagram</h2><Row label="Connection" value={instagram} href="/profile" action="Manage" /></section>}
+      {profile && <section className="card col"><h2>Instagram</h2><Row label="Connection" value={instagram} href="/profile" action="Manage connection" /></section>}
       <section className="card col">
         <h2>Help and legal</h2>
-        <nav className="st-links" aria-label="Help and legal"><a href="mailto:joinfusio@gmail.com">Help</a><Link href="/terms">Terms</Link><Link href="/privacy">Privacy policy</Link></nav>
+        <nav className="st-links" aria-label="Help and legal"><a href="mailto:joinfusio@gmail.com">Email support</a><Link href="/terms">Terms</Link><Link href="/privacy">Privacy policy</Link></nav>
       </section>
       {supabase && <button type="button" className="btn btn-outline" onClick={() => void signOut()}>Log out</button>}
       <DeleteAccount modal />

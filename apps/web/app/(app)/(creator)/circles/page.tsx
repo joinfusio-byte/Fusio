@@ -48,7 +48,7 @@ export default function Circles() {
       </div>}
       <input className="input ci-search" type="search" aria-label="Search circles" placeholder="Search circles" value={q} onChange={(e) => setQ(e.target.value)} />
     </div>}
-    {data.items.length > 0 && !shown.length && <p role="status">{mine && !q ? "You have not joined a circle yet." : "No circle matches that search."}</p>}
+    {data.items.length > 0 && !shown.length && <EmptyState title={mine && !q ? "You have not joined a circle yet" : "No circle matches that search"}>{q ? <><p>Check the spelling, or clear the search to see every circle.</p><button type="button" className="btn btn-primary" onClick={() => setQ("")}>Clear search</button></> : <><p>Join a circle below and it will show here.</p><button type="button" className="btn btn-primary" onClick={() => setMine(false)}>Show all circles</button></>}</EmptyState>}
     <div className="ci-grid">{shown.map((c) => { const { Icon, colour } = tile(c); return (
       <article key={c.id} className="ci-card">
         <div className="ci-card-head">

@@ -28,7 +28,7 @@ export default function PrCampaigns() {
             <h1>Circle campaigns</h1>
             <p>Posted inside one Circle only — never publicly, never on Discover.</p>
           </div>
-          <Link className="btn btn-primary" href="/pr-mode/new-campaign">+ Post Circle campaign</Link>
+          <Link className="btn btn-primary" href="/pr-mode/new-campaign">Post Circle campaign</Link>
         </div>
         {created && <p role="status" className="done">“{created}” is saved. Publish it below to show it in its Circle — Circle only, not on Discover.</p>}
         {failed && <p role="alert" className="msg err">{failed}</p>}

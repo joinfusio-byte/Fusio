@@ -2,7 +2,7 @@
 // One sheet for both sides. The API decides what each person may do.
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
-import { ConfirmDialog } from "@fusio/ui";
+import { ConfirmDialog, EmptyState } from "@fusio/ui";
 import { api, inr, useLoad } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { shortSummary } from "../../passport-view";
@@ -80,8 +80,7 @@ export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campai
   };
 
   return (<>
-    <p><Link href={side === "agency" ? "/agency/campaigns" : "/pr"}>Back</Link></p>
-    <p className="muted small">Agency-invited PR sheet</p>
+    <p><Link className="btn btn-ghost btn-sm" href={side === "agency" ? "/agency/campaigns" : "/pr"}>{side === "agency" ? "Back to campaigns" : "Back to sheets"}</Link></p>
     <h1>{campaign.title}</h1>
     <p className="muted">{campaign.area} · {campaign.filled} of {campaign.spots} spots filled</p>
     {note && <p role={note.ok ? "status" : "alert"} className={note.ok ? "done" : "msg err"}>{note.text}</p>}
@@ -105,8 +104,8 @@ export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campai
       <p>{!assignment ? "No invited PR yet." : assignment.joined ? `${assignment.prName} has joined.` : "Invite sent. Not accepted yet."}</p>
       <label>Commission % (added on top of each quote)<input className="input" name="commission" type="number" min="0" max="100" step="0.01" required defaultValue={assignment ? assignment.commissionBps / 100 : ""} /></label>
       <label>Total budget (₹, including commission)<input className="input" name="budget" type="number" min="0" step="1" required defaultValue={(assignment?.budgetPaise ?? campaign.maxPaise * campaign.spots) / 100} /></label>
-      {assignment && <button className="btn btn-primary" disabled={busy} value="save">Save commission and budget</button>}
-      <button className={assignment ? "btn btn-outline" : "btn btn-primary"} disabled={busy} value="invite">{assignment ? "New invite link (replaces this invited PR)" : "Create invite link"}</button>
+      {assignment && <button type="submit" className="btn btn-primary" disabled={busy} value="save">Save commission and budget</button>}
+      <button type="submit" className={assignment ? "btn btn-outline" : "btn btn-primary"} disabled={busy} value="invite">{assignment ? "New invite link (replaces this invited PR)" : "Create invite link"}</button>
       {link && <label>Send this link. It works once, for 7 days.<input className="input" readOnly value={link} onFocus={(e) => e.target.select()} /></label>}
       {assignment && <ConfirmDialog trigger="Remove invited PR" title="Remove this invited PR?" onConfirm={() => { setLink(""); void run("/assignment", "DELETE", undefined, () => "Invited PR removed. Rows are kept."); }}>They lose access at once. The rows stay.</ConfirmDialog>}
       <ConfirmDialog trigger="Turn invited PR off" title="Turn invited PR off?" onConfirm={() => void run("", "PUT", { on: false }, () => "Invited PR is off.")}>The invited PR loses access. The rows stay.</ConfirmDialog>
@@ -128,13 +127,13 @@ export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campai
 
     {canEdit && <AddCreator side={side} base={base} barter={barter} onAdd={(body) => run<{ linked: boolean }>("/rows", "POST", body, (r) => (r.linked ? "Added with their Fusio profile." : "Added. Not linked to a Fusio profile."))} />}
 
-    <div className="row" style={{ flexWrap: "wrap" }}>
+    <div className="row">
       {canEdit && <button type="button" className="btn btn-primary" disabled={busy || !drafts} onClick={() => run<{ sent: number }>("/send", "POST", undefined, (r) => `Sent ${r.sent} for approval.`)}>Send for approval ({drafts})</button>}
       {canReview && campaign.prOn && <ConfirmDialog trigger="Confirm selection" title="Confirm the approved creators?" onConfirm={() => void run<{ selected: number; waiting: number; needsJoin: number; priceChanged: number }>("/confirm", "POST", undefined, (r) => `${r.selected} selected, ${r.waiting} waiting to apply, ${r.needsJoin} need to join, ${r.priceChanged} need approval again.`)}>Creators who have applied at the approved price become Selected. If this fills the last spot, everyone else still waiting is closed. {over ? "The total is over budget." : ""}</ConfirmDialog>}
-      {!!rows.length && <button type="button" className="btn btn-outline" onClick={download}>Export for Excel</button>}
+      {!!rows.length && <button type="button" className="btn btn-outline" onClick={download}>Download CSV</button>}
     </div>
 
-    {!rows.length ? <p className="card">No creators on the sheet yet.</p> : (
+    {!rows.length ? <EmptyState title="No creators on the sheet yet"><p>{canEdit ? "Add a creator above and they will appear here with their quote and status." : "Creators the invited PR adds will appear here for your review."}</p></EmptyState> : (
       <div className="pr-scroll" role="region" aria-label="Shortlist sheet" tabIndex={0}>
       <table className="pr-table">
         <thead><tr>{["Name", "Instagram ID", "Link", "Followers", "Avg views", "Niche", "Area", "Quote", "Status", "Notes"].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
@@ -169,8 +168,8 @@ export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campai
               <b>{words[r.state]}</b>
               {r.comment && <span>Comment: {r.comment}</span>}
               {canReview && campaign.prOn && !locked && r.decision !== "draft" && <>
-                {(r.decision !== "approved" || r.state === "price_changed") && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run(`/rows/${r.id}/review`, "PATCH", { decision: "approved", quotePaise: price }, () => "Approved.")}>Approve{!barter && price ? ` ${inr(price)}` : ""}</button>}
-                {r.decision !== "rejected" && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => run(`/rows/${r.id}/review`, "PATCH", { decision: "rejected" }, () => "Rejected.")}>Reject</button>}
+                {(r.decision !== "approved" || r.state === "price_changed") && <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => run(`/rows/${r.id}/review`, "PATCH", { decision: "approved", quotePaise: price }, () => "Approved.")}>Approve{!barter && price ? ` ${inr(price)}` : ""}</button>}
+                {r.decision !== "rejected" && <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => run(`/rows/${r.id}/review`, "PATCH", { decision: "rejected" }, () => "Rejected.")}>Reject</button>}
                 <input key={`${r.comment}-${fails}`} className="input" maxLength={500} placeholder="Add a comment" aria-label={`Comment on ${r.name}`} defaultValue={r.comment} onBlur={(e) => { if (e.target.value.trim() !== r.comment) void run(`/rows/${r.id}/review`, "PATCH", { comment: e.target.value }, () => "Comment saved."); }} />
               </>}
             </td>
@@ -206,7 +205,7 @@ function AddCreator({ side, base, barter, onAdd }: { side: "creator" | "agency";
     <h2>Add creator</h2>
     <form className="col" onSubmit={find}>
       <label>Instagram ID<input className="input" required value={handle} onChange={(e) => { typed.current = e.target.value; setHandle(e.target.value); setMatches(undefined); }} placeholder="username or profile link" /></label>
-      <button className="btn btn-outline">Find</button>
+      <button type="submit" className="btn btn-outline">Find creator</button>
     </form>
     {failed && <p role="alert" className="msg err">{failed}</p>}
     {matches?.map((m) => (<div key={m.creatorId} className="col">
@@ -228,7 +227,7 @@ function AddCreator({ side, base, barter, onAdd }: { side: "creator" | "agency";
       <label>Area<input className="input" name="area" maxLength={80} /></label>
       {!barter && <label>Quote (₹)<input className="input" name="quote" type="number" min="0" /></label>}
       <label>Notes<input className="input" name="notes" maxLength={500} /></label>
-      <button className="btn btn-primary">Add to sheet</button>
+      <button type="submit" className="btn btn-primary">Add to sheet</button>
     </form>}
   </div>);
 }
