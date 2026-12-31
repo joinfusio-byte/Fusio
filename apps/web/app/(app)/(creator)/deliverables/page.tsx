@@ -73,7 +73,7 @@ export default function Deliverables() {
   return (
     <Shell title="Deliverables" data={data} chips={chips} answer={todo.length ? <><b>{todo.length} need your action.</b>{next ? ` Next: ${next.a.agencyName}, ${next.when}.` : ""}</> : <b>Nothing to submit.</b>}>
       {failed && <p role="alert" className="msg err">{failed}</p>}
-      {!mine.length && <Empty icon="check" title="Nothing to deliver yet" line="When an agency selects you, what to submit shows here." href="/my-campaigns" cta="View my campaigns" />}
+      {!mine.length && <Empty icon="check" title="Nothing to deliver yet" line="When an agency selects you, what to submit shows here." href="/home" cta="Browse campaigns" />}
       {todo.length > 0 && <Group id="todo" title="Needs your action" note="Soonest date first.">{todo.map((v, i) => open(v, todo.length >= 3 && i === 0))}</Group>}
       {done.length > 0 && <Group id="done" title="Done" note="Sent, approved and paid work.">{done.map((v) => {
         const { a } = v, w = v.w!;

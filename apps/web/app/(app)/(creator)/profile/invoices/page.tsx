@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { NumberField, Select, Textarea } from "@fusio/ui";
+import { NumberField, ReceiptText, Select, Textarea } from "@fusio/ui";
 import { api, inr, useLoad } from "../../../../../lib/api";
 import { Pending } from "../../../load";
 import { NeedsProfile } from "../tools";
@@ -22,6 +22,7 @@ export default function Invoices() {
   const [f, setF] = useState(empty);
   const [failed, setFailed] = useState("");
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
   if (!data) return <Pending error={error} retry={reload} />;
   if ("needsProfile" in data) return <NeedsProfile title="Invoices" />;
   const set = (key: keyof typeof empty) => (value: string) => setF((now) => ({ ...now, [key]: value }));
@@ -43,16 +44,23 @@ export default function Invoices() {
       setBusy(false);
     });
   };
+  // With no invoices yet, the form waits for the Create button.
+  const none = !data.items.length;
   return (
     <div className="tl">
       <Link className="tl-back" href="/profile">Back to profile</Link>
       <header className="tl-hero">
         <h1>Your <b>invoices</b></h1>
-        <a className="btn btn-primary" href="#new-invoice">New invoice</a>
+        {!none && <a className="btn btn-primary" href="#new-invoice">New invoice</a>}
       </header>
-      <div className="tl-split">
-      <section aria-label="Your invoices">
-      {!data.items.length && <p className="card">No invoices yet. Make your first one and save it as PDF.</p>}
+      <div className={none ? "tl-one" : "tl-split"}>
+      {!(none && open) && <section aria-label="Your invoices">
+      {none && <div className="card tl-empty">
+        <span aria-hidden><ReceiptText size={24} /></span>
+        <h2>No invoices yet</h2>
+        <p>Make your first one and save it as PDF.</p>
+        <button type="button" className="btn btn-primary" onClick={() => setOpen(true)}>Create invoice</button>
+      </div>}
       {data.items.length > 0 && <table className="fl-table">
         <thead><tr><th scope="col">Invoice</th><th scope="col">Billed to</th><th scope="col">Total</th><th scope="col">Status</th></tr></thead>
         <tbody>{data.items.map((i) => (
@@ -63,8 +71,8 @@ export default function Invoices() {
             <td><span className="tl-state">{i.cancelledAt ? "Cancelled" : "Ready"}</span></td>
           </tr>))}</tbody>
       </table>}
-      </section>
-      <form id="new-invoice" className="card col" onSubmit={submit}>
+      </section>}
+      {(!none || open) && <form id="new-invoice" className="card col" onSubmit={submit}>
         <h2>New invoice</h2>
         <p className="tl-muted">It cannot be edited after you make it. You can cancel it and make another. Fusio does not collect or track the payment.</p>
         {data.from.length > 0 && <Select label="Fill from a campaign (optional)" value={f.applicationId} onChange={fill} options={[["", "None"], ...data.from.map((w) => [w.applicationId, `${w.billTo}: ${w.title}`] as const)]} />}
@@ -75,7 +83,7 @@ export default function Invoices() {
         {f.gstin.trim() && <label>GST % (optional)<NumberField value={f.gst} onChange={set("gst")} min={0} max={40} decimal /></label>}
         {failed && <p role="alert" className="msg err">{failed}</p>}
         <button className="btn btn-primary" disabled={busy}>Make invoice</button>
-      </form>
+      </form>}
       </div>
     </div>
   );

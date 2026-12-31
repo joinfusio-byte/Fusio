@@ -52,7 +52,7 @@ export default function SignUp() {
     : password.length >= 8 ? 1 : 0;
   const hint = ["Use 8 characters or more.", "Okay - 8 characters reached. Add numbers to make it stronger.", "Good password.", "Strong password."][level];
   const submit = <button type="submit" form="au-form" className="fa-button" disabled={busy} aria-busy={busy}>{busy ? "Creating account" : "Create account"}</button>;
-  const headline = side === "creator" ? <>Your next <br /><b>brand deal.</b></> : side === "brand" ? <>Your next <br /><b>creator is nearby.</b></> : <>Run campaigns <br /><b>for many brands.</b></>;
+  const headline = side === "creator" ? <>Your next <br /><b>brand deal.</b></> : side === "brand" ? <>Your next creator <br /><b>is nearby.</b></> : <>Run campaigns <br /><b>for many brands.</b></>;
   const lede = side === "creator" ? "Paid deals near you. No follower minimum." : side === "brand" ? "Hire local creators for your business." : "Publish campaigns and choose creators.";
   return (<AuthShell brand promises={false}>
     <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>

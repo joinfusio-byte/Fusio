@@ -282,3 +282,22 @@ html .shell.shell .tl section.tl-sample{display:grid;gap:12px;max-width:480px;pa
 .tl-sample-id span{display:grid}
 .tl-sample ul{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;list-style:none}
 .tl-sample li{padding:14px 12px;border-radius:16px;background:var(--surface-2);font-size:13px}
+/* Settings. */
+.st{display:grid;gap:16px;align-content:start;width:100%;max-width:640px;margin-inline:auto;min-width:0;overflow-wrap:anywhere}
+.st h1,.st h2,.st p{margin:0}
+html .shell.shell .st section.card{display:grid;gap:8px;padding:20px;border:1px solid var(--border);border-radius:24px;background:var(--surface)}
+.st h2{font-size:17px}
+.st-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.st-row span{display:grid;min-width:0}
+.st-row small{color:var(--text-muted)}
+.st-row a,.st-links a{display:inline-flex;flex:none;align-items:center;min-height:48px;color:var(--text);font-weight:700;text-decoration:underline}
+.st-links{display:flex;flex-wrap:wrap;gap:0 24px}
+.st .btn{min-height:48px;justify-content:center}
+.st-danger>.btn-outline{color:var(--danger)}
+/* Audit batch C: invoices empty state, and fields that stop above the bottom bar. */
+.tl-one{display:grid;width:100%;max-width:640px;margin-inline:auto;min-width:0}
+.tl-empty{display:grid;justify-items:center;gap:8px;padding:32px 20px;text-align:center}
+.tl-empty>span{display:grid;place-items:center;width:56px;height:56px;border-radius:999px;background:var(--primary-soft)}
+.tl-empty :is(h2,p){margin:0}
+.tl-empty .btn{min-height:48px}
+#new-invoice :is(input,textarea,button){scroll-margin-bottom:calc(128px + env(safe-area-inset-bottom))}

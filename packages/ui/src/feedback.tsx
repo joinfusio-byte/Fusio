@@ -1,5 +1,5 @@
 "use client";
-import { useId, useRef, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { Check, Tray as Inbox } from "@phosphor-icons/react/ssr";
 
 const tones = { info: "border-primary", success: "border-success", warning: "border-warning", danger: "border-danger" };
@@ -26,12 +26,13 @@ export function StatusTracker({ current, unpaid }: { current: (typeof APPLICATIO
   ))}</ol>;
 }
 /** Native modal dialog: the browser handles Escape, inert background and focus return. */
-export function ConfirmDialog({ trigger, label, title, children, onConfirm, danger }: { trigger: string; label?: string; title: string; children: ReactNode; onConfirm: () => void; danger?: boolean }) {
+export function ConfirmDialog({ trigger, label, title, children, onConfirm, danger, word }: { trigger: string; label?: string; title: string; children: ReactNode; onConfirm: () => void; danger?: boolean; word?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
+  const [typed, setTyped] = useState("");
   return <>
     <button type="button" className="btn btn-outline" aria-label={label} onClick={() => ref.current?.showModal()}>{trigger}</button>
-    <dialog ref={ref} aria-labelledby={id} className="modal"
+    <dialog ref={ref} aria-labelledby={id} className="modal" onClose={() => setTyped("")}
       onClick={(e) => {
         // A press outside the box lands on the dialog itself; its own padding does not count.
         const box = e.currentTarget.getBoundingClientRect();
@@ -39,12 +40,13 @@ export function ConfirmDialog({ trigger, label, title, children, onConfirm, dang
       }}
       onKeyDown={(e) => {
         if (e.key !== "Tab") return;
-        const all = e.currentTarget.querySelectorAll("button");
+        const all = e.currentTarget.querySelectorAll<HTMLElement>("input, button:not(:disabled)");
         const first = all[0], last = all[all.length - 1];
         if (document.activeElement === (e.shiftKey ? first : last)) { e.preventDefault(); (e.shiftKey ? last : first)?.focus(); }
       }}>
       <div className="col"><h2 id={id}>{title}</h2><p className="muted">{children}</p>
-        <div className="row" style={{ justifyContent: "flex-end" }}><button type="button" className="btn btn-outline" autoFocus onClick={() => ref.current?.close()}>Cancel</button><button type="button" className={danger ? "btn btn-danger" : "btn btn-primary"} onClick={() => { onConfirm(); ref.current?.close(); }}>Confirm</button></div>
+        {word && <label>Type {word} to confirm<input className="input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" /></label>}
+        <div className="row" style={{ justifyContent: "flex-end" }}><button type="button" className="btn btn-outline" autoFocus onClick={() => ref.current?.close()}>Cancel</button><button type="button" className={danger ? "btn btn-danger" : "btn btn-primary"} disabled={!!word && typed !== word} onClick={() => { onConfirm(); ref.current?.close(); }}>Confirm</button></div>
       </div>
     </dialog>
   </>;

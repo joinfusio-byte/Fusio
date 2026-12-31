@@ -90,10 +90,12 @@ html .shell.shell .p6 :is(.p6-note,.p6-sent){background:var(--surface-2);border-
 html .shell.shell .p6 .p6-names h3{font-size:16px;font-weight:800;line-height:1.3}
 html .shell.shell .p6 .p6-card{container-type:inline-size}
 html .shell.shell .p6 .p6-steps li{font-size:12px}
+html .shell.shell .p6 .p6-stepof{display:none;margin:0;text-align:center;color:var(--text-muted);font-size:13px}
 /* On a narrow card six names do not fit, so only the current step is named. The rest stay readable to screen readers. */
 @container (max-width:419px){
 html .shell.shell .p6 .p6-steps li{display:flex;flex-direction:column;align-items:center;font-size:0}
 html .shell.shell .p6 .p6-steps li.now{font-size:12px;white-space:nowrap;overflow-wrap:normal}
+html .shell.shell .p6 .p6-stepof{display:block}
 }
 /* Wide screens: cards with a stepper get room for all six names. */
 @media(min-width:1024px){html .shell.shell .p6 .p6-grid:has(.p6-steps){grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr))}}

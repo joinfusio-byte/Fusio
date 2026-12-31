@@ -26,6 +26,7 @@ export default function Profile() {
   if (data.me && data.me.agencies.length && !data.me.creatorProfile) return (<div className="pf">
     <h1>Profile</h1>
     <Link className="btn btn-primary" href="/agency">Agency dashboard</Link>
+    <Link className="btn btn-outline" href="/settings">Settings</Link>
     <AccountData />
     <DeleteAccount />
   </div>);
@@ -35,7 +36,7 @@ export default function Profile() {
       <ProfileForm
         side={<><ProfileHero me={data.me} /><ProfileTabs on="edit" /></>}
         reachExtra={<><InstagramConnection hasProfile={!!c} /><InstagramCheck /></>}
-        account={<><AccountData /><DeleteAccount /></>}
+        account={<><Link className="btn btn-outline" href="/settings">Settings</Link><AccountData /><DeleteAccount /></>}
       />
     </div>
   );

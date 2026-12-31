@@ -298,3 +298,6 @@ main.pb{grid-template-rows:1fr}
 .pb-foot{justify-content:space-between}
 main.pb{padding-bottom:8px}
 }
+/* Audit batch C: Log in reads as a button. */
+.pb-login{padding:0 18px;border-radius:999px;background:var(--primary-soft)}
+.pb-login:hover{background:var(--border)}

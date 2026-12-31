@@ -41,6 +41,10 @@ test("turn the media kit on, open it and turn it off", async ({ page }) => {
 
 test("make an invoice and cancel it", async ({ page }) => {
   await page.goto("/profile/invoices");
+  // With no invoices yet, the form opens from the Create button.
+  const create = page.getByRole("button", { name: "Create invoice" });
+  await create.or(page.getByLabel("What the invoice is for")).first().waitFor();
+  if (await create.isVisible()) await create.click();
   await page.getByLabel("Bill to (brand name and address)").fill("E2E Brand");
   await page.getByLabel("What the invoice is for").fill("1 reel");
   await page.getByLabel("Amount (₹, before any GST)").fill("1000");

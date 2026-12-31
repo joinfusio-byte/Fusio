@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-31 - Settings page and UI audit batch C (not checked on the live site)
+
+- New Settings page (/settings, and /agency/settings for businesses): account, phone alerts where supported, privacy, Instagram status, help and legal, log out, delete account with a typed confirmation. Linked from the account sheet and the profile's Account and privacy panel. No API or database change.
+- Narrow campaign cards name the current step and show "Step X of Y".
+- Log in is a lilac pill; shorter terms line on the sign-in page; brand sign-up heading breaks by phrase.
+- Saved, Deliverables and Notifications empty states all offer "Browse campaigns".
+- Invoices with none yet shows an empty state; Create invoice opens the form.
+
 ## 2026-12-31 - UI audit batch B (not checked on the live site)
 
 - Landing: How it works is three equal cards on wide screens; the footer links span the page with less space below.

@@ -63,7 +63,7 @@ export default function Login() {
       <p>I am a</p>
       <Roles role={side} onChange={(next) => { setRole(next); setFailed(""); setErrors({}); }} />
     </div>
-    <p className="fa-terms">By continuing with Google, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
+    <p className="fa-terms">You agree to our <Link href="/terms">Terms</Link> and <span style={{ whiteSpace: "nowrap" }}><Link href="/privacy">Privacy Policy</Link>.</span></p>
     {emailOpen && <>
       {googleOn && <div className="fa-divider">or with email</div>}
       <form id="au-form" noValidate onSubmit={signIn}>

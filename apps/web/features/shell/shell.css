@@ -175,3 +175,6 @@ html .fx-sheet.fl-sheet.fl-account .fl-list a:not([aria-current]):hover,html .fx
 .fl-sheet .fl-actions a:nth-child(n){padding:12px 16px;border:1px solid var(--border);background:var(--surface)}
 .fl-sheet .fl-actions a:nth-child(n):hover{background:var(--surface-2)}
 .fl-sheet .fl-actions a span{color:var(--text-muted)}
+/* Audit batch C: Log in reads as a button. */
+.fl-login{padding:0 18px;border-radius:999px;background:var(--primary-soft)}
+.fl-login:hover{background:var(--border)}

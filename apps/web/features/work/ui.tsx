@@ -90,11 +90,12 @@ const steps = ["Applied", "Shortlisted", "Selected", "Submitted", "Approved", "P
 /** Always on screen. Barter work has no payment step. */
 export function Stepper({ v }: { v: View }) {
   const shown = v.a.quotePaise ? steps : steps.slice(0, 5);
-  return <ol className="p6-steps" aria-label="Application status" style={{ gridTemplateColumns: `repeat(${shown.length},minmax(0,1fr))` }}>{shown.map((s, i) => (
+  const at = Math.max(0, Math.min(v.step, shown.length - 1));
+  return <><ol className="p6-steps" aria-label="Application status" style={{ gridTemplateColumns: `repeat(${shown.length},minmax(0,1fr))` }}>{shown.map((s, i) => (
     <li key={s} className={i < v.step ? "done" : i === v.step ? "now" : ""} aria-current={i === v.step ? "step" : undefined}>
       <span aria-hidden>{i < v.step && <Icon name="check" />}</span>{s}<em className="sr-only">: {i < v.step ? "Done" : i === v.step ? "Current" : "Pending"}</em>
     </li>
-  ))}</ol>;
+  ))}</ol><p className="p6-stepof" aria-hidden>Step {at + 1} of {shown.length}</p></>;
 }
 
 export function Empty({ icon, title, line, href, cta }: { icon: IconName; title: string; line: string; href: string; cta: string }) {

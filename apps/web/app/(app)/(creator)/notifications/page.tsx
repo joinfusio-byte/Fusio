@@ -41,7 +41,7 @@ export default function Notifications() {
   return (
     <Shell title="Notifications" data={data} chips={chips} answer={fresh.length ? <><b>{fresh.length} new.</b> Tap one to open it.</> : <b>Nothing new.</b>}>
       {failed && <p role="alert" className="msg err">{failed}</p>}
-      {!data.notices.length && <Empty icon="bell" title="No notifications yet" line="Quiet for now. Selections, changes and payments will show here." href="/my-campaigns" cta="View my campaigns" />}
+      {!data.notices.length && <Empty icon="bell" title="No notifications yet" line="Quiet for now. Selections, changes and payments will show here." href="/home" cta="Browse campaigns" />}
       {fresh.length > 0 && <Group id="new" list title="New for you" note={`${fresh.length} unread`} action={<button type="button" className="p6-link" onClick={markAll}>Mark all as read</button>}>{fresh.map((n) => row(n, open))}</Group>}
       {earlier.length > 0 && <Group id="earlier" list title="Earlier">{earlier.map((n) => row(n, open))}</Group>}
       <PushToggle side="creator" />
