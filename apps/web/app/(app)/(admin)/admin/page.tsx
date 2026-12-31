@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ConfirmDialog, CountUp, EmptyState, NumberField, Tabs } from "@fusio/ui";
+import { ConfirmDialog, EmptyState, NumberField, Tabs } from "@fusio/ui";
 import { api, useLoad } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { PushToggle } from "../../push-toggle";
@@ -29,8 +29,8 @@ export default function Admin() {
   const viewProof = (agencyId: string) => { setFailed(""); api<{ url: string }>("admin", `/admin/agencies/${agencyId}/proof`).then((r) => window.open(r.url, "_blank", "noopener"), (e: Error) => setFailed(e.message)); };
   return (<div className="ad">
     <div className="ad-head"><div><p className="bz-eyebrow">Admin</p><h1>Overview</h1><p className="muted">Approvals first — queues that block real people, then numbers.</p></div></div>
-    <PushToggle side="admin" />
     {failed && <p role="alert" className="msg err">{failed}</p>}
+    <div className="ad-alerts"><span>Phone alerts for new queues</span><PushToggle side="admin" /></div>
     <Tabs label="Admin sections" value={tab} onChange={setTab} tabs={[{ key: "overview", label: "Summary" }, { key: "checks", label: "Approvals", count: checks }, { key: "pr", label: "PR requests", count: prPending }, { key: "reports", label: "Reports", count: reports }, { key: "logs", label: "Logs" }]} />
     {tab === "overview" && (<>
     {(() => {
@@ -51,9 +51,9 @@ export default function Admin() {
     })()}
     {data.counts && Object.values(data.counts).some((n) => n > 0) && (<>
       <h2>Numbers</h2>
-      <p className="muted small">Live totals. Zero-value tiles hide.</p>
+      <p className="muted small">One live source: these totals also feed Places below. Zero-value tiles hide.</p>
       <dl className="ad-stats">
-        {([["Accounts", data.counts.people, "All sign-ups"], ["New accounts", data.counts.newPeople, "Last 7 days"], ["Creator profiles", data.counts.creators, "Created"], ["Agencies", data.counts.agencies, "Registered"], ["Verified agencies", data.counts.verifiedAgencies, "Can publish"], ["Published campaigns", data.counts.publishedCampaigns, "Published"], ["Applications", data.counts.applications, "Received"], ["Finished work", data.counts.finishedWork, "Approved or paid"]] as const).filter(([, value]) => value > 0).map(([label, value, note]) => <div key={label}><dt>{label}</dt><dd><CountUp value={value} /></dd><dd>{note}</dd></div>)}
+        {([["Accounts", data.counts.people, "All sign-ups"], ["New accounts", data.counts.newPeople, "Last 7 days"], ["Creator profiles", data.counts.creators, "Created"], ["Agencies", data.counts.agencies, "Registered"], ["Verified agencies", data.counts.verifiedAgencies, "Can publish"], ["Published campaigns", data.counts.publishedCampaigns, "Published"], ["Applications", data.counts.applications, "Received"], ["Finished work", data.counts.finishedWork, "Approved or paid"]] as const).filter(([, value]) => value > 0).map(([label, value, note]) => <div key={label}><dt>{label}</dt><dd>{value.toLocaleString("en-IN")}</dd><dd>{note}</dd></div>)}
       </dl>
     </>)}
     {data.limits && data.counts && (<>
@@ -61,7 +61,7 @@ export default function Admin() {
       <div className="ad-grid">
       {([["creator", "Creator", data.counts.creators], ["agency", "Agency", data.counts.agencies]] as const).map(([kind, label, used]) => (
         <form key={`${kind}-${data.limits![kind]}`} className="card col" onSubmit={(e) => { e.preventDefault(); act("/admin/limits", { kind, max: Number(new FormData(e.currentTarget).get("max")) }); }}>
-          <p>{label} places taken: {used}{data.limits![kind] === undefined ? ". No limit set." : ` of ${data.limits![kind]}`}</p>
+          <p>{label} places taken: {used} (same live total as above){data.limits![kind] === undefined ? ". No limit set." : ` of ${data.limits![kind]} cap${used > data.limits![kind]! ? " — over cap, existing people stay" : ""}`}</p>
           <label>{label} limit<NumberField name="max" min={0} max={1000000} required defaultValue={data.limits![kind]} /></label>
           <button className="btn btn-outline">Save {label.toLowerCase()} limit</button>
         </form>

@@ -105,7 +105,7 @@ export function PublicHome() {
             <p>{picked.text}</p>
             <div className="hp-actions">
               <Link className="btn btn-primary" href={hrefFor(picked)}>{picked.cta}<CaretRight size={18} aria-hidden /></Link>
-              <Link className="btn btn-outline" href={picked.second[0]}>{picked.second[1]}</Link>
+              <Link className="pb-quiet" href={picked.second[0]}>{picked.second[1]}</Link>
             </div>
             <p className="hp-micro">Browse before signup · Creator role only at launch · Tamil + English</p>
             <p className="hp-login">Already have an account? <Link href="/login">Log in</Link></p>
@@ -118,15 +118,15 @@ export function PublicHome() {
               <span className="hp-dummy">Dummy</span>
             </div>
             <div className="hp-tiles">
-              <div><b>₹[pay]</b><span>Shown upfront</span></div>
-              <div><b>[date]</b><span>Go-live</span></div>
-              <div><b>[spots]</b><span>Open spots</span></div>
+              <div><b>₹3,000–₹6,000</b><span>Dummy pay</span></div>
+              <div><b>18 Jan</b><span>Dummy date</span></div>
+              <div><b>3 spots</b><span>Dummy spots</span></div>
             </div>
             <p className="hp-deal-note"><ShieldCheck size={16} aria-hidden /> Verified brand profile, checked before publishing</p>
           </article>
           <article className="hp-deal">
-            <div className="hp-deal-head"><span className="hp-av hp-av-blush" aria-hidden>?</span>
-              <div><h2>Creator profile — dummy</h2><p>[City] · [Languages] · [Niche]</p></div>
+            <div className="hp-deal-head"><span className="hp-av hp-av-blush" aria-hidden>D</span>
+              <div><h2>Dummy Creator</h2><p>Coimbatore · Tamil + English · Food</p></div>
               <span className="hp-dummy">Dummy</span>
             </div>
             <p className="hp-deal-note">Audience numbers appear only after the creator connects their socials. Never typed-in vanity numbers.</p>
@@ -161,9 +161,9 @@ export function PublicHome() {
                 <span className="hp-dummy">Dummy</span>
               </div>
               <div className="hp-tiles">
-                <div><b>₹[pay]</b><span>Pay</span></div>
-                <div><b>[date]</b><span>Deadline</span></div>
-                <div><b>[spots]</b><span>Spots</span></div>
+                <div><b>Shown upfront</b><span>Dummy pay</span></div>
+                <div><b>Clear date</b><span>Dummy deadline</span></div>
+                <div><b>Open spots</b><span>Dummy spots</span></div>
               </div>
               <Link className="btn btn-outline" href="/discover">Browse live campaigns</Link>
             </article>
@@ -182,7 +182,7 @@ export function PublicHome() {
       </section>
 
       <section className="hp-block" aria-labelledby="hp-cities">
-        <p className="hp-eyebrow">For search, and for humans</p>
+        <p className="hp-eyebrow">Made for your city</p>
         <h2 id="hp-cities">Creators and brands, city by city</h2>
         <div className="hp-seo">
           <p><b>For creators:</b> paid local campaigns with the pay and deadline written before you apply. No &ldquo;DM for details&rdquo;, and no unpaid &ldquo;exposure&rdquo; briefs dressed up as opportunities. Connect your socials once; every application carries your real profile.</p>

@@ -8,7 +8,7 @@
    The bar spans edge to edge; only .fl-inner and main keep the column. */
 html body .shell.shell.fl{display:block;width:100%;max-width:none;margin:0;min-height:100dvh}
 .fl-side,.fl-find,.fl-links{display:none}
-.fl-top{position:sticky;top:0;left:0;right:0;width:100%;margin:0;border-radius:0;z-index:var(--z-sticky);border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--surface) 84%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);white-space:nowrap} /* hardcoded-ok: Option A glass bar */
+.fl-top{position:sticky;top:0;left:0;right:0;width:100%;margin:0;border-radius:0;z-index:var(--z-sticky);border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--surface) 97%,transparent);backdrop-filter:blur(10px) saturate(1.25);-webkit-backdrop-filter:blur(10px) saturate(1.25);box-shadow:0 1px 0 var(--border);white-space:nowrap} /* hardcoded-ok: Option A glass bar */
 .fl-inner{display:flex;align-items:center;gap:var(--fl-gap);height:calc(var(--fl-bar) + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(var(--fl-pad),env(safe-area-inset-right)) 0 max(var(--fl-pad),env(safe-area-inset-left))}
 .fl-logo-zone{display:flex;align-items:center;gap:12px;min-width:0;margin-right:auto} /* hardcoded-ok: Option A logo zone */
 .fl-top .brand{display:flex;flex:none;align-items:center;gap:10px;height:var(--fl-control);font:800 20px/1 var(--font-head);letter-spacing:-.02em;color:var(--text);text-decoration:none} /* hardcoded-ok: Option A logo */
@@ -176,3 +176,13 @@ html .shell.fl main table{width:100%}
 /* Sign-in gate: a narrow centred card on desktop, no outer card on phones. */
 html .shell.shell .gate{width:100%;max-width:440px;justify-self:center} /* hardcoded-ok: gate card width */
 @media(max-width:767px){html .shell.shell .gate{border:0;background:none;box-shadow:none}}
+
+/* Home-defects fix: one nav hierarchy on rail views, no gutter waste,
+   search text never truncates, header geometry reserved before data loads. */
+.fl-rail .fl-links{display:none!important}
+.fl-search input{text-overflow:clip}
+.fl-avatar,.fl-iconbtn,.fl-top .bell{flex:none}
+@media(min-width:1024px){
+  .fl-rail>main{max-width:1280px;margin-inline:0}
+  .fl-rail .fl-inner{width:min(1440px,calc(100% - 48px))}
+}

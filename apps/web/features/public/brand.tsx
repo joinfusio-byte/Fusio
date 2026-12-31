@@ -26,6 +26,13 @@ export function BrandPage() {
             <Link className="pb-quiet" href="/discover">Browse campaigns</Link>
           </div>
         </div>
+        <aside className="pb-preview" aria-label="Dummy brand dashboard preview">
+          <div className="pb-preview-head"><b>Campaign pipeline</b><span>Dummy preview</span></div>
+          {[["Cafe launch reel","12 applicants","Shortlist"],["Salon glow day","Draft approved","Review"],["Weekend stay","Posted","Verify"]].map(([t,s,a]) => (
+            <div key={t} className="pb-preview-row"><span className="hp-av" aria-hidden>D</span><div><b>{t} — dummy</b><small>{s}</small></div><span className="pb-preview-act">{a}</span></div>
+          ))}
+          <p>Applicants, content and payment status in one calm pipeline.</p>
+        </aside>
       </section>
       <div className="pb-grid">{trust.map(([head, text]) => <div key={head} className="pb-card"><h2>{head}</h2><p>{text}</p></div>)}</div>
       <section className="pb-section">

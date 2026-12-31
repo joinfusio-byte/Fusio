@@ -26,7 +26,6 @@ function Panel({ open, onOpen, trigger, triggerClass, label, title, children }: 
   );
 }
 
-const AUTH_PATH = /^\/(login|signup|forgot|reset|welcome|join|onboarding|admin\/login)(\/|$)/;
 
 /** Option A Glass Grid, every role: full-width glass bar (72px desktop / 60px mobile),
  *  locked inner grid, logo + role chip, four nav items at a fixed x, always-on scoped
@@ -55,13 +54,13 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
   const prMode = side === "creator" && !guest && pr.approved && (pr.mode === "pr" || isPrModePath(path));
   const hat = guest && side === "creator" ? "guest" : side === "business" ? "business" : side === "admin" ? "admin" : prMode ? "pr" : "creator";
   const rail = side === "business" || side === "admin";
-  const chip = hat === "business" ? (kind === "brand" ? "Brand" : kind === "agency" ? "Agency" : undefined)
-    : hat === "admin" ? "Admin" : hat === "creator" ? "Creator" : undefined;
-  const scope: SearchScope = hat === "pr" ? { action: "/pr-mode/shortlists", label: "Search circles and shortlists", placeholder: "Search circles, shortlists…" }
-    : hat === "admin" ? { action: "/admin/lists", label: "Search users and campaigns", placeholder: "Search users, campaigns…" }
-    : hat === "business" && kind === "agency" ? { action: "/agency/team", label: "Search campaigns and clients", placeholder: "Search campaigns, clients…" }
-    : hat === "business" ? { action: "/agency/applicants", label: "Search campaigns and applicants", placeholder: "Search campaigns, applicants…" }
-    : { action: "/discover", label: "Search campaigns and circles", placeholder: "Search campaigns, circles…" };
+  const chip = hat === "business" ? (kind === "brand" ? "Brand" : kind === "agency" ? "Agency" : "Brand / Agency")
+    : hat === "admin" ? "Admin" : hat === "creator" ? "Creator" : hat === "pr" ? "PR mode" : /^\/pr(\/|$)/.test(path) ? "PR sheet" : undefined;
+  const scope: SearchScope = hat === "pr" ? { action: "/pr-mode/shortlists", label: "Search circles and shortlists", placeholder: "Search shortlists…" }
+    : hat === "admin" ? { action: "/admin/lists", label: "Search users and campaigns", placeholder: "Search users…" }
+    : hat === "business" && kind === "agency" ? { action: "/agency/team", label: "Search campaigns and clients", placeholder: "Search clients…" }
+    : hat === "business" ? { action: "/agency/applicants", label: "Search campaigns and applicants", placeholder: "Search applicants…" }
+    : { action: "/discover", label: "Search campaigns and circles", placeholder: "Search campaigns…" };
   const cta = guest ? undefined
     : hat === "business" ? { href: "/agency/new", label: "+ New campaign", short: "+ New" }
     : hat === "pr" ? { href: "/pr-mode/new-campaign", label: "+ Post in a circle", short: "+ Post" } : undefined;
@@ -108,7 +107,7 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
             <Logo href={logoHref} />
             {chip && <span className="fl-chip">{chip}</span>}
           </div>
-          {hat === "guest" ? (
+          {rail ? <span className="fl-links" aria-hidden /> : hat === "guest" ? (
             <nav className="fl-links" aria-label="Main">
               {visitorLinks.map(([href, label]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</Link>)}
             </nav>
@@ -117,9 +116,7 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
               {topItems.map(({ href, label }) => <Link key={href} href={href} aria-current={current === href ? "page" : undefined}>{label}{badge(href) > 0 && <b aria-label={`${badge(href)} waiting`}>{badgeText(href)}</b>}</Link>)}
             </nav>
           )}
-          {!AUTH_PATH.test(path) ? (
-            <div className="fl-find"><TopSearch scope={scope} /></div>
-          ) : <span className="fl-find" aria-hidden />}
+<div className="fl-find"><TopSearch scope={scope} /></div>
           <div className="fl-actions-zone">
             {pr.approved && side === "creator" && !guest && (
               <div className="fl-toggle" role="group" aria-label="Creator or PR mode">
@@ -127,7 +124,7 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
                 <button type="button" aria-pressed={prMode} className={prMode ? "on" : undefined} onClick={() => wear("pr")}>PR</button>
               </div>
             )}
-            {!AUTH_PATH.test(path) && (
+            {(
               <Panel open={sheet === "search"} onOpen={(v) => setSheet(v ? "search" : undefined)} triggerClass="fl-iconbtn fl-search-btn" label={scope.label} title={scope.label} trigger={<Search size={20} aria-hidden />}>
                 <TopSearch scope={scope} autoFocus />
               </Panel>
@@ -135,7 +132,7 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
             {cta && <Link className="fl-cta" href={cta.href} aria-label={cta.label}><span className="fl-cta-full" aria-hidden>{cta.label}</span><span className="fl-cta-short" aria-hidden>{cta.short}</span></Link>}
             {!guest && <Bell />}
             <Account menu={menu} listed={shown.flatMap((g) => g.items.map((x) => x.href))} />
-            {hat === "guest" && <Link className="fl-cta" href="/signup">Get started</Link>}
+            {guest && hat !== "admin" && <Link className="fl-cta" href="/signup">Get started</Link>}
           </div>
         </div>
         {pr.approved && side === "creator" && !guest && (

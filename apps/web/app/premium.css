@@ -34,12 +34,12 @@ p{text-wrap:pretty}
 .card,.bz-card,.ci-card,.ad-stats>div,.prr-card,.prr-row,.prr-totals li,.sk-card{box-shadow:var(--elev-1);border-color:color-mix(in srgb,var(--border) 78%,transparent)}
 @media(hover:hover) and (pointer:fine){
   .bz-card,.ci-card,.prr-card,.cc{transition:transform var(--dur-ui) var(--ease-out),box-shadow var(--dur-ui) var(--ease-out),border-color var(--dur-ui) var(--ease-out)}
-  .bz-card:hover,.ci-card:hover,.prr-card:hover,.cc:hover{transform:translateY(-3px);box-shadow:var(--elev-2);border-color:var(--border)} /* hardcoded-ok: premium elevation/motion value, defined once here */
+  .bz-card:hover,.ci-card:hover,.prr-card:hover,.cc:hover{box-shadow:var(--elev-2);border-color:var(--border)} /* hardcoded-ok: premium elevation/motion value, defined once here */
   .btn-primary:hover{box-shadow:var(--elev-2)}
 }
 /* Pressed: one spring everywhere. */
 .btn:active:not(:disabled),.chip:active,.fl-cta:active,.fl-login:active,.fl-toggle button:active,
-.fl-pill a:active,.fl-pill .fl-centre:active,.prr-seg button:active,.seg-x a:active{transform:scale(.965)}
+.fl-pill a:active,.fl-pill .fl-centre:active,.prr-seg button:active,.seg-x a:active{transform:scale(.985)}
 .btn,.chip,.fl-cta,.fl-login,.fl-toggle button,.fl-pill a,.fl-pill .fl-centre,.prr-seg button,.seg-x a{
   transition:transform var(--dur-press) var(--ease-spring),background-color var(--dur-press) var(--ease-out),color var(--dur-press) var(--ease-out),box-shadow var(--dur-ui) var(--ease-out),border-color var(--dur-press) var(--ease-out)}
 /* Focus: one visible ring, never removed. */
@@ -116,3 +116,29 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--border-strong
   .shell main>*{animation:none}
 }
 @media(print){body{background:var(--surface)}.fl-top,.fl-pill,.fl-side{display:none!important}}
+
+/* Cascade + anti-shakiness (home-defects fix).
+   Transform/opacity only, capped stagger, reduced-motion off below.
+   Reserved geometry stops layout shift while data/fonts/images arrive. */
+html{scrollbar-gutter:stable}
+body{min-height:100dvh}
+img{height:auto}
+.cc-cover{aspect-ratio:16/9}
+.cc{min-height:100%}
+.cc-line{min-height:2.6em;align-content:flex-start}
+.cc-facts{min-height:5.2em;align-content:flex-start}
+.sk,.sk-card,.sk-auth{min-height:180px} /* hardcoded-ok: skeleton reserves card geometry */
+@media(prefers-reduced-motion:no-preference){
+  .shell main :is(section,article,.card,.cc,.hp-deal,.hp-guide,.pb-card,.bz-stats>*,.ad-stats>div,.hm-explore>*){
+    animation:fx-cascade .42s var(--ease-out) both}
+  .shell main :is(section,article,.card,.cc,.hp-deal,.hp-guide,.pb-card):nth-child(2){animation-delay:45ms}
+  .shell main :is(section,article,.card,.cc,.hp-deal,.hp-guide,.pb-card):nth-child(3){animation-delay:90ms}
+  .shell main :is(section,article,.card,.cc,.hp-deal,.hp-guide,.pb-card):nth-child(4){animation-delay:135ms}
+  .shell main :is(section,article,.card,.cc,.hp-deal,.hp-guide,.pb-card):nth-child(n+5){animation-delay:180ms}
+  .fl-links a{animation:fx-cascade .3s var(--ease-out) both}
+  .fl-links a:nth-child(2){animation-delay:35ms}.fl-links a:nth-child(3){animation-delay:70ms}.fl-links a:nth-child(4){animation-delay:105ms}
+}
+@keyframes fx-cascade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  .shell main :is(section,article,.card,.cc,.hp-deal,.hp-guide,.pb-card),.fl-links a{animation:none!important}
+}

@@ -41,7 +41,7 @@ export default function Home() {
     : null;
   return (<div className="hm">
     <header className="hm-head">
-      {!guest && data.name && <p className="hm-hello">Vanakkam, <b>{data.name}</b></p>}<h1>{guest ? <><span>Creator campaigns</span> in your city</> : <><span>Find your next</span> collab</>}</h1>
+      {<p className="hm-hello">Vanakkam{data.name ? <>, <b>{data.name}</b></> : ", creator"}</p>}<h1>{guest ? <><span>Creator campaigns</span> in your city</> : <><span>Find your next</span> collab</>}</h1>
       {data.inProgress > 0 && <Link className="hm-progress" href="/my-campaigns">{data.inProgress} {data.inProgress === 1 ? "application" : "applications"} in progress</Link>}
       {guest && <><p>Paid and barter campaigns from verified local brands. Join when you are ready to apply.</p>
         <Link className="btn btn-primary" href="/signup?as=creator">Join Fusio</Link></>}
@@ -81,5 +81,13 @@ export default function Home() {
         <Link className="btn btn-primary" href="/circles">Visit Circles</Link>
       </div>}
     </section>}
+    <section aria-label="Keep exploring">
+      <div className="hm-title"><h2>Keep exploring</h2></div>
+      <div className="hm-explore">
+        <Link href="/circles"><b>Circles</b><span>City and interest groups, including PR Circle campaigns.</span></Link>
+        <Link href="/discover"><b>Discover</b><span>Filter every open campaign by city, pay and deadline.</span></Link>
+        <Link href={guest ? "/signup?as=creator" : "/my-campaigns"}><b>{guest ? "Join Fusio" : "My campaigns"}</b><span>{guest ? "Apply when a brief fits you." : "Follow each application from applied to paid."}</span></Link>
+      </div>
+    </section>
   </div>);
 }

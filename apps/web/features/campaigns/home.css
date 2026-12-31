@@ -40,3 +40,10 @@ html .shell.shell .hm-empty{display:grid;justify-items:center;gap:var(--space-2)
 html .shell.shell .hm-empty h3{margin:0;font-size:var(--fs-h3);text-transform:none;letter-spacing:normal;color:var(--text)}
 html .shell.shell .hm-icon{display:grid;place-items:center;width:56px;height:56px;border-radius:var(--radius-full);background:var(--primary-soft);color:var(--primary)}
 @media(min-width:1024px){html .shell.shell .hm{padding:0}}
+
+.hm-explore{display:grid;gap:var(--space-3);grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.hm-explore a{display:grid;gap:var(--space-1);align-content:start;min-height:112px;padding:var(--space-5);border:1px solid var(--border);border-radius:var(--radius-2xl);background:var(--surface);color:var(--text);text-decoration:none;box-shadow:var(--shadow-1)}
+.hm-explore a:nth-child(2){background:color-mix(in srgb,var(--blush) 45%,var(--surface))}
+.hm-explore a:nth-child(3){background:color-mix(in srgb,var(--sage) 45%,var(--surface))}
+.hm-explore span{color:var(--text-muted);line-height:1.5}
+.hm-head h1{font-size:clamp(30px,5vw,44px)} /* hardcoded-ok: creator home hierarchy */

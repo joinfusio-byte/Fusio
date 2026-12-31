@@ -4,10 +4,10 @@
 .fl-pill{view-transition-name:fl-pill}
 ::view-transition-group(*){animation-duration:.32s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
 /* One screen at a time: the old one leaves before the new one appears, so headings never stack. */
-::view-transition-old(*){animation:fl-out .12s ease-in both;mix-blend-mode:normal}
-::view-transition-new(*){animation:fl-in .24s cubic-bezier(.22,1,.36,1) .08s both;mix-blend-mode:normal}
+::view-transition-old(*){animation:fl-out .1s ease-in both;mix-blend-mode:normal}
+::view-transition-new(*){animation:fl-in .2s cubic-bezier(.22,1,.36,1) .04s both;mix-blend-mode:normal}
 ::view-transition-old(fl-top),::view-transition-old(fl-side),::view-transition-old(fl-pill){display:none}
 ::view-transition-new(fl-top),::view-transition-new(fl-side),::view-transition-new(fl-pill){animation:none}
-@keyframes fl-out{to{opacity:0;transform:translateY(-6px)}}
-@keyframes fl-in{from{opacity:0;transform:translateY(14px)}}
+@keyframes fl-out{to{opacity:0}}
+@keyframes fl-in{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

@@ -80,5 +80,8 @@ export const businessActions = (kind: BusinessKind): [string, string, string][] 
 /** The longest matching link is the open one. A campaign page belongs to Discover. */
 export const activeHref = (path: string, items: readonly Item[]) => {
   const at = path.startsWith("/campaigns/") ? "/discover" : path;
-  return items.map((x) => x.href).filter((h) => { const base = h.split("?")[0]; return at === base || at.startsWith(`${base}/`); }).sort((a, b) => b.length - a.length)[0];
+  const hits = items.map((x) => x.href).filter((h) => { const base = h.split("?")[0]!; return at === base || at.startsWith(`${base}/`); });
+  // Query-tab links (/admin?tab=reports) must not steal the plain page's
+  // active state: exact path prefers the link without a query.
+  return hits.sort((a, b) => (a.includes("?") ? 1 : 0) - (b.includes("?") ? 1 : 0) || b.split("?")[0]!.length - a.split("?")[0]!.length)[0];
 };
