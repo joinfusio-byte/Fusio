@@ -127,3 +127,14 @@
 .fa-brand{align-items:start;padding-top:56px}
 .fa-brand .fa-card{min-height:430px;align-content:start}
 }
+
+/* Batch 23: desktop login matches landing width, scale and rhythm. */
+@media(min-width:1024px){
+.fa-brand{max-width:1240px;grid-template-columns:1.08fr .92fr;gap:44px;padding:48px 36px;align-items:stretch}
+.fa-brand-side{align-content:start;gap:16px}
+.shell .fa .fa-brand-side h2{font-size:58px;letter-spacing:-.02em}
+.fa-brand-side .fw-map{height:100%;min-height:250px}
+.fa-brand-side{grid-template-rows:auto auto auto 1fr}
+.fa-brand .fa-card{min-height:0;height:100%;align-content:start}
+.fa-brand-logo{text-transform:lowercase}
+}
