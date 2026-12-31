@@ -1,4 +1,5 @@
 // One place decides each campaign's status, next step and date, so all four screens agree.
+import { deriveStep } from "@fusio/types";
 import { inr, type Application, type ApiCampaign } from "./api";
 import type { Work } from "./work";
 
@@ -27,6 +28,8 @@ function pill(verb: string, day: string): Pill {
 }
 
 export function view(a: Mine, w?: Work): View {
+  // Shared eight-step derivation; the switch below adds next-action wording.
+  void deriveStep({ status: a.status, termsAcceptedAt: a.termsAcceptedAt, postedAt: a.postedAt ?? w?.postedAt, verifiedAt: a.verifiedAt ?? w?.verifiedAt, paidAt: a.paidAt, deliverableStatus: w?.latest?.status, liveUrl: w?.latest?.liveUrl });
   const base = { a, w, todo: "Nothing to do", todoSub: "", when: "No date set", whenSub: "", due: "9999", rank: 9 };
   const post = a.postBy ?? w?.postBy;
   const byPost = post ? { when: longDay(post), whenSub: daysTo(post) < 0 ? "post date passed" : "post by", pill: pill("Post by", post), due: post } : {};
@@ -36,18 +39,24 @@ export function view(a: Mine, w?: Work): View {
   switch (a.status) {
     case "Applied": return { ...base, ...closing, group: "waiting", word: "Applied", tone: "accent", step: 0, todoSub: "Wait for shortlist" };
     case "Shortlisted": return { ...base, ...closing, group: "waiting", word: "Shortlisted", tone: "accent", step: 1, todoSub: "Wait for selection" };
-    case "Selected": return { ...base, ...bySubmit, group: "action", word: "Selected", tone: "green", step: 2, todo: "Submit content", todoSub: "Send your link", cta: "Submit content", rank: 2 };
+    case "Selected": return { ...base, ...bySubmit, group: "action", word: a.termsAcceptedAt ? "Terms accepted" : "Selected", tone: "green", step: a.termsAcceptedAt ? 3 : 2, todo: "Submit content", todoSub: "Send your link", cta: "Submit content", rank: 2 };
     case "Content Submitted":
       return w?.latest?.status === "changes_requested"
         ? { ...base, ...bySubmit, group: "action", word: "Changes requested", tone: "amber", step: 3, todo: "Re-submit content", todoSub: "See their note", cta: "Re-submit content", rank: 0 }
-        : { ...base, group: "waiting", word: "Waiting for review", tone: "accent", step: 3, todoSub: "Wait for approval", when: "-" };
-    case "Approved":
-      if (!w?.latest?.liveUrl) return { ...base, ...byPost, group: "action", word: "Approved, post it", tone: "green", step: 4, todo: "Post content", todoSub: "Then add the live link", cta: "Add live link", rank: 1 };
-      if (!a.quotePaise) return { ...base, group: "past", word: "Approved", tone: "green", step: 4 };
-      return { ...base, group: "waiting", word: "Payment pending", tone: "accent", step: 4, todoSub: "Wait for payment", ...(w.payBy ? { when: longDay(w.payBy), whenSub: daysTo(w.payBy) < 0 ? "not marked paid" : "payment due" } : { when: "-" }) };
-    case "Paid": return { ...base, group: "past", word: "Paid", tone: "green", step: 5 };
-    case "Rejected": return { ...base, group: "past", word: "Not selected", tone: "red", step: 0 };
-    default: return { ...base, group: "past", word: a.status, tone: "grey", step: 0 };
+        : { ...base, group: "waiting", word: "Terms accepted", tone: "accent", step: 3, todoSub: "Draft sent, wait for approval", when: "-" };
+    case "Approved": {
+      const posted = !!(a.postedAt ?? w?.postedAt ?? w?.latest?.liveUrl);
+      const verified = !!(a.verifiedAt ?? w?.verifiedAt);
+      if (verified) return a.quotePaise
+        ? { ...base, group: "waiting", word: "Verified", tone: "green", step: 6, todoSub: "Wait for payment", ...(w?.payBy ? { when: longDay(w.payBy), whenSub: daysTo(w.payBy) < 0 ? "not marked paid" : "payment due" } : { when: "-" }) }
+        : { ...base, group: "past", word: "Verified", tone: "green", step: 6 };
+      if (posted) return { ...base, group: "waiting", word: "Posted", tone: "green", step: 5, todoSub: "Wait for verification", when: "-" };
+      if (!w?.latest?.liveUrl) return { ...base, ...byPost, group: "action", word: "Draft approved", tone: "green", step: 4, todo: "Post content", todoSub: "Then add the live link", cta: "Add live link", rank: 1 };
+      return { ...base, group: "waiting", word: "Posted", tone: "green", step: 5, todoSub: "Wait for verification", when: "-" };
+    }
+    case "Paid": return { ...base, group: "past", word: "Paid", tone: "green", step: 7 };
+    case "Rejected": return { ...base, group: "past", word: "Rejected", tone: "red", step: 0, todoSub: a.exitReason ?? "" };
+    default: return { ...base, group: "past", word: a.status, tone: "grey", step: 0, todoSub: a.exitReason ?? "" };
   }
 }
 
@@ -90,7 +99,9 @@ export function sentence(n: Notice): [string, string] {
     case "deliverable.changes_requested": return [`${who} asked for changes`, `on ${title}.`];
     case "application.Selected": return ["You were selected", `for ${title} by ${who}.`];
     case "application.Shortlisted": return ["You were shortlisted", `for ${title} by ${who}.`];
-    case "application.Approved": return [`${who} approved your content`, `for ${title}.`];
+    case "application.Approved": return [`${who} approved your draft`, `for ${title}.`];
+    case "application.Posted": return [`${who} marked your work posted`, `for ${title}.`];
+    case "application.Verified": return [`${who} verified your post`, `for ${title}.`];
     case "application.Paid": return [`${who} marked you as paid`, `for ${title}.`];
     case "application.Rejected": return [`${who} did not select you`, `for ${title}.`];
     default: return [`${title}:`, `${n.kind.replace("application.", "")}.`];

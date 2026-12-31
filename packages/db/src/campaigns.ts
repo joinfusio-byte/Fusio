@@ -583,6 +583,8 @@ async function withDetails<T extends { id: string }>(db: Db, rows: T[]) {
   const extra = rows.length ? await db.select({
     id: s.applications.id, area: s.campaigns.area, deadline: s.campaigns.deadline, postBy: s.campaigns.postBy, submitBy: s.campaigns.submitBy,
     payWithinDays: s.campaigns.payWithinDays, barter: s.campaigns.barter, paidAt: s.payments.paidAt,
+    termsAcceptedAt: s.applications.termsAcceptedAt, postedAt: s.applications.postedAt, verifiedAt: s.applications.verifiedAt,
+    exitReason: sql<string | null>`(select h.reason from application_status_history h where h.application_id = "applications".id order by h."createdAt" desc limit 1)`,
   }).from(s.applications)
     .innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
     .leftJoin(s.payments, eq(s.payments.applicationId, s.applications.id))
@@ -598,6 +600,7 @@ export async function listApplicants(db: Db, actorId: string, agencyId: string, 
     const rows = await tx.select({
       id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, createdAt: s.applications.createdAt,
       availableOn: s.applications.availableOn, deliveryDays: s.applications.deliveryDays, message: s.applications.message,
+      termsAcceptedAt: s.applications.termsAcceptedAt, postedAt: s.applications.postedAt, verifiedAt: s.applications.verifiedAt,
       name: s.users.name, area: s.creatorProfiles.area, niche: s.creatorProfiles.niche, followers: s.creatorProfiles.followers, instagram: s.creatorProfiles.instagram, instagramVerified: igVerified, followersCheckedOn: followersChecked, ...portfolioColumns,
       phone: s.userContacts.phone,
       creatorId: s.applications.creatorId, photoAt: s.creatorProfiles.photoAt,
@@ -619,7 +622,13 @@ export async function listApplicants(db: Db, actorId: string, agencyId: string, 
       return { ...row, creatorId, photoKey: photoAt ? photoKey(creatorId) : null, fromPaise: rates.length ? Math.min(...rates) : null, ...(full ? { reelPaise, storyPaise, postPaise } : {}), ...(phone && FILLED.includes(row.status) ? { phone } : {}) };
     }), page.limit);
   });
-  return { ...found, items: await withReviews(db, true, found.items) };
+  // Payments and history have no row rules for applicants, so read them on the service connection.
+  const facts = found.items.length ? await db.select({ id: s.applications.id, paidAt: s.payments.paidAt,
+    exitReason: sql<string | null>`(select h.reason from application_status_history h where h.application_id = "applications".id order by h."createdAt" desc limit 1)` })
+    .from(s.applications).leftJoin(s.payments, eq(s.payments.applicationId, s.applications.id))
+    .where(inArray(s.applications.id, found.items.map((r) => r.id))) : [];
+  const items = found.items.map((row) => ({ ...row, ...facts.find((f) => f.id === row.id) }));
+  return { ...found, items: await withReviews(db, true, items) };
 }
 
 // Counts for the agency dashboard. Column names are written out so each subquery refers to the outer row.

@@ -2,7 +2,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, asc, count, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { FILLED, record, StatusError } from "./applications.ts";
+import { FILLED, instagramVerified, record, StatusError } from "./applications.ts";
 import { type Ratings, stampsFor, summarise } from "./passport.ts";
 import * as s from "./schema.ts";
 
@@ -268,6 +268,8 @@ export function confirm(db: Db, userId: string, campaignId: string) {
       if (theirs.some((a) => FILLED.includes(a.status))) continue;
       const open = theirs.find((a) => a.status === "Applied" || a.status === "Shortlisted");
       if (open && open.quotePaise !== (row.quotePaise ?? 0) && campaign.payType !== "barter") { result.priceChanged++; continue; }
+      // Decision D4: selection waits until the creator's Instagram is verified.
+      if (open && !(await instagramVerified(tx, open.creatorId))) { result.waiting++; continue; }
       await tx.update(s.prRows).set({ confirmedAt: new Date() }).where(eq(s.prRows.id, row.id));
       if (open) picked.push(open);
       else if (!row.creatorId) result.needsJoin++;

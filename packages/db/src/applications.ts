@@ -5,7 +5,7 @@ import * as s from "./schema.ts";
 
 export class StatusError extends Error {
   code: | "NOT_FOUND" | "INVALID_TRANSITION" | "REASON_REQUIRED" | "NO_SPOTS"
-    | "FORBIDDEN" | "TERMS_REQUIRED" | "INVITE_INVALID" | "ALREADY_IN_AGENCY" | "ROLE_TAKEN" | "AGENCY_UNPAID" | "PROFILE_REQUIRED" | "AGENCY_NOT_VERIFIED" | "INCOMPLETE_CAMPAIGN" | "CAMPAIGN_CLOSED" | "APPLICATION_ALREADY_EXISTS" | "REAPPLY_NOT_ALLOWED" | "DEADLINE_PASSED" | "DATE_IN_PAST" | "INVALID_PAY_RANGE" | "BARTER_DETAILS" | "QUOTE_REQUIRED" | "AGENCY_OWNER" | "NOT_ELIGIBLE" | "ALREADY_REVIEWED" | "UNKNOWN_CATEGORY" | "UNKNOWN_CITY" | "PLACES_FULL" | "CIRCLE_EXISTS" | "PR_ACCOUNT" | "PR_OWN_ACCOUNT" | "DUPLICATE_ROW" | "NOTHING_TO_SEND" | "PR_OFF" | "PRICE_CHANGED" | "ROW_LOCKED" | "GSTIN_REQUIRED" | "INSTAGRAM_TAKEN";
+    | "FORBIDDEN" | "TERMS_REQUIRED" | "INVITE_INVALID" | "ALREADY_IN_AGENCY" | "ROLE_TAKEN" | "AGENCY_UNPAID" | "PROFILE_REQUIRED" | "AGENCY_NOT_VERIFIED" | "INCOMPLETE_CAMPAIGN" | "CAMPAIGN_CLOSED" | "APPLICATION_ALREADY_EXISTS" | "REAPPLY_NOT_ALLOWED" | "DEADLINE_PASSED" | "DATE_IN_PAST" | "INVALID_PAY_RANGE" | "BARTER_DETAILS" | "QUOTE_REQUIRED" | "AGENCY_OWNER" | "NOT_ELIGIBLE" | "ALREADY_REVIEWED" | "UNKNOWN_CATEGORY" | "UNKNOWN_CITY" | "PLACES_FULL" | "CIRCLE_EXISTS" | "PR_ACCOUNT" | "PR_OWN_ACCOUNT" | "DUPLICATE_ROW" | "NOTHING_TO_SEND" | "PR_OFF" | "PRICE_CHANGED" | "ROW_LOCKED" | "GSTIN_REQUIRED" | "INSTAGRAM_TAKEN" | "INSTAGRAM_NOT_VERIFIED";
   constructor(code: StatusError["code"]) {
     super(code);
     this.code = code;
@@ -18,6 +18,12 @@ export const todayIn = (now = new Date()) => new Date(now.getTime() + 5.5 * 3_60
 export const dueOn = (approvedAt: Date, days: number) => todayIn(new Date(approvedAt.getTime() + days * 86_400_000));
 
 export const FILLED: Status[] = ["Selected", "Content Submitted", "Approved", "Paid"];
+
+/** Instagram counts as verified when the checked handle is still the profile handle (official sync sets both). */
+export async function instagramVerified(db: PgDatabase<PgQueryResultHKT>, creatorId: string) {
+  const [profile] = await db.select({ instagram: s.creatorProfiles.instagram, igVerified: s.creatorProfiles.igVerified }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, creatorId));
+  return !!profile?.instagram && profile.igVerified === profile.instagram;
+}
 
 /** A PR account has one role too: it cannot also be a creator or in an agency. */
 export async function isPr(db: PgDatabase<PgQueryResultHKT>, userId: string) {
@@ -44,6 +50,8 @@ export async function changeStatus(db: PgDatabase<PgQueryResultHKT>, actorId: st
     if (to === "Cancelled" && !reason?.trim()) throw new StatusError("REASON_REQUIRED");
     let fillsLastSpot = false;
     if (to === "Selected") {
+      // Decision D4: no selection, terms or money promise until Instagram is verified.
+      if (!(await instagramVerified(tx, current!.creatorId))) throw new StatusError("INSTAGRAM_NOT_VERIFIED");
       const [filled] = await tx.select({ n: count() }).from(s.applications).where(and(eq(s.applications.campaignId, campaign!.id), inArray(s.applications.status, FILLED)));
       if (filled!.n >= campaign!.spots) throw new StatusError("NO_SPOTS");
       fillsLastSpot = filled!.n + 1 >= campaign!.spots;

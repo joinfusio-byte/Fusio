@@ -78,6 +78,9 @@ importers:
       '@fontsource-variable/plus-jakarta-sans':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fusio/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       '@fusio/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -118,6 +121,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@fusio/types':
+        specifier: workspace:*
+        version: link:../types
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@electric-sql/pglite@0.6.3)(@types/pg@8.23.1)(pg@8.23.1)

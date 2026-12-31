@@ -68,6 +68,7 @@ export default function MyCampaigns() {
           <article key={a.id} id={`item-${a.id}`} className="p6-card">
             <Head word={v.word} tone={v.tone} />
             <Title name={a.agencyName} title={a.campaignTitle} area={a.area} {...money(a)} {...(paid ? { label: paid } : {})} />
+            <Stepper v={v} />
             {slug && <div className="p6-quiet"><Link href={`/campaigns/${slug}`}>View campaign</Link></div>}
             {done && <details><summary>{a.reviewed ? "Reviews" : `Rate ${a.agencyName}`}</summary><Review side="creator" applicationId={a.id} about={a.agencyName} review={a} onSaved={reload} /></details>}
           </article>

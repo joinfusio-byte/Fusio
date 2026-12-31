@@ -42,6 +42,7 @@ const domain: Record<StatusError["code"], [number, string]> = {
   PR_OFF: [409, "PR is off for this campaign."],
   PRICE_CHANGED: [409, "The price has changed. Reload, check it and approve again."],
   GSTIN_REQUIRED: [422, "Enter your GSTIN to add GST."],
+  INSTAGRAM_NOT_VERIFIED: [422, "This creator\u2019s Instagram is not verified yet. They must connect or verify Instagram before they can be selected."],
   INSTAGRAM_TAKEN: [409, "This Instagram account is already connected to another Fusio account."],
   ROW_LOCKED: [409, "This creator is already selected, so the row cannot change."],
 };

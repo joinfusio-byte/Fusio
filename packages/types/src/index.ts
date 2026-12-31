@@ -1,5 +1,6 @@
 // Request contracts shared by the API and, later, the web app. Money is integer paise.
 import { z } from "zod";
+export * from "./steps.js";
 
 const paise = z.number().int().positive().max(2_147_483_647);
 // Barter work has no cash, so zero is allowed here.
@@ -55,6 +56,7 @@ export type CampaignPatch = z.infer<typeof campaignPatch>;
 export type ApplyInput = z.infer<typeof applyInput>;
 export type StatusInput = z.infer<typeof statusInput>;
 export const contentInput = z.strictObject({ url: z.url({ protocol: /^https$/ }).max(500) });
+export const postedInput = z.strictObject({ liveUrl: z.url({ protocol: /^https$/ }).max(500).optional() });
 export const reviewInput = z.strictObject({ verdict: z.enum(["approved", "changes_requested"]), note: z.string().trim().max(500).optional() });
 const rate = paise.nullable().optional();
 // No spaces or line breaks: the links are stored one per line.

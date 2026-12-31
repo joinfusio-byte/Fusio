@@ -72,6 +72,9 @@ export const campaigns = pgTable("campaigns", { prOn: boolean("pr_on").notNull()
 export const applications = pgTable("applications", {
   deliveryDays: integer("delivery_days"),
   termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
+  // Eight-step flow: the runner marks Posted, then Verified. Paid stays in payments.
+  postedAt: timestamp("posted_at", { withTimezone: true }), postedBy: uuid("posted_by").references(() => users.id),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }), verifiedBy: uuid("verified_by").references(() => users.id),
   id: id(),
   campaignId: uuid("campaign_id").notNull().references(() => campaigns.id),
   creatorId: uuid("creator_id").notNull().references(() => creatorProfiles.userId),

@@ -25,10 +25,12 @@ function Card({ w, send }: { w: Work; send: (path: string, method: string, body?
       {w.latest?.status === "submitted" && <>
         <label>What should change?<textarea className="input" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></label>
         <div className="row">
-          <button className="btn btn-primary" onClick={() => review("approved")}>Approve</button>
+          <button className="btn btn-primary" onClick={() => review("approved")}>Approve draft</button>
           <button className="btn btn-outline" disabled={!note.trim()} onClick={() => review("changes_requested")}>Request changes</button>
         </div>
       </>}
+      {w.status === "Approved" && !w.postedAt && !w.latest?.liveUrl && <button className="btn btn-primary" onClick={() => send(`/applications/${w.id}/posted`, "POST", {})}>Mark Posted</button>}
+      {w.status === "Approved" && (w.postedAt || w.latest?.liveUrl) && !w.verifiedAt && <button className="btn btn-primary" onClick={() => send(`/applications/${w.id}/verified`, "POST")}>Mark Verified</button>}
       {w.status === "Approved" && w.quotePaise > 0 && <ConfirmDialog trigger="Mark as paid" title={`Mark ${inr(w.quotePaise)} as paid?`} onConfirm={() => send(`/applications/${w.id}/paid`, "POST")}>This only records that you paid {w.creatorName}. No money moves through Fusio.</ConfirmDialog>}
     </article>
   );

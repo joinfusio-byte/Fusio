@@ -61,6 +61,37 @@ export async function markLive(db: Db, actorId: string, applicationId: string, u
   });
 }
 
+/** Step 6: the runner marks the work posted, with the live link when they have it. */
+export async function markPosted(db: Db, actorId: string, applicationId: string, liveUrl?: string) {
+  await db.transaction(async (tx) => {
+    const app = await lock(tx, applicationId);
+    await requireManager(tx, actorId, app.campaignId);
+    if (app.status !== "Approved" && app.status !== "Paid") throw new StatusError("INVALID_TRANSITION");
+    if (liveUrl && !liveUrl.startsWith("https://")) throw new StatusError("INVALID_TRANSITION");
+    if (app.postedAt && !liveUrl) return;
+    const [latest] = await tx.select().from(s.deliverables).where(eq(s.deliverables.applicationId, applicationId)).orderBy(desc(s.deliverables.createdAt)).limit(1);
+    if (latest?.status !== "approved") throw new StatusError("INVALID_TRANSITION");
+    if (liveUrl) await tx.update(s.deliverables).set({ liveUrl, liveAt: latest.liveAt ?? new Date() }).where(eq(s.deliverables.id, latest.id));
+    await tx.update(s.applications).set({ postedAt: app.postedAt ?? new Date(), postedBy: actorId }).where(eq(s.applications.id, applicationId));
+    await tx.insert(s.auditLogs).values({ actorId, action: "application.Posted", entityId: applicationId });
+    await tx.insert(s.notifications).values({ userId: app.creatorId, kind: "application.Posted", entityId: applicationId });
+  });
+}
+
+/** Step 7: the runner verifies the posted work. Posted must come first. */
+export async function markVerified(db: Db, actorId: string, applicationId: string) {
+  await db.transaction(async (tx) => {
+    const app = await lock(tx, applicationId);
+    await requireManager(tx, actorId, app.campaignId);
+    if (app.verifiedAt) return;
+    const [latest] = await tx.select({ liveUrl: s.deliverables.liveUrl }).from(s.deliverables).where(eq(s.deliverables.applicationId, applicationId)).orderBy(desc(s.deliverables.createdAt)).limit(1);
+    if ((app.status !== "Approved" && app.status !== "Paid") || (!app.postedAt && !latest?.liveUrl)) throw new StatusError("INVALID_TRANSITION");
+    await tx.update(s.applications).set({ postedAt: app.postedAt ?? new Date(), verifiedAt: new Date(), verifiedBy: actorId }).where(eq(s.applications.id, applicationId));
+    await tx.insert(s.auditLogs).values({ actorId, action: "application.Verified", entityId: applicationId });
+    await tx.insert(s.notifications).values({ userId: app.creatorId, kind: "application.Verified", entityId: applicationId });
+  });
+}
+
 /** Records that the agency says it has paid. No money moves through Fusio. */
 export async function markPaid(db: Db, actorId: string, applicationId: string) {
   await db.transaction(async (tx) => {
@@ -76,7 +107,7 @@ export async function markPaid(db: Db, actorId: string, applicationId: string) {
 // These tables have no row rules, so each list filters by the signed-in user or their agency.
 type Page = { cursor?: string; limit: number };
 async function work(tx: Db, filter: ReturnType<typeof eq>, page: Page) {
-  const found = await tx.select({ id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, campaignTitle: s.campaigns.title, creatorName: s.users.name, payDays: s.campaigns.payWithinDays, postBy: s.campaigns.postBy })
+  const found = await tx.select({ id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, termsAcceptedAt: s.applications.termsAcceptedAt, postedAt: s.applications.postedAt, verifiedAt: s.applications.verifiedAt, campaignTitle: s.campaigns.title, creatorName: s.users.name, payDays: s.campaigns.payWithinDays, postBy: s.campaigns.postBy })
     .from(s.applications)
     .innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
     .innerJoin(s.users, eq(s.users.id, s.applications.creatorId))

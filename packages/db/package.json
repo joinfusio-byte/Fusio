@@ -82,14 +82,15 @@
   },
   "scripts": {
     "typecheck": "tsc -p .",
-    "test": "node --test test/db.test.js test/applications.test.js test/workflow.test.js test/read-rules.test.js test/spots.test.js test/recent.test.js test/barter.test.js test/payments.test.js test/retry.test.js test/pr.test.js test/circles.test.js test/passport.test.js test/instagram.test.js test/foundation.test.js",
+    "test": "node --test test/db.test.js test/applications.test.js test/workflow.test.js test/read-rules.test.js test/spots.test.js test/recent.test.js test/barter.test.js test/payments.test.js test/retry.test.js test/pr.test.js test/circles.test.js test/passport.test.js test/instagram.test.js test/foundation.test.js test/eight-step.test.js",
     "generate": "drizzle-kit generate",
     "build": "tsc -p tsconfig.build.json",
     "db:setup": "node --env-file-if-exists=../../.env dist/setup.js"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "@fusio/types": "workspace:*"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",

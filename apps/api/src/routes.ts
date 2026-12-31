@@ -1,6 +1,6 @@
 // Thin controllers: validate input, identify the user, call the domain service.
 import { removeDevice, saveDevice } from "@fusio/db/push";
-import { pushDevice } from "@fusio/types";
+import { deriveStep, postedInput, pushDevice } from "@fusio/types";
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Put, Query, Req } from "@nestjs/common";
 import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
@@ -62,6 +62,10 @@ export async function once<T>({ db, userId }: ReturnType<typeof signedIn>, req: 
   await finishRequest(db, userId, key, result).catch(() => {});
   return result;
 }
+
+/** Adds the eight-step position so every screen reads the same step. */
+const withStep = <T extends { status: string }>(item: T) => ({ ...item, step: deriveStep(item as Parameters<typeof deriveStep>[0]) });
+const pageWithSteps = <T extends { status: string }>(page: { items: T[] }) => ({ ...page, items: page.items.map(withStep) });
 
 function photoStorage(context: Context) {
   if (!context.photos) throw new ApiError(503, "PHOTOS_OFF", "Photos are not available yet.");
@@ -145,9 +149,9 @@ export class MeController {
     const { db, userId } = signedIn(this.context, req);
     return service.setSaved(db, userId, id(campaignId), false);
   }
-  @Get("deliverables") deliverables(@Req() req: IncomingMessage, @Query() query: unknown) {
+  @Get("deliverables") async deliverables(@Req() req: IncomingMessage, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return content.myWork(db, userId, parse(pageQuery, query));
+    return pageWithSteps(await content.myWork(db, userId, parse(pageQuery, query)));
   }
   @Put("push") savePush(@Req() req: IncomingMessage, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
@@ -169,9 +173,9 @@ export class MeController {
     const { db, userId } = signedIn(this.context, req);
     return service.readNotification(db, userId, id(notificationId));
   }
-  @Get("applications") applications(@Req() req: IncomingMessage, @Query() query: unknown) {
+  @Get("applications") async applications(@Req() req: IncomingMessage, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return service.myApplications(db, userId, parse(pageQuery, query));
+    return pageWithSteps(await service.myApplications(db, userId, parse(pageQuery, query)));
   }
 }
 
@@ -241,7 +245,7 @@ export class AgencyCampaignsController {
     const { db, userId } = signedIn(this.context, req);
     const page = await service.listApplicants(db, userId, id(agencyId), id(campaignId), parse(pageQuery, query));
     const { photos } = this.context;
-    return { ...page, items: page.items.map(({ photoKey, ...a }) => ({ ...a, photoUrl: photos && photoKey ? photos.viewUrl(photoKey) : null })) };
+    return { ...page, items: page.items.map(({ photoKey, ...a }) => withStep({ ...a, photoUrl: photos && photoKey ? photos.viewUrl(photoKey) : null })) };
   }
 }
 
@@ -277,6 +281,16 @@ export class ApplicationsController {
     const { rating, comment } = parse(ratingInput, body);
     return addReview(db, userId, id(applicationId), rating, comment);
   }
+  @Post("posted") @HttpCode(200) async posted(@Req() req: IncomingMessage, @Param("id") applicationId: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    await content.markPosted(db, userId, id(applicationId), parse(postedInput, body).liveUrl);
+    return { ok: true };
+  }
+  @Post("verified") @HttpCode(200) async verified(@Req() req: IncomingMessage, @Param("id") applicationId: string) {
+    const { db, userId } = signedIn(this.context, req);
+    await content.markVerified(db, userId, id(applicationId));
+    return { ok: true };
+  }
   @Post("paid") @HttpCode(200) async paid(@Req() req: IncomingMessage, @Param("id") applicationId: string) {
     const { db, userId } = signedIn(this.context, req);
     await content.markPaid(db, userId, id(applicationId));
@@ -299,9 +313,9 @@ export class ApplicationsController {
 export class DeliverablesController {
   constructor(@Inject(CONTEXT) private context: Context) {}
 
-  @Get("agencies/:agencyId/deliverables") list(@Req() req: IncomingMessage, @Param("agencyId") agencyId: string, @Query() query: unknown) {
+  @Get("agencies/:agencyId/deliverables") async list(@Req() req: IncomingMessage, @Param("agencyId") agencyId: string, @Query() query: unknown) {
     const { db, userId } = signedIn(this.context, req);
-    return content.agencyWork(db, userId, id(agencyId), parse(pageQuery, query));
+    return pageWithSteps(await content.agencyWork(db, userId, id(agencyId), parse(pageQuery, query)));
   }
   @Patch("deliverables/:id/review") async review(@Req() req: IncomingMessage, @Param("id") deliverableId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);

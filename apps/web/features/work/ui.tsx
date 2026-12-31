@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
+import { STEP_LABELS } from "@fusio/types";
 import { api, apiAll, toCard, useLoad, type ApiCampaign } from "../../lib/api";
 import type { Work } from "../../lib/work";
 import { Icon, type IconName } from "../../app/(app)/glyph";
@@ -86,10 +87,12 @@ export function Facts({ items }: { items: [string, string, string?][] }) {
   return <dl className="p6-facts">{items.map(([k, v, sub]) => <div key={k}><dt>{k}</dt><dd>{v}{sub && <small>{sub}</small>}</dd></div>)}</dl>;
 }
 
-const steps = ["Applied", "Shortlisted", "Selected", "Submitted", "Approved", "Paid"];
+const steps: readonly string[] = STEP_LABELS;
 /** Always on screen. Barter work has no payment step. */
 export function Stepper({ v }: { v: View }) {
-  const shown = v.a.quotePaise ? steps : steps.slice(0, 5);
+  if (["Rejected", "Withdrawn", "Closed", "Cancelled"].includes(v.a.status))
+    return <p className="p6-sent" role="status">{v.a.status}{v.a.exitReason ? ` — ${v.a.exitReason}` : ""}</p>;
+  const shown = v.a.quotePaise ? steps : steps.slice(0, 7);
   const at = Math.max(0, Math.min(v.step, shown.length - 1));
   return <><ol className="p6-steps" aria-label="Application status" style={{ gridTemplateColumns: `repeat(${shown.length},minmax(0,1fr))` }}>{shown.map((s, i) => (
     <li key={s} className={i < v.step ? "done" : i === v.step ? "now" : ""} aria-current={i === v.step ? "step" : undefined}>

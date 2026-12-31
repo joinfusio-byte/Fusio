@@ -2,12 +2,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog, EmptyState, NumberField, Select } from "@fusio/ui";
+import { deriveStep } from "@fusio/types";
 import { api, engagementText, inr, quoteText, ratingText, useLoad, apiAll, followerSource, isSynced } from "../../../../../lib/api";
 import { BULK_MAX, canPick, comparedApplicants, isOpen, markedApplicants, noFilters, shownApplicants } from "../../../../../lib/applicants";
 import { Pending } from "../../../load";
 import { Review, type ReviewState } from "../../../review";
 
-type Applicant = ReviewState & { instagramVerified?: boolean; followersCheckedOn?: string | null; avgViews?: number | null; engagementRate?: number | null; creatorId: string; photoUrl?: string | null; deliveryDays?: number | null; bio: string; languages?: string; portfolio: string; fromPaise: number | null; reelPaise?: number | null; storyPaise?: number | null; postPaise?: number | null; creatorRating?: number | null; creatorReviews?: number; id: string; status: string; quotePaise: number; name: string; area: string; niche: string; followers: number; instagram: string; phone?: string; availableOn: string | null; message: string | null };
+type Applicant = ReviewState & { termsAcceptedAt?: string | null; postedAt?: string | null; verifiedAt?: string | null; paidAt?: string | null; exitReason?: string | null; instagramVerified?: boolean; followersCheckedOn?: string | null; avgViews?: number | null; engagementRate?: number | null; creatorId: string; photoUrl?: string | null; deliveryDays?: number | null; bio: string; languages?: string; portfolio: string; fromPaise: number | null; reelPaise?: number | null; storyPaise?: number | null; postPaise?: number | null; creatorRating?: number | null; creatorReviews?: number; id: string; status: string; quotePaise: number; name: string; area: string; niche: string; followers: number; instagram: string; phone?: string; availableOn: string | null; message: string | null };
 type Own = { id: string; title: string; status: string; spots: number };
 const badge: Record<string, string> = { Applied: "b-applied", Shortlisted: "b-verified", Selected: "b-selected", Rejected: "b-rejected" };
 const FILLED = ["Selected", "Content Submitted", "Approved", "Paid"];
@@ -54,9 +55,9 @@ export default function Applicants() {
   };
   const compared = comparedApplicants(list, picked);
   const filled = list.filter((a) => FILLED.includes(a.status)).length;
-  const rows = (a: Applicant): [string, string][] => [["Quote", quoteText(a.quotePaise)], ["Followers", `${a.followers.toLocaleString("en-IN")} (${followerSource(a.followersCheckedOn)})`], [`Average reel views (${isSynced(a.followersCheckedOn) ? "synced from Instagram" : "self-reported"})`, a.avgViews?.toLocaleString("en-IN") ?? "Not given"], ["Engagement (self-reported)", a.engagementRate != null ? `${a.engagementRate}%` : "Not given"], ["Rates from", a.fromPaise === null ? "Not given" : inr(a.fromPaise)], ["Rating", ratingText(a.creatorRating, a.creatorReviews)], ["Niche", a.niche], ["Area", a.area], ["Languages", a.languages || "Not given"], ["Available from", a.availableOn ?? "Not given"], ["Instagram", a.instagram ? `@${a.instagram}` : "Not given"], ["Status", a.status]];
-  const pick = (key: keyof typeof noFilters, label: string, values: string[]) => (
-    <Select label={label} value={f[key]} onChange={(v) => setF({ ...f, [key]: v })} options={[["", "All"], ...values]} />
+  const rows = (a: Applicant): [string, string][] => [["Quote", quoteText(a.quotePaise)], ["Followers", `${a.followers.toLocaleString("en-IN")} (${followerSource(a.followersCheckedOn)})`], [`Average reel views (${isSynced(a.followersCheckedOn) ? "synced from Instagram" : "self-reported"})`, a.avgViews?.toLocaleString("en-IN") ?? "Not given"], ["Engagement (self-reported)", a.engagementRate != null ? `${a.engagementRate}%` : "Not given"], ["Rates from", a.fromPaise === null ? "Not given" : inr(a.fromPaise)], ["Rating", ratingText(a.creatorRating, a.creatorReviews)], ["Niche", a.niche], ["Area", a.area], ["Languages", a.languages || "Not given"], ["Available from", a.availableOn ?? "Not given"], ["Instagram", a.instagram ? `@${a.instagram}` : "Not given"], ["Status", deriveStep(a).label]];
+  const pick = (key: keyof typeof noFilters, label: string, values: (string | readonly [string, string])[]) => (
+    <Select label={label} value={f[key]} onChange={(v) => setF({ ...f, [key]: v })} options={[["", "All"], ...values.map((v) => (typeof v === "string" ? [v, v] as const : v))]} />
   );
   const number = (key: "followers" | "engagement" | "quote", label: string) => (
     <label>{label}<NumberField min={0} decimal value={f[key]} onChange={(v) => setF({ ...f, [key]: v })} /></label>
@@ -73,7 +74,7 @@ export default function Applicants() {
     {list.length > 0 && <button type="button" className="btn btn-outline ap-toggle" aria-expanded={filtering} onClick={() => setFiltering(!filtering)}>{filtering ? "Hide filters" : "Filters and sort"}</button>}
     <div className="ap-layout">
     {list.length > 0 && <section className={filtering ? "card ap-filters open" : "card ap-filters"} aria-label="Filter applicants">
-        {pick("status", "Status", [...new Set(list.map((a) => a.status))])}
+        {pick("status", "Status", [...new Set(list.map((a) => a.status))].map((s) => [s, deriveStep({ status: s }).label] as const))}
         {pick("niche", "Niche", [...new Set(list.map((a) => a.niche))])}
         {number("followers", "Followers at least")}
         {number("engagement", "Engagement at least (%)")}
@@ -104,11 +105,14 @@ export default function Applicants() {
           <div className="who-line">
             {a.photoUrl && <img className="avatar" loading="lazy" decoding="async" src={a.photoUrl} alt={`Photo of ${a.name}`} style={{ objectFit: "cover" }} />}
             <div><h2>{a.name}</h2><p className="muted small">{a.niche} · {a.area}</p></div>
-            <span className={`badge ${badge[a.status] ?? "b-closed"}`}>{a.status}</span>
+            <span className={`badge ${badge[a.status] ?? "b-closed"}`}>{deriveStep(a).label}</span>
           </div>
           <p><b>{quoteText(a.quotePaise)}</b> · {a.followers.toLocaleString("en-IN")} followers <span className="muted small">({followerSource(a.followersCheckedOn)})</span></p>
           <p className="muted small">{ratingText(a.creatorRating, a.creatorReviews)}</p>
           {a.phone && <p>Phone: {a.phone}</p>}
+          {a.exitReason && ["Rejected", "Withdrawn", "Closed", "Cancelled"].includes(a.status) && <p className="muted small">{a.status} — {a.exitReason}</p>}
+          {a.status === "Approved" && !a.postedAt && <button type="button" className="btn btn-primary" onClick={() => { setFailed(""); api("agency", `/applications/${a.id}/posted`, "POST", {}).then(reload, (x: Error) => setFailed(x.message)); }}>Mark Posted</button>}
+          {a.status === "Approved" && a.postedAt && !a.verifiedAt && <button type="button" className="btn btn-primary" onClick={() => { setFailed(""); api("agency", `/applications/${a.id}/verified`, "POST").then(reload, (x: Error) => setFailed(x.message)); }}>Mark Verified</button>}
           {(a.status === "Paid" || (a.status === "Approved" && !a.quotePaise)) && <Review side="agency" applicationId={a.id} about={a.name} review={a} onSaved={reload} />}
           {more && <div className="col more" id={`more-${a.id}`}>
             {a.message && <p style={{ overflowWrap: "anywhere" }}>{a.message}</p>}

@@ -1,10 +1,12 @@
-export type Work = { postBy?: string | null; payBy?: string | null; id: string; status: string; quotePaise: number; campaignTitle: string; creatorName: string; latest: { id: string; url: string; status: string; note: string | null; liveUrl: string | null } | null };
+export type Work = { postBy?: string | null; payBy?: string | null; id: string; status: string; quotePaise: number; termsAcceptedAt?: string | null; postedAt?: string | null; verifiedAt?: string | null; campaignTitle: string; creatorName: string; latest: { id: string; url: string; status: string; note: string | null; liveUrl: string | null; liveAt?: string | null } | null };
 
 export function workLabel(w: Work) {
   if (w.status === "Paid") return "Paid";
-  if (w.status === "Approved") return w.quotePaise ? "Approved, payment pending" : "Approved, complete";
+  if (w.verifiedAt) return "Verified";
+  if (w.postedAt || w.latest?.liveUrl) return "Posted";
+  if (w.status === "Approved") return "Draft approved";
   if (w.latest?.status === "changes_requested") return "Changes requested";
-  return w.status === "Content Submitted" ? "Waiting for review" : "Not submitted";
+  return w.status === "Content Submitted" ? "Terms accepted" : "Selected";
 }
 
 /** "Payment due by 5 Jan", or that the day has passed. Days are counted in India. */
