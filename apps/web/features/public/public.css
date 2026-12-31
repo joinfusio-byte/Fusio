@@ -224,10 +224,8 @@ a.pb2-hero-card:hover{box-shadow:var(--shadow-2)}
 .pb3-pin-d{right:96px;bottom:14px}
 }
 
-/* Batch 17: no header on mobile landing, like Hypee. Logo sits in flow. */
-
+/* Batch 17: mobile landing order. Hero logo removed: header carries it. */
 @media(max-width:767px){
-.pb3-logo{display:none}
 .pb3-login{order:9;text-align:left}
 .pb3-browse{order:10}
 }

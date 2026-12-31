@@ -35,7 +35,6 @@ export function PublicHome() {
     <div className="pb">
       <section className="pb3-hero">
         <div className="pb3-left">
-          <span className="pb3-logo"><img src="/favicon.svg" alt="" width={36} height={36} />Fusio</span>
           <h1>Quick connections.<br /><b>Real collaborations.</b></h1>
           <p className="pb3-lede">Same city. Real pay. Zero DM chase.</p>
           <div className="pb3-map" aria-hidden>

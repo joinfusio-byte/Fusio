@@ -3,9 +3,12 @@
    Desktop: 72px bar, locked inner grid 1200 guest / 1280 signed-in,
    columns 200 | 1fr | 252 | 272, 20px gaps; nav x never shifts. */
 .shell.fl{--fl-bar:60px;--fl-pad:16px;--fl-gap:8px;--fl-control:40px;--fl-icon:20px}
-html body .shell.shell.fl{display:block;min-height:100dvh}
+/* Full viewport width: legacy .shell caps at 1440px centred (packages/ui
+   components.css), which inset the sticky bar left/right on wide screens.
+   The bar spans edge to edge; only .fl-inner and main keep the column. */
+html body .shell.shell.fl{display:block;width:100%;max-width:none;margin:0;min-height:100dvh}
 .fl-side,.fl-find,.fl-links{display:none}
-.fl-top{position:sticky;top:0;z-index:var(--z-sticky);border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--surface) 84%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);white-space:nowrap} /* hardcoded-ok: Option A glass bar */
+.fl-top{position:sticky;top:0;left:0;right:0;width:100%;margin:0;border-radius:0;z-index:var(--z-sticky);border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--surface) 84%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);white-space:nowrap} /* hardcoded-ok: Option A glass bar */
 .fl-inner{display:flex;align-items:center;gap:var(--fl-gap);height:calc(var(--fl-bar) + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(var(--fl-pad),env(safe-area-inset-right)) 0 max(var(--fl-pad),env(safe-area-inset-left))}
 .fl-logo-zone{display:flex;align-items:center;gap:12px;min-width:0;margin-right:auto} /* hardcoded-ok: Option A logo zone */
 .fl-top .brand{display:flex;flex:none;align-items:center;gap:10px;height:var(--fl-control);font:800 20px/1 var(--font-head);letter-spacing:-.02em;color:var(--text);text-decoration:none} /* hardcoded-ok: Option A logo */
@@ -114,8 +117,10 @@ html{scroll-padding-top:calc(88px + env(safe-area-inset-top))} /* hardcoded-ok: 
 .fl-search{width:252px} /* hardcoded-ok: Option A search */
 .fl-search-btn{display:none}
 .fl .fl-pill{display:none}
-html .shell.shell.fl>main{max-width:1280px;margin-inline:auto;padding:24px 24px 48px} /* hardcoded-ok: Option A app column */
-html .shell.shell.fl.fl-hat-guest>main{max-width:1200px} /* hardcoded-ok: Option A guest column */
+/* Main outer = inner grid + 24px padding each side, so page content edges
+   align exactly with header logo (left) and actions (right). */
+html .shell.shell.fl>main{width:100%;max-width:1328px;margin-inline:auto;padding:24px 24px 48px} /* hardcoded-ok: 1280 column + 24 padding */
+html .shell.shell.fl.fl-hat-guest>main{max-width:1248px} /* hardcoded-ok: 1200 column + 24 padding */
 html .shell.shell.fl.fl-up>main{display:flex;flex-direction:column;min-height:calc(100dvh - 72px)} /* hardcoded-ok: below the 72px bar */
 html .shell.fl.fl-up>main>footer{margin-top:auto}
 /* Brand/agency/admin: header across the top, trimmed rail under it on the left. */
@@ -131,8 +136,8 @@ html body .shell.shell.fl.fl-rail{display:grid;grid-template-columns:248px minma
 html .fx-sheet.fl-account{inset:80px 24px auto auto;width:340px;max-height:calc(100dvh - 104px);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-2)} /* hardcoded-ok: avatar panel under the 72px bar */
 }
 @media(min-width:1024px) and (max-width:1279px){
-.fl-inner{width:calc(100% - 32px);grid-template-columns:176px minmax(0,1fr) 200px 232px;column-gap:12px} /* hardcoded-ok: laptop fit, nav x fixed */
-.fl-hat-guest .fl-inner{width:calc(100% - 32px)}
+.fl-inner{width:calc(100% - 48px);grid-template-columns:176px minmax(0,1fr) 200px 232px;column-gap:12px} /* hardcoded-ok: laptop fit, nav x fixed */
+.fl-hat-guest .fl-inner{width:calc(100% - 48px)}
 .fl-hat-pr .fl-inner{grid-template-columns:176px minmax(0,1fr) 180px auto}
 .fl-search{width:200px} /* hardcoded-ok: laptop fit */
 .fl-hat-pr .fl-search{width:180px}
