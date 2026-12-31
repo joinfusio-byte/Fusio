@@ -2,12 +2,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CaretRight, Heart, MapPin, Skeleton, Star, Storefront, Users, VideoCamera } from "@fusio/ui";
-import { Logo } from "../../app/logo";
 import { apiAll, toCard, type ApiCampaign } from "../../lib/api";
 import { supabase } from "../../lib/auth";
 import { CampaignCard } from "../campaigns/card";
-import { Fees, HowItWorks, SiteLinks } from "./content";
-import { visitorLinks } from "../shell/nav";
+import { Fees, SiteLinks } from "./content";
+import { Shell } from "../shell/shell";
 import "./public.css";
 
 // Without Supabase (local testing) there is nothing to sign in to.
@@ -29,16 +28,11 @@ export function PublicHome() {
     // A failed request only hides the live sections.
     apiAll<ApiCampaign>("creator", "/campaigns").then((r) => setLive(r.items), () => setLive([]));
   }, []);
-  if (!ready) return <main className="pb" aria-busy="true"><Skeleton /></main>;
+  if (!ready) return <Shell footer={null}><div className="pb" aria-busy="true"><Skeleton /></div></Shell>;
   const hrefFor = (r: (typeof roles)[number]) => supabase ? `/signup?as=${r.as}` : r.local;
   return (
-    <main className="pb">
-      <header className="pb-nav">
-        <Logo href="/" />
-        <nav aria-label="Main">{visitorLinks.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}</nav>
-        <Link className="pb-login" href="/login">Log in</Link>
-        <Link className="pb-signin" href="/signup">Get started</Link>
-      </header>
+    <Shell footer={<footer className="pb-foot"><SiteLinks /></footer>}>
+    <div className="pb">
       <section className="pb3-hero">
         <div className="pb3-left">
           <span className="pb3-logo"><img src="/favicon.svg" alt="" width={36} height={36} />Fusio</span>
@@ -89,9 +83,8 @@ export function PublicHome() {
           <div className="pb-grid pb-swipe">{live!.slice(0, 3).map((c) => <CampaignCard key={c.id} c={toCard(c)} heading="h3" />)}</div>
         </section>
       )}
-      <HowItWorks />
       <Fees />
-      <footer className="pb-foot"><SiteLinks /></footer>
-    </main>
+    </div>
+    </Shell>
   );
 }

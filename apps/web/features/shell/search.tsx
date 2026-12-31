@@ -22,7 +22,7 @@ export function TopSearch({ scope, autoFocus = false }: { scope: SearchScope; au
   }, [autoFocus]);
   return (
     <form className="fl-search" role="search" action={scope.action}>
-      <Search size={16} aria-hidden />
+      <Search size={20} aria-hidden />
       <input ref={box} type="search" name="q" aria-label={scope.label} aria-keyshortcuts="/" placeholder={scope.placeholder} maxLength={80} enterKeyHint="search" />
     </form>
   );

@@ -4,7 +4,7 @@
 .shell.fl:has(.fa)>main{display:block;max-width:none;margin:0;padding:0}
 .fa{display:grid;gap:var(--space-5);justify-items:center;align-content:start;min-height:100dvh;padding:var(--space-8) var(--space-4) calc(var(--space-8) + env(safe-area-inset-bottom,0px));background:var(--background);color:var(--text)}
 .shell .fa :is(h1,h2,p,ul){margin:0}
-.fa .fa-logo{font:800 30px var(--font-head);color:var(--text);text-decoration:none}
+.fa .fa-logo{display:inline-flex;align-items:center;height:44px;font:800 20px/1 var(--font-head);color:var(--text);text-decoration:none} /* hardcoded-ok: header standard */
 .fa-logo span{color:var(--primary)}
 .fa-card{display:grid;gap:var(--space-4);width:100%;max-width:440px;padding:var(--space-6);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-2xl)}
 .fa-wide .fa-card{max-width:560px}
@@ -114,15 +114,15 @@
 @media(min-width:1024px){
 .fa-brand{grid-template-columns:1fr 440px;gap:var(--space-12);align-items:center;max-width:1180px;margin:0 auto;width:100%}
 .fa-brand-side{display:grid;gap:var(--space-4);align-content:center}
-.fa-brand-logo{display:flex;align-items:center;gap:10px;font:800 20px var(--font-head)}
-.fa-brand-logo img{width:36px;height:36px;border-radius:var(--radius-md)}
+.fa-brand-logo{display:flex;align-items:center;gap:8px;height:44px;font:800 20px/1 var(--font-head)} /* hardcoded-ok: header standard */
+.fa-brand-logo img{width:32px;height:32px;border-radius:var(--radius-md)} /* hardcoded-ok: header standard */
 .shell .fa .fa-brand-side h2{font-size:46px;font-weight:300;line-height:1.08}
 .fa-brand-side h2 b{font-weight:800;color:var(--primary)}
 .fa-brand-side p{color:var(--text-muted);font-size:var(--fs-body-lg)}
 .fa-brand .fa-card{padding:30px;border-radius:var(--radius-card);box-shadow:var(--shadow-2)}
 }
-.fa-mobile-logo{display:flex;align-items:center;gap:9px;font:800 18px var(--font-head)}
-.fa-mobile-logo img{width:34px;height:34px;border-radius:var(--radius-md)}
+.fa-mobile-logo{display:flex;align-items:center;gap:8px;height:44px;font:800 20px/1 var(--font-head)} /* hardcoded-ok: header standard */
+.fa-mobile-logo img{width:32px;height:32px;border-radius:var(--radius-md)} /* hardcoded-ok: header standard */
 @media(min-width:1024px){.fa-mobile-logo{display:none}}
 
 /* Batch 21: change-role option + Google terms line. */
@@ -189,7 +189,7 @@ html body .shell.shell.fl:has(.fa)>main{max-width:none;margin:0;padding:0}
 .fa .fa-google>div{border:0;background:none;box-shadow:none}
 
 /* The side panel keeps its own height instead of stretching to the form's. */
-.fa-brand-logo,.fa-mobile-logo{min-height:48px;color:var(--text);text-decoration:none}
+.fa-brand-logo,.fa-mobile-logo{color:var(--text);text-decoration:none}
 @media(min-width:1024px){
 .fa-brand .fa-brand-side{align-self:start;position:sticky;top:28px;grid-template-rows:none}
 .fa-brand .fa-brand-side .fw-map{height:250px;min-height:0}

@@ -44,12 +44,12 @@ export function Bell() {
     addEventListener("notices-read", check);
     return () => { live = false; clearInterval(timer); document.removeEventListener("visibilitychange", check); removeEventListener("notices-read", check); };
   }, [side, path]);
-  if (count === null) return null;
+  const shown = count ?? 0;
   const href = side === "admin" ? "/admin" : side === "agency" ? "/agency/notifications" : "/notifications";
   return (
-    <Link className="bell" href={href} aria-label={count ? `Notifications, ${count} new` : "Notifications"}>
+    <Link className="bell" href={href} aria-label={shown ? `Notifications, ${shown} new` : "Notifications"}>
       <BellIcon size={20} aria-hidden />
-      {count > 0 && <span aria-hidden>{count > 9 ? "9+" : count}</span>}
+      {shown > 0 && <span aria-hidden>{shown > 9 ? "9+" : shown}</span>}
     </Link>
   );
 }

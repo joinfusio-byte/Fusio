@@ -7,11 +7,6 @@ const trust = [
   ["Pay creators directly", "Fusio does not hold money or guarantee payment."],
   ["Verified before publishing", "Fusio checks every business before its campaigns go live."],
 ] as const;
-const how = [
-  ["Register and post", "Say what you need: deliverables, budget and dates. Save a draft any time."],
-  ["Publish after verification", "Once Fusio verifies your business, publish and creators can apply."],
-  ["Choose, approve and pay", "Pick creators, review their content and pay them directly."],
-] as const;
 const faq = [
   ["Who can post a campaign?", "Brands, local businesses and agencies. You can save drafts right after registering."],
   ["When can I publish?", "After Fusio verifies your business. You can prepare drafts while you wait."],
@@ -33,10 +28,6 @@ export function BrandPage() {
         </div>
       </section>
       <div className="pb-grid">{trust.map(([head, text]) => <div key={head} className="pb-card"><h2>{head}</h2><p>{text}</p></div>)}</div>
-      <section className="pb-section">
-        <h2>How it <b>works</b></h2>
-        <ol className="pb-grid pb-steps">{how.map(([head, text], i) => <li key={head} className="pb-card"><i aria-hidden>{i + 1}</i><h3>{head}</h3><p>{text}</p></li>)}</ol>
-      </section>
       <section className="pb-section">
         <h2>Common <b>questions</b></h2>
         <div className="pb-faq">{faq.map(([q, a]) => <details key={q} name="brand-faq" className="pb-card"><summary>{q}<span className="pb-faq-open" aria-hidden>Show answer <ChevronDown size={18} /></span></summary><p>{a}</p></details>)}</div>

@@ -1,5 +1,5 @@
 .pb{display:grid;gap:var(--space-8);align-content:start;min-width:0;width:100%}
-main.pb{max-width:1200px;margin:0 auto;padding:0 var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));overflow-x:clip}
+.pb{overflow-x:clip}
 .pb :is(h1,h2,h3,p,ol){margin:0}
 .pb ol{padding:0;list-style:none}
 .pb h1{font-size:clamp(34px,7vw,56px);font-weight:300;line-height:1.1}
@@ -9,10 +9,6 @@ main.pb{max-width:1200px;margin:0 auto;padding:0 var(--space-4) calc(var(--space
 .pb .btn{min-height:48px;justify-content:center}
 .pb a:focus-visible,.pb summary:focus-visible,.pb [role=radio]:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .pb-quiet{display:inline-flex;align-items:center;min-height:48px;color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:4px}
-.pb-nav{display:flex;align-items:center;gap:var(--space-3);padding-top:calc(var(--space-3) + env(safe-area-inset-top))}
-.pb-nav .brand{margin-right:auto}
-.pb-nav nav{display:none;gap:var(--space-6);margin-right:auto}
-.pb-nav nav a{display:inline-flex;align-items:center;min-height:48px;color:var(--text);font-weight:600}
 .pb-hero{display:grid;gap:var(--space-4);min-width:0}
 .pb-hero>*{display:grid;gap:var(--space-5);align-content:start;min-width:0}
 .pb-hero>:first-child{padding:var(--space-6);border-radius:var(--radius-sheet);background:var(--blush)}
@@ -33,7 +29,6 @@ main.pb{max-width:1200px;margin:0 auto;padding:0 var(--space-4) calc(var(--space
 .pb-card p{color:var(--text-muted)}
 .pb-soft{background:var(--primary-soft);border-color:transparent;scroll-margin-top:16px}
 .pb .pb-soft p{color:var(--text)}
-.pb-steps i{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--radius-full);background:var(--accent);color:var(--accent-foreground);font-style:normal;font-weight:800}
 .pb-faq{display:grid;gap:var(--space-2)}
 .pb-faq details{padding-block:var(--space-2)}
 .pb-faq summary{display:flex;align-items:center;min-height:48px;font-weight:700;cursor:pointer}
@@ -41,7 +36,7 @@ main.pb{max-width:1200px;margin:0 auto;padding:0 var(--space-4) calc(var(--space
 .pb-foot a{display:inline-flex;align-items:center;min-height:48px;color:var(--text)}
 .pb-sticky{position:sticky;bottom:0;z-index:var(--z-sticky);display:grid;justify-items:stretch;text-align:center;margin-inline:-16px;padding:var(--space-3) var(--space-4) calc(var(--space-1) + env(safe-area-inset-bottom));border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;border-top:1px solid var(--border);background:var(--surface)}
 .pb-sticky .pb-quiet{justify-content:center}
-main.pb .pb-hero .pb-actions{display:none}
+.pb .pb-hero .pb-actions{display:none}
 .pb-legal>header{display:grid;gap:var(--space-2)}
 .pb-legal>header p{color:var(--text-muted)}
 .pb-legal nav{display:none}
@@ -52,14 +47,11 @@ main.pb .pb-hero .pb-actions{display:none}
 .pb-swipe>*{flex:0 0 86%;scroll-snap-align:start}
 }
 @media(min-width:768px){
-main.pb{padding-inline:var(--space-8);padding-bottom:var(--space-8)}
-.pb-nav nav{margin-left:var(--space-6)}
-.pb-nav .brand{margin-right:0}
-.pb-nav nav{margin-right:auto}
+
 .pb-hero>:first-child{padding:var(--space-10)}
 .pb-roles [role=radiogroup]{grid-template-columns:repeat(3,minmax(0,1fr))}
 .pb-roles [role=radio]{align-content:start}
-main.pb .pb-hero .pb-actions{display:flex}
+.pb .pb-hero .pb-actions{display:flex}
 .pb-sticky{display:none}
 }
 @media(min-width:1024px){
@@ -116,16 +108,7 @@ main.pb .pb-hero .pb-actions{display:flex}
 .pb2-mini{grid-template-columns:auto 1fr;align-items:center;column-gap:10px;padding:13px}
 .pb2-mini .pb2-tile{width:34px;height:34px;border-radius:var(--radius-md);margin:0}
 .pb2-mini small{grid-column:1/-1}
-@media(max-width:420px){.pb2-duo{grid-template-columns:1fr 1fr}.pb2-hero{padding:var(--space-4)}main.pb{padding-inline:var(--space-3)}}
-/* How it works: compact vertical dotted pipeline. */
-.pb-pipe{display:grid;gap:0;max-width:720px}
-.pb-pipe li{position:relative;display:flex;gap:14px;padding:0 0 22px}
-.pb-pipe li:last-child{padding-bottom:2px}
-.pb-pipe li::before{content:"";position:absolute;left:17px;top:40px;bottom:2px;border-left:2px dotted var(--border-strong)}
-.pb-pipe li:last-child::before{display:none}
-.pb-pipe i{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:var(--radius-full);background:var(--primary-soft);color:var(--primary);font-style:normal;font-weight:800;z-index:1}
-.pb-pipe h3{margin:6px 0 3px}
-.pb-pipe p{color:var(--text-muted);line-height:1.55}
+@media(max-width:420px){.pb2-duo{grid-template-columns:1fr 1fr}.pb2-hero{padding:var(--space-4)}}
 
 /* Batch 5: CTA is the highlighted action; selected card = border only.
    Creator card is plum only when selected, so it never matches the CTA. */
@@ -139,31 +122,17 @@ a.pb2-hero-card,a.pb2-mini{text-decoration:none}
 a.pb2-hero-card:hover,a.pb2-mini:hover{border-color:var(--primary)}
 a.pb2-hero-card:hover{box-shadow:var(--shadow-2)}
 
-/* Batch 7: proper header. Logo left, nav centre, Sign in plum pill. */
-.pb-nav{position:sticky;top:0;z-index:30;margin-inline:-16px;padding:14px var(--space-4);background:rgba(246,243,248,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
-.pb-nav .brand{display:flex;align-items:center;gap:10px;font:800 20px var(--font-head);color:var(--text);text-decoration:none}
-.pb-nav .brand img{width:36px;height:36px;border-radius:var(--radius-md)}
-.pb-nav .brand .io{color:var(--text)}
-.pb-signin{margin-left:auto;display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:var(--radius-full);background:var(--primary);color:var(--primary-foreground);font-weight:800;text-decoration:none;box-shadow:var(--shadow-2)}
-@media(min-width:768px){
-.pb-nav{margin-inline:-32px;padding:var(--space-4) var(--space-8)}
-.pb-nav nav{margin-inline:auto}
-.pb-signin{margin-left:0}
-.pb-nav nav a{border-bottom:2px solid transparent}
-.pb-nav nav a:hover{border-color:var(--primary)}
-}
 
 /* Batch 8: mobile is an app screen, not a card on a page.
    No outer hero card on mobile; desktop keeps the framed card. */
 @media(max-width:767px){
 .pb2-hero{border:0;background:transparent;border-radius:0;padding:var(--space-1) 0 0}
-main.pb{padding-inline:var(--space-4)}
-.pb-nav{margin-inline:-16px}
+
 }
 
-/* Batch 10: mobile stays app-like. How it works + Fees are desktop only. */
+/* Fees section is desktop only on the landing. */
 @media(max-width:767px){
-#how,#pricing{display:none}
+#pricing{display:none}
 }
 
 /* Batch 11: browse pill, footer hidden on mobile, equal desktop spacing. */
@@ -227,7 +196,7 @@ main.pb{padding-inline:var(--space-4)}
 
 /* Batch 14: mobile landing fits one screen, no scroll movement. */
 @media(max-width:767px){
-main.pb{gap:14px;padding-bottom:14px}
+.pb{gap:14px}
 .pb3-hero{gap:14px}
 .pb3-left{gap:11px}
 .pb3-left h1{font-size:33px}
@@ -245,7 +214,7 @@ main.pb{gap:14px;padding-bottom:14px}
 /* Batch 16: mobile fills the screen like Hypee. Space distributed,
    browse + login anchored at the bottom, no dead void. */
 @media(max-width:767px){
-main.pb{min-height:100dvh;grid-template-rows:auto 1fr}
+.pb{min-height:calc(100dvh - 60px);grid-template-rows:auto 1fr}
 .pb3-hero{height:100%;grid-template-rows:auto 1fr}
 .pb3-left{grid-template-rows:auto auto 1fr}
 .pb3-map{min-height:150px;height:100%}
@@ -256,49 +225,24 @@ main.pb{min-height:100dvh;grid-template-rows:auto 1fr}
 }
 
 /* Batch 17: no header on mobile landing, like Hypee. Logo sits in flow. */
-@media(max-width:767px){
-.pb-nav{display:none}
-main.pb{padding-top:var(--space-5)}
-}
 
-/* Batch 18: mobile logo above headline; login below Agency,
-   Browse anchored at page bottom. */
-.pb3-logo{display:none}
 @media(max-width:767px){
-.pb3-logo{display:flex;align-items:center;gap:10px;font:800 20px var(--font-head)}
-.pb3-logo img{width:36px;height:36px;border-radius:var(--radius-md)}
-.pb3-left{grid-template-rows:auto auto auto 1fr}
+.pb3-logo{display:none}
 .pb3-login{order:9;text-align:left}
 .pb3-browse{order:10}
 }
 
 /* Batch 19: login centred; Browse pinned to mobile page bottom. */
 @media(max-width:767px){
-main.pb{grid-template-rows:1fr}
+.pb{grid-template-rows:1fr}
 .pb3-login{text-align:center}
 .pb3-browse{margin-top:auto}
 }
 
-/* Visitor header: six links need a wide screen. */
-.pb-login{margin-left:auto;display:inline-flex;align-items:center;min-height:48px;padding:0 var(--space-3);color:var(--text);font-weight:600;text-decoration:none}
-.pb-login+.pb-signin{margin-left:0}
-@media(min-width:1024px){.pb-nav nav{display:flex;gap:18px;white-space:nowrap;font-size:var(--fs-label)}.pb-nav .pb-login{margin-left:0}}
-
-/* Header line matches the content width; no section rule under the hero. */
-.pb-nav{border-bottom:0}
-.pb-nav::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:1px;background:var(--border)}
-@media(min-width:768px){.pb-nav::after{left:32px;right:32px}}
 .pb :where(section:not(.pb-card)){padding-bottom:0;border-bottom:0}
 /* Audit batch B: three equal steps and a footer that spans the page. */
 @media(min-width:768px){
-.pb-pipe{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);max-width:none}
-.pb-pipe li,.pb-pipe li:last-child{align-content:flex-start;flex-direction:column;gap:var(--space-3);padding:var(--space-6);border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface)}
-.pb-pipe li::before{display:none}
-.pb-pipe h3{margin:0 0 var(--space-1)}
 .pb-foot{justify-content:space-between}
-main.pb{padding-bottom:var(--space-2)}
+
 }
-/* Audit batch C: Log in reads as a button. */
-.pb-login{padding:0 18px;border-radius:var(--radius-full);background:var(--primary-soft)}
-.pb-login:hover{background:var(--border)}
 .pb-faq-open{display:inline-flex;align-items:center;gap:var(--space-2);margin-left:auto;font-size:var(--fs-label);font-weight:700;color:var(--text-muted)}.pb-faq details[open] .pb-faq-open svg{transform:rotate(180deg)}.pb-faq summary{min-height:44px;display:flex;align-items:center;gap:var(--space-3);cursor:pointer}

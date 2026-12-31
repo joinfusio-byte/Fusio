@@ -48,10 +48,8 @@ function AccountMenu({ menu, listed }: Menu) {
     return () => data.subscription.unsubscribe();
   }, [path]);
   useEffect(() => setOpen(false), [path]);
-  if (email === undefined) return null;
-  if (!email) return admin || agency
-    ? <Link className="fl-cta fl-signin" href={admin ? "/admin/login?next=/admin" : "/login?as=agency"}>Log in</Link>
-    : <Link className="fl-login" href="/login">Log in</Link>;
+  if (email === undefined) return <span className="fl-avatar fl-avatar-wait" aria-hidden />;
+  if (!email) return <Link className="fl-login" href={admin ? "/admin/login?next=/admin" : agency ? "/login?as=agency" : "/login"}>Log in</Link>;
   const links: Links = admin ? [["/admin", "Admin overview"], ["/admin/pr-requests", "PR requests"]]
     : agency ? [["/agency/me", kind === "brand" ? "Brand profile" : kind === "agency" ? "Agency profile" : "Business profile"], ...(kind === "brand" ? [] : [["/agency/team", "Team"] as const]), ["/agency/notifications", "Notifications"]]
     : [["/profile", "Profile"], ["/saved", "Saved"], ["/deliverables", "Deliverables"], ["/consents", "PR consent requests"], ["/notifications", "Notifications"],
@@ -66,11 +64,11 @@ function AccountMenu({ menu, listed }: Menu) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger className="fl-avatar" aria-label="Account menu">{photo && creator ? <img src={photo} alt="" /> : <b aria-hidden>{(admin ? email[0] : name === undefined ? "" : (name.trim() || email)[0])?.toUpperCase()}</b>}</SheetTrigger>
       <SheetContent className="fl-sheet fl-account">
-        <div className="fl-head"><SheetTitle>Account</SheetTitle><SheetClose className="fl-icon" aria-label="Close"><X aria-hidden /></SheetClose></div>
+        <div className="fl-head"><SheetTitle>Account</SheetTitle><SheetClose className="fl-icon" aria-label="Close"><X size={20} aria-hidden /></SheetClose></div>
         <p className="fl-email">{email}</p>
         <nav className="fl-list" aria-label="All screens" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
           {menu}
-          {!!extra.length && <section aria-label="More"><p className="fl-group" aria-hidden>More</p>{extra.map(([href, label]) => { const Icon = icons[href] ?? UserRound; return <Link key={href} href={href}><Icon size={21} aria-hidden />{label}<CaretRight className="fl-next" size={16} aria-hidden /></Link>; })}</section>}
+          {!!extra.length && <section aria-label="More"><p className="fl-group" aria-hidden>More</p>{extra.map(([href, label]) => { const Icon = icons[href] ?? UserRound; return <Link key={href} href={href}><Icon size={20} aria-hidden />{label}<CaretRight className="fl-next" size={20} aria-hidden /></Link>; })}</section>}
         </nav>
         <button type="button" className="btn btn-outline" onClick={() => void signOut()}>Sign out</button>
       </SheetContent>
@@ -93,10 +91,10 @@ function Picker({ menu, listed }: Menu) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger className="fl-avatar" aria-label="Account menu"><b aria-hidden>{name[0]?.toUpperCase() ?? "?"}</b></SheetTrigger>
       <SheetContent className="fl-sheet fl-account">
-        <div className="fl-head"><SheetTitle>Account</SheetTitle><SheetClose className="fl-icon" aria-label="Close"><X aria-hidden /></SheetClose></div>
+        <div className="fl-head"><SheetTitle>Account</SheetTitle><SheetClose className="fl-icon" aria-label="Close"><X size={20} aria-hidden /></SheetClose></div>
         <nav className="fl-list" aria-label="All screens" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
           {menu}
-          {!!extra.length && <section aria-label="More"><p className="fl-group" aria-hidden>More</p>{extra.map(([href, label]) => { const Icon = icons[href] ?? UserRound; return <Link key={href} href={href}><Icon size={21} aria-hidden />{label}<CaretRight className="fl-next" size={16} aria-hidden /></Link>; })}</section>}
+          {!!extra.length && <section aria-label="More"><p className="fl-group" aria-hidden>More</p>{extra.map(([href, label]) => { const Icon = icons[href] ?? UserRound; return <Link key={href} href={href}><Icon size={20} aria-hidden />{label}<CaretRight className="fl-next" size={20} aria-hidden /></Link>; })}</section>}
         </nav>
       </SheetContent>
     </Sheet>

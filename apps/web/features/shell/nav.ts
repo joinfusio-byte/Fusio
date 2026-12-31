@@ -11,15 +11,19 @@ export const sideOf = (path: string): Side =>
   /^\/agency(\/|$)/.test(path) ? "business" : /^\/admin(\/|$)/.test(path) ? "admin" : "creator";
 export const isPrModePath = (path: string) => /^\/pr-mode(\/|$)/.test(path);
 
-/** Header nav, at most five items. Brand/agency/admin keep their rail (below);
- *  their header carries chip + scoped search + one CTA + bell + avatar. */
+/** Option A Glass Grid header nav: exactly four items per signed-in role, in the
+ *  locked centre-left column. The rail/avatar menu carries the rest. */
 export const headerNav = {
-  creator: [i("/home", "Home", House), i("/discover", "Discover", Search), i("/my-campaigns", "My campaigns", ClipboardList), i("/circles", "Circles", Users), i("/saved", "Saved", Bookmark)],
-  pr: [i("/pr-mode/campaigns", "My campaigns", ClipboardList), i("/pr-mode/shortlists", "Shortlists", ListChecks), i("/pr-mode/creators", "Creators", Users), i("/pr-mode/commission", "Commission", CurrencyInr)],
+  creator: [i("/discover", "Discover", Search), i("/circles", "Circles", Users), i("/my-campaigns", "My campaigns", ClipboardList), i("/saved", "Saved", Bookmark)],
+  pr: [i("/circles", "Circles", Users), i("/pr-mode/shortlists", "Shortlists", ListChecks), i("/pr-mode/campaigns", "Campaigns", ClipboardList), i("/saved", "Saved", Bookmark)],
+  admin: [i("/admin", "Overview", LayoutDashboard), i("/admin/pr-requests", "Approvals", ShieldCheck), i("/admin/lists", "Users", Users), i("/admin/lists?kind=campaigns", "Campaigns", ClipboardList)],
 } as const;
+export const businessHeaderNav = (kind: BusinessKind): Item[] => kind === "agency"
+  ? [i("/agency", "Overview", LayoutDashboard), i("/agency/campaigns", "Campaigns", ClipboardList), i("/agency/team", "Clients", UsersRound), i("/agency/community", "Circles", MessagesSquare)]
+  : [i("/agency", "Overview", LayoutDashboard), i("/agency/campaigns", "Campaigns", ClipboardList), i("/agency/applicants", "Applicants", ListChecks), i("/agency/community", "Circles", MessagesSquare)];
 
 /** One set of header links for everyone who is not signed in. Fees lives in the footer. */
-export const visitorLinks: [href: string, label: string][] = [["/discover", "Discover"], ["/#creators", "For creators"], ["/brand", "For brands"], ["/#agencies", "For agencies"], ["/#how", "How it works"]];
+export const visitorLinks: [href: string, label: string][] = [["/discover", "Discover"], ["/#creators", "For creators"], ["/brand", "For brands"], ["/#agencies", "For agencies"]];
 
 export type BusinessKind = "brand" | "agency" | undefined;
 const who = (kind: BusinessKind) => (kind === "brand" ? "Brand" : kind === "agency" ? "Agency" : "Business");
@@ -50,7 +54,7 @@ export const groups: Record<"creator" | "admin", Group[]> = {
 
 /** Avatar-menu sections while wearing the PR hat. */
 export const prGroups: Group[] = [
-  { title: "PR", items: [...headerNav.pr] },
+  { title: "PR", items: [...headerNav.pr, i("/pr-mode/creators", "Creators", Users), i("/pr-mode/commission", "Commission", CurrencyInr)] },
   { title: "Me", items: [i("/profile", "Profile", UserRound), i("/consents", "PR consent requests", ShieldCheck), i("/settings", "Settings", SlidersHorizontal)] },
 ];
 
@@ -76,5 +80,5 @@ export const businessActions = (kind: BusinessKind): [string, string, string][] 
 /** The longest matching link is the open one. A campaign page belongs to Discover. */
 export const activeHref = (path: string, items: readonly Item[]) => {
   const at = path.startsWith("/campaigns/") ? "/discover" : path;
-  return items.map((x) => x.href).filter((h) => at === h || at.startsWith(`${h}/`)).sort((a, b) => b.length - a.length)[0];
+  return items.map((x) => x.href).filter((h) => { const base = h.split("?")[0]; return at === base || at.startsWith(`${base}/`); }).sort((a, b) => b.length - a.length)[0];
 };

@@ -73,6 +73,8 @@ function List({ kind }: { kind: Kind }) {
 
 export default function AdminLists() {
   const [kind, setKind] = useState<Kind>("users");
+  // Header nav: Campaigns lands on ?kind=campaigns, Users on the plain list.
+  useEffect(() => { const k = new URLSearchParams(location.search).get("kind"); if (k === "campaigns" || k === "agencies" || k === "users") setKind(k); }, []);
   return (<div className="ad">
     <h1>{names[kind]}</h1>
     <Tabs label="List" value={kind} onChange={setKind} tabs={(Object.keys(names) as Kind[]).map((k) => ({ key: k, label: names[k] }))} />
