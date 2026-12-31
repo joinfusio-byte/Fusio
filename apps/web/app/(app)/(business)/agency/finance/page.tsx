@@ -79,7 +79,7 @@ export default function FinancePage() {
       )}
     </section>
     <h2>Agency invoices</h2>
-    {!data.invoices.length && <EmptyState title="No agency invoices yet" />}
+    {!data.invoices.length && <EmptyState title="No agency invoices yet"><p>When a brand campaign is ready to bill, create the invoice above and it will be listed here.</p></EmptyState>}
     <div className="bz-grid">{data.invoices.map((invoice) => (
       <article key={invoice.id} className="bz-card">
         <span className="bz-pill">#{invoice.number} · {invoice.status}</span>

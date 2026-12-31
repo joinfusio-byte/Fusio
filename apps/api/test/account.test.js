@@ -232,17 +232,17 @@ test("a follower count is checked only until it changes", () => withApi(async (o
 }));
 
 test("admins manage cities and categories, and only listed names can be chosen", () => withApi(async (ok, fails) => {
-  assert.deepEqual(await ok("priya", "GET", "/options"), { categories: ["Food", "Beauty", "Fashion", "Lifestyle"], cities: ["Coimbatore"] });
+  assert.deepEqual(await ok("priya", "GET", "/options"), { categories: ["Food", "Beauty", "Fashion", "Lifestyle", "Travel", "Fitness", "Education", "Technology"], cities: ["Coimbatore", "Tirupur", "Salem", "Erode", "Chennai"] });
   await fails(403, "FORBIDDEN", "owner", "POST", "/admin/options", { kind: "city", name: "Tiruppur" });
   await fails(400, "VALIDATION_FAILED", "admin", "POST", "/admin/options", { kind: "category", name: "other" });
   await ok("admin", "POST", "/admin/options", { kind: "city", name: "Tiruppur" });
   await ok("admin", "POST", "/admin/options", { kind: "city", name: "tiruppur" });
-  assert.deepEqual((await ok("priya", "GET", "/options")).cities, ["Coimbatore", "Tiruppur"]);
+  assert.deepEqual((await ok("priya", "GET", "/options")).cities, ["Coimbatore", "Tirupur", "Salem", "Erode", "Chennai", "Tiruppur"]);
 
   const fields = { description: "A complete test campaign description.", deliverables: "1 reel", title: "Listed only", area: "RS Puram", minPaise: 100000, maxPaise: 200000, spots: 1, deadline: "2099-01-01" };
   const create = `/agencies/${agency}/campaigns`;
-  await fails(422, "UNKNOWN_CATEGORY", "owner", "POST", create, { ...fields, category: "Travel" });
-  await fails(422, "UNKNOWN_CITY", "owner", "POST", create, { ...fields, city: "Erode" });
+  await fails(422, "UNKNOWN_CATEGORY", "owner", "POST", create, { ...fields, category: "Photography" });
+  await fails(422, "UNKNOWN_CITY", "owner", "POST", create, { ...fields, city: "Madurai" });
   const draft = await ok("owner", "POST", create, { ...fields, category: "Food", city: "Tiruppur" });
 
   // Removing a name keeps it on work already saved.

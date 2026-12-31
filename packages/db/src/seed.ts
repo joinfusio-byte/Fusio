@@ -6,6 +6,7 @@ export const ids = Object.fromEntries(["owner", "viewer", "outsider", "priya", "
 
 export async function seed(db: Pick<PgDatabase<PgQueryResultHKT>, "insert">) {
   const u = (k: string, name: string) => ({ id: ids[k]!, name });
+  await db.insert(s.listOptions).values([...["Coimbatore", "Tirupur", "Salem", "Erode", "Chennai"].map((name) => ({ kind: "city" as const, name })), ...["Food", "Beauty", "Fashion", "Lifestyle", "Travel", "Fitness", "Education", "Technology"].map((name) => ({ kind: "category" as const, name }))]).onConflictDoNothing();
   await db.insert(s.users).values([u("owner", "Sample Owner"), u("viewer", "Sample Viewer"), u("outsider", "Other Agency Owner"), u("priya", "Priya (sample)"), u("arun", "Arun (sample)")]);
   await db.insert(s.userContacts).values([{ userId: ids.priya, phone: "0000000001" }, { userId: ids.arun, phone: "0000000002" }]);
   await db.insert(s.creatorProfiles).values([{ userId: ids.priya, area: "RS Puram", niche: "Food", followers: 12400, instagram: "priya.sample", igVerified: "priya.sample" }, { userId: ids.arun, area: "Peelamedu", niche: "Lifestyle", followers: 22100, instagram: "arun.sample", igVerified: "arun.sample" }]);

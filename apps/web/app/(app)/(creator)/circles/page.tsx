@@ -22,7 +22,7 @@ export default function Circles() {
     <CircleTabs on="circles" />
     <p>Join a circle for your city or interest. No campaign needed.</p>
     {failed && <p role="alert" className="msg err">{failed}</p>}
-    {!data.items.length && <EmptyState title="No circles yet" />}
+    {!data.items.length && <EmptyState title="No circles yet"><p>Circles for your city and interests will appear here. Until then, browse open campaigns.</p><Link className="btn btn-primary" href="/discover">Browse campaigns</Link></EmptyState>}
     {data.items.length > 0 && <input className="input ci-search" type="search" aria-label="Search circles" placeholder="Search circles" value={q} onChange={(e) => setQ(e.target.value)} />}
     {data.items.length > 0 && !shown.length && <p role="status">No circle matches that search.</p>}
     <div className="ci-grid">{shown.map((c) => (

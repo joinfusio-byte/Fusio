@@ -33,7 +33,7 @@ export default function Campaigns() {
         </article>
       ))}</div>
     </>)}
-    {!campaigns.length && <EmptyState title="No campaigns yet" />}
+    {!campaigns.length && <EmptyState title="No campaigns yet"><p>Post your first campaign and creators can start applying.</p><Link className="btn btn-primary" href="/agency/new">Create campaign</Link></EmptyState>}
     <div className="bz-grid">{campaigns.map((c) => (
       <article key={c.id} className="bz-card">
         <span className="bz-pill">{c.removed ? "Removed by Fusio" : c.status[0]?.toUpperCase() + c.status.slice(1)}</span>

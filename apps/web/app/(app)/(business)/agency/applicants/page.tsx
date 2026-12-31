@@ -70,7 +70,7 @@ export default function Applicants() {
       <Select label="Campaign" value={campaign.id} onChange={(v) => { sessionStorage.setItem("agency-campaign", v); setF(noFilters); setPicked([]); setTicked([]); void reload(); }} options={campaigns.map((c) => [c.id, c.title] as const)} />
     </header>
     {failed && <p role="alert" className="msg err">{failed}</p>}
-    {!list.length && <EmptyState title="No applicants yet" />}
+    {!list.length && <EmptyState title="No applicants yet"><p>Share your campaign so creators can apply. New applicants appear here.</p><Link className="btn btn-primary" href="/agency/campaigns">Open campaigns</Link></EmptyState>}
     {list.length > 0 && <button type="button" className="btn btn-outline ap-toggle" aria-expanded={filtering} onClick={() => setFiltering(!filtering)}>{filtering ? "Hide filters" : "Filters and sort"}</button>}
     <div className="ap-layout">
     {list.length > 0 && <section className={filtering ? "card ap-filters open" : "card ap-filters"} aria-label="Filter applicants">
