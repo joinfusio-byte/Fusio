@@ -268,3 +268,17 @@ html .pf .pfs .pfs-account[open]{border-color:var(--border)}
 /* Between Edit and Preview the left column holds still and the tab pill slides. */
 .pfs-side{view-transition-name:pf-side}
 .pfs-side .p7-tabs a[aria-current]{view-transition-name:pf-tab}
+/* Audit batch B: prompts for blank card sections, and the sample media kit. */
+.p7-blank{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.p7-blank li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;border:1px dashed var(--border);border-radius:20px;background:var(--surface)}
+.p7-blank span{display:grid}
+.p7-blank small{color:var(--text-muted)}
+.p7-blank a{display:grid;flex:none;place-items:center;min-width:72px;min-height:48px;border-radius:999px;background:var(--primary-soft);color:var(--text);font-weight:700}
+html .shell.shell .tl section.tl-sample{display:grid;gap:12px;max-width:480px;padding:20px;border:1px dashed var(--border);border-radius:28px;background:var(--surface)}
+.tl-sample :is(p,ul){margin:0}
+.tl-sample>p{color:var(--text-muted);font-size:13px}
+.tl-sample-id{display:flex;align-items:center;gap:12px}
+.tl-sample-id i{width:56px;height:56px;border-radius:999px;background:var(--primary-soft)}
+.tl-sample-id span{display:grid}
+.tl-sample ul{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;list-style:none}
+.tl-sample li{padding:14px 12px;border-radius:16px;background:var(--surface-2);font-size:13px}

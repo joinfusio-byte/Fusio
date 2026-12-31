@@ -96,7 +96,7 @@ html .shell.fl main table{width:100%}
 .fl-side a:hover{background:var(--surface-2)}
 .fl-side a[aria-current]{background:var(--primary);color:var(--primary-foreground);font-weight:800}
 .fl-side a b{background:var(--blush);color:var(--primary)}
-.fl h3{margin:16px 10px 6px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted)}
+.fl-side h3{margin:16px 10px 6px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted)}
 .fl-search{min-height:48px;border:1.5px solid var(--border);padding:0 18px}
 }
 
@@ -164,3 +164,14 @@ html .shell.shell.fl>main{padding-bottom:calc(128px + env(safe-area-inset-bottom
 html body .shell.shell.fl:not(:has(.fa,.sk-auth,.pb))::after{content:"";position:fixed;z-index:24;left:0;right:0;bottom:0;height:calc(92px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--background) 60%);pointer-events:none}
 body:has(.fl-account) .fl-pill{visibility:hidden}
 }
+/* Audit batch B: lilac account sheet. Muted text is too faint on lilac, so it uses the text colour. */
+html .fx-sheet.fl-account{background:var(--primary-soft)}
+html .fx-sheet.fl-account :is(.fl-email,h3){color:var(--text)}
+.fl-account .fl-list a .fl-next{flex:none;margin-left:auto}
+.fl-account .fl-list a b+.fl-next{margin-left:0}
+html .fx-sheet.fl-sheet.fl-account .fl-list a:not([aria-current]):hover,html .fx-sheet.fl-sheet.fl-account :is(.fl-icon,.fl-list+.btn):hover{background:var(--surface)}
+/* The + sheet: equal neutral rows, none looks chosen. */
+.fl-sheet .fl-actions{gap:6px;margin-top:4px}
+.fl-sheet .fl-actions a:nth-child(n){padding:12px 16px;border:1px solid var(--border);background:var(--surface)}
+.fl-sheet .fl-actions a:nth-child(n):hover{background:var(--surface-2)}
+.fl-sheet .fl-actions a span{color:var(--text-muted)}

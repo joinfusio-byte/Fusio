@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-31 - UI audit batch B (not checked on the live site)
+
+- Landing: How it works is three equal cards on wide screens; the footer links span the page with less space below.
+- Sign in and sign up: the card is centred against the left column on desktop.
+- Home: shorter next-step card; the empty campaigns box has an icon and a primary button.
+- My campaigns: larger title and step names (narrow cards name only the current step); brand name not repeated; "Payment terms" and "Your quote" labels.
+- Account sheet: lilac, with icons and chevrons. The + sheet has equal neutral rows.
+- Profile preview lists each blank section with Add; a media kit that is off shows a sample.
+- Circles: search, outline Join, and a friendlier line when a circle has no members.
+- Desktop section headings are uppercase only in the sidebar.
+
 ## 2026-12-31 - UI audit batch A
 
 - Withdraw dialog stays closed until pressed; backdrop, Cancel and Escape close it; destructive Confirm is red.

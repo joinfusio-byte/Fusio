@@ -2,13 +2,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { Select, X } from "@fusio/ui";
+import { BellIcon, Bookmark, CaretRight, ClipboardList, LayoutDashboard, Select, Send, Storefront, UserRound, UsersRound, X } from "@fusio/ui";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../../components/ui/sheet";
 import { api, devUser, users, type Me } from "../../lib/api";
 import { authFor, onAdmin, supabase } from "../../lib/auth";
 import { turnOff } from "../../lib/push";
 
 type Menu = { menu: ReactNode; listed: string[] };
+const icons: Record<string, typeof UserRound> = { "/admin": LayoutDashboard, "/agency/me": UserRound, "/agency/team": UsersRound, "/agency/notifications": BellIcon, "/pr": ClipboardList, "/profile": UserRound, "/saved": Bookmark, "/deliverables": Send, "/notifications": BellIcon, "/agency": Storefront };
 
 export function Account(props: Menu) {
   return supabase ? <AccountMenu {...props} /> : <Picker {...props} />;
@@ -57,7 +58,7 @@ function AccountMenu({ menu, listed }: Menu) {
         <p className="fl-email">{email}</p>
         <nav className="fl-list" aria-label="All screens" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
           {menu}
-          {!!extra.length && <section aria-label="More"><h3>More</h3>{extra.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}</section>}
+          {!!extra.length && <section aria-label="More"><h3>More</h3>{extra.map(([href, label]) => { const Icon = icons[href]!; return <Link key={href} href={href}><Icon size={21} aria-hidden />{label}<CaretRight className="fl-next" size={16} aria-hidden /></Link>; })}</section>}
         </nav>
         <button type="button" className="btn btn-outline" onClick={() => void signOut()}>Sign out</button>
       </SheetContent>

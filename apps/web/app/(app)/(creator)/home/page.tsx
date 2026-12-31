@@ -1,4 +1,5 @@
 "use client";
+import { Tag } from "@fusio/ui";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CampaignCard, CardSkeletons } from "../../../../features/campaigns/card";
@@ -66,9 +67,10 @@ export default function Home() {
         <div className="hm-title"><h2>{data.profile ? "Recommended for you" : "All campaigns"}</h2>{items.length > 0 && <Link href="/discover">View all</Link>}</div>
         <div className="hm-grid">{shown.slice(0, 6).map((c) => <CampaignCard key={c.id} c={c} heading="h3" />)}</div>
         {!items.length && <div className="hm-empty">
+          <span className="hm-icon" aria-hidden><Tag size={24} /></span>
           <h3>No open campaigns yet</h3>
           <p>Check back soon.</p>
-          <Link className="btn btn-outline" href="/circles">Visit Circles</Link>
+          <Link className="btn btn-primary" href="/circles">Visit Circles</Link>
         </div>}
         {items.length > 0 && !shown.length && <div className="hm-empty">
           <h3>No campaigns match</h3>

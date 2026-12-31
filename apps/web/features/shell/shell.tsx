@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Plus, X } from "@fusio/ui";
+import { CaretRight, Plus, X } from "@fusio/ui";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../../components/ui/sheet";
 import { Bell } from "./bell";
 import { useGuest } from "../../app/(app)/load";
@@ -76,7 +76,7 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
     const items = g.items.filter((x) => !x.href.endsWith("/notifications"));
     return !!items.length && <section key={g.title} aria-label={g.title}><h3>{g.title}</h3>{items.map(({ href, label, icon: Icon }) => (
       <Link key={href} href={href} aria-current={current === href ? "page" : undefined} className={[onPhone.has(href) && "fl-on-bar", (side !== "creator" || top.some(([h]) => h === href)) && "fl-on-top"].filter(Boolean).join(" ") || undefined}>
-        <Icon size={21} aria-hidden />{label}{badge(href) > 0 && <b>{badge(href)}</b>}
+        <Icon size={21} aria-hidden />{label}{badge(href) > 0 && <b>{badge(href)}</b>}<CaretRight className="fl-next" size={16} aria-hidden />
       </Link>
     ))}</section>;
   });

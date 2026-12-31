@@ -59,7 +59,7 @@ export function views(apps: Mine[], work: Work[]) {
 export const actionFirst = (list: View[]) => list.filter((v) => v.group === "action").sort((x, y) => x.due.localeCompare(y.due) || x.rank - y.rank);
 
 export function money(a: Mine) {
-  return a.quotePaise ? { amount: inr(a.quotePaise), label: a.barter ? "your quote + barter" : "your quote" } : { amount: "Barter", label: a.barter || "no cash" };
+  return a.quotePaise ? { amount: inr(a.quotePaise), label: a.barter ? "Your quote + barter" : "Your quote" } : { amount: "Barter", label: a.barter || "no cash" };
 }
 export function payment(v: View): [string, string] {
   const { a, w } = v;

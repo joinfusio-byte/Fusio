@@ -289,3 +289,12 @@ main.pb{grid-template-rows:1fr}
 .pb-nav::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:1px;background:var(--border)}
 @media(min-width:768px){.pb-nav::after{left:32px;right:32px}}
 .pb :where(section:not(.pb-card)){padding-bottom:0;border-bottom:0}
+/* Audit batch B: three equal steps and a footer that spans the page. */
+@media(min-width:768px){
+.pb-pipe{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:none}
+.pb-pipe li,.pb-pipe li:last-child{align-content:flex-start;flex-direction:column;gap:12px;padding:24px;border:1px solid var(--border);border-radius:28px;background:var(--surface)}
+.pb-pipe li::before{display:none}
+.pb-pipe h3{margin:0 0 4px}
+.pb-foot{justify-content:space-between}
+main.pb{padding-bottom:8px}
+}

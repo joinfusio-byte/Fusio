@@ -213,11 +213,7 @@ html .fa.fa-brand:has(.fa-strength) .fa-brand-side{top:12px}
 }
 
 /* The card is only as tall as its content. */
-@media(min-width:1024px){html .fa.fa-brand .fa-card{height:auto;align-self:start}}
-
-/* The card starts level with the top of the "Quick connections" letters:
-   48px logo row + 16px gap + 10px of space above the 58px headline. */
-@media(min-width:1024px){html .fa.fa-brand .fa-card{margin-top:74px}}
+@media(min-width:1024px){html .fa.fa-brand .fa-card{height:auto;align-self:center}}
 
 /* A stand-in the size of Google's button, so the spot is never empty. */
 .fa-google-wait{display:none}

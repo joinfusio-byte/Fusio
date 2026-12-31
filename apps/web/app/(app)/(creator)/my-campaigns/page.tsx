@@ -32,7 +32,7 @@ export default function MyCampaigns() {
       <article key={a.id} id={`item-${a.id}`} className={`p6-card${v.tone === "amber" ? " p6-attention" : ""}${v.group === "waiting" ? " p6-calm" : ""}${wide ? " p6-wide" : ""}`}>
         <Head word={v.word} tone={v.tone} pill={v.pill} />
         <Title name={a.agencyName} title={a.campaignTitle} area={a.area} {...money(a)} />
-        <Facts items={[["What to do", v.todo, v.todoSub], ["By when", v.when, v.whenSub], ["Payment", pay, paySub]]} />
+        <Facts items={[["What to do", v.todo, v.todoSub], ["By when", v.when, v.whenSub], [a.quotePaise && a.status !== "Paid" ? "Payment terms" : "Payment", pay, paySub]]} />
         <Stepper v={v} />
         <div className="p6-foot">
           <div className="p6-quiet">

@@ -39,3 +39,9 @@ html .shell.shell .hm-head{gap:4px}
 /* A white track reads better on the blush card. */
 html .shell.shell .hm-bar progress,html .shell.shell .hm-bar progress::-webkit-progress-bar{background:var(--surface)}
 html .shell.shell .hm-progress{justify-self:start;display:inline-flex;align-items:center;min-height:48px;color:var(--text-muted);font-size:13px;text-decoration:underline}
+/* Audit batch B: a shorter next-step card, and an empty state with an icon. */
+html .shell.shell .hm-next{gap:6px;padding:14px 16px}
+html .shell.shell .hm-next h2{font-size:16px}
+html .shell.shell .hm-next p{font-size:13px}
+html .shell.shell .hm-next .btn{justify-self:start;min-height:48px;margin-top:4px}
+html .shell.shell .hm-icon{display:grid;place-items:center;width:56px;height:56px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}

@@ -72,10 +72,12 @@ export function Head({ word, tone, pill, tick }: { word: string; tone: Tone; pil
   return <div className="p6-head"><p className={`p6-status p6-${tone}`}>{tick ? <span className="p6-tick" aria-hidden><Icon name="check" /></span> : <i aria-hidden />}{word}</p>{pill && <span className={`p6-pill p6-${pill.tone}`}>{pill.text}</span>}</div>;
 }
 export function Title({ name, title, area, amount, label }: { name: string; title: string; area?: string; amount: string; label: string }) {
+  // A campaign title that already names the brand does not need the name again underneath.
+  const named = title.toLowerCase().includes(name.trim().toLowerCase());
   return (
     <div className="p6-title">
       <Tile name={name} />
-      <div className="p6-names"><h3>{title}</h3><p><b>{name}</b>{area ? ` · ${area}` : ""}</p></div>
+      <div className="p6-names"><h3>{title}</h3><p>{!named && <b>{name}</b>}{!named && area ? " · " : ""}{area}</p></div>
       <p className="p6-money"><strong>{amount}</strong><span title={label}>{label}</span></p>
     </div>
   );

@@ -54,6 +54,11 @@ export default function Kit() {
           </> : <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run("/me/kit", "POST", "Media kit is on.")}>Turn on media kit</button>}
         </section>
       </div>
+      {!url && <section className="tl-sample" aria-label="Sample media kit">
+        <p>Sample of the page brands would see</p>
+        <div className="tl-sample-id"><i aria-hidden /><span><b>Your name</b><small>Your niche · Your area</small></span></div>
+        <ul><li>Followers</li><li>Lowest rate</li><li>Portfolio links</li><li>Work Passport</li></ul>
+      </section>}
       {note && <p role={note.ok ? "status" : "alert"} className={note.ok ? "done" : "msg err"}>{note.text}</p>}
     </div>
   );
