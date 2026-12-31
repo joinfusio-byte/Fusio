@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027-01-01 - Approved-PR role backend (no web UI yet; run supabase/0051.sql first)
+
+- A creator can request PR access on the same login (justification, agencies worked with, WhatsApp); an admin approves or rejects with a reason.
+- An approved PR posts campaigns only inside a circle they belong to. PR campaigns are never public and never appear in Discover/home/search; only circle members (and the PR) can see and apply, and the PR can apply to their own campaign.
+- PR shortlists go to an agency on Fusio (owner/admins notified) or to an outside agency by CSV/WhatsApp. A creator's payment details are shared only after that creator approves consent for that shortlist and supplies the details; commission payer (creator/brand) and bps/flat amount are recorded with a summary.
+- Legacy agency-invited PR sheet (`pr_assignments`/`pr_rows`) is unchanged and keeps working.
+
 ## 2026-12-31 - Settings page and UI audit batch C (not checked on the live site)
 
 - New Settings page (/settings, and /agency/settings for businesses): account, phone alerts where supported, privacy, Instagram status, help and legal, log out, delete account with a typed confirmation. Linked from the account sheet and the profile's Account and privacy panel. No API or database change.

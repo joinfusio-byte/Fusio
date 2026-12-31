@@ -1,6 +1,8 @@
-// PR shortlist routes. Permissions are checked in @fusio/db/pr.
+// Legacy agency-invited PR sheet routes, kept for existing invites/data.
+// The approved-PR role for creators is pr-role-routes.ts. Permissions: @fusio/db/pr.
 import { isPr } from "@fusio/db/applications";
 import * as pr from "@fusio/db/pr";
+import { isApprovedPr } from "@fusio/db/pr-role";
 import { idSchema, joinInput, prLookup, prReview, prRowInput, prRowPatch, prTerms, prToggle } from "@fusio/types";
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Put, Query, Req } from "@nestjs/common";
 import type { IncomingMessage } from "node:http";
@@ -18,7 +20,7 @@ export class PrController {
   constructor(@Inject(CONTEXT) private context: Context) {}
   @Get() async mine(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
-    return { ...(await pr.mine(db, userId)), isPr: await isPr(db, userId) };
+    return { ...(await pr.mine(db, userId)), isPr: await isPr(db, userId), isApprovedPr: await isApprovedPr(db, userId) };
   }
   @Post("accept") @HttpCode(200) accept(@Req() req: IncomingMessage, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { EmptyState } from "@fusio/ui";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, inr, useLoad } from "../../../../../lib/api";
 import { Pending } from "../../../load";
 import { ShareButton } from "../../../share";
@@ -12,9 +12,13 @@ import "../../../../../features/business/business.css";
 export default function Campaigns() {
   const { data, error, reload } = useLoad(load);
   const [failed, setFailed] = useState("");
+  const [q, setQ] = useState("");
+  // The header search lands here as ?q=, scoped to this business's campaigns.
+  useEffect(() => { setQ(new URLSearchParams(location.search).get("q") ?? ""); }, []);
   const act = (path: string, body: object) => { setFailed(""); api("agency", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   if (!data) return <Pending error={error} retry={reload} />;
-  const { agency, campaigns, photos, assignments, assignable } = data;
+  const { agency, campaigns: allCampaigns, photos, assignments, assignable } = data;
+  const campaigns = q ? allCampaigns.filter((c) => c.title.toLowerCase().includes(q.trim().toLowerCase())) : allCampaigns;
   return (<div className="bz">
     <h1>Your campaigns</h1>
     {agency && agency.approvalStatus !== "approved"
@@ -22,6 +26,7 @@ export default function Campaigns() {
         <p id="create-reason" className="muted small">Publishing unlocks after approval. You can save drafts now and publish them once approved.</p></>
       : <Link className="btn btn-primary" href="/agency/new">New campaign</Link>}
     {failed && <p role="alert" className="msg err">{failed}</p>}
+    {q && <p role="status" className="muted small">{campaigns.length} {campaigns.length === 1 ? "campaign" : "campaigns"} matching “{q}”. <Link href="/agency/campaigns" onClick={() => setQ("")}>Show all</Link></p>}
     {assignments.length > 0 && (<>
       <h2>Assigned to you</h2>
       <div className="bz-grid">{assignments.map((a) => (
@@ -36,7 +41,7 @@ export default function Campaigns() {
         </article>
       ))}</div>
     </>)}
-    {!campaigns.length && <EmptyState title="No campaigns yet"><p>{agency?.approvalStatus !== "approved" ? "Save your first draft now. Creators can apply once you are approved and publish it." : agency?.kind === "brand" ? "Post your first campaign yourself, or assign it to an agency, and creators can start applying." : "Post your first campaign and creators can start applying."}</p><Link className="btn btn-primary" href="/agency/new">{agency?.approvalStatus !== "approved" ? "Create campaign draft" : "Create campaign"}</Link></EmptyState>}
+    {!allCampaigns.length && <EmptyState title="No campaigns yet"><p>{agency?.approvalStatus !== "approved" ? "Save your first draft now. Creators can apply once you are approved and publish it." : agency?.kind === "brand" ? "Post your first campaign yourself, or assign it to an agency, and creators can start applying." : "Post your first campaign and creators can start applying."}</p><Link className="btn btn-primary" href="/agency/new">{agency?.approvalStatus !== "approved" ? "Create campaign draft" : "Create campaign"}</Link></EmptyState>}
     <div className="bz-grid">{campaigns.map((c) => (
       <article key={c.id} className="bz-card">
         <span className="bz-pill">{c.removed ? "Removed by Fusio" : c.status[0]?.toUpperCase() + c.status.slice(1)}</span>

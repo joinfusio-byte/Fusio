@@ -43,6 +43,18 @@ async function request<T>(side: keyof typeof users, path: string, method: string
   return data as T;
 }
 
+/** For file downloads (CSV) that are not JSON. Same sign-in as api(). */
+export async function apiText(side: keyof typeof users, path: string): Promise<string> {
+  const res = await fetch(`/api${path}`, { headers: await identity(side) });
+  const text = await res.text();
+  if (!res.ok) {
+    let message = "Cannot reach the API. Start it and try again.";
+    try { message = (JSON.parse(text) as { error?: { message?: string } }).error?.message ?? message; } catch { /* keep the plain message */ }
+    throw new Error(message);
+  }
+  return text;
+}
+
 // Last result of screens that ask to keep it. A full reload, as on sign-out, clears it.
 const kept = new WeakMap<() => Promise<unknown>, unknown>();
 

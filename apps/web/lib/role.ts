@@ -8,7 +8,8 @@ export const readRole = (): Role | "" => {
 };
 
 const INVITE = "fusio-pr-invite";
-/** Remembers a PR invite while the person signs in. An empty value forgets it. */
+/** Remembers an agency PR invite while the person signs in. An empty value forgets it.
+ *  This is the legacy agency-invite flow, not the approved PR role (PR mode). */
 export const keepInvite = (token: string) => {
   if (/^[A-Za-z0-9_-]{20,100}$/.test(token)) sessionStorage.setItem(INVITE, token);
   else sessionStorage.removeItem(INVITE);

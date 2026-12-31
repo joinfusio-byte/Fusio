@@ -74,7 +74,8 @@ const portfolioColumns = {
 
 const campaignColumns = {
   agencyRating: average(agencyReviews), agencyReviews: total(agencyReviews),
-  id: s.campaigns.id, agencyId: s.campaigns.agencyId, agencyName: s.agencies.name, title: s.campaigns.title, area: s.campaigns.area,
+  id: s.campaigns.id, agencyId: s.campaigns.agencyId, prOwnerId: s.campaigns.prOwnerId, visibility: s.campaigns.visibility,
+  agencyName: sql<string>`coalesce("agencies"."name", (select u.name from users u where u.id = "campaigns"."pr_owner_id"))`, title: s.campaigns.title, area: s.campaigns.area,
   coverAt: s.campaigns.coverAt, logoAt: s.agencies.logoAt,
   minPaise: s.campaigns.minPaise, maxPaise: s.campaigns.maxPaise, spots: s.campaigns.spots, deadline: s.campaigns.deadline, status: s.campaigns.status,
   category: s.campaigns.category, deliverables: s.campaigns.deliverables, minFollowers: s.campaigns.minFollowers, maxFollowers: s.campaigns.maxFollowers, description: s.campaigns.description,
@@ -86,8 +87,10 @@ const campaignColumns = {
 
 export function listCampaigns(db: Db, page: Page & { area?: string }, today = todayIn()) {
   return asUser(db, null, async (tx) => {
-    const rows = await tx.select(campaignColumns).from(s.campaigns).innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
+    const rows = await tx.select(campaignColumns).from(s.campaigns).leftJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
       .where(and(
+        // Discover/home/search: PR campaigns are circle-only and never listed here.
+        isNull(s.campaigns.prOwnerId), eq(s.campaigns.visibility, "public"),
         eq(s.campaigns.status, "published"),
         gte(s.campaigns.deadline, today),
         page.area ? eq(s.campaigns.area, page.area) : undefined,
@@ -127,17 +130,36 @@ async function paymentRecord(db: Db, agencyId: string, today: string) {
   return record.onTime + record.late + record.overdue >= MIN_RESULTS ? record : null;
 }
 
+/** A PR circle campaign is visible only to its PR owner, members of its target
+ * circle(s), its applicants and platform admins. Everyone else gets NOT_FOUND. */
+export async function canSeeCampaign(db: Db, userId: string | null, campaign: { prOwnerId: string | null; id: string }) {
+  if (!campaign.prOwnerId) return true;
+  if (!userId) return false;
+  if (campaign.prOwnerId === userId) return true;
+  const [admin] = await db.select({ userId: s.platformAdmins.userId }).from(s.platformAdmins).where(eq(s.platformAdmins.userId, userId));
+  if (admin) return true;
+  const [member] = await db.select({ circleId: s.campaignCircles.circleId }).from(s.campaignCircles)
+    .innerJoin(s.circleMembers, and(eq(s.circleMembers.circleId, s.campaignCircles.circleId), eq(s.circleMembers.userId, userId)))
+    .where(eq(s.campaignCircles.campaignId, campaign.id)).limit(1);
+  if (member) return true;
+  const [applied] = await db.select({ id: s.applications.id }).from(s.applications).where(and(eq(s.applications.campaignId, campaign.id), eq(s.applications.creatorId, userId))).limit(1);
+  return !!applied;
+}
+
 export async function getCampaign(db: Db, userId: string | null, campaignId: string, today = todayIn()) {
+  const [meta] = await db.select({ id: s.campaigns.id, prOwnerId: s.campaigns.prOwnerId }).from(s.campaigns).where(eq(s.campaigns.id, campaignId));
+  if (!meta || !(await canSeeCampaign(db, userId, meta))) throw new StatusError("NOT_FOUND");
   const campaign = await asUser(db, userId, async (tx) => {
-    const [row] = await tx.select({ ...campaignColumns, brandId: s.campaigns.brandId, assignedAgencyId: s.campaigns.assignedAgencyId, assignmentStatus: s.campaigns.assignmentStatus, agencyAbout: s.agencies.about, agencyWebsite: s.agencies.website }).from(s.campaigns).innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId)).where(eq(s.campaigns.id, campaignId));
+    const [row] = await tx.select({ ...campaignColumns, brandId: s.campaigns.brandId, assignedAgencyId: s.campaigns.assignedAgencyId, assignmentStatus: s.campaigns.assignmentStatus, agencyAbout: sql<string>`coalesce("agencies"."about", '')`, agencyWebsite: sql<string>`coalesce("agencies"."website", '')` }).from(s.campaigns).leftJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId)).where(eq(s.campaigns.id, campaignId));
     if (!row) throw new StatusError("NOT_FOUND");
     return row;
   });
+  const circleIds = meta.prOwnerId ? (await db.select({ id: s.campaignCircles.circleId }).from(s.campaignCircles).where(eq(s.campaignCircles.campaignId, campaignId))).map((r) => r.id) : [];
   // Totals only, counted outside the row rules, which would show a creator just their own applications.
   const [applicants] = await db.select({ n: count() }).from(s.applications).where(and(eq(s.applications.campaignId, campaignId), ne(s.applications.status, "Withdrawn")));
-  const [paid] = await db.select({ n: count() }).from(s.applications).innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
-    .where(and(eq(s.campaigns.agencyId, campaign.agencyId), eq(s.applications.status, "Paid")));
-  return { ...campaign, filled: (await filledCounts(db, [campaignId])).get(campaignId) ?? 0, applicants: applicants!.n, agencyPaid: paid!.n, payments: await paymentRecord(db, campaign.agencyId, today) };
+  const [paid] = campaign.agencyId ? await db.select({ n: count() }).from(s.applications).innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
+    .where(and(eq(s.campaigns.agencyId, campaign.agencyId), eq(s.applications.status, "Paid"))) : [{ n: 0 }];
+  return { ...campaign, circleIds, filled: (await filledCounts(db, [campaignId])).get(campaignId) ?? 0, applicants: applicants!.n, agencyPaid: paid!.n, payments: campaign.agencyId ? await paymentRecord(db, campaign.agencyId, today) : null };
 }
 
 /** A first sign-in gets a row. The id is the one in the verified token. False for a deleted account. */
@@ -324,9 +346,10 @@ export async function imageSlot(db: Db, actorId: string, kind: ImageKind, id: st
     await requireRole(db, actorId, id, MANAGERS);
     return logoKey(id);
   }
-  const [campaign] = await db.select({ agencyId: s.campaigns.agencyId, status: s.campaigns.status }).from(s.campaigns).where(eq(s.campaigns.id, id));
+  const [campaign] = await db.select({ agencyId: s.campaigns.agencyId, prOwnerId: s.campaigns.prOwnerId, status: s.campaigns.status }).from(s.campaigns).where(eq(s.campaigns.id, id));
   if (!campaign) throw new StatusError("NOT_FOUND");
-  await requireRole(db, actorId, campaign.agencyId, EDITORS);
+  if (campaign.prOwnerId) { if (campaign.prOwnerId !== actorId) throw new StatusError("NOT_FOUND"); }
+  else await requireRole(db, actorId, campaign.agencyId!, EDITORS);
   if (adding && campaign.status === "closed") throw new StatusError("CAMPAIGN_CLOSED");
   return coverKey(id);
 }
@@ -342,9 +365,10 @@ export async function setImage(db: Db, actorId: string, kind: ImageKind, id: str
 
 /** Members cannot report their own campaign. A draft is not visible to anyone else. */
 export async function reportCover(db: Db, userId: string, campaignId: string, reason: string) {
-  const [campaign] = await db.select({ agencyId: s.campaigns.agencyId, status: s.campaigns.status, coverAt: s.campaigns.coverAt }).from(s.campaigns).where(eq(s.campaigns.id, campaignId));
-  if (!campaign?.coverAt || campaign.status === "draft") throw new StatusError("NOT_FOUND");
-  const [member] = await db.select({ role: s.agencyMembers.role }).from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, campaign.agencyId), eq(s.agencyMembers.userId, userId)));
+  const [campaign] = await db.select({ id: s.campaigns.id, agencyId: s.campaigns.agencyId, prOwnerId: s.campaigns.prOwnerId, status: s.campaigns.status, coverAt: s.campaigns.coverAt }).from(s.campaigns).where(eq(s.campaigns.id, campaignId));
+  if (!campaign?.coverAt || campaign.status === "draft" || !(await canSeeCampaign(db, userId, campaign))) throw new StatusError("NOT_FOUND");
+  if (campaign.prOwnerId === userId) throw new StatusError("FORBIDDEN");
+  const [member] = campaign.agencyId ? await db.select({ role: s.agencyMembers.role }).from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, campaign.agencyId), eq(s.agencyMembers.userId, userId))) : [];
   if (member) throw new StatusError("FORBIDDEN");
   await db.insert(s.reports).values({ reporterId: userId, coverOf: campaignId, reason }).onConflictDoNothing();
 }
@@ -390,7 +414,8 @@ async function requireRole(tx: Db, actorId: string, agencyId: string, roles: Age
 }
 async function lockOwnCampaign(tx: Db, actorId: string, campaignId: string, roles: AgencyRole[]) {
   const [campaign] = await tx.select().from(s.campaigns).where(eq(s.campaigns.id, campaignId)).for("update");
-  if (!campaign) throw new StatusError("NOT_FOUND");
+  // Agency routes never manage a PR-run campaign; pr-role.ts does.
+  if (!campaign || !campaign.agencyId) throw new StatusError("NOT_FOUND");
   await requireRole(tx, actorId, campaign.agencyId, roles);
   return campaign;
 }
@@ -466,7 +491,7 @@ export function updateDraft(db: Db, actorId: string, campaignId: string, fields:
     const current = await lockOwnCampaign(tx, actorId, campaignId, EDITORS);
     if (current.status !== "draft") throw new StatusError("INVALID_TRANSITION");
     if (fields.prOn !== undefined && fields.prOn !== current.prOn) {
-      await requireRole(tx, actorId, current.agencyId, MANAGERS);
+      await requireRole(tx, actorId, current.agencyId!, MANAGERS);
       if (!fields.prOn) await tx.update(s.prAssignments).set({ removedAt: new Date() }).where(and(eq(s.prAssignments.campaignId, campaignId), isNull(s.prAssignments.removedAt)));
     }
     const next = { ...current, ...fields };
@@ -485,7 +510,7 @@ export function publishCampaign(db: Db, actorId: string, campaignId: string, tod
   return db.transaction(async (tx) => {
     const current = await lockOwnCampaign(tx, actorId, campaignId, MANAGERS);
     if (current.status !== "draft") throw new StatusError("INVALID_TRANSITION");
-    const [agency] = await tx.select({ approvalStatus: s.agencies.approvalStatus }).from(s.agencies).where(eq(s.agencies.id, current.agencyId));
+    const [agency] = await tx.select({ approvalStatus: s.agencies.approvalStatus }).from(s.agencies).where(eq(s.agencies.id, current.agencyId!));
     if (agency?.approvalStatus !== "approved") throw new StatusError("AGENCY_NOT_VERIFIED");
     if (current.deadline < today) throw new StatusError("DEADLINE_PASSED");
     if (current.description.trim().length < 30 || !current.deliverables.trim()) throw new StatusError("INCOMPLETE_CAMPAIGN");
@@ -575,8 +600,11 @@ export function apply(db: Db, actorId: string, campaignId: string, quotePaise: n
     // The lock makes applying, closing and selecting run one after the other.
     const [campaign] = await tx.select().from(s.campaigns).where(eq(s.campaigns.id, campaignId)).for("update");
     if (!campaign || campaign.status === "draft") throw new StatusError("NOT_FOUND");
-    const [member] = await tx.select().from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, campaign.agencyId), eq(s.agencyMembers.userId, actorId)));
+    const [member] = campaign.agencyId ? await tx.select().from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, campaign.agencyId), eq(s.agencyMembers.userId, actorId))) : [];
     if (member) throw new StatusError("FORBIDDEN");
+    // PR campaigns live in a circle: only its members (and the PR, applying to
+    // their own campaign) may apply. Non-members get the missing-record answer.
+    if (campaign.prOwnerId && campaign.prOwnerId !== actorId && !(await canSeeCampaign(tx, actorId, campaign))) throw new StatusError("NOT_FOUND");
     if (campaign.status !== "published" || campaign.deadline < today) throw new StatusError("CAMPAIGN_CLOSED");
     const [filled] = await tx.select({ n: count() }).from(s.applications).where(and(eq(s.applications.campaignId, campaignId), inArray(s.applications.status, FILLED)));
     const earlier = await tx.select({ status: s.applications.status }).from(s.applications).where(and(eq(s.applications.campaignId, campaignId), eq(s.applications.creatorId, actorId)));
@@ -594,7 +622,7 @@ export function apply(db: Db, actorId: string, campaignId: string, quotePaise: n
     const [created] = await tx.insert(s.applications).values({ campaignId, creatorId: actorId, quotePaise: barterOnly ? 0 : quotePaise, ...fields, termsAcceptedAt: acceptedTerms ? new Date() : null }).returning();
     await tx.execute(sql`reset role`);
     await audit(tx, actorId, "application.Applied", created!.id);
-    await notifyAgency(tx, campaignId, created!.id, "application.Applied");
+    await notifyAgency(tx, campaignId, created!.id, "application.Applied", actorId);
     return created!;
   });
 }
@@ -603,10 +631,10 @@ export async function myApplications(db: Db, userId: string, page: Page) {
   const found = await asUser(db, userId, async (tx) => {
     const rows = await tx.select({
       id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, createdAt: s.applications.createdAt,
-      campaignId: s.campaigns.id, campaignTitle: s.campaigns.title, agencyName: s.agencies.name, ...reviewOf(false),
+      campaignId: s.campaigns.id, campaignTitle: s.campaigns.title, agencyName: sql<string>`coalesce("agencies"."name", (select u.name from users u where u.id = "campaigns"."pr_owner_id"))`, ...reviewOf(false),
     }).from(s.applications)
       .innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
-      .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
+      .leftJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
       .where(and(
         eq(s.applications.creatorId, userId),
         page.cursor ? sql`(${s.applications.createdAt}, ${s.applications.id}) < (select "createdAt", id from applications where id = ${page.cursor})` : undefined,
@@ -697,13 +725,14 @@ export function listAgencyCampaigns(db: Db, actorId: string, agencyId: string) {
 // Notifications have no row rules, so every query here must filter on the signed-in user.
 export function myNotifications(db: Db, userId: string, page: Page = { limit: 50 }) {
   return db.transaction(async (tx) => {
-    const rows = await tx.select({ id: s.notifications.id, kind: s.notifications.kind, readAt: s.notifications.readAt, campaignTitle: s.campaigns.title, creatorName: s.users.name, campaignId: s.campaigns.id, createdAt: s.notifications.createdAt, agencyName: s.agencies.name })
+    const rows = await tx.select({ id: s.notifications.id, kind: s.notifications.kind, entityId: s.notifications.entityId, readAt: s.notifications.readAt, campaignTitle: sql<string>`coalesce("campaigns"."title", '')`, creatorName: s.users.name, campaignId: s.campaigns.id, createdAt: s.notifications.createdAt, agencyName: sql<string>`coalesce("agencies"."name", (select u.name from users u where u.id = "campaigns"."pr_owner_id"), '')` })
       .from(s.notifications)
-      // A notification points at an application or at a community post.
+      // A notification points at an application, a community post, a campaign,
+      // or (PR role/shortlists) at a record with no campaign at all.
       .leftJoin(s.applications, eq(s.applications.id, s.notifications.entityId))
       .leftJoin(s.communityPosts, and(eq(s.communityPosts.id, s.notifications.entityId), isNull(s.communityPosts.removedAt)))
-      .innerJoin(s.campaigns, or(eq(s.campaigns.id, s.applications.campaignId), eq(s.campaigns.id, s.communityPosts.campaignId), eq(s.campaigns.id, s.notifications.entityId)))
-      .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
+      .leftJoin(s.campaigns, or(eq(s.campaigns.id, s.applications.campaignId), eq(s.campaigns.id, s.communityPosts.campaignId), eq(s.campaigns.id, s.notifications.entityId)))
+      .leftJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
       .leftJoin(s.users, eq(s.users.id, s.applications.creatorId))
       .where(and(
         eq(s.notifications.userId, userId),
@@ -729,8 +758,10 @@ export function savedList(db: Db, userId: string, page: Page = { limit: 50 }, to
   return db.transaction(async (tx) => {
     const rows = await tx.select(campaignColumns).from(s.savedCampaigns)
       .innerJoin(s.campaigns, eq(s.campaigns.id, s.savedCampaigns.campaignId))
-      .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
+      .leftJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
       .where(and(eq(s.savedCampaigns.userId, userId), eq(s.campaigns.status, "published"), gte(s.campaigns.deadline, today),
+        // A saved PR campaign disappears again once the saver leaves its circle.
+        sql`("campaigns"."pr_owner_id" is null or "campaigns"."pr_owner_id" = ${userId} or exists (select 1 from campaign_circles cc join circle_members cm on cm.circle_id = cc.circle_id where cc.campaign_id = "campaigns"."id" and cm.user_id = ${userId}))`,
         page.cursor ? sql`(${s.savedCampaigns.createdAt}, ${s.savedCampaigns.campaignId}) < (select "createdAt", campaign_id from saved_campaigns where campaign_id = ${page.cursor} and user_id = ${userId})` : undefined))
       .orderBy(desc(s.savedCampaigns.createdAt), desc(s.savedCampaigns.campaignId)).limit(page.limit + 1);
     return paged(rows, page.limit);
@@ -739,8 +770,8 @@ export function savedList(db: Db, userId: string, page: Page = { limit: 50 }, to
 export async function setSaved(db: Db, userId: string, campaignId: string, on: boolean) {
   if (!on) await db.delete(s.savedCampaigns).where(and(eq(s.savedCampaigns.userId, userId), eq(s.savedCampaigns.campaignId, campaignId)));
   else {
-    const [campaign] = await db.select({ status: s.campaigns.status }).from(s.campaigns).where(eq(s.campaigns.id, campaignId));
-    if (!campaign || campaign.status !== "published") throw new StatusError("NOT_FOUND");
+    const [campaign] = await db.select({ id: s.campaigns.id, prOwnerId: s.campaigns.prOwnerId, status: s.campaigns.status }).from(s.campaigns).where(eq(s.campaigns.id, campaignId));
+    if (!campaign || campaign.status !== "published" || !(await canSeeCampaign(db, userId, campaign))) throw new StatusError("NOT_FOUND");
     await db.insert(s.savedCampaigns).values({ userId, campaignId }).onConflictDoNothing();
   }
   return { ok: true };
@@ -811,12 +842,12 @@ export async function adminAgencies(db: Db, userId: string, page: Search) {
 export async function adminCampaigns(db: Db, userId: string, page: Search) {
   await requireAdmin(db, userId);
   const rows = await db.select({
-    id: s.campaigns.id, title: s.campaigns.title, agencyName: s.agencies.name, status: s.campaigns.status, deadline: s.campaigns.deadline,
+    id: s.campaigns.id, title: s.campaigns.title, agencyName: sql<string>`coalesce("agencies"."name", (select u.name from users u where u.id = "campaigns"."pr_owner_id"))`, prOwnerId: s.campaigns.prOwnerId, visibility: s.campaigns.visibility, status: s.campaigns.status, deadline: s.campaigns.deadline,
     removed: sql<boolean>`"campaigns"."removed_at" is not null`,
     featured: sql<boolean>`"campaigns"."featured_at" is not null`,
     applications: sql<number>`(select count(*)::int from applications a where a.campaign_id = "campaigns"."id" and a.status <> 'Withdrawn')`,
   }).from(s.campaigns)
-    .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
+    .leftJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
     .where(and(page.q ? or(ilike(s.campaigns.title, like(page.q)), ilike(s.agencies.name, like(page.q))) : undefined, page.cursor ? sql`(${s.campaigns.deadline}, ${s.campaigns.id}) < (select deadline, id from campaigns where id = ${page.cursor})` : undefined))
     .orderBy(desc(s.campaigns.deadline), desc(s.campaigns.id)).limit(page.limit + 1);
   return paged(rows, page.limit);
@@ -922,8 +953,8 @@ export async function listAssignableAgencies(db: Db, actorId: string) {
 export function assignAgency(db: Db, actorId: string, campaignId: string, assignedAgencyId: string, brandBudgetPaise?: number | null) {
   return db.transaction(async (tx) => {
     const [campaign] = await tx.select().from(s.campaigns).where(eq(s.campaigns.id, campaignId)).for("update");
-    if (!campaign) throw new StatusError("NOT_FOUND");
-    const brandId = campaign.brandId ?? campaign.agencyId;
+    if (!campaign || campaign.prOwnerId) throw new StatusError("NOT_FOUND");
+    const brandId = campaign.brandId ?? campaign.agencyId!;
     await requireRole(tx, actorId, brandId, MANAGERS);
     const [brand] = await tx.select({ kind: s.agencies.kind }).from(s.agencies).where(eq(s.agencies.id, brandId));
     if (brand?.kind !== "brand") throw new StatusError("FORBIDDEN");

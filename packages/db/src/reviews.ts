@@ -11,12 +11,12 @@ export function addReview(db: Db, actorId: string, applicationId: string, rating
     // The lock stops the same side reviewing twice at once.
     const [application] = await tx.select().from(s.applications).where(eq(s.applications.id, applicationId)).for("update");
     if (!application) throw new StatusError("NOT_FOUND");
-    const [campaign] = await tx.select({ agencyId: s.campaigns.agencyId }).from(s.campaigns).where(eq(s.campaigns.id, application.campaignId));
+    const [campaign] = await tx.select({ agencyId: s.campaigns.agencyId, prOwnerId: s.campaigns.prOwnerId }).from(s.campaigns).where(eq(s.campaigns.id, application.campaignId));
     const byAgency = application.creatorId !== actorId;
     if (byAgency) {
-      const [member] = await tx.select({ role: s.agencyMembers.role }).from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, campaign!.agencyId), eq(s.agencyMembers.userId, actorId)));
-      if (!member) throw new StatusError("NOT_FOUND");
-      if (member.role === "viewer") throw new StatusError("FORBIDDEN");
+      const [member] = campaign!.agencyId ? await tx.select({ role: s.agencyMembers.role }).from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, campaign!.agencyId), eq(s.agencyMembers.userId, actorId))) : [];
+      if (!member && campaign!.prOwnerId !== actorId) throw new StatusError("NOT_FOUND");
+      if (member?.role === "viewer") throw new StatusError("FORBIDDEN");
     }
     const finished = application.status === "Paid" || (application.status === "Approved" && application.quotePaise === 0);
     if (!finished) throw new StatusError("INVALID_TRANSITION");
@@ -37,8 +37,9 @@ export async function reportReview(db: Db, actorId: string, applicationId: strin
     const [member] = await db.select({ role: s.agencyMembers.role }).from(s.agencyMembers)
       .innerJoin(s.campaigns, eq(s.campaigns.agencyId, s.agencyMembers.agencyId))
       .where(and(eq(s.campaigns.id, application.campaignId), eq(s.agencyMembers.userId, actorId)));
-    if (!member) throw new StatusError("NOT_FOUND");
-    if (member.role === "viewer") throw new StatusError("FORBIDDEN");
+    const [prRun] = member ? [] : await db.select({ prOwnerId: s.campaigns.prOwnerId }).from(s.campaigns).where(eq(s.campaigns.id, application.campaignId));
+    if (!member && prRun?.prOwnerId !== actorId) throw new StatusError("NOT_FOUND");
+    if (member?.role === "viewer") throw new StatusError("FORBIDDEN");
   }
   const rows = await db.select().from(s.reviews).where(eq(s.reviews.applicationId, applicationId));
   const theirs = rows.find((r) => r.byAgency === isCreator && !r.removedAt);

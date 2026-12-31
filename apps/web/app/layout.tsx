@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
+import "./premium.css";
 import { RegisterSw } from "./register-sw";
 import { PageTransition } from "../features/shell/transition";
 import { InstallBanner } from "./install";

@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { closeAgency, deleteAccount, exportAccount } from "@fusio/db/account";
 import { changeStatus, isPr } from "@fusio/db/applications";
+import { myStatus as prRoleStatus } from "@fusio/db/pr-role";
 import * as service from "@fusio/db/campaigns";
 import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
@@ -79,8 +80,8 @@ async function dropFiles(context: Context, { removedKeys, ...result }: { ok: boo
 }
 
 /** Swaps the stored upload times for short-lived links. */
-function withImages<T extends { id: string; agencyId: string; coverAt: Date | null; logoAt: Date | null }>({ photos }: Context, { coverAt, logoAt, ...c }: T) {
-  return { ...c, coverUrl: photos && coverAt ? photos.viewUrl(service.coverKey(c.id)) : null, logoUrl: photos && logoAt ? photos.viewUrl(service.logoKey(c.agencyId)) : null };
+function withImages<T extends { id: string; agencyId: string | null; coverAt: Date | null; logoAt: Date | null }>({ photos }: Context, { coverAt, logoAt, ...c }: T) {
+  return { ...c, coverUrl: photos && coverAt ? photos.viewUrl(service.coverKey(c.id)) : null, logoUrl: photos && logoAt && c.agencyId ? photos.viewUrl(service.logoKey(c.agencyId)) : null };
 }
 
 @Controller("me")
@@ -89,7 +90,7 @@ export class MeController {
 
   @Get() async me(@Req() req: IncomingMessage) {
     const { db, userId } = signedIn(this.context, req);
-    const found = { ...(await service.me(db, userId)), pr: await isPr(db, userId) };
+    const found = { ...(await service.me(db, userId)), pr: await isPr(db, userId), prRole: (await prRoleStatus(db, userId)).status };
     const { photos } = this.context;
     const me = { ...found, agencies: found.agencies.map(({ logoAt, ...a }) => ({ ...a, logoUrl: photos && logoAt ? photos.viewUrl(service.logoKey(a.agencyId)) : null })) };
     if (!me.creatorProfile) return { ...me, photos: !!photos };

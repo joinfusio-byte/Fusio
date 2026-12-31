@@ -1,62 +1,105 @@
+/* App shell + header standard.
+   One sticky bar for every role: 64px desktop / 56px mobile, white at 92% with blur,
+   1px lilac border, content max 1200px. Logo + role chip (Creator|PR toggle for an
+   approved PR), at most five nav items, one scoped search, one dark CTA, bell, avatar.
+   Brand/agency/admin keep a trimmed rail on desktop. Phones: 4 tabs + centre +. */
 html body .shell.shell.fl{display:block;min-height:100dvh}
-.fl-side,.fl-wide{display:none}
-.fl-top{position:sticky;top:0;z-index:var(--z-sticky);display:flex;align-items:center;gap:var(--space-2);padding:calc(var(--space-2) + env(safe-area-inset-top)) var(--space-4) var(--space-2);background:var(--background)}
-.fl-phone{display:flex;align-items:center;gap:var(--space-2)}
+.fl-side,.fl-find,.fl-links{display:none}
+.fl-top{position:sticky;top:0;z-index:var(--z-sticky);display:flex;align-items:center;gap:var(--space-2);min-height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) var(--space-4) 0;border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px)} /* hardcoded-ok: header standard 56px mobile, 92% white */
+.fl-top .brand{display:flex;flex:none;align-items:center;gap:10px;font:800 var(--fs-title) var(--font-head);color:var(--text);text-decoration:none} /* hardcoded-ok: logo gap matches the wordmark everywhere */
+.fl-chip{flex:none;padding:4px 10px;border-radius:var(--radius-full);background:var(--primary-soft);color:var(--text);font-size:var(--fs-micro);font-weight:800} /* hardcoded-ok: chip padding from the approved header visual */
+.fl-toggle{display:flex;flex:none;padding:3px;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface-2)} /* hardcoded-ok: toggle track from the approved header visual */
+.fl-toggle button{min-height:32px;padding:0 12px;border:0;border-radius:var(--radius-full);background:none;color:var(--text-muted);font:inherit;font-size:var(--fs-caption);font-weight:800;cursor:pointer} /* hardcoded-ok: toggle segment from the approved header visual */
+.fl-toggle button.on{background:var(--primary);color:var(--primary-foreground)}
 .fl-gap{flex:1}
+.fl-cta{display:inline-flex;flex:none;align-items:center;min-height:40px;padding:0 var(--space-4);border-radius:var(--radius-full);background:var(--primary);color:var(--primary-foreground);font-size:var(--fs-label);font-weight:700;text-decoration:none;white-space:nowrap} /* hardcoded-ok: header CTA height inside the 56/64px bar */
+.fl-login{display:inline-flex;flex:none;align-items:center;min-height:40px;padding:0 var(--space-4);border-radius:var(--radius-full);background:var(--primary-soft);color:var(--text);font-size:var(--fs-label);font-weight:700;text-decoration:none} /* hardcoded-ok: header ghost height inside the 56/64px bar */
+.fl-login:hover{background:var(--border)}
+.fl-iconbtn,.fl-top .bell,.fl-avatar{display:grid;flex:none;place-items:center;width:var(--touch-min);height:var(--touch-min);padding:0;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface);color:var(--primary);cursor:pointer}
+.fl-top .bell{position:relative;text-decoration:none}
+.fl-top .bell span{position:absolute;top:-2px;right:-2px;display:grid;place-items:center;min-width:17px;height:17px;padding:0 var(--space-1);border-radius:var(--radius-full);background:var(--danger);color:var(--primary-foreground);font-size:var(--fs-micro);font-weight:700} /* hardcoded-ok: badge size from the approved header visual */
+.fl-avatar{overflow:hidden;background:var(--primary-soft);font-weight:800}
+.fl-avatar img{width:100%;height:100%;object-fit:cover}
+.fl-search{display:flex;align-items:center;gap:var(--space-2);width:min(280px,26vw);min-height:40px;padding:0 var(--space-4);border:1.5px solid var(--border);border-radius:var(--radius-full);background:var(--surface);color:var(--text-muted)} /* hardcoded-ok: search pill inside the 56/64px bar */
+.fl-search:focus-within{outline:2px solid var(--primary);outline-offset:2px}
+.fl-search input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:var(--fs-label)}
+.fl-sheet .fl-search{width:100%;min-height:var(--control-h)}
 .fl a:focus-visible,.fl button:focus-visible,.fl-sheet :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.fl-icon{display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:var(--radius-full);background:none;color:var(--text);cursor:pointer}
-.fl-join{display:grid;place-items:center;min-height:48px;padding:0 var(--space-5);border-radius:var(--radius-full);background:var(--primary);color:var(--primary-foreground);font-weight:600}
-html .shell.shell.fl>main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
-.fl-pill{position:fixed;z-index:25;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-around;gap:var(--space-1);max-width:480px;margin-inline:auto;padding:var(--space-2);border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface);box-shadow:var(--shadow-2)}
-.fl-pill a{display:grid;flex:1;justify-items:center;gap:2px;min-height:48px;align-content:center;border-radius:var(--radius-full);color:var(--text-muted);font-size:var(--fs-caption);font-weight:600}
-.fl-pill a[aria-current]{background:var(--primary-soft);color:var(--text)}
-.fl-pill .fl-icon{width:56px;height:56px;background:var(--primary);color:var(--primary-foreground)}
+.fl-icon{display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:var(--radius-full);background:none;color:var(--text);cursor:pointer} /* hardcoded-ok: sheet close touch target */
+html .shell.shell.fl>main{padding-bottom:calc(112px + env(safe-area-inset-bottom))} /* hardcoded-ok: room for the fixed bottom pill */
+.fl-pill{position:fixed;z-index:25;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);align-items:center;gap:2px;max-width:480px;margin-inline:auto;padding:7px;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface);box-shadow:var(--shadow-2)} /* hardcoded-ok: bottom pill from the approved visual */
+.fl-pill a{display:grid;justify-items:center;gap:2px;padding:7px 0;border-radius:var(--radius-full);color:var(--text-muted);font-size:var(--fs-micro);font-weight:700;text-decoration:none} /* hardcoded-ok: bottom pill tab from the approved visual */
+.fl-pill a[aria-current]{background:var(--primary-soft);color:var(--primary)}
+.fl-pill .fl-centre{justify-self:center;width:52px;height:52px;margin:-18px 0;border:0;border-radius:var(--radius-full);background:var(--primary);color:var(--primary-foreground);box-shadow:var(--shadow-2);cursor:pointer;display:grid;place-items:center} /* hardcoded-ok: raised centre + from the approved visual */
 html .fx-sheet.fl-sheet{position:fixed;inset:auto 0 0 0;z-index:var(--z-sheet);width:auto;height:auto;max-width:none;max-height:85dvh;overflow-y:auto;padding:var(--space-4) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;background:var(--surface);color:var(--text)}
 .fl-head{display:flex;justify-content:space-between;align-items:center;font-size:var(--fs-title);font-weight:700}
-.fl h3,.fl-sheet h3{margin:var(--space-4) var(--space-3) var(--space-1);font-size:var(--fs-small);font-weight:600;color:var(--text-muted)}
-.fl-side a,.fl-list a{display:flex;align-items:center;gap:var(--space-3);min-height:48px;padding:0 var(--space-3);border-radius:var(--radius-full);color:var(--text);font-weight:500}
-.fl-side a:hover{background:var(--primary-soft)}
-.fl-side a[aria-current],.fl-list a[aria-current]{background:var(--primary);color:var(--primary-foreground);font-weight:700}
-.fl-side a b,.fl-list a b{margin-left:auto;padding:0 var(--space-2);border-radius:var(--radius-full);background:var(--accent);color:var(--accent-foreground);font-size:var(--fs-caption)}
-.fl-actions{display:grid;gap:var(--space-2);margin-top:var(--space-3)}
-.fl-actions a{display:grid;gap:2px;padding:var(--space-4) var(--space-5);border-radius:var(--radius-2xl);background:var(--primary-soft);color:var(--text)}
-.fl-actions a:first-child{background:var(--blush)}
+.fl-group{margin:var(--space-4) var(--space-3) var(--space-2);font-size:var(--fs-micro);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+.fl-side a,.fl-list a{display:flex;align-items:center;gap:var(--space-3);min-height:48px;padding:0 var(--space-3);border-radius:var(--radius-full);color:var(--text);font-weight:500;text-decoration:none} /* hardcoded-ok: menu row touch target */
+.fl-side a:hover{background:var(--surface-2)}
+.fl-side a[aria-current],.fl-list a[aria-current]{background:var(--primary-soft);color:var(--text);font-weight:700}
+.fl-side a b,.fl-list a b,.fl-links a b{margin-left:auto;padding:0 7px;border-radius:var(--radius-full);background:var(--danger);color:var(--primary-foreground);font-size:var(--fs-micro);font-weight:800} /* hardcoded-ok: nav badge from the approved header visual */
+.fl-links a b{margin-left:0}
+.fl-actions{display:grid;gap:6px;margin-top:var(--space-3)} /* hardcoded-ok: + sheet row gap */
+.fl-actions a{display:grid;gap:2px;padding:var(--space-3) var(--space-4);border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--surface);color:var(--text);text-decoration:none}
+.fl-actions a:hover{background:var(--surface-2)}
 .fl-actions span{color:var(--text-muted);font-size:var(--fs-label)}
-.fl-actions a:first-child span{color:var(--text)}
-.fl-skip{position:fixed;top:8px;left:8px;z-index:60;display:grid;place-items:center;min-height:48px;padding:0 var(--space-5);border-radius:var(--radius-full);background:var(--primary);color:var(--primary-foreground);font-weight:700;transform:translateY(-200%)}
+.fl-skip{position:fixed;top:8px;left:8px;z-index:60;display:grid;place-items:center;min-height:48px;padding:0 var(--space-5);border-radius:var(--radius-full);background:var(--primary);color:var(--primary-foreground);font-weight:700;transform:translateY(-200%)} /* hardcoded-ok: skip link touch target */
 .fl-skip:focus{transform:none}
 .fl>main:focus{outline:none}
-@media(min-width:1024px){
-html body .shell.shell.fl{padding-left:264px}
-.fl-side{display:block;position:fixed;inset:0 auto 0 0;width:264px;overflow-y:auto;padding:var(--space-5) var(--space-3);background:var(--surface);border-right:1px solid var(--border)}
-.fl-wide{display:block}
-.fl-top{padding-inline:var(--space-8)}
-.fl-phone,.fl-pill{display:none}
-html .shell.shell.fl>main{max-width:1200px;padding:var(--space-4) var(--space-8) var(--space-12)}
+html .fx-sheet.fl-account{display:flex;flex-direction:column;gap:var(--space-3);background:var(--primary-soft)}
+html .fx-sheet.fl-account :is(.fl-email,h3){color:var(--text)}
+.fl-account .btn{min-height:48px;flex:none} /* hardcoded-ok: sign-out touch target */
+.fl-email{margin:0;color:var(--text);overflow-wrap:anywhere}
+.fl-account .fl-list a .fl-next{flex:none;margin-left:auto}
+.fl-account .fl-list a b+.fl-next{margin-left:0}
+@media(hover:hover){html .fx-sheet.fl-sheet.fl-account .fl-list a:not([aria-current]):hover,html .fx-sheet.fl-sheet.fl-account :is(.fl-icon,.fl-list+.btn):hover{background:var(--surface)}}
+.fl-list a,.fl-sheet :is(.fl-icon,.btn){transition:background-color .2s ease}
+/* Account menu: hide links that are already on screen, and headings left empty. */
+@media(max-width:1023px){.fl-account .fl-on-bar{display:none}.fl-account .fl-list section:not(:has(a:not(.fl-on-bar))){display:none}}
+@media(min-width:1024px){.fl-account .fl-on-top{display:none}.fl-account .fl-list section:not(:has(a:not(.fl-on-top))){display:none}}
+/* Room for the fixed bottom bar and the sticky header, at the end of a page and when jumping to a field. */
+html{scroll-padding-top:calc(72px + env(safe-area-inset-top))} /* hardcoded-ok: 56px bar plus breathing room */
+@media(max-width:1023px){
+html{scroll-padding-bottom:calc(128px + env(safe-area-inset-bottom))} /* hardcoded-ok: bottom pill clearance */
+html .shell.shell.fl>main{padding-bottom:calc(128px + env(safe-area-inset-bottom))} /* hardcoded-ok: bottom pill clearance */
+html body .shell.shell.fl:not(:has(.fa,.sk-auth,.pb))::after{content:"";position:fixed;z-index:24;left:0;right:0;bottom:0;height:calc(92px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--background) 60%);pointer-events:none} /* hardcoded-ok: fade behind the bottom pill */
+body:has(.fl-account) .fl-pill{visibility:hidden}
 }
+@media(min-width:1024px){
+html{scroll-padding-top:calc(80px + env(safe-area-inset-top))} /* hardcoded-ok: 64px bar plus breathing room */
+.fl-top{gap:var(--space-3);min-height:calc(64px + env(safe-area-inset-top));padding-inline:max(var(--space-8),calc((100% - 1200px)/2 + var(--space-8)))} /* hardcoded-ok: header standard 64px desktop, 1200px content */
+.fl-rail>.fl-top{padding-inline:var(--space-8)}
+.fl-links{display:flex;align-items:center;gap:2px;margin-left:var(--space-2);white-space:nowrap} /* hardcoded-ok: nav pill gap from the approved header visual */
+.fl-links a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:var(--radius-full);color:var(--text);font-size:var(--fs-label);font-weight:600;text-decoration:none} /* hardcoded-ok: nav pill from the approved header visual */
+.fl-links a:hover{background:var(--surface-2)}
+.fl-links a[aria-current]{background:var(--primary-soft);font-weight:700}
+.fl-find{display:block}
+.fl-search-btn{display:none}
+.fl .fl-pill{display:none}
+html .shell.shell.fl>main{max-width:1200px;margin-inline:auto;padding:var(--space-4) var(--space-8) var(--space-12)} /* hardcoded-ok: 1200px content column */
+html .shell.shell.fl.fl-up>main{display:flex;flex-direction:column;min-height:calc(100dvh - 64px)} /* hardcoded-ok: below the 64px bar */
+html .shell.fl.fl-up>main>footer{margin-top:auto}
+/* Brand/agency/admin: header across the top, trimmed rail under it on the left. */
+html body .shell.shell.fl.fl-rail{display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto 1fr} /* hardcoded-ok: rail width from the approved visual */
+.fl-rail>.fl-top{grid-column:1/-1}
+.fl-rail>.fl-side{display:block;position:sticky;top:calc(64px + env(safe-area-inset-top));height:calc(100dvh - 64px - env(safe-area-inset-top));overflow-y:auto;padding:var(--space-4) 10px;background:var(--surface);border-right:1px solid var(--border)} /* hardcoded-ok: rail under the 64px bar */
+.fl-rail>main{grid-column:2;width:100%}
+.fl-side section{display:grid;gap:2px} /* hardcoded-ok: rail row gap */
+.fl-side a{min-height:36px;gap:10px;padding:0 10px;border-radius:var(--radius-sm);font-size:var(--fs-small);font-weight:500;transition:background-color .15s ease} /* hardcoded-ok: compact rail rows */
+.fl-side a svg{width:18px;height:18px} /* hardcoded-ok: rail icon size */
+html .fx-sheet.fl-account{inset:72px 24px auto auto;width:340px;max-height:calc(100dvh - 96px);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-2)} /* hardcoded-ok: avatar panel under the 64px bar */
+}
+@media(pointer:coarse){.fl-side a{min-height:var(--touch-min)}}
 @media(prefers-reduced-motion:reduce){.fl *,.fl-sheet{animation:none!important;transition:none!important}}
-.fl-top .bell{position:relative;display:grid;flex:none;place-items:center;width:48px;height:48px;border-radius:var(--radius-full);background:var(--surface);color:var(--text)}
-.fl-top .bell span{position:absolute;top:2px;right:2px;display:grid;place-items:center;min-width:18px;height:18px;padding:0 var(--space-1);border-radius:var(--radius-full);background:var(--danger);color:var(--primary-foreground);font-size:var(--fs-micro);font-weight:700}
-.fl-avatar{display:grid;flex:none;place-items:center;width:48px;height:48px;padding:0;overflow:hidden;border:0;border-radius:var(--radius-full);background:var(--blush);color:var(--text);cursor:pointer}
-.fl-avatar img{width:100%;height:100%;object-fit:cover}
-html .fx-sheet.fl-account{display:flex;flex-direction:column;gap:var(--space-3)}
-.fl-account .btn{min-height:48px;flex:none}
-.fl-email{margin:0;color:var(--text-muted);overflow-wrap:anywhere}
-.fl-signin{flex:none}
-.fl-login{display:inline-flex;flex:none;align-items:center;min-height:48px;padding:0 var(--space-3);color:var(--text);font-weight:600;text-decoration:none}
-.fl-search{display:flex;align-items:center;gap:var(--space-2);width:min(360px,30vw);min-height:48px;padding:0 var(--space-5);border:1px solid var(--border-strong);border-radius:var(--radius-full);background:var(--surface);color:var(--text-muted)}
-.fl-search:focus-within{outline:2px solid var(--primary);outline-offset:2px}
-.fl-search input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);font:inherit}
-@media(min-width:1024px){html .fx-sheet.fl-account{inset:72px 24px auto auto;width:340px;max-height:calc(100dvh - 96px);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-2)}}
 /* One look for the shared Tabs control: a pill segment. */
 html .shell.fl .tabs{display:flex;flex-wrap:wrap;gap:var(--space-1);padding:var(--space-1);overflow:visible;border:0;border-radius:var(--radius-card);background:var(--primary-soft)}
-html .shell.fl .tabs button{flex:1 1 auto;min-height:48px;margin:0;padding:0 var(--space-4);border:0;border-radius:var(--radius-full);background:none;color:var(--text);font-weight:600}
+html .shell.fl .tabs button{flex:1 1 auto;min-height:48px;margin:0;padding:0 var(--space-4);border:0;border-radius:var(--radius-full);background:none;color:var(--text);font-weight:600} /* hardcoded-ok: tab touch target */
 html .shell.fl .tabs button.on{background:var(--primary);color:var(--primary-foreground)}
 html .shell.fl .tabs.glide:has(>.glide-line) button.on{background:none}
 html .shell.fl .tabs.glide button{position:relative;z-index:1}
 html .shell.fl .tabs .count{margin-left:var(--space-2);padding:0 var(--space-2);border-radius:var(--radius-full);background:var(--accent);color:var(--accent-foreground);font-size:var(--fs-caption)}
-/* The measured line becomes the sliding highlight behind the chosen tab. */
-html .shell.fl .tabs .glide-line{height:var(--h);margin-top:calc(3px - var(--h));border-radius:var(--radius-full)}
+html .shell.fl .tabs .glide-line{height:var(--h);margin-top:calc(3px - var(--h));border-radius:var(--radius-full)} /* hardcoded-ok: measured tab highlight */
+html .shell.fl main table{width:100%}
 /* One table for every list: cards on a phone, a full-width table on a wide screen. */
 .fl-table,.fl-table tbody,.fl-table tr,.fl-table th,.fl-table td{display:block;text-align:left;overflow-wrap:anywhere}
 .fl-table{width:100%}
@@ -72,113 +115,6 @@ html .shell.fl .tabs .glide-line{height:var(--h);margin-top:calc(3px - var(--h))
 .fl-table thead th{border-top:0;font-size:var(--fs-small);color:var(--text-muted)}
 .fl-table tbody tr:hover{background:var(--primary-soft)}
 }
-html .shell.fl main table{width:100%}
-
-/* Batch 30: app shell, approved visual. Mobile bottom nav + top bar,
-   desktop sidebar. Minimal icons, pastel accents. */
-.fl-top{padding:calc(14px + env(safe-area-inset-top)) var(--space-4) 10px;background:var(--background)}
-.fl-icon{width:var(--touch-min);height:var(--touch-min);background:var(--surface);border:1px solid var(--border);color:var(--primary)}
-.fl-top .bell{width:var(--touch-min);height:var(--touch-min);border:1px solid var(--border);color:var(--primary)}
-.fl-top .bell span{top:-2px;right:-2px;min-width:17px;height:17px;font-size:var(--fs-micro)}
-.fl-avatar{width:var(--touch-min);height:var(--touch-min);background:var(--primary-soft);color:var(--primary);font-weight:800}
-.fl-pill{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);align-items:center;gap:2px;padding:7px;border-radius:var(--radius-full);box-shadow:var(--shadow-2)}
-.fl-pill a{gap:2px;min-height:0;padding:7px 0;font-size:var(--fs-micro);font-weight:700;color:var(--text-muted)}
-.fl-pill a[aria-current]{background:var(--primary-soft);color:var(--primary)}
-.fl-pill .fl-icon{justify-self:center;width:52px;height:52px;margin:-18px 0;border:0;background:var(--primary);color:var(--primary-foreground);box-shadow:var(--shadow-2)}
-.fl-actions a{border-radius:var(--radius-xl)}
-.fl-actions a:nth-child(1){background:var(--primary-soft)}
-.fl-actions a:nth-child(2){background:var(--blush)}
-.fl-actions a:nth-child(3){background:var(--sky)}
-.fl-actions a:nth-child(4){background:var(--sage)}
-@media(min-width:1024px){
-.fl-side{padding:var(--space-5) 14px}
-.fl-side a{min-height:44px;padding:0 var(--space-3);font-size:var(--fs-small);font-weight:600;border-radius:var(--radius-full)}
-.fl-side a:hover{background:var(--surface-2)}
-.fl-side a[aria-current]{background:var(--primary);color:var(--primary-foreground);font-weight:800}
-.fl-side a b{background:var(--blush);color:var(--primary)}
-.fl-side h3{margin:var(--space-4) 10px 6px;font-size:var(--fs-micro);font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted)}
-.fl-search{min-height:48px;border:1.5px solid var(--border);padding:0 18px}
-}
-
-/* Desktop creator and visitor pages follow the landing page: top header, centred 1200px, no sidebar. */
-.fl-brand,.fl-links{display:none}
-@media(min-width:1024px){
-html body .shell.shell.fl.fl-up{padding-left:0}
-.fl-up>.fl-side{display:none}
-.fl-up>.fl-top{gap:var(--space-3);padding:var(--space-4) max(var(--space-8),calc((100% - 1200px)/2 + var(--space-8)))}
-.fl-up>.fl-top::after{content:"";position:absolute;bottom:0;left:max(32px,calc((100% - 1200px)/2 + 32px));right:max(32px,calc((100% - 1200px)/2 + 32px));height:1px;background:var(--border)}
-html .shell.shell.fl.fl-up>main{display:flex;flex-direction:column;min-height:calc(100dvh - 85px)}
-html .shell.fl.fl-up>main>footer{margin-top:auto}
-.fl-up .fl-brand{display:block}
-.fl-up .fl-brand .brand{display:flex;align-items:center;gap:10px;font:800 var(--fs-title) var(--font-head);color:var(--text);text-decoration:none}
-.fl-up .fl-links{position:relative;display:flex;gap:18px;margin-left:var(--space-4);white-space:nowrap}
-.fl-links>i{position:absolute;bottom:0;height:2px;background:var(--primary);transition:left .38s cubic-bezier(.22,1,.36,1),width .38s cubic-bezier(.22,1,.36,1)}
-.fl-links:has(>i) a[aria-current]:not(:hover){border-color:transparent}
-.fl-links a{display:inline-flex;align-items:center;gap:6px;min-height:48px;border-bottom:2px solid transparent;color:var(--text);font-size:var(--fs-label);font-weight:600;text-decoration:none}
-.fl-links a:hover,.fl-links a[aria-current]{border-color:var(--primary)}
-.fl-links a b{padding:0 7px;border-radius:var(--radius-full);background:var(--blush);color:var(--primary);font-size:var(--fs-micro)}
-.fl-up .fl-find{display:none}
-}
-@media(min-width:1440px){
-.fl-up .fl-find{display:block}
-.fl-up .fl-search{width:220px}
-}
-
-/* The phone bar styles above come later than the first desktop rule, so hide it again here. */
-@media(min-width:1024px){.fl .fl-pill{display:none}}
-
-/* Hover highlights in the account panel and menus. */
-@media(hover:hover){
-html .fx-sheet.fl-sheet .fl-list a:not([aria-current]):hover{background:var(--primary-soft)}
-html .fx-sheet.fl-sheet :is(.fl-icon,.fl-list+.btn):hover{background:var(--primary-soft)}
-}
-.fl-list a,.fl-sheet :is(.fl-icon,.btn){transition:background-color .2s ease}
-
-/* Same bold wordmark in the sidebar and phone bar as in the top header. */
-.fl-side .brand,.fl-phone .brand{display:flex;align-items:center;gap:10px;font:800 var(--fs-title) var(--font-head);color:var(--text);text-decoration:none}
-
-/* Desktop sidebar: compact rows with a gap, and a soft fill for the current page. */
-@media(min-width:1024px){
-html body .shell.shell.fl{padding-left:232px}
-.fl-side{width:232px;padding:var(--space-4) 10px}
-.fl-side section{display:grid;gap:2px}
-.fl-side a{min-height:36px;gap:10px;padding:0 10px;border-radius:var(--radius-sm);font-size:var(--fs-small);font-weight:500;color:var(--text);transition:background-color .15s ease}
-.fl-side a svg{width:18px;height:18px}
-.fl-side a:hover{background:var(--surface-2)}
-.fl-side a[aria-current]{background:var(--primary-soft);color:var(--text);font-weight:700}
-}
-
 /* Sign-in gate: a narrow centred card on desktop, no outer card on phones. */
-html .shell.shell .gate{width:100%;max-width:440px;justify-self:center}
+html .shell.shell .gate{width:100%;max-width:440px;justify-self:center} /* hardcoded-ok: gate card width */
 @media(max-width:767px){html .shell.shell .gate{border:0;background:none;box-shadow:none}}
-
-/* Account menu: hide links that are already on screen, and headings left empty. */
-@media(max-width:1023px){.fl-account .fl-on-bar{display:none}.fl-account .fl-list section:not(:has(a:not(.fl-on-bar))){display:none}}
-@media(min-width:1024px){.fl-account .fl-on-top{display:none}.fl-account .fl-list section:not(:has(a:not(.fl-on-top))){display:none}}
-/* Room for the fixed bottom bar and the sticky header, at the end of a page and when jumping to a field. */
-html{scroll-padding-top:calc(88px + env(safe-area-inset-top))}
-@media(max-width:1023px){
-html{scroll-padding-bottom:calc(128px + env(safe-area-inset-bottom))}
-html .shell.shell.fl>main{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
-/* Content fades out behind the bar instead of showing around it. */
-html body .shell.shell.fl:not(:has(.fa,.sk-auth,.pb))::after{content:"";position:fixed;z-index:24;left:0;right:0;bottom:0;height:calc(92px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--background) 60%);pointer-events:none}
-body:has(.fl-account) .fl-pill{visibility:hidden}
-}
-/* Audit batch B: lilac account sheet. Muted text is too faint on lilac, so it uses the text colour. */
-html .fx-sheet.fl-account{background:var(--primary-soft)}
-html .fx-sheet.fl-account :is(.fl-email,h3){color:var(--text)}
-.fl-account .fl-list a .fl-next{flex:none;margin-left:auto}
-.fl-account .fl-list a b+.fl-next{margin-left:0}
-html .fx-sheet.fl-sheet.fl-account .fl-list a:not([aria-current]):hover,html .fx-sheet.fl-sheet.fl-account :is(.fl-icon,.fl-list+.btn):hover{background:var(--surface)}
-/* The + sheet: equal neutral rows, none looks chosen. */
-.fl-sheet .fl-actions{gap:6px;margin-top:var(--space-1)}
-.fl-sheet .fl-actions a:nth-child(n){padding:var(--space-3) var(--space-4);border:1px solid var(--border);background:var(--surface)}
-.fl-sheet .fl-actions a:nth-child(n):hover{background:var(--surface-2)}
-.fl-sheet .fl-actions a span{color:var(--text-muted)}
-/* Audit batch C: Log in reads as a button. */
-.fl-login{padding:0 18px;border-radius:var(--radius-full);background:var(--primary-soft)}
-.fl-login:hover{background:var(--border)}
-@media(pointer:coarse){
-.fl-side a{min-height:var(--touch-min)}
-}
-.fl-group{margin:var(--space-4) var(--space-3) var(--space-2);font-size:var(--fs-micro);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}

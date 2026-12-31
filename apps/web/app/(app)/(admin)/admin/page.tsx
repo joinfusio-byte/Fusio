@@ -4,6 +4,7 @@ import { ConfirmDialog, CountUp, EmptyState, NumberField, Tabs } from "@fusio/ui
 import { api, useLoad } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { PushToggle } from "../../push-toggle";
+import { AdminPrQueue } from "../../../../features/pr-role/ui";
 import "../../../../features/admin/admin.css";
 
 type Queue = { limits?: Partial<Record<"creator" | "agency", number>>; instagram?: { userId: string; name: string; handle: string; code: string; followers: number; verified: boolean }[]; counts?: Record<"people" | "newPeople" | "creators" | "agencies" | "verifiedAgencies" | "publishedCampaigns" | "applications" | "finishedWork", number>; agencies: { id: string; name: string; kind?: string; category?: string; approvalStatus?: string; rejectionReason?: string | null; panLast4?: string | null; panSeen?: boolean; proofUploaded?: boolean; plan?: string }[]; reports: { id: string; reason: string; kind: string; body: string; imageUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
@@ -12,11 +13,12 @@ const load = () => api<Queue>("admin", "/admin/queue");
 export default function Admin() {
   const { data, error, reload } = useLoad(load);
   const [failed, setFailed] = useState("");
-  const [tab, setTab] = useState<"overview" | "checks" | "reports" | "logs">("overview");
+  const [tab, setTab] = useState<"overview" | "checks" | "pr" | "reports" | "logs">("overview");
+  const [prPending, setPrPending] = useState(0);
   // One source for every queue count: the arrays below feed the tab badges, headings and nav badge alike.
   const checks = data ? (data.instagram?.length ?? 0) + data.agencies.length : 0;
   const reports = data?.reports.length ?? 0;
-  useEffect(() => { if (data) dispatchEvent(new CustomEvent("fusio-counts", { detail: { adminQueue: checks + reports } })); }, [data, checks, reports]);
+  useEffect(() => { if (data) dispatchEvent(new CustomEvent("fusio-counts", { detail: { adminQueue: checks + reports + prPending } })); }, [data, checks, reports, prPending]);
   if (!data) return <div className="ad"><h1>Overview</h1><Pending noTitle error={error} retry={reload} /></div>;
   const act = (path: string, body?: object) => { setFailed(""); api("admin", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   const viewProof = (agencyId: string) => { setFailed(""); api<{ url: string }>("admin", `/admin/agencies/${agencyId}/proof`).then((r) => window.open(r.url, "_blank", "noopener"), (e: Error) => setFailed(e.message)); };
@@ -24,7 +26,7 @@ export default function Admin() {
     <h1>Overview</h1>
     <PushToggle side="admin" />
     {failed && <p role="alert" className="msg err">{failed}</p>}
-    <Tabs label="Admin sections" value={tab} onChange={setTab} tabs={[{ key: "overview", label: "Summary" }, { key: "checks", label: "Checks", count: checks }, { key: "reports", label: "Reports", count: reports }, { key: "logs", label: "Logs" }]} />
+    <Tabs label="Admin sections" value={tab} onChange={setTab} tabs={[{ key: "overview", label: "Summary" }, { key: "checks", label: "Checks", count: checks }, { key: "pr", label: "PR requests", count: prPending }, { key: "reports", label: "Reports", count: reports }, { key: "logs", label: "Logs" }]} />
     {tab === "overview" && (<>
     {data.counts && (<>
       <h2>Numbers</h2>
@@ -86,6 +88,11 @@ export default function Admin() {
       </article>
     ))}
     </div>
+    </>)}
+    {tab === "pr" && (<>
+    <h2>PR role requests</h2>
+    <p className="muted small">Approving adds the Creator | PR toggle to that creator's header. Same login, no separate PR account.</p>
+    <AdminPrQueue onCount={setPrPending} />
     </>)}
     {tab === "reports" && (<>
     <h2>Reported content ({reports})</h2>

@@ -42,7 +42,7 @@ export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campai
   const [busy, setBusy] = useState(false);
   // Counts failed saves, so a cell goes back to the saved value instead of looking saved.
   const [fails, setFails] = useState(0);
-  if (!data) return <><h1>PR shortlist</h1><Pending noTitle error={error} retry={reload} /></>;
+  if (!data) return <><h1>Invited PR sheet</h1><Pending noTitle error={error} retry={reload} /></>;
   const { campaign, assignment, rows, totals, canEdit, canReview } = data;
   const barter = campaign.payType === "barter";
 
@@ -81,15 +81,15 @@ export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campai
 
   return (<>
     <p><Link href={side === "agency" ? "/agency/new#yours" : "/pr"}>Back</Link></p>
-    <p className="muted small">PR shortlist</p>
+    <p className="muted small">Agency-invited PR sheet</p>
     <h1>{campaign.title}</h1>
     <p className="muted">{campaign.area} · {campaign.filled} of {campaign.spots} spots filled</p>
     {note && <p role={note.ok ? "status" : "alert"} className={note.ok ? "done" : "msg err"}>{note.text}</p>}
 
     {!campaign.prOn && <div className="card col">
-      <h2>PR is off</h2>
+      <h2>Invited PR is off</h2>
       <p>No one outside your team can see this sheet.</p>
-      {canReview && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run("", "PUT", { on: true })}>Assign PR</button>}
+      {canReview && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run("", "PUT", { on: true })}>Invite a PR</button>}
     </div>}
 
     {campaign.prOn && canReview && <form className="card col" key={`${assignment?.commissionBps}-${assignment?.budgetPaise}`} onSubmit={(e) => {
@@ -101,15 +101,15 @@ export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campai
       if (invite) void run<{ token: string }>("/invite", "POST", terms, (r) => { setLink(`${location.origin}/pr/join#${r.token}`); return "Invite link created."; });
       else void run("/assignment", "PATCH", terms, () => "Saved.");
     }}>
-      <h2>Your PR</h2>
-      <p>{!assignment ? "No PR yet." : assignment.joined ? `${assignment.prName} has joined.` : "Invite sent. Not accepted yet."}</p>
+      <h2>Invited PR</h2>
+      <p>{!assignment ? "No invited PR yet." : assignment.joined ? `${assignment.prName} has joined.` : "Invite sent. Not accepted yet."}</p>
       <label>Commission % (added on top of each quote)<input className="input" name="commission" type="number" min="0" max="100" step="0.01" required defaultValue={assignment ? assignment.commissionBps / 100 : ""} /></label>
       <label>Total budget (₹, including commission)<input className="input" name="budget" type="number" min="0" step="1" required defaultValue={(assignment?.budgetPaise ?? campaign.maxPaise * campaign.spots) / 100} /></label>
       {assignment && <button className="btn btn-primary" disabled={busy} value="save">Save commission and budget</button>}
-      <button className={assignment ? "btn btn-outline" : "btn btn-primary"} disabled={busy} value="invite">{assignment ? "New invite link (replaces this PR)" : "Create invite link"}</button>
+      <button className={assignment ? "btn btn-outline" : "btn btn-primary"} disabled={busy} value="invite">{assignment ? "New invite link (replaces this invited PR)" : "Create invite link"}</button>
       {link && <label>Send this link. It works once, for 7 days.<input className="input" readOnly value={link} onFocus={(e) => e.target.select()} /></label>}
-      {assignment && <ConfirmDialog trigger="Remove PR" title="Remove this PR?" onConfirm={() => { setLink(""); void run("/assignment", "DELETE", undefined, () => "PR removed. Rows are kept."); }}>They lose access at once. The rows stay.</ConfirmDialog>}
-      <ConfirmDialog trigger="Turn PR off" title="Turn PR off?" onConfirm={() => void run("", "PUT", { on: false }, () => "PR is off.")}>The PR loses access. The rows stay.</ConfirmDialog>
+      {assignment && <ConfirmDialog trigger="Remove invited PR" title="Remove this invited PR?" onConfirm={() => { setLink(""); void run("/assignment", "DELETE", undefined, () => "Invited PR removed. Rows are kept."); }}>They lose access at once. The rows stay.</ConfirmDialog>}
+      <ConfirmDialog trigger="Turn invited PR off" title="Turn invited PR off?" onConfirm={() => void run("", "PUT", { on: false }, () => "Invited PR is off.")}>The invited PR loses access. The rows stay.</ConfirmDialog>
     </form>}
 
     <ul className="pr-totals" aria-label="Totals">

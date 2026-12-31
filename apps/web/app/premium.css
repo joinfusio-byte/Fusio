@@ -1,0 +1,140 @@
+/* Fusio premium layer — Dusty Lilac, Material + Apple discipline, own identity.
+   One place for elevation, glass, micro-interactions and motion so every screen
+   (creator, business, admin, PR) feels like the same product. Transform/opacity
+   only; backdrop blur only on header, bottom pill and sheets. No libraries. */
+:root{
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-spring:cubic-bezier(.34,1.4,.64,1);
+  --dur-press:120ms;--dur-ui:200ms;--dur-page:320ms;
+  --elev-1:0 1px 2px color-mix(in srgb,var(--primary) 6%,transparent),0 6px 18px color-mix(in srgb,var(--primary) 7%,transparent); /* hardcoded-ok: premium elevation/motion value, defined once here */
+  --elev-2:0 2px 6px color-mix(in srgb,var(--primary) 8%,transparent),0 16px 38px color-mix(in srgb,var(--primary) 13%,transparent); /* hardcoded-ok: premium elevation/motion value, defined once here */
+  --elev-3:0 8px 20px color-mix(in srgb,var(--primary) 12%,transparent),0 28px 64px color-mix(in srgb,var(--primary) 18%,transparent); /* hardcoded-ok: premium elevation/motion value, defined once here */
+  --glass:color-mix(in srgb,var(--surface) 82%,transparent);
+  --glass-edge:color-mix(in srgb,var(--surface) 65%,var(--border));
+}
+html{scroll-behavior:smooth}
+html,body{overflow-x:clip}
+body{
+  background:
+    radial-gradient(58rem 34rem at 88% -12%,color-mix(in srgb,var(--primary-soft) 72%,transparent),transparent 62%),
+    radial-gradient(44rem 30rem at -14% 22%,color-mix(in srgb,var(--blush) 58%,transparent),transparent 60%),
+    radial-gradient(38rem 28rem at 108% 78%,color-mix(in srgb,var(--sky) 42%,transparent),transparent 62%),
+    var(--background);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+::selection{background:var(--primary-soft);color:var(--text)}
+img,video,svg{max-width:100%}
+h1{letter-spacing:-.02em;text-wrap:balance}
+h2,h3{letter-spacing:-.012em;text-wrap:balance}
+p{text-wrap:pretty}
+
+/* Glass header + bottom pill, consistent elevation. */
+.fl-top{background:var(--glass);backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);border-bottom-color:var(--glass-edge);box-shadow:0 1px 0 color-mix(in srgb,var(--surface) 55%,transparent),0 10px 30px color-mix(in srgb,var(--primary) 7%,transparent)} /* hardcoded-ok: premium elevation/motion value, defined once here */
+.fl-pill{background:var(--glass);backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);border-color:var(--glass-edge);box-shadow:var(--elev-3)} /* hardcoded-ok: premium elevation/motion value, defined once here */
+.fl-side{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25)} /* hardcoded-ok: premium elevation/motion value, defined once here */
+
+/* Cards: quiet elevation, lift only where the card is a doorway. */
+.card,.bz-card,.ci-card,.ad-stats>div,.prr-card,.prr-row,.prr-totals li,.sk-card{box-shadow:var(--elev-1);border-color:color-mix(in srgb,var(--border) 78%,transparent)}
+@media(hover:hover) and (pointer:fine){
+  .bz-card,.ci-card,.prr-card,.cc{transition:transform var(--dur-ui) var(--ease-out),box-shadow var(--dur-ui) var(--ease-out),border-color var(--dur-ui) var(--ease-out)}
+  .bz-card:hover,.ci-card:hover,.prr-card:hover,.cc:hover{transform:translateY(-3px);box-shadow:var(--elev-2);border-color:var(--border)} /* hardcoded-ok: premium elevation/motion value, defined once here */
+  .fl-links a,.fl-side a,.fl-list a{transition:background-color var(--dur-press) var(--ease-out),color var(--dur-press) var(--ease-out),transform var(--dur-press) var(--ease-out)}
+  .fl-iconbtn:hover,.fl-top .bell:hover,.fl-avatar:hover{transform:translateY(-1px);box-shadow:var(--elev-1)} /* hardcoded-ok: premium elevation/motion value, defined once here */
+  .btn-primary:hover{box-shadow:var(--elev-2)}
+}
+/* Pressed: one spring everywhere. */
+.btn:active:not(:disabled),.chip:active,.fl-cta:active,.fl-login:active,.fl-toggle button:active,
+.fl-pill a:active,.fl-pill .fl-centre:active,.prr-seg button:active,.seg-x a:active,.hm-chip:active{transform:scale(.965)}
+.btn,.chip,.fl-cta,.fl-login,.fl-toggle button,.fl-pill a,.fl-pill .fl-centre,.prr-seg button,.seg-x a,.hm-chip{
+  transition:transform var(--dur-press) var(--ease-spring),background-color var(--dur-press) var(--ease-out),color var(--dur-press) var(--ease-out),box-shadow var(--dur-ui) var(--ease-out),border-color var(--dur-press) var(--ease-out)}
+/* Focus: one visible ring, never removed. */
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:var(--radius-sm)} /* hardcoded-ok: premium elevation/motion value, defined once here */
+.input:focus-visible{outline-offset:0}
+
+/* Creator|PR toggle + segmented controls animate their chosen state. */
+.fl-toggle button.on,.prr-seg button[aria-pressed="true"],.seg-x a[aria-current],.hm-chip[aria-pressed="true"]{box-shadow:var(--elev-1)}
+.fl-pill a[aria-current]{transition:background-color var(--dur-ui) var(--ease-out),color var(--dur-ui) var(--ease-out),transform var(--dur-press) var(--ease-spring)}
+.fl-pill .fl-centre{box-shadow:var(--elev-2)}
+.fl-chip{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--border) 65%,transparent)} /* hardcoded-ok: premium elevation/motion value, defined once here */
+
+/* Hierarchy: page titles, stats and hero cards read first. */
+.shell main h1{font-size:clamp(var(--fs-h1),4.6vw,var(--fs-display-sm));font-weight:800;line-height:1.12;color:var(--primary)}
+.bz-stats b,.ad-stats dd:first-of-type,.prr-totals b,.cv-stats b{letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bz-hero,.hm-next,.prr-note{box-shadow:var(--elev-1)}
+.cc-pay,.bz-pill,.prr-pill{font-variant-numeric:tabular-nums}
+
+/* Status language: same tint + ink pairing everywhere, contrast-safe on pastels. */
+.prr-pill.sage{background:var(--sage);color:var(--text)}
+.prr-pill.blush{background:var(--blush);color:var(--text)}
+.msg.err{color:var(--danger)}
+.done{color:var(--success)}
+
+/* Progress + steppers move, they do not jump. */
+progress{appearance:none;-webkit-appearance:none;overflow:hidden;border:0;border-radius:var(--radius-full);background:var(--surface-2)}
+progress::-webkit-progress-bar{background:var(--surface-2);border-radius:var(--radius-full)}
+progress::-webkit-progress-value{background:linear-gradient(90deg,var(--border-strong),var(--primary));border-radius:var(--radius-full);transition:width var(--dur-page) var(--ease-out)}
+progress::-moz-progress-bar{background:linear-gradient(90deg,var(--border-strong),var(--primary));border-radius:var(--radius-full)}
+.fin-bar,.hm-bar progress,.bz-hero progress,.pr-budget progress{border-radius:var(--radius-full)}
+.ob-steps li,.p8-steps li{transition:color var(--dur-ui) var(--ease-out),background-color var(--dur-ui) var(--ease-out),transform var(--dur-ui) var(--ease-out)}
+
+/* Skeleton shimmer: one sweep, GPU-cheap, stops for reduced motion below. */
+.skel{position:relative;overflow:hidden;background:var(--surface-2)}
+.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 22%,color-mix(in srgb,var(--surface) 78%,transparent) 50%,transparent 78%);transform:translateX(-110%);animation:fx-shimmer 1.35s var(--ease-out) infinite}
+@keyframes fx-shimmer{to{transform:translateX(110%)}}
+
+/* Sheets rise like an app; overlay fades. Drag handle on phones. */
+.fx-overlay{background:color-mix(in srgb,var(--primary) 34%,transparent);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fx-fade var(--dur-ui) var(--ease-out)} /* hardcoded-ok: premium elevation/motion value, defined once here */
+@keyframes fx-fade{from{opacity:0}}
+@media(max-width:1023px){
+  html .fx-sheet.fl-sheet{animation:fx-rise var(--dur-page) var(--ease-out);box-shadow:var(--elev-3)}
+  html .fx-sheet.fl-sheet::before{content:"";display:block;width:40px;height:4px;margin:0 auto var(--space-3);border-radius:var(--radius-full);background:var(--border-strong)} /* hardcoded-ok: sheet drag handle */
+}
+@keyframes fx-rise{from{transform:translateY(28px);opacity:.4}} /* hardcoded-ok: premium elevation/motion value, defined once here */
+@media(min-width:1024px){html .fx-sheet.fl-account{animation:fx-pop var(--dur-ui) var(--ease-out);box-shadow:var(--elev-3)}}
+@keyframes fx-pop{from{transform:translateY(-6px) scale(.985);opacity:0}} /* hardcoded-ok: premium elevation/motion value, defined once here */
+
+/* Content settles in once per screen; staggered only by structure, capped. */
+@media(prefers-reduced-motion:no-preference){
+  .shell main>*{animation:fx-enter var(--dur-page) var(--ease-out) both}
+  .shell main>*:nth-child(2){animation-delay:35ms}
+  .shell main>*:nth-child(3){animation-delay:70ms}
+  .shell main>*:nth-child(n+4){animation-delay:100ms}
+}
+@keyframes fx-enter{from{opacity:0;transform:translateY(10px)}} /* hardcoded-ok: premium elevation/motion value, defined once here */
+
+/* Mobile: completely app-like. 48px touch, safe areas, no sideways scroll. */
+@media(max-width:1023px){
+  body{background-attachment:scroll}
+  .fl-top{gap:var(--space-1);padding-inline:var(--space-3)}
+  .fl-top .brand{font-size:var(--fs-body-lg)}
+  .fl-iconbtn,.fl-top .bell,.fl-avatar{width:48px;height:48px} /* hardcoded-ok: 48px touch target inside the 56px bar */
+  .fl-toggle button{min-height:44px;padding-inline:10px} /* hardcoded-ok: toggle fits the 56px bar at near-48 touch */
+  .fl-cta,.fl-login{min-height:48px} /* hardcoded-ok: 48px touch target */
+  .fl-chip{display:none}
+  .fl-pill{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));padding:6px} /* hardcoded-ok: pill inset from the approved visual */
+  .fl-pill a{min-height:48px;padding-block:5px} /* hardcoded-ok: 48px touch tab */
+  .fl-pill .fl-centre{width:56px;height:56px;margin-block:-20px} /* hardcoded-ok: raised centre + */
+  .shell main{padding-inline:var(--space-4)}
+  .shell main h1{font-size:clamp(24px,7vw,var(--fs-display-sm))} /* hardcoded-ok: fluid phone title floor */
+  .btn{min-height:48px} /* hardcoded-ok: 48px touch target */
+  .input,textarea.input,select.input{min-height:52px;font-size:var(--fs-body-lg)} /* hardcoded-ok: 16px stops iOS focus zoom */
+  .fl-list a,.fl-actions a{min-height:52px} /* hardcoded-ok: sheet rows are thumb targets */
+  /* Sticky primary action above the bottom pill on form screens. */
+  .prr-form>.btn-primary,.gate>.btn-primary{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:5;box-shadow:var(--elev-2)} /* hardcoded-ok: clears the bottom pill */
+  .hm-swipe,.hm-chips,.chips{scroll-padding-inline:var(--space-4);-webkit-overflow-scrolling:touch}
+  .hm-swipe{margin-inline:calc(-1 * var(--space-4));padding-inline:var(--space-4)}
+}
+@media(pointer:coarse){
+  .fl-links a,.fl-side a,.tabs button,.chip{min-height:48px} /* hardcoded-ok: 48px touch target */
+}
+/* Very small phones: the toggle and search icon win, wordmark shrinks. */
+@media(max-width:380px){.fl-top .brand span{display:none}.fl-toggle button{padding-inline:8px}} /* hardcoded-ok: 380px small-phone breakpoint */
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .skel::after{display:none}
+  .shell main>*{animation:none}
+}
+@media(print){body{background:var(--surface)}.fl-top,.fl-pill,.fl-side{display:none!important}}

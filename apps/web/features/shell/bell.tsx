@@ -4,12 +4,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "../../lib/api";
 import { authFor, supabase } from "../../lib/auth";
+import { loadPrRequests } from "../pr-role/api";
 import { BellIcon } from "@fusio/ui";
 
 type Feed = { items: { readAt: string | null }[] };
 type Queue = { agencies: unknown[]; reports: unknown[]; instagram?: unknown[] };
 
-/** Header bell. Creators and agencies see unread notifications, admins see what is waiting for them. */
+/** Header bell, badge capped at 9+. Creators (PR mode included) and agencies see
+ *  unread notifications; admins see the whole queue, PR requests included. */
 export function Bell() {
   const path = usePathname();
   const side = path.startsWith("/admin") ? "admin" : path.startsWith("/agency") ? "agency" : "creator";
@@ -22,8 +24,12 @@ export function Bell() {
         if (supabase && !(await authFor(side === "admin")!.auth.getSession()).data.session) { if (live) setCount(null); return; }
         let n: number;
         if (side === "admin") {
-          const q = await api<Queue>("admin", "/admin/queue");
-          n = q.agencies.length + q.reports.length + (q.instagram?.length ?? 0);
+          const [q, prRequests] = await Promise.all([
+            api<Queue>("admin", "/admin/queue"),
+            loadPrRequests().then((r) => r.filter((x) => x.status === "pending").length, () => 0),
+          ]);
+          n = q.agencies.length + q.reports.length + (q.instagram?.length ?? 0) + prRequests;
+          if (live) dispatchEvent(new CustomEvent("fusio-counts", { detail: { prRequests } }));
         } else n = (await api<Feed>(side, "/me/notifications")).items.filter((i) => !i.readAt).length;
         if (!live) return;
         setCount(n);
@@ -42,7 +48,7 @@ export function Bell() {
   const href = side === "admin" ? "/admin" : side === "agency" ? "/agency/notifications" : "/notifications";
   return (
     <Link className="bell" href={href} aria-label={count ? `Notifications, ${count} new` : "Notifications"}>
-      <BellIcon size={22} aria-hidden />
+      <BellIcon size={20} aria-hidden />
       {count > 0 && <span aria-hidden>{count > 9 ? "9+" : count}</span>}
     </Link>
   );

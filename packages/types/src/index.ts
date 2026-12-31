@@ -124,7 +124,7 @@ export const pushDevice = z.object({
   auth: z.string().min(1).max(100),
 });
 
-// PR shortlist.
+// Legacy agency-invited PR sheet (pr_assignments/pr_rows), kept for existing invites.
 export const instagramId = z.string().trim()
   .transform((v) => v.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?].*$/, ""))
   .pipe(z.string().regex(/^[A-Za-z0-9._]{1,30}$/, "Enter the Instagram username"));
@@ -167,3 +167,45 @@ export const agencyInvoiceInput = z.strictObject({
   gstBps: z.number().int().min(1).max(4000).optional(),
 }).refine((v) => v.gstBps === undefined || v.gstin !== undefined, { path: ["gstin"], message: "Enter your GSTIN to add GST" });
 export type AgencyInvoiceInput = z.infer<typeof agencyInvoiceInput>;
+
+// Approved-PR role: a creator on the same login. PR campaigns are circle-only.
+const whatsapp = z.string().transform((v) => v.replace(/[\s-]/g, "")).pipe(z.string().regex(/^\+?\d{10,15}$/, "Enter 10 to 15 digits"));
+export const prRoleRequestInput = z.strictObject({
+  justification: text(1000),
+  agenciesWorked: text(1000),
+  whatsapp,
+});
+export const prRoleReviewInput = z.strictObject({
+  decision: z.enum(["approved", "rejected"]),
+  reason: text(500).optional(),
+}).refine((v) => v.decision !== "rejected" || !!v.reason, { path: ["reason"], message: "Give a reason for rejecting" });
+export const prRoleListQuery = z.object({ status: z.enum(["pending", "approved", "rejected"]).default("pending") });
+// circleId is required: a PR campaign can only be posted inside a circle.
+export const prCampaignInput = campaignFields.omit({ prOn: true, circleIds: true }).extend({ circleId: z.uuid() })
+  .refine((c) => c.maxPaise >= c.minPaise, { path: ["maxPaise"], message: "maxPaise must be at least minPaise" })
+  .refine(followerRange, rangeError).refine(dateOrder, dateError).refine(submitOrder, submitError);
+export const prCampaignPatch = campaignFields.omit({ prOn: true, circleIds: true }).partial().extend({ circleId: z.uuid().optional() })
+  .refine((c) => Object.keys(c).length > 0, { message: "Send at least one field" })
+  .refine(followerRange, rangeError).refine(dateOrder, dateError).refine(submitOrder, submitError);
+const shortlistFields = {
+  title: z.string().trim().max(120).optional(),
+  campaignId: z.uuid().nullable().optional(),
+  agencyId: z.uuid().nullable().optional(),
+  externalAgencyName: z.string().trim().max(120).nullable().optional(),
+  externalWhatsapp: whatsapp.nullable().optional(),
+  commissionPayer: z.enum(["creator", "brand"]).optional(),
+  commissionBps: z.number().int().min(0).max(10_000).nullable().optional(),
+  commissionAmountPaise: cash.nullable().optional(),
+};
+export const prShortlistInput = z.strictObject(shortlistFields)
+  .refine((v) => !(v.agencyId && v.externalAgencyName), { path: ["externalAgencyName"], message: "Choose an agency on Fusio or an outside agency, not both" });
+export const prShortlistPatch = z.strictObject(shortlistFields)
+  .refine((v) => Object.keys(v).length > 0, { message: "Send at least one field" })
+  .refine((v) => !(v.agencyId && v.externalAgencyName), { path: ["externalAgencyName"], message: "Choose an agency on Fusio or an outside agency, not both" });
+// No paymentDetails here: only the creator supplies those, when approving consent.
+export const prShortlistRowInput = z.strictObject({ creatorId: z.uuid(), quotePaise: cash.nullable().optional() });
+export const prShortlistRowPatch = z.strictObject({ quotePaise: cash.nullable() });
+export const prConsentDecisionInput = z.strictObject({
+  decision: z.enum(["approved", "declined"]),
+  paymentDetails: text(500).optional(),
+}).refine((v) => v.decision !== "approved" || !!v.paymentDetails, { path: ["paymentDetails"], message: "Add your UPI or bank details to approve sharing them" });

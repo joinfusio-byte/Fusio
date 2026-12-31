@@ -35,8 +35,8 @@ const domain: Record<StatusError["code"], [number, string]> = {
   PLACES_FULL: [409, "Places are full for now. You can still browse campaigns."],
   QUOTE_REQUIRED: [422, "Enter your quote."],
   CIRCLE_EXISTS: [409, "A circle with this name already exists."],
-  PR_ACCOUNT: [409, "This account is used for PR work. Use a different account to be a creator or an agency."],
-  PR_OWN_ACCOUNT: [409, "This account is already a creator or in an agency. Sign in with a different Google account to work as PR."],
+  PR_ACCOUNT: [409, "This account accepted a legacy PR invite. Use a different account to be a creator or an agency."],
+  PR_OWN_ACCOUNT: [409, "This invite needs an account that is not already a creator or in an agency. Creators can request PR access on their own account instead."],
   DUPLICATE_ROW: [409, "This creator is already on the sheet."],
   NOTHING_TO_SEND: [409, "There are no new or changed rows to send."],
   PR_OFF: [409, "PR is off for this campaign."],
@@ -46,7 +46,10 @@ const domain: Record<StatusError["code"], [number, string]> = {
   INSTAGRAM_TAKEN: [409, "This Instagram account is already connected to another Fusio account."],
   PR_ACCESS_ENDED: [403, "PR access for this campaign has ended. It stays open until 7 days after the campaign deadline."],
   APPROVAL_PENDING: [403, "Approval pending \u2014 you can browse, posting unlocks after approval."],
-  CIRCLES_NOT_FOR_PR: [403, "Circles are not available for PR accounts."],
+  CIRCLES_NOT_FOR_PR: [403, "Circles are not available for legacy invite-only PR accounts."],
+  PR_NOT_APPROVED: [403, "PR access is not approved for this account yet."],
+  CIRCLE_REQUIRED: [422, "Choose a circle. PR campaigns can only be posted inside a circle."],
+  SHORTLIST_AGENCY_REQUIRED: [422, "Add an agency on Fusio, or an outside agency name and WhatsApp number, before sending."],
   ROW_LOCKED: [409, "This creator is already selected, so the row cannot change."],
 };
 

@@ -5,6 +5,7 @@ import { api, isSynced, useLoad, type Me } from "../../../../lib/api";
 import { supabase } from "../../../../lib/auth";
 import { pushKey, turnOff } from "../../../../lib/push";
 import { Pending, useGuest } from "../../load";
+import { usePrMode } from "../../../../features/pr-role/api";
 import { PushToggle } from "../../push-toggle";
 import { DeleteAccount } from "../profile/delete";
 import "../../../../features/profile/profile.css";
@@ -28,6 +29,7 @@ export default function Settings() {
   const { data, error, reload } = useLoad(load);
   const [email, setEmail] = useState("");
   const [alerts, setAlerts] = useState(false);
+  const pr = usePrMode(guest === false);
   useEffect(() => {
     void supabase?.auth.getSession().then(({ data }) => setEmail(data.session?.user.email ?? ""));
     setAlerts(!!pushKey && "PushManager" in window);
@@ -36,7 +38,7 @@ export default function Settings() {
   if (!data) return <Pending error={error} retry={reload} />;
   const { me, insta, kit } = data;
   const profile = me.creatorProfile;
-  const roles = [profile && "Creator", ...me.agencies.map((a) => `${a.kind === "brand" ? "Brand" : a.kind === "agency" ? "Agency" : "Business"} ${a.role} at ${a.name}`), me.pr && "PR"].filter(Boolean).join(", ");
+  const roles = [profile && "Creator", pr.approved && "Approved PR", ...me.agencies.map((a) => `${a.kind === "brand" ? "Brand" : a.kind === "agency" ? "Agency" : "Business"} ${a.role} at ${a.name}`), me.pr && "Agency-invited PR"].filter(Boolean).join(", ");
   const link = insta?.connection;
   const instagram = !insta ? "Could not load"
     : link ? `@${link.username}, ${link.needsReconnect ? "access has ended" : "connected"}`
@@ -51,6 +53,11 @@ export default function Settings() {
         <Row label="Name" value={me.name} {...(profile ? { href: "/profile", action: "Edit" } : {})} />
         <Row label="Email" value={supabase ? email : "Not available with the test sign-in"} />
         <Row label="Role" value={roles || "No role yet"} />
+        {profile && (pr.approved
+          ? <Row label="PR role" value="Approved. Use the Creator | PR toggle in the header." href="/pr-mode/shortlists" action="Open PR mode" />
+          : pr.status?.status === "pending"
+            ? <Row label="PR role" value="Pending approval" href="/pr-mode/request" action="See request" />
+            : <Row label="PR role" value="Build shortlists and earn commission" href="/pr-mode/request" action="Request PR role" />)}
       </section>
       {alerts && <section className="card col"><h2>Notifications</h2><p>Phone alerts on this device.</p><PushToggle side="creator" /></section>}
       <section className="card col">

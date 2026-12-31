@@ -48,6 +48,18 @@ export function deleteAccount(db: Db, userId: string) {
     // Applications point at the profile, so it is blanked rather than removed.
     await tx.update(s.creatorProfiles).set({ area: "Removed", niche: "Removed", followers: 0, instagram: "", igRequested: null, igVerified: null, igFollowers: null, igCheckedAt: null, bio: "", portfolio: "", languages: "", photoAt: null, avgViews: null, engagementRate: null, reelPaise: null, storyPaise: null, postPaise: null, kitCode: null, igSyncedAt: null }).where(eq(s.creatorProfiles.userId, userId));
     await tx.delete(s.prRows).where(eq(s.prRows.creatorId, userId));
+    // Approved-PR records: payment details and the request go; own circle
+    // campaigns close so nobody applies to a deleted PR.
+    await tx.delete(s.prConsents).where(eq(s.prConsents.creatorId, userId));
+    await tx.delete(s.prShortlistRows).where(eq(s.prShortlistRows.creatorId, userId));
+    const ownLists = await tx.select({ id: s.prShortlists.id }).from(s.prShortlists).where(eq(s.prShortlists.prUserId, userId));
+    if (ownLists.length) {
+      await tx.delete(s.prConsents).where(inArray(s.prConsents.shortlistId, ownLists.map((l) => l.id)));
+      await tx.delete(s.prShortlistRows).where(inArray(s.prShortlistRows.shortlistId, ownLists.map((l) => l.id)));
+      await tx.delete(s.prShortlists).where(eq(s.prShortlists.prUserId, userId));
+    }
+    await tx.delete(s.prProfiles).where(eq(s.prProfiles.userId, userId));
+    await tx.update(s.campaigns).set({ status: "closed" }).where(and(eq(s.campaigns.prOwnerId, userId), inArray(s.campaigns.status, ["published", "paused"])));
     await tx.update(s.prAssignments).set({ removedAt: new Date() }).where(and(eq(s.prAssignments.userId, userId), isNull(s.prAssignments.removedAt)));
     await tx.update(s.users).set({ name: "Deleted user", deletedAt: new Date() }).where(eq(s.users.id, userId));
     await tx.insert(s.auditLogs).values({ actorId: userId, action: "account.deleted", entityId: userId });
@@ -115,5 +127,8 @@ export async function exportAccount(db: Db, userId: string) {
       .map(({ applicationId, rating, comment, createdAt }) => ({ applicationId, rating, comment, createdAt })),
     circles: await db.select({ name: s.circles.name, joinedAt: s.circleMembers.joinedAt }).from(s.circleMembers).innerJoin(s.circles, eq(s.circles.id, s.circleMembers.circleId)).where(eq(s.circleMembers.userId, userId)),
     savedCampaigns: await db.select().from(s.savedCampaigns).where(eq(s.savedCampaigns.userId, userId)),
+    prProfile: await db.select().from(s.prProfiles).where(eq(s.prProfiles.userId, userId)),
+    prShortlists: await db.select().from(s.prShortlists).where(eq(s.prShortlists.prUserId, userId)),
+    prConsents: await db.select().from(s.prConsents).where(eq(s.prConsents.creatorId, userId)),
   };
 }

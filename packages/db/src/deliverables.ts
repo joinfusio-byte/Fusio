@@ -13,7 +13,9 @@ async function lock(tx: Db, applicationId: string) {
 }
 async function requireManager(tx: Db, actorId: string, campaignId: string) {
   const [row] = await tx.select({ role: s.agencyMembers.role }).from(s.campaigns).innerJoin(s.agencyMembers, eq(s.agencyMembers.agencyId, s.campaigns.agencyId)).where(and(eq(s.campaigns.id, campaignId), eq(s.agencyMembers.userId, actorId)));
-  if (!row) throw new StatusError("NOT_FOUND");
+  const [prRun] = row ? [] : await tx.select({ prOwnerId: s.campaigns.prOwnerId }).from(s.campaigns).where(eq(s.campaigns.id, campaignId));
+  if (!row && prRun?.prOwnerId !== actorId) throw new StatusError("NOT_FOUND");
+  if (!row) return; // The PR owner manages their own circle campaign.
   if (!agencyCan(row.role, "Approved")) throw new StatusError("INVALID_TRANSITION");
 }
 

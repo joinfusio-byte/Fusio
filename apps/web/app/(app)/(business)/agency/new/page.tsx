@@ -243,10 +243,10 @@ export default function NewCampaign() {
 
           <CirclePicker value={f.circles} onChange={set("circles")} />
 
-          {canPublish && <section className="p8-section-card" aria-label="PR help">
+          {canPublish && <section className="p8-section-card" aria-label="Invited PR help">
             <h2>PR help (optional)</h2>
-            <p>A PR builds a creator shortlist for you to approve. Invite them from Your campaigns after saving.</p>
-            <div className="p8-seg" role="group" aria-label="PR help">{([["no", "No PR"], ["yes", "Assign PR"]] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={f.pr === id} onClick={() => set("pr")(id)}>{label}</button>)}</div>
+            <p>An invited PR builds a creator shortlist for you to approve. Invite them from Your campaigns after saving. Approved PRs on Fusio run their own shortlists in PR mode.</p>
+            <div className="p8-seg" role="group" aria-label="Invited PR help">{([["no", "No invited PR"], ["yes", "Invite a PR"]] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={f.pr === id} onClick={() => set("pr")(id)}>{label}</button>)}</div>
           </section>}
 
           <div className={canPublish && !blocked ? "p8-save" : "p8-save stick"}>

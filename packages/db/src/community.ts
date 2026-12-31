@@ -6,13 +6,15 @@ import * as s from "./schema.ts";
 type Db = PgDatabase<PgQueryResultHKT>;
 type Type = (typeof s.postType.enumValues)[number];
 
-/** Who may take part in circles and campaign rooms. Pending or rejected organisations browse only; PR is excluded. */
+/** Who may take part in circles and campaign rooms. Pending or rejected organisations
+ * browse only; a legacy invite-only PR account is excluded. An approved PR is a
+ * creator on the same login, so they are eligible like any creator. */
 export async function circleAccess(db: Db, userId: string): Promise<"admin" | "eligible" | "browse" | "pr"> {
   const [admin] = await db.select().from(s.platformAdmins).where(eq(s.platformAdmins.userId, userId));
   if (admin) return "admin";
-  if (await isPr(db, userId)) return "pr";
   const [creator] = await db.select({ userId: s.creatorProfiles.userId }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
   if (creator) return "eligible";
+  if (await isPr(db, userId)) return "pr";
   const [org] = await db.select({ approvalStatus: s.agencies.approvalStatus }).from(s.agencyMembers)
     .innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId)).where(eq(s.agencyMembers.userId, userId)).limit(1);
   return org?.approvalStatus === "approved" ? "eligible" : "browse";
@@ -26,6 +28,8 @@ export async function requireCircleAccess(db: Db, userId: string) {
 
 async function roleIn(db: Db, userId: string, campaignId: string) {
   if ((await circleAccess(db, userId)) === "pr") return "visitor";
+  const [prRun] = await db.select({ prOwnerId: s.campaigns.prOwnerId }).from(s.campaigns).where(eq(s.campaigns.id, campaignId));
+  if (prRun?.prOwnerId === userId) return "agency";
   const [agency] = await db.select({ role: s.agencyMembers.role }).from(s.campaigns).innerJoin(s.agencyMembers, eq(s.agencyMembers.agencyId, s.campaigns.agencyId)).where(and(eq(s.campaigns.id, campaignId), eq(s.agencyMembers.userId, userId)));
   if (agency) return agency.role === "viewer" ? "reader" : "agency";
   const [selected] = await db.select().from(s.applications).where(and(eq(s.applications.campaignId, campaignId), eq(s.applications.creatorId, userId), inArray(s.applications.status, ["Selected", "Content Submitted", "Approved", "Paid"])));
@@ -42,7 +46,8 @@ const clean = (text: string) => {
 async function staffOf(db: Db, campaignId: string) {
   const members = await db.select({ id: s.agencyMembers.userId }).from(s.agencyMembers)
     .innerJoin(s.campaigns, eq(s.campaigns.agencyId, s.agencyMembers.agencyId)).where(eq(s.campaigns.id, campaignId));
-  return new Set(members.map((m) => m.id));
+  const [prRun] = await db.select({ prOwnerId: s.campaigns.prOwnerId }).from(s.campaigns).where(eq(s.campaigns.id, campaignId));
+  return new Set([...members.map((m) => m.id), ...(prRun?.prOwnerId ? [prRun.prOwnerId] : [])]);
 }
 /** Where a post lives: one campaign or one circle. */
 type Place = { campaignId: string | null; circleId: string | null };
@@ -85,6 +90,13 @@ export async function join(db: Db, userId: string, campaignId: string) {
   await requireCircleAccess(db, userId);
   const [campaign] = await db.select().from(s.campaigns).where(and(eq(s.campaigns.id, campaignId), eq(s.campaigns.status, "published")));
   if (!campaign) throw new StatusError("NOT_FOUND");
+  // A PR circle campaign's room is for its circle members and the PR owner.
+  if (campaign.prOwnerId && campaign.prOwnerId !== userId) {
+    const [member] = await db.select({ circleId: s.campaignCircles.circleId }).from(s.campaignCircles)
+      .innerJoin(s.circleMembers, and(eq(s.circleMembers.circleId, s.campaignCircles.circleId), eq(s.circleMembers.userId, userId)))
+      .where(eq(s.campaignCircles.campaignId, campaignId)).limit(1);
+    if (!member) throw new StatusError("NOT_FOUND");
+  }
   await db.insert(s.campaignMembers).values({ campaignId, userId }).onConflictDoNothing();
 }
 export async function listPosts(db: Db, userId: string, campaignId: string, type: Type) {
@@ -141,7 +153,7 @@ export async function removeComment(db: Db, userId: string, commentId: string) {
 /** Everything one screen needs. Visitors get their role and no posts. */
 export async function room(db: Db, userId: string, campaignId: string) {
   const [campaign] = await db.select({ title: s.campaigns.title, status: s.campaigns.status, agencyName: s.agencies.name }).from(s.campaigns)
-    .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId)).where(eq(s.campaigns.id, campaignId));
+    .leftJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId)).where(eq(s.campaigns.id, campaignId));
   const role = campaign ? await roleIn(db, userId, campaignId) : "visitor";
   if (!campaign || (campaign.status === "draft" && role !== "agency" && role !== "reader")) throw new StatusError("NOT_FOUND");
   return { ...campaign, role, posts: await postsIn(db, userId, { campaignId, circleId: null }, role) };
@@ -232,7 +244,7 @@ export async function myCommunities(db: Db, userId: string) {
   const joined = db.select({ id: s.campaignMembers.campaignId }).from(s.campaignMembers).where(eq(s.campaignMembers.userId, userId));
   const selected = db.select({ id: s.applications.campaignId }).from(s.applications).where(and(eq(s.applications.creatorId, userId), inArray(s.applications.status, ["Selected", "Content Submitted", "Approved", "Paid"])));
   const items = await db.select({ id: s.campaigns.id, title: s.campaigns.title, agencyName: s.agencies.name }).from(s.campaigns)
-    .innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId)).where(or(inArray(s.campaigns.id, joined), inArray(s.campaigns.id, selected))).limit(50);
+    .leftJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId)).where(or(inArray(s.campaigns.id, joined), inArray(s.campaigns.id, selected))).limit(50);
   return { items };
 }
 /** Pin or remove. Removal keeps the row. */

@@ -1,4 +1,5 @@
-// PR role and shortlist sheet. Every function checks who is asking. actorId comes from the verified login.
+// Legacy agency-invited PR sheet (pr_assignments/pr_rows), kept working for existing
+// invites. The approved-PR role for creators is pr-role.ts. actorId is the verified login.
 import { createHash, randomBytes } from "node:crypto";
 import { and, asc, count, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
@@ -21,9 +22,10 @@ export const commission = (quotePaise: number, bps: number) => Math.round((quote
 async function access(db: Db, userId: string, campaignId: string, lock = false) {
   const query = db.select().from(s.campaigns).where(eq(s.campaigns.id, campaignId));
   const [campaign] = lock ? await query.for("update") : await query;
-  if (!campaign) throw new StatusError("NOT_FOUND");
+  // The legacy sheet belongs to agency-run campaigns only, never PR-run ones.
+  if (!campaign || !campaign.agencyId) throw new StatusError("NOT_FOUND");
   const [assignment] = await db.select().from(s.prAssignments).where(live(campaignId));
-  const [member] = await db.select({ role: s.agencyMembers.role }).from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, campaign.agencyId), eq(s.agencyMembers.userId, userId)));
+  const [member] = await db.select({ role: s.agencyMembers.role }).from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, campaign.agencyId!), eq(s.agencyMembers.userId, userId)));
   const as: PrAs | undefined = member ? member.role : assignment?.userId === userId && campaign.prOn ? "pr" : undefined;
   // A campaign taken down by an admin is closed to its PR too. The agency or brand team can still read it.
   if (!as || (as === "pr" && campaign.removedAt)) throw new StatusError("NOT_FOUND");
@@ -135,7 +137,7 @@ async function rowsOf(db: Db, campaignId: string, ratings: Ratings = "none") {
 export async function sheet(db: Db, userId: string, campaignId: string) {
   const { campaign, assignment, as } = await access(db, userId, campaignId);
   // Ratings follow the creator profile rule: a verified agency or brand team sees them, the PR does not.
-  const [agency] = as === "pr" ? [] : await db.select({ approvalStatus: s.agencies.approvalStatus }).from(s.agencies).where(eq(s.agencies.id, campaign.agencyId));
+  const [agency] = as === "pr" ? [] : await db.select({ approvalStatus: s.agencies.approvalStatus }).from(s.agencies).where(eq(s.agencies.id, campaign.agencyId!));
   const rows = campaign.prOn || as !== "pr" ? await rowsOf(db, campaignId, agency?.approvalStatus === "approved" ? "agency" : "none") : [];
   const bps = assignment?.commissionBps ?? 0;
   const [filled] = await db.select({ n: count() }).from(s.applications).where(and(eq(s.applications.campaignId, campaignId), inArray(s.applications.status, FILLED)));
@@ -219,7 +221,7 @@ export function send(db: Db, userId: string, campaignId: string) {
     if (!drafts.length) throw new StatusError("NOTHING_TO_SEND");
     if (campaign.payType !== "barter" && drafts.some((r) => !r.quotePaise)) throw new StatusError("QUOTE_REQUIRED");
     await tx.update(s.prRows).set({ decision: "sent" }).where(inArray(s.prRows.id, drafts.map((r) => r.id)));
-    const managers = await tx.select({ userId: s.agencyMembers.userId }).from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, campaign.agencyId), inArray(s.agencyMembers.role, ["owner", "admin"])));
+    const managers = await tx.select({ userId: s.agencyMembers.userId }).from(s.agencyMembers).where(and(eq(s.agencyMembers.agencyId, campaign.agencyId!), inArray(s.agencyMembers.role, ["owner", "admin"])));
     if (managers.length) await tx.insert(s.notifications).values(managers.map((m) => ({ userId: m.userId, kind: "pr.sent", entityId: campaignId })));
     await audit(tx, userId, "pr.sent", campaignId);
     return { sent: drafts.length };

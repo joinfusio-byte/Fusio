@@ -18,6 +18,8 @@ export default function Welcome() {
   const to = !data ? ""
     : data.agencies.length && !(role === "creator" && data.creatorProfile) ? "/agency"
     : data.creatorProfile ? "/home"
+    // Agency-invited PRs without a creator profile land on their invited sheets.
+    // Approved PRs are creators first, so they land on /home and toggle into PR mode.
     : data.pr ? "/pr"
     : role === "brand" ? "/agency/new?as=brand" : role === "agency" ? "/agency/new"
     : role === "creator" ? "/onboarding"

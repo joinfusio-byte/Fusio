@@ -4,7 +4,9 @@
 //   government, so it is not profit. Pending in includes GST, because that is the cash due.
 // - Creator fees committed = quotes from Selected onwards on campaigns this agency runs.
 //   Creator fees paid = the payment record amount for Paid work (quote if no record).
-// - PR expected = commission on approved PR rows. PR earned = only creators who reached Paid.
+// - Legacy PR expected = commission on approved legacy PR-sheet rows (pr_rows).
+//   Legacy PR earned = only creators who reached Paid. Approved-PR shortlist
+//   commission (pr_shortlists) is summarised in pr-role.ts, not here.
 // - Profit = brand total (before GST) - creator fees paid - PR commission earned.
 // - Pending out = creator quotes Selected onwards but not Paid, plus PR expected not yet earned.
 // - Brand investment = agency invoices billed to the brand (including GST) plus direct
@@ -111,14 +113,14 @@ export function markAgencyInvoicePaid(db: Db, userId: string, id: string) {
   });
 }
 
-/** Creator and PR money for campaigns this agency runs. */
+/** Creator and legacy PR-sheet money for campaigns this agency runs. */
 async function outgoings(db: Db, agencyId: string) {
   const apps = await db.select({ id: s.applications.id, campaignId: s.applications.campaignId, creatorId: s.applications.creatorId, quotePaise: s.applications.quotePaise, status: s.applications.status, paidAmountPaise: s.payments.amountPaise, paidAt: s.payments.paidAt })
     .from(s.applications).innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
     .leftJoin(s.payments, eq(s.payments.applicationId, s.applications.id))
     .where(and(eq(s.campaigns.agencyId, agencyId), inArray(s.applications.status, FILLED)));
   const campaignIds = [...new Set(apps.map((a) => a.campaignId))];
-  // Latest PR terms per campaign, so a replaced PR cannot double-count the same rows.
+  // Latest legacy PR terms per campaign, so a replaced PR cannot double-count the same rows.
   const assignments = campaignIds.length ? await db.select().from(s.prAssignments).where(inArray(s.prAssignments.campaignId, campaignIds)).orderBy(desc(s.prAssignments.createdAt)) : [];
   const bpsBy = new Map<string, number>();
   for (const a of assignments) if (!bpsBy.has(a.campaignId)) bpsBy.set(a.campaignId, a.commissionBps);

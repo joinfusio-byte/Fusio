@@ -61,7 +61,8 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 
 ## State (31 December 2026)
 - Live on Vercel: API https://fusio-two.vercel.app, web https://fusio-web.vercel.app. Every push to main deploys both.
-- Built: marketplace, community, PR shortlist, circles, Work Passport, media kit, invoices.
+- Built: marketplace, community, legacy agency-invited PR sheet, circles, Work Passport, media kit, invoices.
+- Backend only (1 Jan 2027, no web UI yet): approved-PR role for creators on the same login (request + admin approve/reject), circle-only PR campaigns (never public/Discover), PR shortlists to agencies/outside WhatsApp with consent-gated payment details. Migration 0051 (`packages/db/supabase/0051.sql`) must run before deploying this code. Legacy `pr_assignments`/`pr_rows` invites keep working.
 - SQL is in packages/db/supabase/, latest 0047.sql. The owner replied "done" after being asked to run 0045 and 0046; no output was seen.
 
 

@@ -32,11 +32,15 @@ export async function view(db: Db, userId: string | null, slug: string) {
   const [members] = await db.select({ n: count() }).from(s.circleMembers).where(eq(s.circleMembers.circleId, circle.id));
   const [joined] = userId ? await db.select().from(s.circleMembers).where(and(eq(s.circleMembers.circleId, circle.id), eq(s.circleMembers.userId, userId))) : [];
   const role = userId ? await circleRole(db, userId, circle.id) : "visitor";
-  const campaigns = await db.select({ id: s.campaigns.id }).from(s.campaignCircles).innerJoin(s.campaigns, eq(s.campaigns.id, s.campaignCircles.campaignId))
+  // PR campaigns posted in this circle are for its members only: non-members
+  // browsing the circle never see their ids. Agency campaigns stay public.
+  const memberView = role !== "visitor" || (userId !== null && access === "admin");
+  const campaigns = await db.select({ id: s.campaigns.id, prOwnerId: s.campaigns.prOwnerId }).from(s.campaignCircles).innerJoin(s.campaigns, eq(s.campaigns.id, s.campaignCircles.campaignId))
     .where(and(eq(s.campaignCircles.circleId, circle.id), eq(s.campaigns.status, "published"), isNull(s.campaigns.removedAt), gte(s.campaigns.deadline, todayIn())));
+  const visibleCampaigns = campaigns.filter((c) => !c.prOwnerId || memberView || c.prOwnerId === userId);
   return {
     id: circle.id, title: circle.name, subtitle: circle.description, members: members!.n, joined: access !== "browse" && !!joined, canJoin: access === "eligible" || access === "admin", role,
-    campaignIds: campaigns.map((c) => c.id),
+    campaignIds: visibleCampaigns.map((c) => c.id),
     posts: userId && role !== "visitor" ? await postsIn(db, userId, { campaignId: null, circleId: circle.id }, role) : [],
   };
 }
@@ -78,9 +82,10 @@ export async function setTargets(db: Db, campaignId: string, circleIds: string[]
   await db.delete(s.campaignCircles).where(eq(s.campaignCircles.campaignId, campaignId));
   if (ids.length) await db.insert(s.campaignCircles).values(ids.map((circleId) => ({ campaignId, circleId })));
 }
-/** For the draft form. Only the campaign's own team. */
+/** For the draft form. Only the campaign's own team, or its PR owner. */
 export async function targets(db: Db, userId: string, campaignId: string) {
-  const [team] = await db.select({ id: s.campaigns.id }).from(s.campaigns).innerJoin(s.agencyMembers, eq(s.agencyMembers.agencyId, s.campaigns.agencyId))
+  const [own] = await db.select({ id: s.campaigns.id }).from(s.campaigns).where(and(eq(s.campaigns.id, campaignId), eq(s.campaigns.prOwnerId, userId)));
+  const [team] = own ? [own] : await db.select({ id: s.campaigns.id }).from(s.campaigns).innerJoin(s.agencyMembers, eq(s.agencyMembers.agencyId, s.campaigns.agencyId))
     .where(and(eq(s.campaigns.id, campaignId), eq(s.agencyMembers.userId, userId)));
   if (!team) throw new StatusError("NOT_FOUND");
   const rows = await db.select({ id: s.campaignCircles.circleId }).from(s.campaignCircles).where(eq(s.campaignCircles.campaignId, campaignId));

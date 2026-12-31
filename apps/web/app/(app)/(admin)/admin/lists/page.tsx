@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ConfirmDialog, EmptyState, Tabs } from "@fusio/ui";
 import { api, apiAll, useLoad } from "../../../../../lib/api";
 import { Pending } from "../../../load";
@@ -32,6 +32,8 @@ function describe(kind: Kind, row: User | Agency | Campaign) {
 function List({ kind }: { kind: Kind }) {
   const [typed, setTyped] = useState("");
   const [q, setQ] = useState("");
+  // The header search lands here as ?q=, scoped to users.
+  useEffect(() => { const fromHeader = new URLSearchParams(location.search).get("q") ?? ""; if (fromHeader) { setTyped(fromHeader); setQ(fromHeader); } }, []);
   // The server searches, so names beyond the first 500 rows are found too.
   const load = useCallback(() => apiAll<User | Agency | Campaign>("admin", `/admin/${kind}${q ? `?q=${encodeURIComponent(q)}` : ""}`), [kind, q]);
   const { data, error, reload } = useLoad(load);
