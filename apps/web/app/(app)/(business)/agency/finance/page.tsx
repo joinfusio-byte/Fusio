@@ -44,16 +44,16 @@ export default function FinancePage() {
     <h1>Finance</h1>
     <p className="muted">Agency money for {data.agency.name}: what brands owe you, what you owe creators and PR. Records only — payments happen outside Fusio.</p>
     {failed && <p role="alert" className="msg err">{failed}</p>}
-    <div className="bz-grid">{cards.map(([label, value, hint]) => (
+    {cards.some(([, value]) => value !== 0) && <div className="bz-grid">{cards.filter(([, value]) => value !== 0).map(([label, value, hint]) => (
       <article key={label} className="bz-card"><span className="bz-pill">{label}</span><h2>{inr(value)}</h2><p className="muted small">{hint}</p></article>
-    ))}</div>
-    <section className="bz-card" aria-label="Monthly profit">
+    ))}</div>}
+    {f.monthly.some((m) => m.profitPaise !== 0) && <section className="bz-card" aria-label="Monthly profit">
       <h2>Monthly profit</h2>
       <div className="fin-bars">{f.monthly.map((m) => (
         <div key={m.month} className="fin-bar"><span>{inr(m.profitPaise)}</span><i style={{ height: `${Math.max(Math.round(Math.abs(m.profitPaise) / peak * 100), 4)}%` }} className={m.profitPaise < 0 ? "neg" : ""} /><b>{monthName(m.month)}</b></div>
       ))}</div>
       <p className="muted small">{f.definitions}</p>
-    </section>
+    </section>}
     <section className="bz-card">
       <h2>New agency invoice</h2>
       {!data.campaigns.length ? <p className="muted">No brand campaign you run yet. When a brand assigns you a campaign and you accept, you can invoice the brand here.</p> : (

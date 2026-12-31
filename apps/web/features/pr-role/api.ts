@@ -210,3 +210,19 @@ export const rupeesToPaise = (value: string) => {
   const n = Number(value);
   return value.trim() && Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : undefined;
 };
+
+export type PrCampaign = {
+  id: string; title: string; status: string; deadline?: string; deliverables?: string;
+  city?: string; area?: string; minPaise?: number; maxPaise?: number; payType?: string; barter?: string;
+  spots?: number; filled?: number; applicants?: number; circles: string[];
+};
+/** The PR's own Circle-only campaigns (never Discover). */
+export const loadPrCampaigns = () =>
+  api<unknown>("creator", "/pr-role/campaigns").then((r) =>
+    listOf(r, "campaigns").map((c): PrCampaign => ({
+      id: String(c.id ?? ""), title: str(c.title) ?? "Untitled campaign", status: str(c.status) ?? "draft",
+      deadline: str(c.deadline), deliverables: str(c.deliverables), city: str(c.city), area: str(c.area),
+      minPaise: num(c.minPaise), maxPaise: num(c.maxPaise), payType: str(c.payType), barter: str(c.barter),
+      spots: num(c.spots), filled: num(c.filled), applicants: num(c.applicants),
+      circles: listOf(c.circles, "circles").map((x) => str(x.name) ?? "").filter(Boolean),
+    })).filter((c) => c.id));

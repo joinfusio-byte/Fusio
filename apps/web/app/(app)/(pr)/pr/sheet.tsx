@@ -80,7 +80,7 @@ export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campai
   };
 
   return (<>
-    <p><Link href={side === "agency" ? "/agency/new#yours" : "/pr"}>Back</Link></p>
+    <p><Link href={side === "agency" ? "/agency/campaigns" : "/pr"}>Back</Link></p>
     <p className="muted small">Agency-invited PR sheet</p>
     <h1>{campaign.title}</h1>
     <p className="muted">{campaign.area} · {campaign.filled} of {campaign.spots} spots filled</p>

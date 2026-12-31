@@ -35,10 +35,10 @@ export default function PrCreators() {
                 <li key={`${shortlist.id}-${row.id}`} className="prr-row">
                   <div className="prr-row-head">
                     <b>{row.name}{row.instagram && <> · <a href={`https://www.instagram.com/${row.instagram}/`} target="_blank" rel="noreferrer">@{row.instagram}</a></>}</b>
-                    <span className="prr-pill">{consentLabel(row.consent)}</span>
+                    <span className={`prr-pill${row.consent === "approved" ? " sage" : row.consent === "declined" || row.consent === "rejected" ? " blush" : ""}`}>{consentLabel(row.consent)}</span>
                   </div>
                   <span className="prr-meta">{row.quotePaise != null ? `Quote ${inr(row.quotePaise)} · ` : ""}On <Link href={`/pr-mode/shortlists/${shortlist.id}`}>{shortlist.title}</Link></span>
-                  <span className="prr-hidden">Payment details hidden until the creator approves sharing them.</span>
+                  {row.consent !== "approved" && <span className="prr-hidden">Payment details hidden until the creator approves sharing them.</span>}
                 </li>
               ))}
             </ul>

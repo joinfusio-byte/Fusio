@@ -5,6 +5,7 @@ import { api, useLoad } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { PushToggle } from "../../push-toggle";
 import { AdminPrQueue } from "../../../../features/pr-role/ui";
+import { loadPrRequests } from "../../../../features/pr-role/api";
 import "../../../../features/admin/admin.css";
 
 type Queue = { limits?: Partial<Record<"creator" | "agency", number>>; instagram?: { userId: string; name: string; handle: string; code: string; followers: number; verified: boolean }[]; counts?: Record<"people" | "newPeople" | "creators" | "agencies" | "verifiedAgencies" | "publishedCampaigns" | "applications" | "finishedWork", number>; agencies: { id: string; name: string; kind?: string; category?: string; approvalStatus?: string; rejectionReason?: string | null; panLast4?: string | null; panSeen?: boolean; proofUploaded?: boolean; plan?: string }[]; reports: { id: string; reason: string; kind: string; body: string; imageUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
@@ -14,25 +15,45 @@ export default function Admin() {
   const { data, error, reload } = useLoad(load);
   const [failed, setFailed] = useState("");
   const [tab, setTab] = useState<"overview" | "checks" | "pr" | "reports" | "logs">("overview");
+  // Nav lands on a queue directly: /admin?tab=checks|pr|reports|logs
+  useEffect(() => { const q = new URLSearchParams(location.search).get("tab"); if (q === "checks" || q === "pr" || q === "reports" || q === "logs") setTab(q); }, []);
   const [prPending, setPrPending] = useState(0);
   // One source for every queue count: the arrays below feed the tab badges, headings and nav badge alike.
   const checks = data ? (data.instagram?.length ?? 0) + data.agencies.length : 0;
   const reports = data?.reports.length ?? 0;
-  useEffect(() => { if (data) dispatchEvent(new CustomEvent("fusio-counts", { detail: { adminQueue: checks + reports + prPending } })); }, [data, checks, reports, prPending]);
+  useEffect(() => { if (data) dispatchEvent(new CustomEvent("fusio-counts", { detail: { adminQueue: checks + reports + prPending, adminChecks: checks, adminReports: reports } })); }, [data, checks, reports, prPending]);
+  // PR queue count for the overview, before its tab is opened.
+  useEffect(() => { loadPrRequests().then((items) => setPrPending(items.filter((x) => x.status === "pending").length), () => {}); }, []);
   if (!data) return <div className="ad"><h1>Overview</h1><Pending noTitle error={error} retry={reload} /></div>;
   const act = (path: string, body?: object) => { setFailed(""); api("admin", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   const viewProof = (agencyId: string) => { setFailed(""); api<{ url: string }>("admin", `/admin/agencies/${agencyId}/proof`).then((r) => window.open(r.url, "_blank", "noopener"), (e: Error) => setFailed(e.message)); };
   return (<div className="ad">
-    <h1>Overview</h1>
+    <div className="ad-head"><div><p className="bz-eyebrow">Admin</p><h1>Overview</h1><p className="muted">Approvals first — queues that block real people, then numbers.</p></div></div>
     <PushToggle side="admin" />
     {failed && <p role="alert" className="msg err">{failed}</p>}
-    <Tabs label="Admin sections" value={tab} onChange={setTab} tabs={[{ key: "overview", label: "Summary" }, { key: "checks", label: "Checks", count: checks }, { key: "pr", label: "PR requests", count: prPending }, { key: "reports", label: "Reports", count: reports }, { key: "logs", label: "Logs" }]} />
+    <Tabs label="Admin sections" value={tab} onChange={setTab} tabs={[{ key: "overview", label: "Summary" }, { key: "checks", label: "Approvals", count: checks }, { key: "pr", label: "PR requests", count: prPending }, { key: "reports", label: "Reports", count: reports }, { key: "logs", label: "Logs" }]} />
     {tab === "overview" && (<>
-    {data.counts && (<>
+    {(() => {
+      const queues = ([
+        ["Verification", data.instagram?.length ?? 0, "Creator Instagram checks waiting", "checks"],
+        ["Publish approval", data.agencies.length, "Brands and agencies waiting to publish", "checks"],
+        ["PR requests", prPending, "Creators asking for the PR role", "pr"],
+        ["Reports", reports, "Open reports to moderate", "reports"],
+      ] as const).filter(([, n]) => n > 0);
+      return queues.length ? (
+        <section aria-label="Queues needing action"><h2>Needs action</h2>
+          <div className="ad-grid">{queues.map(([label, n, note, to]) => (
+            <article key={label} className="card col ad-queue"><span className="bz-pill blush">{label}</span><h3>{n} waiting</h3><p className="muted small">{note}</p>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => setTab(to)}>Review queue</button></article>
+          ))}</div>
+        </section>
+      ) : <EmptyState title="All queues clear"><p>Nothing is waiting on verification, publish approval, PR requests or reports.</p></EmptyState>;
+    })()}
+    {data.counts && Object.values(data.counts).some((n) => n > 0) && (<>
       <h2>Numbers</h2>
-      <p className="muted small">Live totals from the same queue data as the Checks and Reports badges above.</p>
+      <p className="muted small">Live totals. Zero-value tiles hide.</p>
       <dl className="ad-stats">
-        {([["Accounts", data.counts.people, "All sign-ups"], ["New accounts", data.counts.newPeople, "Last 7 days"], ["Creator profiles", data.counts.creators, "Created"], ["Agencies", data.counts.agencies, "Registered"], ["Verified agencies", data.counts.verifiedAgencies, "Can publish"], ["Published campaigns", data.counts.publishedCampaigns, "Published"], ["Applications", data.counts.applications, "Received"], ["Finished work", data.counts.finishedWork, "Approved or paid"]] as const).map(([label, value, note]) => <div key={label}><dt>{label}</dt><dd><CountUp value={value} /></dd><dd>{note}</dd></div>)}
+        {([["Accounts", data.counts.people, "All sign-ups"], ["New accounts", data.counts.newPeople, "Last 7 days"], ["Creator profiles", data.counts.creators, "Created"], ["Agencies", data.counts.agencies, "Registered"], ["Verified agencies", data.counts.verifiedAgencies, "Can publish"], ["Published campaigns", data.counts.publishedCampaigns, "Published"], ["Applications", data.counts.applications, "Received"], ["Finished work", data.counts.finishedWork, "Approved or paid"]] as const).filter(([, value]) => value > 0).map(([label, value, note]) => <div key={label}><dt>{label}</dt><dd><CountUp value={value} /></dd><dd>{note}</dd></div>)}
       </dl>
     </>)}
     {data.limits && data.counts && (<>
@@ -49,7 +70,7 @@ export default function Admin() {
     </>)}
     </>)}
     {tab === "checks" && (<>
-    <h2>Instagram checks ({data.instagram?.length ?? 0})</h2>
+    <h2>Creator verification{data.instagram?.length ? ` (${data.instagram.length})` : ""}</h2>
     <div className="ad-grid">
     {!data.instagram?.length && <EmptyState title="No checks waiting" />}
     {data.instagram?.map((i) => (
@@ -66,7 +87,7 @@ export default function Admin() {
       </article>
     ))}
     </div>
-    <h2>Brands and agencies to approve ({data.agencies.length})</h2>
+    <h2>Publish approval — brands and agencies{data.agencies.length ? ` (${data.agencies.length})` : ""}</h2>
     <div className="ad-grid">
     {!data.agencies.length && <EmptyState title="No organisations waiting" />}
     {data.agencies.map((a) => (
@@ -95,7 +116,7 @@ export default function Admin() {
     <AdminPrQueue onCount={setPrPending} />
     </>)}
     {tab === "reports" && (<>
-    <h2>Reported content ({reports})</h2>
+    <h2>Reported content{reports ? ` (${reports})` : ""}</h2>
     <div className="ad-grid">
     {!data.reports.length && <EmptyState title="No open reports" />}
     {data.reports.map((r) => (
@@ -118,7 +139,7 @@ export default function Admin() {
     </div>
     </>)}
     {tab === "logs" && (<>
-    <h2>Recent activity</h2>
+    <h2>Audit trail — recent activity</h2><p className="muted small">Who did what, and when. Every admin action is recorded here.</p>
     {!data.activity?.length && <EmptyState title="No activity yet" />}
     <div className="ad-list">{data.activity?.map((a) => <p key={a.id} className="ad-log">{new Date(a.createdAt).toLocaleString()} - {a.actorName}: {a.action} ({a.entityId.slice(0, 8)})</p>)}</div>
     <h2>Recent server errors</h2>

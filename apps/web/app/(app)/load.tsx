@@ -34,7 +34,7 @@ const sections: [string, string, string, string?][] = [
   ["/agency/settings", "Settings", "Your account, notifications and privacy.", "agency"],
   ["/agency", "Business dashboard", "Manage your campaigns and applicants. Brands and agencies both start here.", "agency"],
   ["/brand", "For brands", "Post a campaign for your own business and hire local creators.", "brand"],
-  ["/admin/pr-requests", "PR requests", "Approve creators who asked for the PR role.", "/admin/login?next=/admin"],
+  ["/admin?tab=pr", "PR requests", "Approve creators who asked for the PR role.", "/admin/login?next=/admin"],
   ["/admin/lists", "Admin lists", "Users, agencies and campaigns, in one place.", "/admin/login?next=/admin"],
   ["/admin/options", "Admin options", "Cities, categories, circles and connection setup.", "/admin/login?next=/admin"],
   ["/admin", "Admin overview", "Approvals, reports and the numbers behind Fusio.", "/admin/login?next=/admin"],

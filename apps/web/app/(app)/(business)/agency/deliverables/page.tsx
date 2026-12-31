@@ -46,7 +46,7 @@ export default function AgencyDeliverables() {
   const pay = data.items.filter((w) => !review.includes(w) && w.status === "Approved" && w.quotePaise > 0);
   const rest = data.items.filter((w) => !review.includes(w) && !pay.includes(w));
   return (<div className="dv">
-    <header className="bz-hero"><h1>Deliverables</h1><p>{review.length} to review · {pay.length} to pay</p></header>
+    <header className="bz-hero"><h1>Deliverables</h1>{(review.length > 0 || pay.length > 0) && <p>{[review.length ? `${review.length} to review` : "", pay.length ? `${pay.length} to pay` : ""].filter(Boolean).join(" · ")}</p>}</header>
     {failed && <p role="alert" className="msg err">{failed}</p>}
     {!data.items.length && <EmptyState title="No selected creators yet" />}
     {([["To review", review], ["To pay", pay], ["Everyone else", rest]] as const).map(([title, items]) => items.length > 0 && <section key={title} className="dv">

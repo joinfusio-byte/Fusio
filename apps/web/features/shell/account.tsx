@@ -50,7 +50,7 @@ function AccountMenu({ menu, listed }: Menu) {
   useEffect(() => setOpen(false), [path]);
   if (email === undefined) return <span className="fl-avatar fl-avatar-wait" aria-hidden />;
   if (!email) return <Link className="fl-login" href={admin ? "/admin/login?next=/admin" : agency ? "/login?as=agency" : "/login"}>Log in</Link>;
-  const links: Links = admin ? [["/admin", "Admin overview"], ["/admin/pr-requests", "PR requests"]]
+  const links: Links = admin ? [["/admin", "Admin overview"], ["/admin?tab=pr", "PR requests"]]
     : agency ? [["/agency/me", kind === "brand" ? "Brand profile" : kind === "agency" ? "Agency profile" : "Business profile"], ...(kind === "brand" ? [] : [["/agency/team", "Team"] as const]), ["/agency/notifications", "Notifications"]]
     : [["/profile", "Profile"], ["/saved", "Saved"], ["/deliverables", "Deliverables"], ["/consents", "PR consent requests"], ["/notifications", "Notifications"],
       ...prLink(pr.status),

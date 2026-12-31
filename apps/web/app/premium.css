@@ -39,8 +39,8 @@ p{text-wrap:pretty}
 }
 /* Pressed: one spring everywhere. */
 .btn:active:not(:disabled),.chip:active,.fl-cta:active,.fl-login:active,.fl-toggle button:active,
-.fl-pill a:active,.fl-pill .fl-centre:active,.prr-seg button:active,.seg-x a:active,.hm-chip:active{transform:scale(.965)}
-.btn,.chip,.fl-cta,.fl-login,.fl-toggle button,.fl-pill a,.fl-pill .fl-centre,.prr-seg button,.seg-x a,.hm-chip{
+.fl-pill a:active,.fl-pill .fl-centre:active,.prr-seg button:active,.seg-x a:active{transform:scale(.965)}
+.btn,.chip,.fl-cta,.fl-login,.fl-toggle button,.fl-pill a,.fl-pill .fl-centre,.prr-seg button,.seg-x a{
   transition:transform var(--dur-press) var(--ease-spring),background-color var(--dur-press) var(--ease-out),color var(--dur-press) var(--ease-out),box-shadow var(--dur-ui) var(--ease-out),border-color var(--dur-press) var(--ease-out)}
 /* Focus: one visible ring, never removed. */
 :focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:var(--radius-sm)} /* hardcoded-ok: premium elevation/motion value, defined once here */
@@ -103,7 +103,7 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--border-strong
   .fl-list a,.fl-actions a{min-height:52px} /* hardcoded-ok: sheet rows are thumb targets */
   /* Sticky primary action above the bottom pill on form screens. */
   .prr-form>.btn-primary,.gate>.btn-primary{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:5;box-shadow:var(--elev-2)} /* hardcoded-ok: clears the bottom pill */
-  .hm-swipe,.hm-chips,.chips{scroll-padding-inline:var(--space-4);-webkit-overflow-scrolling:touch}
+  .hm-swipe,.p4-quick,.chips{scroll-padding-inline:var(--space-4);-webkit-overflow-scrolling:touch}
   .hm-swipe{margin-inline:calc(-1 * var(--space-4));padding-inline:var(--space-4)}
 }
 @media(pointer:coarse){

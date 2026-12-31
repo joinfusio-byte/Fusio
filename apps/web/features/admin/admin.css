@@ -64,3 +64,8 @@ html body .shell.shell.fl:has(.ad)>main>footer{display:none}
 @media(pointer:coarse){
 html body .shell.fl .ad .tabs button,html body .shell.fl .ad :is(.btn,.input),html body .shell.fl .ad .ad-search .btn{min-height:var(--touch-min)}
 }
+.ad-head{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:flex-start;justify-content:space-between}
+.ad-queue{align-content:start}
+.ad-queue h3{font-size:var(--fs-h2)}
+@media(max-width:760px){.ad-queue .btn{width:100%;justify-content:center}}
+.ad .bz-eyebrow{font-size:var(--fs-caption);font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--text-muted)}

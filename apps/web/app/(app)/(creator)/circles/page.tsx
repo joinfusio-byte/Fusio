@@ -9,7 +9,7 @@ import { CircleTabs } from "../../../../features/circles/tabs";
 type Circle = { id: string; slug: string; name: string; description: string; members: number; joined: boolean; canJoin?: boolean };
 const load = () => api<{ items: Circle[] }>("creator", "/circles");
 // Same circle, same icon and colour every visit: picked from its words, else from its name.
-const TILES = ["var(--primary-soft)", "var(--blush)", "var(--sky)", "var(--sage)", "var(--tan)"] as const;
+const TILES = ["var(--primary-soft)", "var(--blush)", "var(--surface-2)", "var(--sage)", "var(--tan)"] as const;
 function tile(c: Circle) {
   const words = `${c.name} ${c.description}`.toLowerCase();
   const Icon = /food|cafe|restaurant|taste/.test(words) ? Storefront
@@ -30,26 +30,40 @@ export default function Circles() {
   const guest = useGuest();
   const [failed, setFailed] = useState("");
   const [q, setQ] = useState("");
+  const [mine, setMine] = useState(false);
   if (!data) return <><h1>Circles</h1><Pending noTitle error={error} retry={reload} /></>;
   const join = (id: string) => { setFailed(""); api("creator", `/circles/${id}/join`, "POST").then(reload, (e: Error) => setFailed(e.message)); };
-  const shown = data.items.filter((c) => `${c.name} ${c.description}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const joinedCount = data.items.filter((c) => c.joined).length;
+  const shown = data.items.filter((c) => (!mine || c.joined) && `${c.name} ${c.description}`.toLowerCase().includes(q.trim().toLowerCase()));
   return (<div className="ci">
     <h1>Circles</h1>
     <CircleTabs on="circles" />
-    <p>Join a circle for your city or interest. No campaign needed.</p>
+    <p>Join a circle for your city or interest. No campaign needed. PR briefs posted in a circle stay in that circle — they never appear on Discover.</p>
     {failed && <p role="alert" className="msg err">{failed}</p>}
     {!data.items.length && <EmptyState title="No circles yet"><p>Circles for your city and interests will appear here. Until then, browse open campaigns.</p><Link className="btn btn-primary" href="/discover">Browse campaigns</Link></EmptyState>}
-    {data.items.length > 0 && <input className="input ci-search" type="search" aria-label="Search circles" placeholder="Search circles" value={q} onChange={(e) => setQ(e.target.value)} />}
-    {data.items.length > 0 && !shown.length && <p role="status">No circle matches that search.</p>}
+    {data.items.length > 0 && <div className="ci-tools">
+      {joinedCount > 0 && <div className="ci-seg" role="group" aria-label="Which circles">
+        <button type="button" aria-pressed={!mine} onClick={() => setMine(false)}>All circles</button>
+        <button type="button" aria-pressed={mine} onClick={() => setMine(true)}>My circles</button>
+      </div>}
+      <input className="input ci-search" type="search" aria-label="Search circles" placeholder="Search circles" value={q} onChange={(e) => setQ(e.target.value)} />
+    </div>}
+    {data.items.length > 0 && !shown.length && <p role="status">{mine && !q ? "You have not joined a circle yet." : "No circle matches that search."}</p>}
     <div className="ci-grid">{shown.map((c) => { const { Icon, colour } = tile(c); return (
       <article key={c.id} className="ci-card">
-        <span className="ci-tile" aria-hidden style={{ background: colour, display: "inline-flex", alignItems: "center", justifyContent: "center", width: 44, height: 44, borderRadius: "var(--radius-md)" }}><Icon size={22} /></span>
+        <div className="ci-card-head">
+          <span className="ci-tile" aria-hidden style={{ background: colour }}><Icon size={22} /></span>
+          {c.joined && <span className="ci-pill sage">Joined</span>}
+          {!c.joined && !guest && !c.canJoin && <span className="ci-pill gold">Approval pending</span>}
+        </div>
         <h2>{c.name}</h2>
         <p>{c.description}</p>
-        <p>{c.members === 0 ? "New circle. Be the first to join." : `${c.members} ${c.members === 1 ? "member" : "members"}${c.joined ? ", you joined" : ""}`}</p>
-        {!c.joined && !guest && c.canJoin && <button type="button" className="btn btn-outline" onClick={() => join(c.id)}>Join {c.name}</button>}
-        {!c.joined && !guest && !c.canJoin && <p className="muted small">Approval pending — you can browse, joining unlocks after approval.</p>}
-        <Link className={c.joined || guest || !c.canJoin ? "btn btn-outline" : "ci-open"} href={`/circles/${c.slug}`}>Open {c.name}</Link>
+        <p className="ci-members">{c.members === 0 ? "New circle. Be the first to join." : `${c.members} ${c.members === 1 ? "member" : "members"}`}</p>
+        {!c.joined && !guest && !c.canJoin && <p className="muted small">You can browse; joining unlocks after approval.</p>}
+        <div className="ci-actions">
+          {!c.joined && !guest && c.canJoin && <button type="button" className="btn btn-primary" onClick={() => join(c.id)}>Join {c.name}</button>}
+          <Link className={c.joined || guest || !c.canJoin ? "btn btn-primary" : "btn btn-outline"} href={`/circles/${c.slug}`}>Open {c.name}</Link>
+        </div>
       </article>
     ); })}</div>
   </div>);

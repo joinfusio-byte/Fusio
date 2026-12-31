@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
-import { EmptyState } from "@fusio/ui";
+import { ConfirmDialog, EmptyState } from "@fusio/ui";
 import { useEffect, useState } from "react";
 import { api, inr, useLoad } from "../../../../../lib/api";
 import { Pending } from "../../../load";
 import { ShareButton } from "../../../share";
 import { ImageField } from "../image-field";
 import { load } from "../../../../../features/business/data";
+import { PipelineCard, pipelineOrder } from "../../../../../features/business/pipeline";
 import "../../../../../features/business/business.css";
 
 export default function Campaigns() {
@@ -15,7 +16,7 @@ export default function Campaigns() {
   const [q, setQ] = useState("");
   // The header search lands here as ?q=, scoped to this business's campaigns.
   useEffect(() => { setQ(new URLSearchParams(location.search).get("q") ?? ""); }, []);
-  const act = (path: string, body: object) => { setFailed(""); api("agency", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
+  const act = (path: string, body?: object) => { setFailed(""); api("agency", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   if (!data) return <Pending error={error} retry={reload} />;
   const { agency, campaigns: allCampaigns, photos, assignments, assignable } = data;
   const campaigns = q ? allCampaigns.filter((c) => c.title.toLowerCase().includes(q.trim().toLowerCase())) : allCampaigns;
@@ -42,14 +43,17 @@ export default function Campaigns() {
       ))}</div>
     </>)}
     {!allCampaigns.length && <EmptyState title="No campaigns yet"><p>{agency?.approvalStatus !== "approved" ? "Save your first draft now. Creators can apply once you are approved and publish it." : agency?.kind === "brand" ? "Post your first campaign yourself, or assign it to an agency, and creators can start applying." : "Post your first campaign and creators can start applying."}</p><Link className="btn btn-primary" href="/agency/new">{agency?.approvalStatus !== "approved" ? "Create campaign draft" : "Create campaign"}</Link></EmptyState>}
-    <div className="bz-grid">{campaigns.map((c) => (
-      <article key={c.id} className="bz-card">
-        <span className="bz-pill">{c.removed ? "Removed by Fusio" : c.status[0]?.toUpperCase() + c.status.slice(1)}</span>
-        <h2>{c.title}</h2>
-        <p>{c.filled} of {c.spots} spots filled. {c.waiting} waiting, {c.toReview} to review, {c.toPay} to pay.</p>
+    <div className="bz-grid">{pipelineOrder(campaigns).map((c) => (
+      <PipelineCard key={c.id} c={c} agency={agency?.kind === "agency"}>
         {photos && agency && agency.role !== "viewer" && c.status !== "closed" && <ImageField path={`/campaigns/${c.id}/cover`} url={c.coverUrl} name="cover photo" width={1200} height={675} onDone={reload} />}
-        {c.status !== "draft" && <Link className="btn btn-primary" href="/agency/applicants" onClick={() => sessionStorage.setItem("agency-campaign", c.id)}>View applicants</Link>}
         {c.status === "published" && <ShareButton id={c.id} title={c.title} />}
+        {!c.removed && agency && agency.role !== "viewer" && <div className="row">
+          {c.status === "draft" && (agency.role === "owner" || agency.role === "admin") && <ConfirmDialog trigger="Publish" title={`Publish ${c.title}?`} onConfirm={() => act(`/campaigns/${c.id}/publish`)}>Creators will be able to see it and apply. A published campaign cannot be edited.</ConfirmDialog>}
+          {c.status === "paused" && (agency.role === "owner" || agency.role === "admin") && <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/campaigns/${c.id}/resume`)}>Resume</button>}
+          {c.status === "published" && (agency.role === "owner" || agency.role === "admin") && <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/campaigns/${c.id}/pause`)}>Pause</button>}
+          {(c.prOn || ((agency.role === "owner" || agency.role === "admin") && c.status !== "closed")) && <Link className="btn btn-outline btn-sm" href={`/agency/pr/${c.id}`}>{c.prOn ? "Invited PR sheet" : "Invite a PR"}</Link>}
+          {(c.status === "published" || c.status === "paused") && (agency.role === "owner" || agency.role === "admin") && <ConfirmDialog trigger="Close" title={`Close ${c.title}?`} onConfirm={() => act(`/campaigns/${c.id}/close`)}>No one else can apply. Waiting applications are marked Closed. This cannot be undone.</ConfirmDialog>}
+        </div>}
         {agency?.kind === "brand" && c.assignmentStatus !== "accepted" && assignable.length > 0 && (
           <form className="col" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const rupees = Number(f.get("budget")); act(`/campaigns/${c.id}/assign`, { agencyId: String(f.get("agencyId")), ...(rupees > 0 ? { brandBudgetPaise: Math.round(rupees * 100) } : {}) }); }}>
             <p className="muted small">Assignment: {c.assignmentStatus ?? "none"}. The agency sees the budget; creators never do.</p>
@@ -58,7 +62,7 @@ export default function Campaigns() {
             <button className="btn btn-outline btn-sm">Assign agency</button>
           </form>
         )}
-      </article>
+      </PipelineCard>
     ))}</div>
   </div>);
 }

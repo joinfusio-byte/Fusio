@@ -34,18 +34,18 @@ export default function ShortlistDetail() {
             </div>
             {note && <p role={note.ok ? "status" : "alert"} className={note.ok ? "done" : "msg err"}>{note.text}</p>}
             <p className="prr-note"><b>Consent gate</b>Payment details stay hidden from the brand or agency until each creator approves sharing them. Sending asks every listed creator for that approval.</p>
-            <ul className="prr-totals" aria-label="Totals">
+            {data.rows.length > 0 && <ul className="prr-totals" aria-label="Totals">
               <li><b>{data.rows.length}</b> creators listed</li>
-              <li><b>{data.rows.filter((r) => r.consent === "approved").length}</b> approved sharing</li>
-              <li><b>{inr(data.rows.reduce((sum, r) => sum + (r.quotePaise ?? 0), 0))}</b> total quotes</li>
-            </ul>
+              {data.rows.some((r) => r.consent === "approved") && <li><b>{data.rows.filter((r) => r.consent === "approved").length}</b> approved sharing</li>}
+              {data.rows.some((r) => (r.quotePaise ?? 0) > 0) && <li><b>{inr(data.rows.reduce((sum, r) => sum + (r.quotePaise ?? 0), 0))}</b> total quotes</li>}
+            </ul>}
             <div className="prr-actions">
               <button type="button" className="btn btn-primary" disabled={busy || !data.rows.length}
                 onClick={() => run(() => api("creator", `/pr-role/shortlists/${data.id}/send`, "POST"), "Sent. Creators are being asked to approve sharing their payment details.")}>
                 Send for consent and review
               </button>
               <button type="button" className="btn btn-outline" disabled={busy || !data.rows.length}
-                onClick={() => run(() => downloadShortlistCsv(data), "CSV downloaded. Payment details are included only where the creator approved.")}>
+                onClick={() => run(() => downloadShortlistCsv(data), "CSV downloaded. Contact and payment details are included only for consented rows; other rows export with those columns blank.")}>
                 Download CSV
               </button>
               {whatsappShare(data) && (

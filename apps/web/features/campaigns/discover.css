@@ -50,3 +50,9 @@ html .shell.shell .p4-empty{border-radius:var(--radius-2xl)}
 html .shell.shell .p4-ill{display:grid;place-items:center;width:72px;height:72px;border-radius:var(--radius-full);background:var(--primary-soft);color:var(--primary)}
 html .shell.shell .p4-ill svg{width:32px;height:32px}
 .p4-group{border-top:1px solid var(--border);padding:var(--space-3) 0}.p4-group>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--text)}.p4-group>summary:focus-visible{outline:3px solid var(--border-strong);outline-offset:2px}
+
+/* Quick chips: one row, scrolls on a phone, pressed chip is plum. */
+html .shell.shell .p4-quick{display:flex;gap:var(--space-2);overflow-x:auto;scrollbar-width:none;padding:2px;min-width:0}
+html .shell.shell .p4-quick .chip{flex:none;min-height:48px;padding:0 var(--space-4);border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;font-size:var(--fs-small)}
+html .shell.shell .p4-quick .chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
+html .shell.shell .p4-count-chip{color:var(--text)}

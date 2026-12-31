@@ -38,7 +38,7 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
   const guest = useGuest();
   const side = sideOf(path);
   const [sheet, setSheet] = useState<"add" | "search">();
-  const [counts, setCounts] = useState<{ action?: number; saved?: number; adminQueue?: number; prRequests?: number; applicants?: number }>();
+  const [counts, setCounts] = useState<{ action?: number; saved?: number; adminQueue?: number; adminChecks?: number; adminReports?: number; prRequests?: number; applicants?: number }>();
   const [kind, setKind] = useState<BusinessKind>();
   const pr = usePrMode(side === "creator" && guest === false);
   // Brand and agency share /agency routes; the kind decides the chip and rail. Generic until it loads.
@@ -75,7 +75,7 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
   const bar = pill[hat === "guest" ? "creator" : hat].map((x) => (guest && x.href === "/profile" ? { ...x, href: "/login" } : x));
   const barOn = activeHref(path, bar);
   const badge = (href: string) => (href === "/my-campaigns" ? counts?.action : href === "/saved" ? counts?.saved
-    : href === "/admin" ? counts?.adminQueue : href === "/admin/pr-requests" ? counts?.prRequests
+    : href === "/admin" ? counts?.adminQueue : href === "/admin?tab=checks" ? counts?.adminChecks : href === "/admin?tab=reports" ? counts?.adminReports : href === "/admin?tab=pr" ? counts?.prRequests
     : href === "/agency/applicants" ? counts?.applicants : 0) || 0;
   const badgeText = (href: string) => (badge(href) > 9 ? "9+" : badge(href));
   const link = ({ href, label, icon: Icon }: Item) => (

@@ -16,14 +16,14 @@ export const isPrModePath = (path: string) => /^\/pr-mode(\/|$)/.test(path);
 export const headerNav = {
   creator: [i("/discover", "Discover", Search), i("/circles", "Circles", Users), i("/my-campaigns", "My campaigns", ClipboardList), i("/saved", "Saved", Bookmark)],
   pr: [i("/circles", "Circles", Users), i("/pr-mode/shortlists", "Shortlists", ListChecks), i("/pr-mode/campaigns", "Campaigns", ClipboardList), i("/saved", "Saved", Bookmark)],
-  admin: [i("/admin", "Overview", LayoutDashboard), i("/admin/pr-requests", "Approvals", ShieldCheck), i("/admin/lists", "Users", Users), i("/admin/lists?kind=campaigns", "Campaigns", ClipboardList)],
+  admin: [i("/admin", "Overview", LayoutDashboard), i("/admin?tab=checks", "Approvals", ShieldCheck), i("/admin/lists", "Users", Users), i("/admin/lists?kind=campaigns", "Campaigns", ClipboardList)],
 } as const;
 export const businessHeaderNav = (kind: BusinessKind): Item[] => kind === "agency"
   ? [i("/agency", "Overview", LayoutDashboard), i("/agency/campaigns", "Campaigns", ClipboardList), i("/agency/team", "Clients", UsersRound), i("/agency/community", "Circles", MessagesSquare)]
   : [i("/agency", "Overview", LayoutDashboard), i("/agency/campaigns", "Campaigns", ClipboardList), i("/agency/applicants", "Applicants", ListChecks), i("/agency/community", "Circles", MessagesSquare)];
 
 /** One set of header links for everyone who is not signed in. Fees lives in the footer. */
-export const visitorLinks: [href: string, label: string][] = [["/discover", "Discover"], ["/#creators", "For creators"], ["/brand", "For brands"], ["/#agencies", "For agencies"]];
+export const visitorLinks: [href: string, label: string][] = [["/discover", "Discover"], ["/circles", "Circles"], ["/brand", "For brands"], ["/#agencies", "For agencies"]];
 
 export type BusinessKind = "brand" | "agency" | undefined;
 const who = (kind: BusinessKind) => (kind === "brand" ? "Brand" : kind === "agency" ? "Agency" : "Business");
@@ -49,7 +49,7 @@ export const groups: Record<"creator" | "admin", Group[]> = {
     { title: "Community", items: [i("/circles", "Circles", Users), i("/communities", "Campaign rooms", MessagesSquare)] },
     { title: "Me", items: [i("/profile", "Profile", UserRound), i("/profile/passport", "Work Passport", BadgeCheck), i("/profile/kit", "Media kit", IdCard), i("/profile/invoices", "Invoices", ReceiptText), i("/settings", "Settings", SlidersHorizontal)] },
   ],
-  admin: [{ title: "Admin", items: [i("/admin", "Overview", LayoutDashboard), i("/admin/lists", "Users", Users), i("/admin/pr-requests", "PR requests", ShieldCheck), i("/admin/options", "Options", SlidersHorizontal)] }],
+  admin: [{ title: "Admin", items: [i("/admin", "Overview", LayoutDashboard), i("/admin?tab=checks", "Approvals", ShieldCheck), i("/admin/lists", "Users", Users), i("/admin/lists?kind=campaigns", "Campaigns", ClipboardList), i("/admin?tab=reports", "Reports", ShieldCheck), i("/admin/options", "Options", SlidersHorizontal)] }],
 };
 
 /** Avatar-menu sections while wearing the PR hat. */
@@ -63,7 +63,7 @@ export const pill = {
   creator: [i("/home", "Home", House), i("/discover", "Discover", Search), i("/circles", "Circles", Users), i("/profile", "Me", UserRound)],
   pr: [i("/pr-mode/campaigns", "Campaigns", ClipboardList), i("/pr-mode/shortlists", "Shortlists", ListChecks), i("/pr-mode/creators", "Creators", Users), i("/profile", "Me", UserRound)],
   business: [i("/agency", "Home", House), i("/agency/campaigns", "Campaigns", ClipboardList), i("/agency/applicants", "Applicants", ListChecks), i("/agency/me", "Me", UserRound)],
-  admin: [i("/admin", "Overview", LayoutDashboard), i("/admin/lists", "Users", Users), i("/admin/pr-requests", "PR requests", ShieldCheck), i("/admin/options", "Options", SlidersHorizontal)],
+  admin: [i("/admin", "Overview", LayoutDashboard), i("/admin?tab=checks", "Approvals", ShieldCheck), i("/admin/lists", "Users", Users), i("/admin/options", "Me", UserRound)],
 } as const;
 
 /** Centre + sheet. Exactly the create/next actions for the hat being worn. */
@@ -71,7 +71,7 @@ export const actions: Record<"creator" | "guest" | "pr" | "admin", [href: string
   creator: [["/discover", "Find a campaign", "See what is open now"], ["/my-campaigns", "Check my applications", "Status and next step"], ["/deliverables", "Send my content", "For campaigns you were picked for"], ["/circles", "Join a circle", "City and interest groups"]],
   guest: [["/discover", "Find a campaign", "Look around without signing in"], ["/signup?as=creator", "Join as a creator", "Apply to campaigns"], ["/brand", "Post a campaign", "For brands and local businesses"]],
   pr: [["/pr-mode/new-shortlist", "New shortlist", "Creators for a brand or agency"], ["/pr-mode/new-campaign", "Post a Circle campaign", "Circle only — not on Discover"], ["/pr-mode/creators", "Add a creator", "To one of your shortlists"], ["/pr-mode/commission", "Check commission", "Expected and earned"]],
-  admin: [["/admin/pr-requests", "Review PR requests", "Approve creators as PR"], ["/admin/lists", "Search users", "Accounts, agencies, campaigns"], ["/admin/options", "Options", "Cities, categories, circles"]],
+  admin: [["/admin?tab=checks", "Review approvals", "Verification and publish queues"], ["/admin?tab=pr", "Review PR requests", "Approve creators as PR"], ["/admin?tab=reports", "Moderate reports", "Reported content"], ["/admin/lists", "Search users", "Accounts, agencies, campaigns"]],
 };
 export const businessActions = (kind: BusinessKind): [string, string, string][] => kind === "brand"
   ? [["/agency/new", "New campaign", "Post it yourself, or assign an agency"], ["/agency/applicants", "Review applicants", "Shortlist and select"], ["/agency/growth", "See your growth", "Investment, posts and cost per post"]]

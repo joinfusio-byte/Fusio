@@ -19,11 +19,11 @@ export default function PrCommission() {
           <Link className="btn btn-outline" href="/pr-mode/shortlists">Shortlists</Link>
         </div>
         {!data ? <Pending noTitle error={error} retry={reload} /> : <>
-          <ul className="prr-totals" aria-label="Commission totals">
-            <li><b>{inr(data.expectedPaise)}</b> expected</li>
-            <li><b>{inr(data.earnedPaise)}</b> earned</li>
-            <li><b>{inr(data.totalPaise)}</b> total</li>
-          </ul>
+          {(data.expectedPaise > 0 || data.earnedPaise > 0) && <ul className="prr-totals" aria-label="Commission totals">
+            {data.expectedPaise > 0 && <li><b>{inr(data.expectedPaise)}</b> expected</li>}
+            {data.earnedPaise > 0 && <li><b>{inr(data.earnedPaise)}</b> earned</li>}
+            {data.totalPaise > 0 && <li><b>{inr(data.totalPaise)}</b> total</li>}
+          </ul>}
           {!data.items.length
             ? <EmptyState title="No commission yet"><p>Commission appears here once a shortlist you sent is approved and creators are paid.</p></EmptyState>
             : <ul className="prr-rows">{data.items.map((item) => (

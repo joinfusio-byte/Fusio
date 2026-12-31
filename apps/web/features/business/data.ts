@@ -1,6 +1,6 @@
 import { api } from "../../lib/api";
 
-export type Row = { id: string; title: string; status: string; removed?: boolean; spots: number; waiting: number; filled: number; toReview: number; toPay: number; coverUrl?: string | null; brandId?: string | null; assignedAgencyId?: string | null; assignmentStatus?: string; brandBudgetPaise?: number | null };
+export type Row = { id: string; title: string; status: string; removed?: boolean; spots: number; waiting: number; applied?: number; shortlisted?: number; filled: number; toReview: number; toPay: number; coverUrl?: string | null; brandId?: string | null; brandName?: string | null; assignedAgencyId?: string | null; assignmentStatus?: string; brandBudgetPaise?: number | null; prOn?: boolean; deadline?: string; deliverables?: string; city?: string; area?: string; postBy?: string | null; minPaise?: number; maxPaise?: number; payType?: string; barter?: string };
 export type Assignment = { id: string; title: string; status: string; deadline: string; brandName: string | null; assignmentStatus: string; brandBudgetPaise: number | null };
 export type Assignable = { id: string; name: string; category: string };
 export const load = async () => {

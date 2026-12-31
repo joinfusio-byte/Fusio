@@ -710,10 +710,10 @@ const inStatus = (statuses: ReturnType<typeof sql>) => sql<number>`(select count
 export function listAgencyCampaigns(db: Db, actorId: string, agencyId: string) {
   return db.transaction(async (tx) => {
     await requireRole(tx, actorId, agencyId, [...EDITORS, "viewer"]);
-    const rows = await tx.select({ id: s.campaigns.id, brandId: s.campaigns.brandId, assignedAgencyId: s.campaigns.assignedAgencyId, assignmentStatus: s.campaigns.assignmentStatus, brandBudgetPaise: s.campaigns.brandBudgetPaise, prOn: s.campaigns.prOn, title: s.campaigns.title, status: s.campaigns.status, spots: s.campaigns.spots, coverAt: s.campaigns.coverAt, removed: sql<boolean>`"campaigns"."removed_at" is not null`,
+    const rows = await tx.select({ id: s.campaigns.id, brandId: s.campaigns.brandId, brandName: sql<string | null>`(select b.name from agencies b where b.id = "campaigns"."brand_id")`, assignedAgencyId: s.campaigns.assignedAgencyId, assignmentStatus: s.campaigns.assignmentStatus, brandBudgetPaise: s.campaigns.brandBudgetPaise, prOn: s.campaigns.prOn, title: s.campaigns.title, status: s.campaigns.status, spots: s.campaigns.spots, coverAt: s.campaigns.coverAt, removed: sql<boolean>`"campaigns"."removed_at" is not null`,
       area: s.campaigns.area, deadline: s.campaigns.deadline, minPaise: s.campaigns.minPaise, maxPaise: s.campaigns.maxPaise, payType: s.campaigns.payType, barter: s.campaigns.barter,
       deliverables: s.campaigns.deliverables, city: s.campaigns.city, visitOn: s.campaigns.visitOn, postBy: s.campaigns.postBy, payWithinDays: s.campaigns.payWithinDays,
-      waiting: inStatus(sql`'Applied', 'Shortlisted'`), filled: inStatus(sql`'Selected', 'Content Submitted', 'Approved', 'Paid'`),
+      waiting: inStatus(sql`'Applied', 'Shortlisted'`), applied: inStatus(sql`'Applied'`), shortlisted: inStatus(sql`'Shortlisted'`), filled: inStatus(sql`'Selected', 'Content Submitted', 'Approved', 'Paid'`),
       toReview: inStatus(sql`'Content Submitted'`), toPay: sql<number>`(select count(*)::int from applications a where a.campaign_id = "campaigns"."id" and a.status = 'Approved' and a.quote_paise > 0)` }).from(s.campaigns)
       .where(eq(s.campaigns.agencyId, agencyId)).orderBy(asc(s.campaigns.deadline), asc(s.campaigns.id)).limit(50);
     // Only the assigned agency reads the budget. A brand running its own campaign never sees it here.

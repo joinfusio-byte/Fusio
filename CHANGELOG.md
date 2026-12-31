@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027-01-01 - Creator Home action-first, Discover chips, Circles segments (Dusty Lilac design)
+
+- Creator Home: work waiting on the creator ("Needs your action" blush rows, one CTA each) now sits directly under the greeting, above the profile next step and new deals, on phone and desktop. The duplicate "Send your content" next-step card and repeated Closing-this-week cards under Recommended are gone; dead search/filter state and the unused options fetch were removed (Home curates, Discover searches). No number tiles and no invented stats: only the real in-progress application count shows.
+- Discover: quick chips (All, live categories only, Paid only when both pay types exist, Closing soon) share the same filter state as the panel/sheet; zero-count Paid/Barter count chips hide; the removable-filter row no longer repeats chip filters. Title is now "Discover" instead of repeating Home's headline.
+- Circles: All circles / My circles segment (shown only when the creator has joined one), Joined (sage) and Approval pending (gold) pills, one dark CTA per card, inline tile styles moved to CSS. Circle page states that circle-only PR briefs never appear on Discover and renders no empty campaign heading; no permission, consent or API logic changed.
+- Palette tokens aligned to the Dusty Lilac design specs in `packages/ui/src/tokens.css` (plum ink text, lilac/mist/blush/sage/gold, plum-tinted shadows), so mobile and desktop share one colour language. There is no "How it works" nav item or section in the web app.
+
 ## 2027-01-01 - Approved-PR role backend (no web UI yet; run supabase/0051.sql first)
 
 - A creator can request PR access on the same login (justification, agencies worked with, WhatsApp); an admin approves or rejects with a reason.

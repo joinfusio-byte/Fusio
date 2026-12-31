@@ -7,13 +7,12 @@ import { Pending } from "../../../load";
 import { readRole } from "../../../../../lib/role";
 import { supabase } from "../../../../../lib/auth";
 import { P8Card, day, money, rupees } from "../../../p8/card";
-import { YourCampaigns, type Own } from "../../../p8/yours";
 
 type Agency = { kind?: "agency" | "brand"; agencyId: string; name: string; role: string; verified?: boolean };
 const load = async () => {
   const [me, options] = await Promise.all([api<{ agencies: Agency[] }>("agency", "/me"), api<Options>("agency", "/options")]);
   const agency = me.agencies[0];
-  const own = agency ? (await apiAll<Own>("agency", `/agencies/${agency.agencyId}/campaigns`)).items : [];
+  const own = agency ? (await apiAll<{ id: string; prOn?: boolean }>("agency", `/agencies/${agency.agencyId}/campaigns`)).items : [];
   return { agency, own, options };
 };
 const empty = { title: "", area: "", min: "3000", max: "5000", spots: "2", deadline: "", category: "Food", work: "", followers: "0", followersMax: "", about: "", city: "", visitOn: "", submitBy: "", postBy: "", rights: "", payDays: "", payType: "paid", barter: "", pr: "no", circles: "" };
@@ -46,7 +45,6 @@ export default function NewCampaign() {
   const [editing, setEditing] = useState("");
   const [registered, setRegistered] = useState(false);
   const [sending, setSending] = useState(false);
-  const [tab, setTab] = useState<"create" | "yours">("create");
   // The form as last saved. Publishing from below waits until nothing has changed since.
   const [saved, setSaved] = useState("");
   const [fromList, setFromList] = useState(false);
@@ -59,12 +57,7 @@ export default function NewCampaign() {
   }, []);
   const [showPreview, setShowPreview] = useState(false);
   const message = useRef<HTMLParagraphElement>(null);
-  useEffect(() => {
-    const read = () => setTab(location.hash === "#yours" ? "yours" : "create");
-    read();
-    addEventListener("hashchange", read);
-    return () => removeEventListener("hashchange", read);
-  }, []);
+  const editWanted = useRef(false);
   useEffect(() => { if (result) message.current?.scrollIntoView({ block: "nearest" }); }, [result]);
   if (!data) return <Pending error={error} retry={reload} />;
   const { agency, own, options } = data;
@@ -129,11 +122,6 @@ export default function NewCampaign() {
   const field = (key: keyof typeof f, label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <label>{label}<input className="input" required {...props} value={f[key]} onChange={(e) => set(key)(e.target.value)} /></label>
   );
-  const open = (next: "create" | "yours") => {
-    setTab(next);
-    history.replaceState(history.state, "", next === "yours" ? "#yours" : location.pathname);
-    window.scrollTo(0, 0);
-  };
   const clear = () => { setF(empty); setEditing(""); setSaved(""); setFromList(false); };
 
   function save(event: React.FormEvent) {
@@ -150,16 +138,22 @@ export default function NewCampaign() {
     setResult(undefined);
     api("agency", `/campaigns/${id}/${action}`, "POST").then(() => {
       // A published campaign cannot be edited, so it leaves the form.
-      if (action === "publish" && id === editing) { clear(); open("yours"); }
+      if (action === "publish" && id === editing) { clear(); location.assign("/agency/campaigns"); return; }
       setResult({ ok: true, text: done[action] });
       return reload();
     }, failed);
   };
   const edit = (id: string) => { setResult(undefined); Promise.all([api<ApiCampaign>("agency", `/campaigns/${id}`), api<{ circleIds: string[] }>("agency", `/campaigns/${id}/circles`)]).then(([c, t]) => {
     const next = { title: c.title, area: c.area, min: String(c.minPaise / 100), max: String(c.maxPaise / 100), spots: String(c.spots), deadline: c.deadline, category: c.category ?? "Other", work: c.deliverables ?? "", followers: String(c.minFollowers ?? 0), followersMax: c.maxFollowers ? String(c.maxFollowers) : "", about: c.description ?? "", city: c.city ?? "", visitOn: c.visitOn ?? "", submitBy: c.submitBy ?? "", postBy: c.postBy ?? "", rights: c.usageRights ?? "", payDays: c.payWithinDays == null ? "" : String(c.payWithinDays), payType: c.payType ?? "paid", barter: c.barter ?? "", pr: own.find((o) => o.id === id)?.prOn ? "yes" : "no", circles: t.circleIds.join(",") };
-    setEditing(id); setF(next); setSaved(JSON.stringify(next)); setFromList(true); open("create");
+    setEditing(id); setF(next); setSaved(JSON.stringify(next)); setFromList(true); window.scrollTo(0, 0);
   }, failed); };
 
+  // The pipeline's Finish brief lands here as ?edit=<id>; there is no second campaign list.
+  if (!editWanted.current && typeof location !== "undefined") {
+    editWanted.current = true;
+    const wanted = new URLSearchParams(location.search).get("edit");
+    if (wanted) void Promise.resolve().then(() => edit(wanted));
+  }
   const parts = f.work.split("+").map((p) => p.trim()).filter(Boolean);
   const toggle = (item: string) => set("work")((parts.includes(item) ? parts.filter((p) => p !== item) : [...parts, item]).join(" + ").slice(0, 200));
   const finished = [!!(f.title.trim() && f.work.trim()), Number(f.spots) >= 1 && (isBarter ? !!f.barter.trim() : Number(f.max) > 0 && !badRange), !!f.deadline && !badVisit && !badSubmit];
@@ -169,22 +163,18 @@ export default function NewCampaign() {
   const incomplete = f.about.trim().length < 30 || !f.work.trim();
   const blocked = unverified ? "Publishing opens once Fusio verifies your business. Your drafts are safe." : !editing || dirty ? "Save your draft first." : incomplete ? "Add a description of at least 30 characters and the deliverables, then save." : "";
   const followersText = maxFollowers === null ? `${Number(f.followers).toLocaleString("en-IN")}+ followers` : `${Number(f.followers).toLocaleString("en-IN")} to ${maxFollowers.toLocaleString("en-IN")} followers`;
-  const heading = tab === "yours" ? ["Your campaigns", "What is live, what is waiting and what needs you."] : ["Post a campaign", "Creators see what you write here."];
+  const heading = [editing ? "Edit campaign" : "Post a campaign", "Creators see what you write here."];
 
   return (<div className="p8">
     <div className="p8-head">
       <div><h1>{heading[0]}</h1><p>{heading[1]}</p></div>
       <Link className="btn btn-outline" href="/agency/team">Team · {agency.name}</Link>
     </div>
-    <nav className="p8-tabs" aria-label="Campaign views">
-      <button type="button" aria-current={tab === "create" ? "page" : undefined} onClick={() => open("create")}>Create campaign</button>
-      <button type="button" aria-current={tab === "yours" ? "page" : undefined} onClick={() => open("yours")}>Your campaigns</button>
-    </nav>
+    <p><Link href="/agency/campaigns">Back to campaign pipeline</Link></p>
     {result && <p ref={message} role={result.ok ? "status" : "alert"} className={result.ok ? "done" : "msg err"}>{result.text}</p>}
 
-    {tab === "yours" && <YourCampaigns own={own} business={agency.name} verified={agency.verified} canCreate={canCreate} canPublish={canPublish} onCreate={() => open("create")} onEdit={edit} onAction={act} />}
-    {tab === "create" && !canCreate && <EmptyState title="Viewers cannot create campaigns" />}
-    {tab === "create" && canCreate && <div className="p8-create">
+    {!canCreate && <EmptyState title="Viewers cannot create campaigns" />}
+    {canCreate && <div className="p8-create">
       <div className="p8-col">
         <ol className="p8-stepper" aria-label="Progress">{["Details", "Pay & spots", "Dates & terms"].map((label, i) => (
           <li key={label} className={finished[i] ? "done" : i === now ? "now" : ""} aria-current={i === now ? "step" : undefined}><a href={`#step-${i + 1}`} onClick={(e) => { e.preventDefault(); document.getElementById(`step-${i + 1}`)?.scrollIntoView({ block: "start" }); }}><b aria-hidden>{finished[i] ? "✓" : i + 1}</b>{label}<span className="sr-only">{finished[i] ? ": done" : ""}</span></a></li>
@@ -251,7 +241,7 @@ export default function NewCampaign() {
 
           <div className={canPublish && !blocked ? "p8-save" : "p8-save stick"}>
             <button className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Saving" : editing ? "Save changes" : "Save draft"}</button>
-            {editing && <button type="button" className="btn btn-outline" onClick={() => { clear(); setResult(undefined); }}>{fromList ? "Cancel editing" : "Start a new campaign"}</button>}
+            {editing && <button type="button" className="btn btn-outline" onClick={() => { if (fromList) { location.assign("/agency/campaigns"); return; } clear(); setResult(undefined); }}>{fromList ? "Cancel editing" : "Start a new campaign"}</button>}
           </div>
         </form>
 

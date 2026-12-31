@@ -28,7 +28,7 @@ export default function Shortlists() {
                 <article key={s.id} className="card prr-card">
                   <div className="prr-row-head"><h2>{s.title}</h2>{s.status && <span className="prr-pill">{s.status}</span>}</div>
                   <p className="prr-meta">{agencyText(s)} · {commissionText(s)}</p>
-                  <p><b>{s.rows.length}</b> {s.rows.length === 1 ? "creator" : "creators"} · {approved} approved sharing{quotes > 0 && <> · quotes {inr(quotes)}</>}</p>
+                  {s.rows.length > 0 && <p><b>{s.rows.length}</b> {s.rows.length === 1 ? "creator" : "creators"}{approved > 0 && <> · {approved} approved sharing</>}{quotes > 0 && <> · quotes {inr(quotes)}</>}</p>}
                   <Link className="btn btn-primary" href={`/pr-mode/shortlists/${s.id}`}>Open shortlist</Link>
                 </article>
               );
