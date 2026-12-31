@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CaretRight, Check, EnvelopeSimple, ShieldCheck, Skeleton } from "@fusio/ui";
+import { CaretRight, EnvelopeSimple, Heart, MapPin, Skeleton, Star, Storefront, Users, VideoCamera } from "@fusio/ui";
 import { apiAll, toCard, type ApiCampaign } from "../../lib/api";
 import { supabase } from "../../lib/auth";
 import { CampaignCard } from "../campaigns/card";
@@ -13,16 +13,9 @@ import "./public.css";
 // separate login: signed-out PRs start as creators, then request PR access.
 const roles = [
   { as: "creator", anchor: "creators", tab: "Creator", name: "I'm a creator", text: "See paid deals near you. No follower minimum.", cta: "Join as a creator", local: "/home", second: ["/discover", "Browse campaigns"] },
-  { as: "brand", anchor: "brands", tab: "Brand", name: "I'm a brand", text: "Hire local creators for your business, with pay and deadline written into the brief.", cta: "Join as a brand", local: "/agency/new", second: ["/brand", "For brands"] },
+  { as: "brand", anchor: "brands", tab: "Brand", name: "I'm a brand", text: "Hire local creators for your business, with pay and deadline written into the brief.", cta: "Join as a brand", local: "/agency/new?as=brand", second: ["/brand", "For brands"] },
   { as: "agency", anchor: "agencies", tab: "Agency", name: "I'm an agency", text: "Run campaigns for many brands from one pipeline, shortlist to deliverable.", cta: "Join as an agency", local: "/agency/new", second: ["/discover", "See live briefs"] },
   { as: "creator", anchor: "pr", tab: "PR", name: "I do PR", text: "Build consent-based creator shortlists inside Circles. PR is an extra hat on a creator account, approved by Fusio.", cta: "Start as a creator", local: "/pr-mode/request", second: ["/circles", "Explore Circles"] },
-] as const;
-
-const trust = [
-  ["Verified profiles", "Businesses are checked before their campaigns publish."],
-  ["Pay upfront, in writing", "Deliverables, deadline and pay sit on every brief, before you apply."],
-  ["Consent-first contact", "Contact details unlock only after approval, never on a public profile."],
-  ["No fake proof", "Stats and quotes appear here only when they are real and sourced."],
 ] as const;
 
 // Dummy briefs show the shape of a Fusio campaign until real ones are live.
@@ -60,7 +53,6 @@ const faq = [
 export function PublicHome() {
   const [ready, setReady] = useState(!supabase);
   const [live, setLive] = useState<ApiCampaign[]>();
-  const [role, setRole] = useState(0);
   const [category, setCategory] = useState("All");
   useEffect(() => {
     void supabase?.auth.getSession().then(({ data }) => {
@@ -72,7 +64,7 @@ export function PublicHome() {
   }, []);
   if (!ready) return <Shell footer={null}><div className="pb" aria-busy="true"><Skeleton /></div></Shell>;
   const hrefFor = (r: (typeof roles)[number]) => supabase ? `/signup?as=${r.as}` : r.local;
-  const picked = roles[role]!;
+  const picked = roles[0];
   const hasLive = (live?.length ?? 0) > 0;
   // Category tabs only ever offer categories with something behind them.
   const categories = ["All", ...new Set(hasLive ? live!.map((c) => toCard(c).category) : dummyDeals.map((d) => d.category))];
@@ -90,54 +82,48 @@ export function PublicHome() {
     )}>
     <div className="pb hp">
       {roles.map((r) => <span key={r.anchor} id={r.anchor} className="hp-anchor" aria-hidden />)}
-      <section className="hp-hero">
-        <div className="hp-hero-copy">
-          <p className="hp-eyebrow">Creator · Brand · Agency · PR marketplace</p>
-          <h1>Same city.<br />Real pay.<br /><b>Zero DM chase.</b></h1>
-          <p className="hp-lede">Fusio connects creators, brands, agencies and PR in one calm marketplace: clear brief, clear pay, clear deadline, before anyone says yes.</p>
-          <div className="hp-tabs" role="tablist" aria-label="Join Fusio as">
-            {roles.map((r, i) => (
-              <button key={r.tab} type="button" role="tab" aria-selected={role === i} className={role === i ? "on" : undefined} onClick={() => setRole(i)}>{r.tab}</button>
-            ))}
+      <section className="pb3-hero" aria-labelledby="visitor-home-title">
+        <div className="pb3-left">
+          <h1 id="visitor-home-title">Quick connections.<br /><b>Real collaborations.</b></h1>
+          <p className="pb3-lede">Same city. Real pay. Zero DM chase.</p>
+          <div className="pb3-map" aria-hidden>
+            <span className="pb3-road pb3-road-a" /><span className="pb3-road pb3-road-b" />
+            <span className="pb3-pin pb3-pin-a"><i><Storefront size={13} /></i>Cafe</span>
+            <span className="pb3-pin pb3-pin-b"><i><Star size={13} /></i>Salon</span>
+            <span className="pb3-pin pb3-pin-c"><i><VideoCamera size={13} /></i>Boutique</span>
+            <span className="pb3-pin pb3-pin-d"><i><Heart size={13} /></i>Gym</span>
+            <span className="pb3-you"><MapPin size={24} /></span>
           </div>
-          <div className="hp-role" role="tabpanel" aria-label={picked.name}>
-            <h2>{picked.name}</h2>
-            <p>{picked.text}</p>
-            <div className="hp-actions">
-              <Link className="btn btn-primary" href={hrefFor(picked)}>{picked.cta}<CaretRight size={18} aria-hidden /></Link>
-              <Link className="pb-quiet" href={picked.second[0]}>{picked.second[1]}</Link>
-            </div>
-            <p className="hp-micro">Browse before signup · Creator role only at launch · Tamil + English</p>
-            <p className="hp-login">Already have an account? <Link href="/login">Log in</Link></p>
+          <div className="pb3-trust">
+            <div><b>Verified brands</b>Checked before publishing</div>
+            <div><b>Pay upfront clear</b>Terms before you apply</div>
+            <div><b>No platform fee</b>Direct payment, today</div>
           </div>
         </div>
-        <div className="hp-preview" aria-label="What a Fusio brief looks like">
-          <article className="hp-deal hp-deal-main">
-            <div className="hp-deal-head"><span className="hp-av" aria-hidden>D</span>
-              <div><h2>Cafe launch reel — dummy</h2><p>Food · Coimbatore · 1 Reel + 2 Stories</p></div>
-              <span className="hp-dummy">Dummy</span>
-            </div>
-            <div className="hp-tiles">
-              <div><b>₹3,000–₹6,000</b><span>Dummy pay</span></div>
-              <div><b>18 Jan</b><span>Dummy date</span></div>
-              <div><b>3 spots</b><span>Dummy spots</span></div>
-            </div>
-            <p className="hp-deal-note"><ShieldCheck size={16} aria-hidden /> Verified brand profile, checked before publishing</p>
-          </article>
-          <article className="hp-deal">
-            <div className="hp-deal-head"><span className="hp-av hp-av-blush" aria-hidden>D</span>
-              <div><h2>Dummy Creator</h2><p>Coimbatore · Tamil + English · Food</p></div>
-              <span className="hp-dummy">Dummy</span>
-            </div>
-            <p className="hp-deal-note">Audience numbers appear only after the creator connects their socials. Never typed-in vanity numbers.</p>
-          </article>
+        <div className="pb3-panel">
+          <h2>Join Fusio</h2>
+          <p className="pb3-hint">Pick your side. One tap, you&apos;re in.</p>
+          <Link className="pb3-role" href={hrefFor(roles[0])}>
+            <span className="pb3-tile pb3-tile-lilac"><VideoCamera size={19} aria-hidden /></span>
+            <span><b>I&apos;m a creator</b><small>See paid deals near you. No follower minimum.</small></span>
+            <CaretRight size={20} aria-hidden />
+          </Link>
+          <Link className="pb3-role" href={hrefFor(roles[1])}>
+            <span className="pb3-tile pb3-tile-blush"><Storefront size={19} aria-hidden /></span>
+            <span><b>Brand</b><small>Hire local creators for your business</small></span>
+            <CaretRight size={20} aria-hidden />
+          </Link>
+          <Link className="pb3-role" href={hrefFor(roles[2])}>
+            <span className="pb3-tile pb3-tile-sky"><Users size={19} aria-hidden /></span>
+            <span><b>Agency</b><small>Run campaigns for many brands</small></span>
+            <CaretRight size={20} aria-hidden />
+          </Link>
+          <Link className="pb3-browse" href="/discover">
+            <span><b>Browse campaigns</b><small>No sign-up needed</small></span>
+            <i><CaretRight size={20} aria-hidden /></i>
+          </Link>
+          <p className="pb3-login">Already have an account? <Link href="/login">Log in</Link></p>
         </div>
-      </section>
-
-      <section className="hp-trust" aria-label="Why Fusio">
-        {trust.map(([head, text]) => (
-          <div key={head}><b><Check size={16} aria-hidden />{head}</b><span>{text}</span></div>
-        ))}
       </section>
 
       <section className="hp-block" aria-labelledby="hp-deals">

@@ -251,23 +251,8 @@ a.pb2-hero-card:hover{box-shadow:var(--shadow-2)}
 .pb.hp{gap:var(--space-6)}
 .hp-anchor{position:relative;top:-88px} /* hardcoded-ok: clears the sticky Option A header */
 .hp-eyebrow{font-size:var(--fs-micro);font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--text-muted)}
-.hp-hero{display:grid;gap:var(--space-6);min-width:0;padding:var(--space-6);border:1px solid var(--border);border-radius:var(--radius-sheet);background:linear-gradient(135deg,color-mix(in srgb,var(--primary-soft) 72%,var(--surface)),color-mix(in srgb,var(--blush) 55%,var(--surface)));box-shadow:var(--shadow-1)}
-.hp-hero-copy{display:grid;gap:var(--space-4);align-content:start;min-width:0}
-.hp-hero h1{font-size:clamp(36px,8vw,54px);font-weight:300;letter-spacing:-.02em} /* hardcoded-ok: design hero scale */
-.hp-lede{font-size:var(--fs-body-lg);line-height:1.6;color:var(--text-muted);max-width:46ch}
-.hp-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-1);padding:var(--space-1);border:1px solid var(--border);border-radius:var(--radius-full);background:color-mix(in srgb,var(--surface) 78%,transparent)}
-.hp-tabs button{min-height:44px;padding:0 var(--space-2);border:0;border-radius:var(--radius-full);background:transparent;color:var(--text-muted);font:inherit;font-weight:700;cursor:pointer}
-.hp-tabs button.on{background:var(--primary);color:var(--primary-foreground);box-shadow:var(--shadow-1)}
-.hp-tabs button:focus-visible,.hp-chips button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.hp-role{display:grid;gap:var(--space-3);padding:var(--space-5);border:1px solid var(--border);border-radius:var(--radius-card);background:color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:var(--shadow-1)}
-.hp-role h2{font-size:var(--fs-h3)}
-.hp-role p{color:var(--text-muted);line-height:1.55}
 .hp-actions{display:flex;flex-wrap:wrap;gap:var(--space-3)}
 .hp-actions .btn{text-decoration:none}
-.hp-micro{font-size:var(--fs-small)}
-.hp-login{font-size:var(--fs-label)}
-.hp-login a{color:var(--primary);font-weight:800}
-.hp-preview{display:grid;gap:var(--space-4);align-content:center;min-width:0}
 .hp-deal{display:grid;gap:var(--space-4);align-content:start;min-width:0;padding:var(--space-5);border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface);box-shadow:var(--shadow-1)}
 .hp-deal-main{box-shadow:var(--shadow-2)}
 .hp-deal-head{display:flex;align-items:center;gap:var(--space-3);min-width:0}
@@ -286,11 +271,6 @@ a.pb2-hero-card:hover{box-shadow:var(--shadow-2)}
 .hp-deal-note{display:flex;gap:var(--space-2);align-items:flex-start;color:var(--text-muted);font-size:var(--fs-small);line-height:1.55}
 .hp-deal-note svg{flex:none;margin-top:2px;color:var(--success)}
 .hp-deal .btn{justify-self:start;text-decoration:none}
-.hp-trust{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
-.hp-trust div{display:grid;gap:var(--space-1);padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--surface);box-shadow:var(--shadow-1)}
-.hp-trust b{display:flex;align-items:center;gap:var(--space-2);font-size:var(--fs-label)}
-.hp-trust b svg{flex:none;color:var(--success)}
-.hp-trust span{color:var(--text-muted);font-size:var(--fs-small);line-height:1.5}
 .hp-block{display:grid;gap:var(--space-4);min-width:0;padding:var(--space-6);border:1px solid var(--border);border-radius:var(--radius-sheet);background:var(--surface);box-shadow:var(--shadow-1);scroll-margin-top:88px} /* hardcoded-ok: clears the sticky header */
 .hp-alt{background:linear-gradient(150deg,color-mix(in srgb,var(--primary-soft) 55%,var(--surface)),var(--surface))}
 .hp-block h2{font-size:clamp(24px,4vw,32px);letter-spacing:-.02em} /* hardcoded-ok: design section scale */
@@ -343,12 +323,9 @@ a.pb2-hero-card:hover{box-shadow:var(--shadow-2)}
 @media(max-width:767px){
 /* The long homepage scrolls; it is not the old one-screen landing. */
 .pb.hp{min-height:0;grid-template-rows:none;gap:var(--space-4)}
-.hp-hero,.hp-block{padding:var(--space-5) var(--space-4);border-radius:var(--radius-card)}
-.hp-hero h1{font-size:38px} /* hardcoded-ok: mobile hero scale */
+.hp-block{padding:var(--space-5) var(--space-4);border-radius:var(--radius-card)}
 .hp-actions{display:grid}
 .hp-actions .btn{width:100%}
-.hp-tabs button{padding:0 var(--space-1);font-size:var(--fs-small)}
-.hp-role{padding:var(--space-4)}
 .hp-deal{padding:var(--space-4)}
 .hp-face:nth-child(n+4){display:none}
 .hp-final{padding:var(--space-6) var(--space-4)}
@@ -356,7 +333,6 @@ a.pb2-hero-card:hover{box-shadow:var(--shadow-2)}
 #pricing{display:block}
 }
 @media(min-width:768px){
-.hp-trust{grid-template-columns:repeat(4,minmax(0,1fr))}
 .hp-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
 .hp-seo{grid-template-columns:repeat(2,minmax(0,1fr))}
 .hp-faces{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -364,7 +340,6 @@ a.pb2-hero-card:hover{box-shadow:var(--shadow-2)}
 .hp-foot-brand{grid-column:auto}
 }
 @media(min-width:1024px){
-.hp-hero{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:var(--space-10);align-items:center;padding:var(--space-10)}
 .hp-block{padding:var(--space-8)}
 .hp-steps{grid-template-columns:repeat(4,minmax(0,1fr))}
 .hp-steps li{flex-direction:column}
@@ -380,4 +355,35 @@ a.pb2-hero-card:hover{box-shadow:var(--shadow-2)}
 .pb-preview-row{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-card);background:color-mix(in srgb,var(--primary-soft) 35%,var(--surface))}
 .pb-preview-row>div{display:grid;gap:2px;min-width:0}.pb-preview-row small,.pb-preview p{color:var(--text-muted)}
 .pb-preview-act{margin-left:auto;padding:var(--space-1) var(--space-3);border-radius:var(--radius-full);background:var(--primary-soft);color:var(--primary);font-size:var(--fs-small);font-weight:800;white-space:nowrap}
-.hp-preview .hp-deal{min-height:100%}
+
+/* Visitor homepage restore: previous hero exactly, Option A shell unchanged.
+   Geometry is reserved up front so cascade motion never shifts layout. */
+.pb.hp>.pb3-hero{padding-top:var(--space-2)}
+.pb3-left h1{font-weight:300;line-height:1.08}
+.pb3-left h1 b{font-weight:800}
+.pb3-panel{background:var(--surface);border-radius:var(--radius-sheet);box-shadow:var(--shadow-1)}
+.pb3-role{transition:border-color var(--dur-fast),box-shadow var(--dur-fast)}
+.pb3-role:hover{box-shadow:var(--shadow-1)}
+@media(min-width:1024px){
+.pb3-hero{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:44px}
+.pb3-left{grid-template-rows:auto auto minmax(235px,1fr) auto}
+.pb3-panel{min-height:100%}
+}
+@media(max-width:767px){
+.pb.hp>.pb3-hero{gap:var(--space-5)}
+.pb3-panel{padding:var(--space-5);border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow-1);border-radius:var(--radius-sheet)}
+.pb3-trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
+.pb3-trust div{padding:10px}
+.pb3-map{min-height:205px;height:auto}
+.pb3-login{text-align:center}
+.pb3-browse{margin-top:var(--space-2)}
+}
+@media(prefers-reduced-motion:no-preference){
+.pb3-left,.pb3-panel{animation:fx-cascade .42s var(--ease-out) both}
+.pb3-panel{animation-delay:70ms}
+.pb3-role{animation:fx-cascade .42s var(--ease-out) both;animation-delay:70ms}
+.pb3-role:nth-child(4){animation-delay:110ms}
+.pb3-role:nth-child(5){animation-delay:150ms}
+.pb3-role:nth-child(6){animation-delay:190ms}
+}
+@media(prefers-reduced-motion:reduce){.pb3-left,.pb3-panel,.pb3-role{animation:none!important}}
