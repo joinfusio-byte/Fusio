@@ -42,3 +42,6 @@ html .shell.shell .hm-empty{border-radius:22px}
 html .shell.shell .hm-hello{margin:0;color:var(--text-muted);font-size:13px}
 html .shell.shell .hm-hello b{color:var(--text)}
 html .shell.shell .hm-head{gap:4px}
+
+/* A white track reads better on the blush card. */
+html .shell.shell .hm-bar progress,html .shell.shell .hm-bar progress::-webkit-progress-bar{background:var(--surface)}

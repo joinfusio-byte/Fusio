@@ -24,8 +24,9 @@ export function AccountData() {
   }
   const close = (agencyId: string) => api("agency", `/agencies/${agencyId}`, "DELETE").then(() => { setNote("Agency closed."); return reload(); }, (e: Error) => setNote(e.message));
   return (
-    <div className="card col">
+    <div className="card col pf-data">
       <h2>Your data</h2>
+      <p>A copy of what Fusio holds about you, as a JSON file.</p>
       <button type="button" className="btn btn-outline" onClick={() => void download()}>Download my data</button>
       {data?.agencies.filter((a) => a.role === "owner").map((a) => (
         <div className="danger-zone" key={a.agencyId}><ConfirmDialog trigger={`Close agency ${a.name}`} title={`Close ${a.name}?`} onConfirm={() => void close(a.agencyId)}>This cannot be undone. Live campaigns close, unfinished applications are rejected or cancelled, and all members lose access.</ConfirmDialog></div>

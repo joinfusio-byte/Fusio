@@ -8,7 +8,7 @@ const load = () => api<Me>("creator", "/me");
 
 /** The round photo at the top of the profile. The camera button changes it. */
 export function PhotoAvatar({ name }: { name: string }) {
-  const { data, reload } = useLoad(load);
+  const { data, reload } = useLoad(load, true);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   // The first save creates the profile, which is what makes this section appear.
@@ -26,6 +26,7 @@ export function PhotoAvatar({ name }: { name: string }) {
     try {
       setNote(await work());
       await reload();
+      window.dispatchEvent(new Event("photo-changed"));
     } catch (error) {
       setNote((error as Error).message);
     }

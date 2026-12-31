@@ -22,9 +22,9 @@ export function DeleteAccount() {
     location.assign("/home");
   }
   return (
-    <form className="card col" onSubmit={remove}>
+    <form className="card col pf-delete" onSubmit={remove}>
       <h2>Delete account</h2>
-      <p className="muted">This cannot be undone. Your sign-in, contact details and posts are removed, and unfinished applications are withdrawn or cancelled. Records of approved and paid work are kept without your name.</p>
+      <p>This cannot be undone. Your sign-in, contact details and posts are removed, and unfinished applications are withdrawn or cancelled. Records of approved and paid work are kept without your name.</p>
       <label>Type DELETE to confirm<input className="input" value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off" /></label>
       {failed && <p role="alert" className="msg err">{failed}</p>}
       <button type="submit" className="btn btn-outline" disabled={busy || word !== "DELETE"}>{busy ? "Deleting" : "Delete my account"}</button>

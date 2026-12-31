@@ -1,0 +1,6 @@
+/* Page fade. The header, sidebar and bottom bar hold still. */
+.fl-top{view-transition-name:fl-top}
+.fl-side{view-transition-name:fl-side}
+.fl-pill{view-transition-name:fl-pill}
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.25s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

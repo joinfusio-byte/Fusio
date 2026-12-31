@@ -70,3 +70,10 @@ html .ob .save-bar{position:static;justify-content:flex-end;margin-top:32px;padd
 .ob-status{flex:1}
 .ob .save-bar>.btn{flex:0 0 auto;min-width:200px;min-height:48px}
 }
+
+/* Quiet colour: icon tiles, a sage tick, and one blush badge on the next step. */
+.ob-sec-text small[data-state="next"]{justify-self:start;padding:1px 10px;border-radius:999px;background:var(--blush);color:var(--text);font-size:12px;font-weight:600}
+.ob-tick{width:26px;height:26px;border-radius:999px;background:var(--sage)}
+.ob .ob-meter{padding:0;background:none}
+.ob .ob-meter progress{height:6px;background:var(--primary-soft)}
+.ob .ob-meter progress::-webkit-progress-bar{background:var(--primary-soft)}

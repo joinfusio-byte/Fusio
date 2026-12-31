@@ -408,3 +408,11 @@ textarea.input[data-ok]{background-position:right 10px top 10px}
 .shell .home .chips .chip{min-height:40px;min-width:50px;padding:0 12px;justify-content:center;scroll-snap-align:start}
 @keyframes sheet-up{from{transform:translateY(100%)}}
 dialog.sheet[open]{animation:sheet-up 280ms cubic-bezier(.22,1,.36,1);max-height:85dvh;width:100%}
+
+/* Progress bars use the palette everywhere, never the browser's green. */
+html progress{-webkit-appearance:none;appearance:none;height:8px;border:0;border-radius:999px;overflow:hidden;background:var(--primary-soft);color:var(--primary)}
+html progress::-webkit-progress-bar{background:var(--primary-soft);border-radius:999px}
+html progress::-webkit-progress-value{background:var(--primary);border-radius:999px}
+html progress::-moz-progress-bar{background:var(--primary);border-radius:999px}
+html progress.over::-webkit-progress-value{background:var(--danger)}
+html progress.over::-moz-progress-bar{background:var(--danger)}

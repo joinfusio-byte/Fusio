@@ -46,7 +46,7 @@ export default function Home() {
   const next = !p ? (data.needsProfile ? { title: "Complete your profile", text: "Add your area, niche and Instagram so brands can get to know you.", href: "/profile", action: "Complete profile" } : null)
     : data.picked ? { title: "Send your content", text: "You were picked for a campaign.", href: "/deliverables", action: "Open deliverables" }
     : !p.instagram ? { title: "Add your Instagram", text: "Brands look at it first. Your follower count stays self-reported until Fusio checks it.", href: "/profile", action: "Add Instagram" }
-    : done < 100 ? { title: "Complete your profile", text: "Add portfolio links and your reel rate.", href: "/profile", action: "Complete profile", progress: true }
+    : done < 100 ? { title: "Complete your profile", text: "Finish the steps that are still open.", href: "/profile", action: "Complete profile", progress: true }
     : p.instagramStatus === "none" ? { title: "Get your Instagram checked", text: "Fusio checks a code in your bio. Your follower count is self-reported until then.", href: "/profile", action: "Start the check" }
     : null;
   return (<div className={`hm${data.profile ? " hm-rail" : ""}`}>
@@ -56,13 +56,14 @@ export default function Home() {
         <Link className="btn btn-primary" href="/signup?as=creator">Join Fusio</Link></>}
     </header>
     {(data.profile || next) && <aside className="hm-side" aria-label="Your next step and progress">
+      {/* Tiles first: they stay put when the next-step card goes away. */}
+      {data.profile && <div className="hm-stats">{data.stats.map(([href, , n, label]) => <Link key={label} href={href}><b>{typeof n === "number" && label === "Saved" ? n + change : n}</b><span>{label}</span></Link>)}</div>}
       {next && <section className="hm-next">
         <h2>{next.title}</h2>
         <p>{next.text}</p>
         {next.progress && <div className="hm-bar"><progress max={100} value={done} aria-label="Profile completeness" /><b>{done}%</b></div>}
         <Link className="btn btn-primary" href={next.href}>{next.action}</Link>
       </section>}
-      {data.profile && <div className="hm-stats">{data.stats.map(([href, , n, label]) => <Link key={label} href={href}><b>{typeof n === "number" && label === "Saved" ? n + change : n}</b><span>{label}</span></Link>)}</div>}
     </aside>}
     <div className="hm-main">
       {soon.length > 0 && !q && !active && <section aria-label="Closing this week">
@@ -75,6 +76,7 @@ export default function Home() {
         {!items.length && <div className="hm-empty">
           <h3>No open campaigns yet</h3>
           <p>Check back soon.</p>
+          <Link className="btn btn-outline" href="/circles">Visit Circles</Link>
         </div>}
         {items.length > 0 && !shown.length && <div className="hm-empty">
           <h3>No campaigns match</h3>

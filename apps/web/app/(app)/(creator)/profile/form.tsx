@@ -12,9 +12,12 @@ const load = async () => {
   return { ...me, categories: options.categories };
 };
 
+// A step is done the same way on onboarding and on the profile screen.
+const stepsDone = (v: Record<string, string>) => [["name", "area", "niche", "phone"].every((k) => v[k]), !!(v.instagram && v.followers), !!(v.bio?.trim() && v.portfolio?.trim()), !!(v.reel || v.story || v.post)];
+
 /** Creator profile, used by onboarding and the profile screen. */
-export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, account }: { heading?: "h1" | "h2"; title?: string; rail?: boolean; reachExtra?: React.ReactNode; account?: React.ReactNode }) {
-  const { data, error, reload } = useLoad(load);
+export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, account, side }: { heading?: "h1" | "h2"; title?: string; rail?: boolean; reachExtra?: React.ReactNode; account?: React.ReactNode; side?: React.ReactNode }) {
+  const { data, error, reload } = useLoad(load, true);
   const [result, setResult] = useState<{ ok: boolean; text: string }>();
   const [busy, setBusy] = useState(false);
   const form = useRef<HTMLFormElement>(null);
@@ -22,8 +25,6 @@ export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, 
   const ready = !!data;
   const [v, setV] = useState<Record<string, string>>({});
   const [dirty, setDirty] = useState(false);
-  // The preview beside the profile form follows what is typed.
-  useEffect(() => { if (!rail && Object.keys(v).length) window.dispatchEvent(new CustomEvent("profile-draft", { detail: v })); }, [v, rail]);
   // Read after the custom controls have updated their inputs.
   const read = () => { setTimeout(() => { if (form.current) setV(Object.fromEntries(new FormData(form.current)) as Record<string, string>); }); };
   useEffect(read, [ready]);
@@ -39,45 +40,28 @@ export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, 
   }, []);
   useEffect(() => {
     if (step !== undefined || !Object.keys(v).length) return;
-    const all = (keys: string[]) => keys.every((k) => v[k]);
-    const filled = rail
-      ? [all(["name", "area", "niche", "phone"]), all(["instagram", "followers"]), !!(v.languages || v.bio || v.portfolio), !!(v.reel || v.story || v.post)]
-      : [all(["name", "area", "niche", "phone"]), all(["instagram", "followers", "avgViews", "engagementRate"]), all(["languages", "bio", "portfolio"]), all(["reel", "story", "post"])];
-    // The profile screen lists reach first, onboarding lists basics first.
-    setStep((rail ? [0, 1, 2, 3] : [1, 3, 2, 0]).find((i) => !filled[i]) ?? (rail ? 0 : 1));
-  }, [v, rail, step]);
-  const active = step ?? (rail ? 0 : 1);
+    setStep(Math.max(stepsDone(v).indexOf(false), 0));
+  }, [v, step]);
+  const active = step ?? 0;
   useEffect(() => {
     if (!wide || step === undefined) return;
     const panel = (box.current ?? form.current)?.querySelector<HTMLDetailsElement>(`details[data-step="${active}"]`);
     if (panel) panel.open = true;
   }, [wide, step, active, ready]);
-  // "Add reel rate" and the like must show the step that holds the field.
-  useEffect(() => {
-    const go = (e: Event) => {
-      const card = form.current?.querySelector(`[name="${(e as CustomEvent<string>).detail}"]`)?.closest("details");
-      if (card) flushSync(() => setStep(Number(card.dataset.step)));
-    };
-    addEventListener("profile-jump", go);
-    return () => removeEventListener("profile-jump", go);
-  }, []);
   if (!data) return <Pending error={error} retry={reload} />;
   const profile = data.creatorProfile;
   // A niche that was removed from the list stays selectable for those who already have it.
   const niches = profile && !data.categories.includes(profile.niche) ? [...data.categories, profile.niche] : data.categories;
 
-  const done = [["name", "area", "niche", "phone"].every((k) => v[k]), !!(v.instagram && v.followers), !!(v.languages || v.bio || v.portfolio), !!(v.reel || v.story || v.post)];
+  const done = stepsDone(v);
   const count = done.filter(Boolean).length;
   const next = done.indexOf(false);
   // Both screens use the same rows: closed, one open at a time, each showing what is filled.
-  const fields = [["name", "area", "niche", "phone"], ["instagram", "followers", "avgViews", "engagementRate"], ["languages", "bio", "portfolio"], ["reel", "story", "post"]];
-  const empty = fields.map((keys) => keys.filter((k) => !v[k]).length);
-  const complete = rail ? done : empty.map((n) => !n);
-  const sec = (i: number) => ({ "data-done": complete[i], "data-next": (rail && i === next) || undefined, name: rail ? "ob-step" : "pf-step", "data-step": i, "data-active": i === active || undefined, onToggle: (e: React.SyntheticEvent<HTMLDetailsElement>) => { if (!wide && e.currentTarget.open) setStep(i); } });
+  const sec = (i: number) => ({ "data-done": done[i], "data-next": i === next || undefined, name: rail ? "ob-step" : "pf-step", "data-step": i, "data-active": i === active || undefined, onToggle: (e: React.SyntheticEvent<HTMLDetailsElement>) => { if (!wide && e.currentTarget.open) setStep(i); } });
   // On desktop the card title is a heading, not a toggle.
   const still = (e: React.MouseEvent) => { if (wide) e.preventDefault(); };
-  const hint = (i: number, blank: string, filled: string) => <small>{!rail ? (empty[i] ? `${empty[i]} empty` : "Done") : done[i] ? filled : i === next ? "Next step" : blank}</small>;
-  const mark = (i: number) => (complete[i] ? <span className="ob-tick"><Check size={16} aria-label="Done" /></span> : <CaretRight size={15} className="ob-chev" />);
+  const hint = (i: number, blank: string, filled: string) => <small data-state={done[i] ? "done" : i === next ? "next" : "todo"}>{done[i] ? (rail ? filled : "Done") : i === next ? "Next step" : blank}</small>;
+  const mark = (i: number) => (done[i] ? <span className="ob-tick"><Check size={16} aria-label="Done" /></span> : <CaretRight size={15} className="ob-chev" />);
 
   function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -87,7 +71,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, 
     setBusy(true);
     setResult(undefined);
     api("creator", "/me/creator-profile", "PUT", { name: value("name"), area: value("area"), niche: value("niche"), followers: Number(value("followers")), avgViews: value("avgViews") ? Number(value("avgViews")) : null, engagementRate: value("engagementRate") ? Number(value("engagementRate")) : null, instagram: value("instagram"), bio: value("bio"), languages: value("languages"), portfolio: value("portfolio").split(/\s+/).filter(Boolean), reelPaise: paise("reel"), storyPaise: paise("story"), postPaise: paise("post"), phone: value("phone") })
-      .then(() => { setDirty(false); setResult({ ok: true, text: "Profile saved." }); window.dispatchEvent(new Event("profile-saved")); }, (e: Error & { fields?: Record<string, string> }) => setResult({ ok: false, text: e.fields ? Object.entries(e.fields).map(([field, message]) => `${field}: ${message}`).join(". ") : e.message }))
+      .then(() => { setDirty(false); setResult({ ok: true, text: "Profile saved." }); void reload(); window.dispatchEvent(new Event("profile-saved")); }, (e: Error & { fields?: Record<string, string> }) => setResult({ ok: false, text: e.fields ? Object.entries(e.fields).map(([field, message]) => `${field}: ${message}`).join(". ") : e.message }))
       .finally(() => setBusy(false));
   }
 
@@ -132,7 +116,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, 
   );
   const about = (
       <details {...sec(2)} className="sec span">
-        <summary onClick={still}><span className="ob-tile ob-tile-sky"><PencilSimple size={19} /></span><span className="ob-sec-text">About and portfolio{hint(2, "Languages, bio, links", v.languages || "Added")}</span>{mark(2)}</summary>
+        <summary onClick={still}><span className="ob-tile ob-tile-sky"><PencilSimple size={19} /></span><span className="ob-sec-text">About and portfolio{hint(2, "About you and a link", v.languages || "Added")}</span>{mark(2)}</summary>
         <div className="form-grid">
       <label>Languages you create in (optional)<input className="input" name="languages" maxLength={100} placeholder="Separate with commas" defaultValue={profile?.languages} /></label>
       <label className="span">About you (optional)<textarea className="input" name="bio" placeholder="What do you make, and who watches it?" rows={3} maxLength={300} defaultValue={profile?.bio} /></label>
@@ -162,7 +146,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, 
         card?.setAttribute("open", "");
       }
     }} onChange={() => { setResult(undefined); setDirty(true); read(); }}>
-      {rail ? <>{basics}{reach}{about}{rates}</> : <>{reach}{rates}{about}{basics}</>}
+      {basics}{reach}{about}{rates}
       <div className={!rail && (dirty || result) ? "save-bar span dirty" : "save-bar span"}>
       {rail && <div className="ob-status">{result ? <>
       {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? "done span" : "msg err span"}>{result.text}</p>}
@@ -178,18 +162,20 @@ export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, 
   );
   if (!rail) {
     const tabs = [
-      [1, "Instagram and reach", InstagramLogo, "blush"],
-      [3, "Rates", CurrencyInr, "sage"],
-      [2, "About and portfolio", PencilSimple, "sky"],
-      [0, "Basics and contact", User, "lilac"],
+      [0, "Basics and contact", User, "lilac", "Name, area, niche, phone"],
+      [1, "Instagram and reach", InstagramLogo, "blush", "Handle, followers, views"],
+      [2, "About and portfolio", PencilSimple, "sky", "About you and a link"],
+      [3, "Rates", CurrencyInr, "sage", "Reel, story, post"],
     ] as const;
     return (<div className="pfs" ref={box} data-open={active}>
+      <div className="pfs-side">
+      {side}
       <nav className="ob-steps" aria-label="Profile sections">
-        {tabs.map(([i, label, Icon, tone]) => (
+        {tabs.map(([i, label, Icon, tone, blank]) => (
           <button key={label} type="button" aria-current={i === active ? "step" : undefined} onClick={() => setStep(i)}>
             <span className={`ob-tile ob-tile-${tone}`}><Icon size={19} /></span>
-            <span className="ob-sec-text">{label}{hint(i, "", "")}</span>
-            {complete[i] && <span className="ob-tick"><Check size={16} aria-label="Done" /></span>}
+            <span className="ob-sec-text">{label}{hint(i, blank, "")}</span>
+            {done[i] && <span className="ob-tick"><Check size={16} aria-label="Done" /></span>}
           </button>
         ))}
         {account && <button type="button" aria-current={active === 4 ? "step" : undefined} onClick={() => setStep(4)}>
@@ -197,6 +183,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, 
           <span className="ob-sec-text">Account and privacy</span>
         </button>}
       </nav>
+      </div>
       <div className="pfs-main">
         {view}
         {account && <details className="sec pfs-account" name="pf-step" data-step={4} data-active={active === 4 || undefined} onToggle={(e) => { if (!wide && e.currentTarget.open) setStep(4); }}>
@@ -210,7 +197,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, 
   const steps = [
     ["Basics and contact", User, "lilac", hint(0, "Name, area, niche, phone", [v.name, v.niche].join(" · "))],
     ["Instagram and reach", InstagramLogo, "blush", hint(1, "Handle, followers, views", `${short(v.followers)} followers`)],
-    ["About and portfolio", PencilSimple, "sky", hint(2, "Languages, bio, links", v.languages || "Added")],
+    ["About and portfolio", PencilSimple, "sky", hint(2, "About you and a link", v.languages || "Added")],
     ["Rates", CurrencyInr, "sage", hint(3, "Reel, story, post", from)],
   ] as const;
   return (<div className="ob">

@@ -1,5 +1,76 @@
 # Changelog
 
+## 2026-12-31 - Stable Home side column (not built or tested)
+
+- Number tiles sit above the next-step card, so nothing moves when the card goes away.
+- The empty campaigns box links to Circles.
+
+## 2026-12-31 - Progress bars follow the palette (not built or tested)
+
+- One shared style for every progress bar, replacing the browser's green and grey.
+
+## 2026-12-31 - Page transitions across the app (not built or tested)
+
+- Internal links cross-fade with the View Transitions API (0.25s, screen held at most 0.6s). Header, sidebar and bottom bar stay still.
+- Off for reduced motion. Back, forward and navigation from code are unchanged. Replaces the profile-tab-only handling.
+
+## 2026-12-31 - Faster Edit and Preview switch (not built or tested)
+
+- Profile screens show the last loaded data at once and refresh quietly.
+- Fade shortened to 0.25s; the screen is held for at most 0.6s.
+
+## 2026-12-31 - Smooth Edit and Preview switch (not built or tested)
+
+- View Transitions API: the old screen stays until the new one is ready, then a 0.5s cross-fade and a sliding tab. Off for reduced motion; unsupported browsers switch as before.
+
+## 2026-12-31 - About step needs real content (not built or tested)
+
+- "About and portfolio" is done only with About you and at least one portfolio link. Languages alone no longer counts.
+- Preview lists every empty card item, including portfolio and engagement rate.
+
+## 2026-12-31 - Quieter colour on setup and profile (not built or tested)
+
+- Removed the tinted panel headers, account colour blocks, coloured tags and extra status badges.
+- Kept icon tiles, stat tiles, a sage tick and one blush "Next step" badge. Thin progress line, no card shadows.
+
+## 2026-12-31 - Full pastel palette on setup and profile (not built or tested)
+
+- Status badges: sage done, blush next, tan open. Sage ticks.
+- Desktop panel headers take their section colour. Niche, area and handle are coloured tags.
+- Only tokens from `tokens.css`; no new colours.
+
+## 2026-12-31 - Account and privacy panel (not built or tested)
+
+- Two stacked blocks (sky, blush) with normal-height buttons, replacing the stretched two-column cards.
+
+## 2026-12-31 - Desktop profile uses the onboarding layout (not built or tested)
+
+- Edit and Preview: top card, tabs and steps in a 320px left column, one panel on the right.
+- Removed the side live preview (the Preview tab shows it). Delete `profile/rail.tsx`.
+- Save is a plain footer inside the panel.
+
+## 2026-12-31 - Tidier agency card (not built or tested)
+
+- Photo beside the name, less padding, empty number tiles hidden.
+- Preview lists what is still missing from the card.
+
+## 2026-12-31 - Preview matches Edit (not built or tested)
+
+- Preview has the same top card and tabs as Edit.
+- Removed the second Edit button and the repeated completion line. Copy profile link is below the card.
+
+## 2026-12-31 - Lighter profile on phones (not built or tested)
+
+- Shorter top card, full-width Edit and Preview tabs, tighter rows, no duplicate next-step button.
+- Finished rows say "Done".
+
+## 2026-12-31 - Same steps on onboarding and profile (not built or tested)
+
+- Both screens use the order Basics, Instagram, About, Rates, and tick a step by the same rule.
+- Progress is the four steps (25% each) on onboarding, profile, preview and home.
+- The profile next-step button follows the first unfinished step.
+- Save stays visible on the desktop profile screen.
+
 ## 2026-12-31 - Profile matches onboarding (not built or tested)
 
 - Closed rows with a chevron, one open at a time. The shared section marker is now a chevron, not plus and minus.
