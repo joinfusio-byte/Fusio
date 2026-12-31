@@ -16,7 +16,7 @@ html:root body .p6-tile.p6-tile3:not(#_){background:var(--sage)}
 html:root body :is(.hm-stats,.p7-stats,.cv-stats,.tl-figures,.fa-trust)>:nth-child(5n+5):not(#_){background:var(--tan)}
 html:root body .p6-tile.p6-tile4:not(#_){background:var(--tan)}
 /* Muted and status text is below 4.5:1 on pastels, so use the main text colour there. */
-html:root body :is(.rm-head,.rm-reply,.bz-next,.bz-hero,.p8-head,.p8-gate,.p8-budget,.pf-hero,.tl-hero,.hm-next,.hm-stats>*,.p7-stats>*,.cv-stats>*,.tl-figures>*,.cd-facts>*,.cd-sheetpay,.cd-trust,.fl-actions,.fa-trust,.fa-roles,.pf-safe,.p7-safe,.p7-from,.ob-meter,.ob-note,.cc-receive,.cc-facts>span,.pb-soft,.pb-hero>:first-child,.hero-x,.pb2-cta,.danger-zone,.p6-clear,.p6-unread,.p6-tabs,.tabs,.ci-tabs,.p7-tabs,.p8-tabs,.p8-seg,.seg-x,.pr-table th):not(#_){--text-muted:var(--text)}
+html:root body :is(.rm-head,.rm-reply,.bz-next,.bz-hero,.p8-head,.p8-gate,.p8-budget,.pf-hero,.tl-hero,.hm-next,.hm-stats>*,.p7-stats>*,.cv-stats>*,.tl-figures>*,.cd-facts>*,.cd-sheetpay,.cd-trust,.fl-actions,.fa-trust,.fa-roles,.pf-safe,.p7-from,.ob-meter,.ob-note,.cc-receive,.cc-facts>span,.pb-soft,.pb-hero>:first-child,.hero-x,.pb2-cta,.danger-zone,.p6-clear,.p6-unread,.p6-tabs,.tabs,.ci-tabs,.p7-tabs,.p8-tabs,.p8-seg,.seg-x,.pr-table th):not(#_){--text-muted:var(--text)}
 html:root body :is(.cd-verified,.cd-badge.ink,.fa-free-pill,.b-paid,.p6-steps li.done>span,.p6-pill.p6-amber,.p4-count-chip.live):not(#_){color:var(--text)}
 
 /* P1 standard tokens: one home for type, spacing, radius, shadow, z, focus. */
@@ -25,3 +25,9 @@ html:root{--fs-caption:12px;--fs-small:13px;--fs-body:15px;--fs-body-lg:16px;--f
 --radius-xs:6px;--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:20px;--radius-2xl:24px;--radius-full:999px;
 --shadow-0:none;--shadow-1:0 1px 2px rgba(61,53,72,.05),0 8px 24px rgba(61,53,72,.06);--shadow-2:0 4px 12px rgba(61,53,72,.08),0 18px 44px rgba(61,53,72,.14);
 --z-base:0;--z-sticky:20;--z-nav:40;--z-sheet:61;--z-modal:80;--z-toast:200;--focus-ring:0 0 0 3px color-mix(in srgb,var(--primary) 28%,transparent);--touch-min:44px;--control-h:48px;--input-h:52px}
+
+/* P2/P3: exact values the product already uses, so feature CSS needs no literals for them.
+   --radius-card/--radius-sheet avoid Tailwind's --radius-3xl utility name. */
+html:root{--fs-micro:11px;--fs-label:14px;--fs-title:20px;--fs-heading:24px;--fs-display-sm:32px;
+--radius-card:28px;--radius-sheet:32px;--disabled-opacity:.45;
+--shadow-halo:0 0 0 10px rgba(227,220,236,.85),0 12px 24px rgba(61,53,72,.3)}

@@ -27,6 +27,7 @@ export default function AdminOptions() {
     api("admin", path, method, body).then(() => { done?.(); return reload(); }, (e: Error & { fields?: Record<string, string> }) => setFailed(e.fields ? Object.values(e.fields).join(". ") : e.message));
   };
   const list = (kind: "category" | "city", title: string, one: string, names: string[]) => (<>
+    <h2>{title} ({names.length})</h2>
     <form className="card ad-add" onSubmit={(e) => { e.preventDefault(); const form = e.currentTarget; change("/admin/options", kind, String(new FormData(form).get("name")), () => form.reset()); }}>
       <label>New {one}<input className="input" name="name" required maxLength={40} /></label>
       <button className="btn btn-primary">Add {one}</button>
@@ -56,6 +57,7 @@ export default function AdminOptions() {
     <p className="muted small">"Other" is always a category.</p>
     </>}
     {tab === "circles" && <>
+    <h2>Circles</h2>
     <form className="card ad-add" onSubmit={(e) => {
       e.preventDefault();
       const el = e.currentTarget, form = new FormData(el);

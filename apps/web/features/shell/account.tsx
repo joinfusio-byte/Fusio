@@ -25,12 +25,13 @@ function AccountMenu({ menu, listed }: Menu) {
   const [email, setEmail] = useState<string | null>();
   const [photo, setPhoto] = useState<string | null>(null);
   const [isPr, setIsPr] = useState(false);
+  const [kind, setKind] = useState<string>();
   const [name, setName] = useState<string>();
   const agency = /^\/agency(\/|$)/.test(path);
   const pr = /^\/pr(\/|$)/.test(path);
   const creator = !agency && !admin;
   useEffect(() => {
-    if (email && !admin) api<Me & { pr?: boolean }>("creator", "/me").then((me) => { setName(me.name); setPhoto(me.creatorProfile?.photoUrl ?? null); setIsPr(!!me.pr); }, () => setName(""));
+    if (email && !admin) api<Me & { pr?: boolean; agencies?: { kind?: string }[] }>("creator", "/me").then((me) => { setKind(me.agencies?.[0]?.kind); setName(me.name); setPhoto(me.creatorProfile?.photoUrl ?? null); setIsPr(!!me.pr); }, () => setName(""));
   }, [email, admin]);
   useEffect(() => {
     const side = onAdmin();
@@ -44,7 +45,7 @@ function AccountMenu({ menu, listed }: Menu) {
     ? <Link className="fl-join fl-signin" href={admin ? "/admin/login?next=/admin" : "/login?as=agency"}>Log in</Link>
     : <Link className="fl-login" href="/login">Log in</Link>;
   const links: Links = admin ? [["/admin", "Admin overview"]]
-    : agency ? [["/agency/me", "Business profile"], ["/agency/team", "Team"], ["/agency/notifications", "Notifications"]]
+    : agency ? [["/agency/me", kind === "brand" ? "Brand profile" : kind === "agency" ? "Agency profile" : "Business profile"], ["/agency/team", "Team"], ["/agency/notifications", "Notifications"]]
     : pr ? [["/pr", "Your shortlists"]]
     : [["/profile", "Profile"], ["/saved", "Saved"], ["/deliverables", "Deliverables"], ["/notifications", "Notifications"], ...(isPr ? [["/pr", "Your PR shortlists"] as const] : []), ["/agency", "For businesses"]];
   // Only what the screen list does not already have. Notifications is the bell.
@@ -58,7 +59,7 @@ function AccountMenu({ menu, listed }: Menu) {
         <p className="fl-email">{email}</p>
         <nav className="fl-list" aria-label="All screens" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
           {menu}
-          {!!extra.length && <section aria-label="More"><h3>More</h3>{extra.map(([href, label]) => { const Icon = icons[href]!; return <Link key={href} href={href}><Icon size={21} aria-hidden />{label}<CaretRight className="fl-next" size={16} aria-hidden /></Link>; })}</section>}
+          {!!extra.length && <section aria-label="More"><p className="fl-group" aria-hidden>More</p>{extra.map(([href, label]) => { const Icon = icons[href]!; return <Link key={href} href={href}><Icon size={21} aria-hidden />{label}<CaretRight className="fl-next" size={16} aria-hidden /></Link>; })}</section>}
         </nav>
         <button type="button" className="btn btn-outline" onClick={() => void signOut()}>Sign out</button>
       </SheetContent>

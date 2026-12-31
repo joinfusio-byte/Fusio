@@ -49,7 +49,7 @@ function List({ kind }: { kind: Kind }) {
       <button className="btn btn-outline">Search</button>
     </form>
     {error && <p role="alert" className="msg err">{error}</p>}
-    <p role="status" className="muted small">{many(shown.length, "result")}</p>
+    <p role="status" className="muted small">{q ? `${many(shown.length, "result")} for "${q}"` : `${many(shown.length, "result")} shown`}{shown.length >= 500 ? " (first 500 — search to find the rest)" : ""}</p>
     {!shown.length && <EmptyState title={q ? "No matches" : `No ${kind} yet`} />}
     {failed && <p role="alert" className="msg err">{failed}</p>}
     {shown.length > 0 && <table className="fl-table">
@@ -66,14 +66,13 @@ function List({ kind }: { kind: Kind }) {
         </tr>
       ))}</tbody>
     </table>}
-    {data.items.length >= 500 && <p className="muted small">Only the first 500 are shown. Search to find the rest.</p>}
   </>);
 }
 
 export default function AdminLists() {
   const [kind, setKind] = useState<Kind>("users");
   return (<div className="ad">
-    <h1>Users</h1>
+    <h1>{names[kind]}</h1>
     <Tabs label="List" value={kind} onChange={setKind} tabs={(Object.keys(names) as Kind[]).map((k) => ({ key: k, label: names[k] }))} />
     {/* A new key drops the old rows, so one kind is never read as another. */}
     <List key={kind} kind={kind} />

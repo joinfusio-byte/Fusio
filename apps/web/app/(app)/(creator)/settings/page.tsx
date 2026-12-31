@@ -9,7 +9,7 @@ import { PushToggle } from "../../push-toggle";
 import { DeleteAccount } from "../profile/delete";
 import "../../../../features/profile/profile.css";
 
-type Account = Me & { pr?: boolean; agencies: { name: string; role: string }[] };
+type Account = Me & { pr?: boolean; agencies: { name: string; role: string; kind?: string }[] };
 type Insta = { connection: null | { username: string; needsReconnect: boolean } };
 
 // The two extras may fail without hiding the rest of the page.
@@ -36,7 +36,7 @@ export default function Settings() {
   if (!data) return <Pending error={error} retry={reload} />;
   const { me, insta, kit } = data;
   const profile = me.creatorProfile;
-  const roles = [profile && "Creator", ...me.agencies.map((a) => `${a.role[0]!.toUpperCase()}${a.role.slice(1)} at ${a.name}`), me.pr && "PR"].filter(Boolean).join(", ");
+  const roles = [profile && "Creator", ...me.agencies.map((a) => `${a.kind === "brand" ? "Brand" : a.kind === "agency" ? "Agency" : "Business"} ${a.role} at ${a.name}`), me.pr && "PR"].filter(Boolean).join(", ");
   const link = insta?.connection;
   const instagram = !insta ? "Could not load"
     : link ? `@${link.username}, ${link.needsReconnect ? "access has ended" : "connected"}`

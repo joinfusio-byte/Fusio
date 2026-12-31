@@ -256,9 +256,9 @@ export default function NewCampaign() {
         </form>
 
         {canPublish && <div className={blocked ? "p8-publish" : "p8-publish stick"}>
-          <div><b>Ready to publish?</b><p>{blocked || "After publishing you cannot edit it. You can pause or close it."}</p></div>
+          <div><b>Ready to publish?</b><p id="publish-reason">{blocked || "After publishing you cannot edit it. You can pause or close it."}</p></div>
           {blocked
-            ? <button type="button" className="btn btn-primary" disabled>Publish campaign</button>
+            ? <button type="button" className="btn btn-primary" disabled aria-describedby="publish-reason">Publish campaign</button>
             : <span className="p8-primary"><ConfirmDialog trigger="Publish campaign" title={`Publish ${f.title}?`} onConfirm={() => act(editing, "publish")}>Creators will be able to see it and apply. A published campaign cannot be edited.</ConfirmDialog></span>}
         </div>}
       </div>

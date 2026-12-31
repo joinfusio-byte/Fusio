@@ -17,7 +17,7 @@ export function matches({ raw, card, city }: Item, f: Filters, followers?: numbe
   const barterOnly = raw.payType === "barter";
   const count = f.followers ? Number(f.followers) : followers;
   return `${card.title} ${card.area} ${card.agency} ${card.work}`.toLowerCase().includes(f.q.trim().toLowerCase())
-    && (!f.city || city === f.city)
+    && (!f.city || city.trim().toLowerCase() === f.city.trim().toLowerCase())
     && (!f.area || raw.area.trim().toLowerCase() === f.area.toLowerCase())
     && (!f.category || card.category === f.category)
     && (!f.pay || (raw.payType ?? "paid") === f.pay)
@@ -47,16 +47,26 @@ export function FilterFields({ items, followers, f, setF, sort, setSort }: Props
   const amount = (key: "min" | "max" | "days" | "followers", label: string) => (
     <label>{label}<NumberField min={key === "days" ? 1 : 0} value={f[key]} onChange={(v) => setF({ ...f, [key]: v })} /></label>
   );
-  const same = (values: string[]) => [...new Set(values)].sort().map((v): [string, string] => [v, v]);
+  // One entry per place/category, however it was capitalised ("Erode" and "erode" are one city).
+  const same = (values: string[]) => [...new Map(values.filter(Boolean).map((v) => [v.trim().toLowerCase(), v.trim()] as const)).values()].sort().map((v): [string, string] => [v, v]);
+  const group = (title: string, on: boolean, open: boolean, body: React.ReactNode) => (
+    <details className="p4-group" open={open || on}><summary>{title}{on ? " · on" : ""}</summary>{body}</details>
+  );
   return (<div className="p4-fields">
-    {select("city", "City", "All cities", same(items.map((i) => i.city).filter(Boolean)))}
-    {select("category", "Category", "All categories", same(items.map((i) => i.card.category)))}
-    {select("pay", "Compensation", "Paid, barter or both", [["paid", "Paid"], ["barter", "Barter"], ["mixed", "Paid + barter"]])}
-    <div className="p4-two">{amount("min", "Pays at least ₹")}{amount("max", "Pays up to ₹")}</div>
-    {amount("days", "Deadline within (days)")}
-    {amount("followers", "My follower count")}
-    <p className="muted small">Used only to check which campaigns your reach fits.{followers !== undefined && " Left empty, your profile count is used."}</p>
-    <label className="check"><input type="checkbox" checked={f.fits} onChange={(e) => setF({ ...f, fits: e.target.checked })} />Only campaigns my follower count fits</label>
+    {group("Place and category", !!(f.city || f.category), true, <>
+      {select("city", "City", "All cities", same(items.map((i) => i.city)))}
+      {select("category", "Category", "All categories", same(items.map((i) => i.card.category)))}
+    </>)}
+    {group("Pay and deadline", !!(f.pay || f.min || f.max || f.days), false, <>
+      {select("pay", "Compensation", "Paid, barter or both", [["paid", "Paid"], ["barter", "Barter"], ["mixed", "Paid + barter"]])}
+      <div className="p4-two">{amount("min", "Pays at least ₹")}{amount("max", "Pays up to ₹")}</div>
+      {amount("days", "Deadline within (days)")}
+    </>)}
+    {group("Follower fit", !!(f.followers || f.fits), false, <>
+      {amount("followers", "My follower count")}
+      <p className="muted small">Used only to check which campaigns your reach fits.{followers !== undefined && " Left empty, your profile count is used."}</p>
+      <label className="check"><input type="checkbox" checked={f.fits} onChange={(e) => setF({ ...f, fits: e.target.checked })} />Only campaigns my follower count fits</label>
+    </>)}
     <Select label="Sort by" value={sort} onChange={setSort} options={[["", "Recommended"], ["soon", "Closing soonest"], ["late", "Closing latest"], ["pay", "Highest pay"]]} />
     {f.min && f.max && Number(f.min) > Number(f.max) && <p role="alert" className="msg err">The lowest pay is more than the highest pay.</p>}
   </div>);

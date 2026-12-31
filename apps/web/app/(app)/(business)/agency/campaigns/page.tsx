@@ -17,14 +17,17 @@ export default function Campaigns() {
   const { agency, campaigns, photos, assignments, assignable } = data;
   return (<div className="bz">
     <h1>Your campaigns</h1>
-    <Link className="btn btn-primary" href="/agency/new">New campaign</Link>
+    {agency && agency.approvalStatus !== "approved"
+      ? <><Link className="btn btn-primary" href="/agency/new" aria-describedby="create-reason">New campaign draft</Link>
+        <p id="create-reason" className="muted small">Publishing unlocks after approval. You can save drafts now and publish them once approved.</p></>
+      : <Link className="btn btn-primary" href="/agency/new">New campaign</Link>}
     {failed && <p role="alert" className="msg err">{failed}</p>}
     {assignments.length > 0 && (<>
       <h2>Assigned to you</h2>
       <div className="bz-grid">{assignments.map((a) => (
         <article key={a.id} className="bz-card">
           <span className="bz-pill">{a.assignmentStatus}</span>
-          <h2>{a.title}</h2>
+          <h3>{a.title}</h3>
           <p>{a.brandName ? `From ${a.brandName}. ` : ""}Apply by {a.deadline}.{a.brandBudgetPaise != null ? ` Brand budget ${inr(a.brandBudgetPaise)}.` : ""}</p>
           {a.assignmentStatus === "pending" && <div className="row">
             <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/campaigns/${a.id}/assignment/respond`, { accept: true })}>Accept</button>
@@ -33,7 +36,7 @@ export default function Campaigns() {
         </article>
       ))}</div>
     </>)}
-    {!campaigns.length && <EmptyState title="No campaigns yet"><p>Post your first campaign and creators can start applying.</p><Link className="btn btn-primary" href="/agency/new">Create campaign</Link></EmptyState>}
+    {!campaigns.length && <EmptyState title="No campaigns yet"><p>{agency?.approvalStatus !== "approved" ? "Save your first draft now. Creators can apply once you are approved and publish it." : agency?.kind === "brand" ? "Post your first campaign yourself, or assign it to an agency, and creators can start applying." : "Post your first campaign and creators can start applying."}</p><Link className="btn btn-primary" href="/agency/new">{agency?.approvalStatus !== "approved" ? "Create campaign draft" : "Create campaign"}</Link></EmptyState>}
     <div className="bz-grid">{campaigns.map((c) => (
       <article key={c.id} className="bz-card">
         <span className="bz-pill">{c.removed ? "Removed by Fusio" : c.status[0]?.toUpperCase() + c.status.slice(1)}</span>

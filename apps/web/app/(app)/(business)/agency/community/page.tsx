@@ -16,9 +16,10 @@ export default function AgencyCommunity() {
   const [picked, setPicked] = useState("");
   if (!data) return <Pending error={error} retry={reload} />;
   const current = data.find((c) => c.id === picked) ?? data[0];
-  if (!current) return <EmptyState title="No published campaign" />;
+  if (!current) return (<><h1>Circles</h1><EmptyState title="No published campaign yet"><p>Publish a campaign and its room for selected creators appears here.</p></EmptyState></>);
   return (<>
-    <h1>Community</h1>
+    <h1>Circles</h1>
+    <p className="muted">Campaign rooms for the creators on each campaign.</p>
     <Select label="Campaign" value={current.id} onChange={setPicked} options={data.map((c) => [c.id, c.title] as const)} />
     <Room key={current.id} campaignId={current.id} side="agency" />
   </>);

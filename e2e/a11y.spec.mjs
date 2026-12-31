@@ -60,3 +60,62 @@ for (const theme of ["light"]) {
     await check();
   });
 }
+
+// --- Keyboard / reflow additions (P2/P3) ---
+
+test("keyboard: tabbing /home never lands on a positive tabindex and focus stays visible", async ({ page }) => {
+  await page.goto("/home");
+  await page.waitForLoadState("networkidle");
+  const seen = [];
+  for (let i = 0; i < 25; i++) {
+    await page.keyboard.press("Tab");
+    const info = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return null;
+      const s = getComputedStyle(el);
+      return {
+        tag: el.tagName,
+        tabindex: el.getAttribute("tabindex"),
+        visibleRing: s.outlineStyle !== "none" || s.boxShadow !== "none",
+      };
+    });
+    if (info) seen.push(info);
+  }
+  expect(seen.length).toBeGreaterThan(3);
+  expect(seen.filter((x) => Number(x.tabindex) > 0)).toEqual([]);
+  // Links/buttons must show a ring; text inputs may show it via border instead.
+  expect(seen.filter((x) => ["A", "BUTTON"].includes(x.tag) && !x.visibleRing)).toEqual([]);
+});
+
+test("keyboard: Escape closes the confirm dialog and returns focus to its opener", async ({ page }) => {
+  await page.goto("/agency/applicants");
+  const opener = page.getByRole("button", { name: "Reject" }).first();
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
+test("keyboard: Shift+Tab from the skip link does not trap focus", async ({ page }) => {
+  await page.goto("/home");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await page.keyboard.press("Tab");
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(skip).not.toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(skip).toBeFocused();
+});
+
+test("accessible: /discover reflows at 320px without sideways scroll (WCAG 1.4.10)", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/discover");
+  await page.waitForLoadState("networkidle");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+});

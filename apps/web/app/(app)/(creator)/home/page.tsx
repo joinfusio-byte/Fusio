@@ -17,7 +17,8 @@ const load = async () => {
   const apps = profile ? await apiAll<Application>("creator", "/me/applications").catch(() => null) : null;
   const inProgress = apps?.items.filter((a) => a.status === "Applied" || a.status === "Shortlisted").length ?? 0;
   const picked = apps?.items.some((a) => a.status === "Selected") ?? false;
-  return { items: list.items, name: me?.name.split(" ")[0] ?? "", inProgress, picked, profile, needsProfile: !!me && !profile && !me.agencies.length, categories: options?.categories ?? [] };
+  const action = (apps?.items ?? []).filter((a) => a.status === "Selected" || a.status === "Approved");
+  return { action, items: list.items, name: me?.name.split(" ")[0] ?? "", inProgress, picked, profile, needsProfile: !!me && !profile && !me.agencies.length, categories: options?.categories ?? [] };
 };
 
 export default function Home() {
@@ -58,6 +59,16 @@ export default function Home() {
       </section>
     </aside>}
     <div className="hm-main">
+      {data.action.length > 0 && <section aria-label="Needs your action">
+        <div className="hm-title"><h2>Needs your action</h2><Link href="/deliverables">Open deliverables</Link></div>
+        <div className="hm-grid">{data.action.slice(0, 3).map((a) => (
+          <article key={a.id} className="hm-empty">
+            <h3>{a.campaignTitle}</h3>
+            <p>{a.status === "Approved" ? "Draft approved — post it and add the live link." : `You were picked by ${a.agencyName}. Send your content.`}</p>
+            <Link className="btn btn-primary" href="/deliverables">{a.status === "Approved" ? "Add live link" : "Send content"}</Link>
+          </article>
+        ))}</div>
+      </section>}
       {soon.length > 0 && !q && !active && <section aria-label="Closing this week">
         <div className="hm-title"><h2>Closing this week</h2><Link href="/discover?days=7">View all</Link></div>
         <div className="hm-swipe">{soon.map((c) => <CampaignCard key={c.id} c={c} heading="h3" />)}</div>

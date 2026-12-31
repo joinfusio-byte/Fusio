@@ -10,6 +10,7 @@ export default function Forgot() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState("");
   const [invalid, setInvalid] = useState("");
+  const [email, setEmail] = useState("");
   const [role] = useRole();
   const back = role ? `/login?as=${role}` : "/login";
   async function send(event: React.FormEvent<HTMLFormElement>) {
@@ -28,13 +29,14 @@ export default function Forgot() {
   }
   if (!supabase) return (<><h1>Reset password</h1><p className="muted">Sign-in is not set up here. Pick a test user at the top of the screen.</p></>);
   if (sent) return <Sent text="If this address has an account, we have sent it a link to set a new password." email={sent} back={back} />;
-  const submit = <button type="submit" form="au-form" className="fa-button" disabled={busy} aria-busy={busy}>{busy ? "Sending" : "Send reset link"}</button>;
+  const empty = !email.trim();
+  const submit = <><p className="fa-hint" id="au-empty" hidden={!empty}>Enter your email to get a reset link.</p><button type="submit" form="au-form" className="fa-button" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Sending" : "Send reset link"}</button></>;
   return (<AuthShell brand promises={false}>
     <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
     <h1 className="fa-welcome">Forgot your <b>password?</b></h1>
     <p className="fa-sub">Enter your email. We will send a reset link.</p>
     <form id="au-form" noValidate onSubmit={send}>
-      <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" error={invalid} />
+      <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" error={invalid} onChange={(e) => setEmail(e.target.value)} />
       {failed && <Alert><b>{failed}</b></Alert>}
       {submit}
     </form>

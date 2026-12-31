@@ -1,11 +1,11 @@
 .sk{width:100%;max-width:1040px;margin:0 auto;min-width:0;container-type:inline-size}
-.sk-col{display:flex;flex-direction:column;gap:12px;min-width:0;flex:1}
-.sk-page{gap:16px}
-.sk-line{display:flex;gap:8px;overflow:hidden}
-.sk-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.sk-two,.sk-grid,.sk-split{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
-.sk-card{display:flex;flex-direction:column;gap:12px;min-width:0;padding:20px;border:1px solid var(--border);border-radius:28px;background:var(--surface)}
-.sk-field{display:flex;flex-direction:column;gap:8px}
+.sk-col{display:flex;flex-direction:column;gap:var(--space-3);min-width:0;flex:1}
+.sk-page{gap:var(--space-4)}
+.sk-line{display:flex;gap:var(--space-2);overflow:hidden}
+.sk-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}
+.sk-two,.sk-grid,.sk-split{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);align-items:start}
+.sk-card{display:flex;flex-direction:column;gap:var(--space-3);min-width:0;padding:var(--space-5);border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface)}
+.sk-field{display:flex;flex-direction:column;gap:var(--space-2)}
 .sk-person{flex-direction:row;align-items:center}
 .sk-avatar,.sk-dot{width:72px;height:72px;flex:none;border-radius:50%}
 .sk-dot{width:40px;height:40px}
@@ -13,8 +13,9 @@
 @container (min-width:640px){.sk-two,.sk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container (min-width:760px){.sk-split{grid-template-columns:minmax(0,1fr) 340px}.sk-side{display:block}}
 @container (min-width:900px){.sk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.sk .skel{border-radius:999px}
+.sk .skel{border-radius:var(--radius-full)}
 .sk-card .skel{max-width:100%}
 .sk-auth{min-height:100dvh;background:var(--background)}
 .shell.fl:has(.sk-auth)>:is(.fl-side,.fl-top,.fl-pill),.shell.fl:has(.sk-auth)>main>footer{display:none}
 html body .shell.shell.fl:has(.sk-auth){padding-left:0}
+.sk-auth-card{max-width:440px;margin-inline:auto;width:100%}

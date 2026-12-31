@@ -13,12 +13,12 @@ type Finance = { brandTotalPaise: number; pendingInPaise: number; creatorCommitt
 const load = async () => {
   const me = await api<{ agencies: { agencyId: string; kind?: string; name: string }[] }>("agency", "/me");
   const agency = me.agencies.find((a) => a.kind === "agency");
-  if (!agency) return { agency: null, finance: null, invoices: [] as Invoice[], campaigns: [] as Campaign[] };
+  if (!agency) return { agency: null, finance: null, invoices: [] as Invoice[], campaigns: [] as Campaign[], brand: me.agencies.some((a) => a.kind === "brand") };
   const [finance, list] = await Promise.all([
     api<Finance>("agency", `/agency/finance?agencyId=${agency.agencyId}`),
     api<{ items: Invoice[]; campaigns: Campaign[] }>("agency", `/agency/invoices?agencyId=${agency.agencyId}`),
   ]);
-  return { agency, finance, invoices: list.items, campaigns: list.campaigns };
+  return { agency, finance, invoices: list.items, campaigns: list.campaigns, brand: me.agencies.some((a) => a.kind === "brand") };
 };
 const monthName = (month: string) => new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" });
 
@@ -28,7 +28,7 @@ export default function FinancePage() {
   const [campaignId, setCampaignId] = useState("");
   const act = (path: string, body?: object) => { setFailed(""); api("agency", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   if (!data) return <Pending error={error} retry={reload} />;
-  if (!data.agency || !data.finance) return (<div className="bz"><h1>Finance</h1><EmptyState title="Finance is for agencies">Brand accounts see investment and posts on the Growth page.</EmptyState><Link className="btn btn-primary" href="/agency/growth">Open Growth</Link></div>);
+  if (!data.agency || !data.finance) return (<div className="bz"><h1>Finance</h1><EmptyState title="Finance is for agencies">{data.brand ? "Your brand account sees investment, posts and cost per post on the Growth page." : "Register an agency to see invoices and profit here."}</EmptyState>{data.brand && <Link className="btn btn-primary" href="/agency/growth">Open Growth</Link>}</div>);
   const f = data.finance;
   const chosen = data.campaigns.find((c) => c.id === campaignId) ?? data.campaigns[0];
   const peak = Math.max(...f.monthly.map((m) => Math.abs(m.profitPaise)), 1);
@@ -42,7 +42,7 @@ export default function FinancePage() {
   ];
   return (<div className="bz">
     <h1>Finance</h1>
-    <p className="muted">Records only. Payments happen outside Fusio.</p>
+    <p className="muted">Agency money for {data.agency.name}: what brands owe you, what you owe creators and PR. Records only — payments happen outside Fusio.</p>
     {failed && <p role="alert" className="msg err">{failed}</p>}
     <div className="bz-grid">{cards.map(([label, value, hint]) => (
       <article key={label} className="bz-card"><span className="bz-pill">{label}</span><h2>{inr(value)}</h2><p className="muted small">{hint}</p></article>
@@ -83,7 +83,7 @@ export default function FinancePage() {
     <div className="bz-grid">{data.invoices.map((invoice) => (
       <article key={invoice.id} className="bz-card">
         <span className="bz-pill">#{invoice.number} · {invoice.status}</span>
-        <h2>{inr(invoice.totalPaise)}</h2>
+        <h3>{inr(invoice.totalPaise)}</h3>
         <p>{invoice.description}</p>
         <p className="muted small">To {invoice.billTo} · {invoice.issuedOn}{invoice.gstPaise ? ` · includes ${inr(invoice.gstPaise)} GST` : ""}</p>
         {invoice.status === "pending" && <div className="row">

@@ -64,8 +64,16 @@ export function PageSkeleton({ noTitle }: { noTitle?: boolean }) {
   const path = usePathname();
   const [yours, setYours] = useState(false);
   useEffect(() => setYours(location.hash === "#yours"), [path]);
-  // Sign-in screens have no header or cards: hold a plain background, so the app header never flashes.
-  if (/^\/(admin\/login|login|signup|forgot|reset|welcome|join|pr\/join)$/.test(path)) return <div className="sk-auth" role="status" aria-label="Loading" />;
+  // Sign-in screens: a card-shaped skeleton in place of the form, never a blank page.
+  if (/^\/(admin\/login|login|signup|forgot|reset|welcome|join|pr\/join)$/.test(path)) return (
+    <div className="sk-auth" role="status" aria-label="Loading">
+      <div className="sk-col sk-auth-card" aria-hidden>
+        <Bar h={28} w="55%" /><Bar w="80%" /><Bar h={48} />
+        {(path === "/signup" || path === "/login") && <div className="sk-line">{times(3).map((i) => <Bar key={i} h={44} w="96px" />)}</div>}
+        <Form /><Bar h={52} />
+      </div>
+    </div>
+  );
   const found = screens.find(([p]) => path.startsWith(p))?.[1] ?? ["title", "cards"];
   const parts: Part[] = path === "/agency/new" && yours ? ["title", "tabs", "chips", "cards"] : found;
   return (

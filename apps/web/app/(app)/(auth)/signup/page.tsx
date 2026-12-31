@@ -12,6 +12,7 @@ export default function SignUp() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState("");
   const [password, setPassword] = useState("");
+  const [typed, setTyped] = useState({ name: "", email: "" });
   const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string }>({});
   const [role, setRole] = useRole();
   const query = role ? `?as=${role}` : "";
@@ -50,7 +51,8 @@ export default function SignUp() {
     : password.length >= 8 && /[0-9]/.test(password) && /[a-zA-Z]/.test(password) ? 2
     : password.length >= 8 ? 1 : 0;
   const hint = ["Use 8 characters or more.", "Okay - 8 characters reached. Add numbers to make it stronger.", "Good password.", "Strong password."][level];
-  const submit = <button type="submit" form="au-form" className="fa-button" disabled={busy} aria-busy={busy}>{busy ? "Creating account" : "Create account"}</button>;
+  const empty = !typed.name.trim() || !typed.email.trim() || password.length < 8;
+  const submit = <><p className="fa-hint" id="au-empty" hidden={!empty}>Add your name, email and a password of 8 characters or more.</p><button type="submit" form="au-form" className="fa-button" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Creating account" : "Create account"}</button></>;
   const headline = side === "creator" ? <>Your next <br /><b>brand deal.</b></> : side === "brand" ? <>Your next creator <br /><b>is nearby.</b></> : <>Run campaigns <br /><b>for many brands.</b></>;
   const lede = side === "creator" ? "Paid deals near you. No follower minimum." : side === "brand" ? "Hire local creators for your business." : "Publish campaigns and choose creators.";
   return (<AuthShell brand promises={false}>
@@ -66,8 +68,8 @@ export default function SignUp() {
     {emailOpen && <>
       {googleOn && <div className="fa-divider">or with email</div>}
       <form id="au-form" noValidate onSubmit={create}>
-        <Field label="Your name" name="name" autoComplete="name" maxLength={80} placeholder="Full name" error={errors.name} />
-        <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email} />
+        <Field label="Your name" name="name" autoComplete="name" maxLength={80} placeholder="Full name" error={errors.name} onChange={(e) => setTyped({ ...typed, name: e.target.value })} />
+        <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email} onChange={(e) => setTyped({ ...typed, email: e.target.value })} />
         <Field label="Password" name="password" type="password" autoComplete="new-password" placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password}>
           <div className="fa-strength" aria-hidden="true">{[1, 2, 3].map((i) => <i key={i} className={level >= i ? `on${level}` : ""} />)}</div>
           <p className="fa-hint">{hint}</p>

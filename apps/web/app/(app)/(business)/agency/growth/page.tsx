@@ -9,14 +9,14 @@ type Growth = { investmentPaise: number; campaigns: number; posts: number; creat
 const load = async () => {
   const me = await api<{ agencies: { agencyId: string; kind?: string; name: string }[] }>("agency", "/me");
   const brand = me.agencies.find((a) => a.kind === "brand");
-  if (!brand) return { brand: null, growth: null as Growth | null };
-  return { brand, growth: await api<Growth>("agency", `/brand/growth?brandId=${brand.agencyId}`) };
+  if (!brand) return { brand: null, growth: null as Growth | null, agency: me.agencies.some((a) => a.kind === "agency") };
+  return { brand, growth: await api<Growth>("agency", `/brand/growth?brandId=${brand.agencyId}`), agency: me.agencies.some((a) => a.kind === "agency") };
 };
 
 export default function GrowthPage() {
   const { data, error, reload } = useLoad(load);
   if (!data) return <Pending error={error} retry={reload} />;
-  if (!data.brand || !data.growth) return (<div className="bz"><h1>Growth</h1><EmptyState title="Growth is for brands">Agency accounts see invoices and profit on the Finance page.</EmptyState><Link className="btn btn-primary" href="/agency/finance">Open Finance</Link></div>);
+  if (!data.brand || !data.growth) return (<div className="bz"><h1>Growth</h1><EmptyState title="Growth is for brands">{data.agency ? "Your agency account sees invoices, profit and money due on the Finance page." : "Register a brand to see investment and posts here."}</EmptyState>{data.agency && <Link className="btn btn-primary" href="/agency/finance">Open Finance</Link>}</div>);
   const g = data.growth;
   const cards: [string, string, string][] = [
     ["Investment", inr(g.investmentPaise), "Agency invoices including GST, plus creators you paid directly"],
@@ -28,7 +28,7 @@ export default function GrowthPage() {
   ];
   return (<div className="bz">
     <h1>Growth</h1>
-    <p className="muted">Honest numbers from your own records. No estimated reach.</p>
+    <p className="muted">Brand results for {data.brand.name}. Honest numbers from your own records — no estimated reach.</p>
     <div className="bz-grid">{cards.map(([label, value, hint]) => (
       <article key={label} className="bz-card"><span className="bz-pill">{label}</span><h2>{value}</h2><p className="muted small">{hint}</p></article>
     ))}</div>

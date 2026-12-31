@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Business dashboard - Fusio", description: "Manage your campaigns and applicants.", openGraph: { title: "Business dashboard - Fusio", description: "Manage your campaigns and applicants.", siteName: "Fusio", images: ["/icon-512.png"] } };
+export const metadata: Metadata = { title: "Brand and agency dashboard - Fusio", description: "Manage your campaigns, applicants and creators.", openGraph: { title: "Brand and agency dashboard - Fusio", description: "Manage your campaigns, applicants and creators.", siteName: "Fusio", images: ["/icon-512.png"] } };
 
 import "../../../../features/business/screens.css";
 import { ApprovalBanner } from "../../../../features/business/approval-banner";

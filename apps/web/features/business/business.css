@@ -1,25 +1,25 @@
-.bz{display:grid;gap:16px;align-content:start;min-width:0}
-.bz h1{margin:0;font-size:32px;font-weight:800;line-height:1.15}
+.bz{display:grid;gap:var(--space-4);align-content:start;min-width:0}
+.bz h1{margin:0;font-size:var(--fs-display-sm);font-weight:800;line-height:1.15}
 .bz h2,.bz p{margin:0}
-.shell .bz .btn{min-height:48px;border-radius:999px}
-.bz-next{display:grid;gap:10px;padding:24px;border-radius:32px;background:var(--blush)}
+.shell .bz .btn{min-height:48px;border-radius:var(--radius-full)}
+.bz-next{display:grid;gap:10px;padding:var(--space-6);border-radius:var(--radius-sheet);background:var(--blush)}
 .bz-next .btn{justify-self:start}
-.bz-stats,.bz-grid{display:grid;gap:12px}
+.bz-stats,.bz-grid{display:grid;gap:var(--space-3)}
 .bz-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
-.bz-stats a{display:grid;gap:4px;padding:16px;border:1px solid var(--border);border-radius:24px;background:var(--surface);color:var(--text);font-size:13px}
-.bz-stats b{font-size:28px}
+.bz-stats a{display:grid;gap:var(--space-1);padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-2xl);background:var(--surface);color:var(--text);font-size:var(--fs-small)}
+.bz-stats b{font-size:var(--fs-h1)}
 .bz-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start}
-.bz-card{display:grid;gap:12px;min-width:0;padding:20px;border:1px solid var(--border);border-radius:28px;background:var(--surface)}
-.bz-pill{justify-self:start;padding:4px 12px;border-radius:999px;background:var(--primary-soft);font-size:13px;font-weight:600}
+.bz-card{display:grid;gap:var(--space-3);min-width:0;padding:var(--space-5);border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface)}
+.bz-pill{justify-self:start;padding:var(--space-1) var(--space-3);border-radius:var(--radius-full);background:var(--primary-soft);font-size:var(--fs-small);font-weight:600}
 
 /* The shared shell rule removes padding from every section, so this card states its own. */
-html .shell .bz section.bz-next{padding:24px}
+html .shell .bz section.bz-next{padding:var(--space-6)}
 
 /* Finance monthly bars. */
-.fin-bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;min-height:180px}
+.fin-bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-2);align-items:end;min-height:180px}
 .fin-bar{display:grid;gap:6px;justify-items:center;align-content:end;min-width:0;text-align:center}
-.fin-bar span{font-size:12px;color:var(--text-muted);overflow-wrap:anywhere}
-.fin-bar i{display:block;width:min(44px,100%);min-height:6px;border-radius:12px 12px 4px 4px;background:var(--primary)}
-.fin-bar i.neg{background:var(--danger,#c0392b)}
-.fin-bar b{font-size:13px}
-.bz .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fin-bar span{font-size:var(--fs-caption);color:var(--text-muted);overflow-wrap:anywhere}
+.fin-bar i{display:block;width:min(44px,100%);min-height:6px;border-radius:var(--radius-md) var(--radius-md) 4px 4px;background:var(--primary)}
+.fin-bar i.neg{background:var(--danger)}
+.fin-bar b{font-size:var(--fs-small)}
+.bz .row{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}

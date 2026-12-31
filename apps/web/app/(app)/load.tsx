@@ -16,26 +16,46 @@ export function useGuest() {
   return guest;
 }
 
+// Page-specific signed-out gates. The longest matching path wins, so /agency/finance
+// never falls back to the generic dashboard gate. Fourth value: role for ?as= (or a full login path).
 const sections: [string, string, string, string?][] = [
-  ["/communities", "Communities", "Talk with the agency and other creators on campaigns you join."],
+  ["/agency/new", "Publish a campaign", "Set pay, deliverables and a deadline. You can save drafts straight away; publishing starts once your business is verified.", "agency"],
+  ["/agency/applicants", "Applicants", "Compare creators, shortlist and select the ones you want.", "agency"],
+  ["/agency/deliverables", "Deliverables", "Review creator content, approve it and mark payments.", "agency"],
+  ["/agency/campaigns", "Your campaigns", "See every campaign you run, who applied and what is waiting.", "agency"],
+  ["/agency/creators", "Creator profile", "See a creator's niche, area, reach and finished work.", "agency"],
+  ["/agency/community", "Circles", "Message the creators on your campaigns, room by room.", "agency"],
+  ["/agency/pr", "PR shortlist", "Review the creators your PR suggests for this campaign.", "agency"],
+  ["/agency/finance", "Finance", "Agency invoices, profit and money due in and out.", "agency"],
+  ["/agency/growth", "Growth", "Brand investment, posts and cost per post.", "brand"],
+  ["/agency/me", "Your business profile", "Your logo, proof and details creators see before they apply.", "agency"],
+  ["/agency/team", "Team", "Invite your team and choose who can publish.", "agency"],
+  ["/agency/notifications", "Notifications", "Applicants, content and payments that need your answer.", "agency"],
+  ["/agency/settings", "Settings", "Your account, notifications and privacy.", "agency"],
+  ["/agency", "Business dashboard", "Manage your campaigns and applicants. Brands and agencies both start here.", "agency"],
+  ["/brand", "For brands", "Post a campaign for your own business and hire local creators.", "brand"],
+  ["/admin/lists", "Admin lists", "Users, agencies and campaigns, in one place.", "/admin/login?next=/admin"],
+  ["/admin/options", "Admin options", "Cities, categories, circles and connection setup.", "/admin/login?next=/admin"],
+  ["/admin", "Admin overview", "Approvals, reports and the numbers behind Fusio.", "/admin/login?next=/admin"],
+  ["/pr/join", "Work as PR", "Open the invite link an agency or brand sent you to join a shortlist."],
+  ["/pr", "PR shortlist", "Build the creator shortlist you were invited to."],
+  ["/communities", "Campaign rooms", "Talk with the agency and other creators on campaigns you join."],
+  ["/circles", "Circles", "Join a circle for your city or interest. No campaign needed."],
   ["/my-campaigns", "My campaigns", "Follow each application from applied to paid."],
   ["/saved", "Saved campaigns", "Keep campaigns to come back to before the deadline."],
   ["/notifications", "Notifications", "See updates on your applications and campaigns."],
   ["/deliverables", "Deliverables", "Submit your work and see what needs changing."],
+  ["/discover", "Discover campaigns", "Paid and barter campaigns from verified publishers. Browse freely; log in to apply."],
+  ["/home", "Find your next collab", "Creator campaigns in your city, with pay and deadlines shown upfront."],
+  ["/campaigns", "Campaign details", "See the pay, work and deadline, then log in to apply."],
   ["/profile/preview", "Profile preview", "See your profile as verified agencies see it."],
   ["/profile/passport", "Work Passport", "See your finished work, stamp by stamp."],
   ["/profile/kit", "Media kit", "Share a page about your work with brands."],
   ["/profile/invoices", "Invoices", "Make an invoice for a brand."],
   ["/profile", "Profile", "Set up your niche, area and follower count, then apply to campaigns."],
-  ["/agency/new", "Publish a campaign", "Set pay, deliverables and a deadline. Publishing starts once you are verified.", "agency"],
-  ["/agency/applicants", "Applicants", "Compare creators, shortlist and select.", "agency"],
-  ["/agency/community", "Campaign community", "Message the creators on your campaigns.", "agency"],
-  ["/agency/pr", "PR shortlist", "Review the creators your PR suggests.", "agency"],
-  ["/pr", "PR shortlist", "Build the creator shortlist you were invited to."],
-  ["/agency/finance", "Finance", "Agency invoices, profit and money due.", "agency"],
-  ["/agency/growth", "Growth", "Brand investment, posts and cost per post.", "agency"],
   ["/settings", "Settings", "Your account, notifications and privacy."],
-  ["/agency", "Business dashboard", "Manage your campaigns and applicants.", "agency"],
+  ["/onboarding", "Set up your profile", "A few details, then you can apply to campaigns."],
+  ["/welcome", "Welcome to Fusio", "Pick your side and get started."],
 ];
 
 export function Pending({ error, retry, noTitle }: { error?: string; retry: () => void; noTitle?: boolean }) {
@@ -43,13 +63,14 @@ export function Pending({ error, retry, noTitle }: { error?: string; retry: () =
   const path = usePathname();
   if (!error || guest === undefined) return <PageSkeleton noTitle={noTitle} />;
   if (guest) {
-    const [, title, text, as] = sections.find(([p]) => path.startsWith(p)) ?? [path, "Log in to continue", "This part of Fusio is for signed-in members."];
-    const query = as ? `?as=${as}` : "";
+    const [, title, text, as] = [...sections].sort((a, b) => b[0].length - a[0].length).find(([p]) => path === p || path.startsWith(`${p}/`)) ?? [path, "Log in to continue", "This part of Fusio is for signed-in members."];
+    const adminGate = as?.startsWith("/");
+    const query = as && !adminGate ? `?as=${as}` : "";
     return (<section className="card col gate">
       <h1>{title}</h1>
       <p>{text}</p>
-      <Link className="btn btn-primary" href={`/login${query}`}>Log in</Link>
-      <Link className="btn btn-soft" href={`/signup${query}`}>Create account</Link>
+      <Link className="btn btn-primary" href={adminGate ? as! : `/login${query}`}>Log in</Link>
+      {!adminGate && <Link className="btn btn-soft" href={`/signup${query}`}>Create account</Link>}
       <Link className="btn btn-ghost" href="/home">Browse campaigns</Link>
     </section>);
   }

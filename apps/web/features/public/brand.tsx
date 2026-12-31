@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronDown } from "@fusio/ui";
 import "./public.css";
 
 const trust = [
@@ -38,7 +39,7 @@ export function BrandPage() {
       </section>
       <section className="pb-section">
         <h2>Common <b>questions</b></h2>
-        <div className="pb-faq">{faq.map(([q, a]) => <details key={q} className="pb-card"><summary>{q}</summary><p>{a}</p></details>)}</div>
+        <div className="pb-faq">{faq.map(([q, a]) => <details key={q} name="brand-faq" className="pb-card"><summary>{q}<span className="pb-faq-open" aria-hidden>Show answer <ChevronDown size={18} /></span></summary><p>{a}</p></details>)}</div>
       </section>
     </div>
   );

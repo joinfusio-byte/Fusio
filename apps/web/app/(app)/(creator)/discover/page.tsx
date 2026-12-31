@@ -81,7 +81,12 @@ export default function Discover() {
       </section>}
       <div>
         {items.length > 0 && <p role="status" className="muted small">{shown.length} of {items.length} campaigns</p>}
-        {f.area && <button type="button" className="chip sel" onClick={() => setF({ ...f, area: "" })}>Area: {f.area} ×</button>}
+        {active > 0 && <div className="row" aria-label="Active filters" style={{ flexWrap: "wrap" }}>
+          {(Object.keys(none) as (keyof Filters)[]).filter((key) => key !== "q" && key !== "followers" && f[key] !== none[key]).map((key) => (
+            <button key={key} type="button" className="chip sel" aria-label={`Clear ${LABELS[key]} filter`} onClick={() => setF({ ...f, [key]: none[key] })}>{LABELS[key][0]!.toUpperCase() + LABELS[key].slice(1)}: {key === "fits" ? "fits me" : String(f[key])} ×</button>
+          ))}
+          <button type="button" className="btn btn-ghost" onClick={() => setF({ ...none, q: f.q })}>Clear all</button>
+        </div>}
         <div className="cc-grid two">{shown.map((i) => <CampaignCard key={i.card.id} c={i.card} />)}</div>
         {!items.length && <div className="p4-empty">
           <span className="p4-ill" aria-hidden><Icon name="search" /></span>

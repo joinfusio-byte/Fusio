@@ -9,7 +9,8 @@ import { useGuest } from "../../app/(app)/load";
 import { TopSearch } from "./search";
 import { Account } from "./account";
 import { Logo } from "../../app/logo";
-import { actions, activeHref, groups, pill, sideOf, visitorLinks, type Item } from "./nav";
+import { actions, activeHref, businessActions, businessGroups, groups, pill, sideOf, visitorLinks, type BusinessKind, type Item } from "./nav";
+import { api } from "../../lib/api";
 import "./shell.css";
 
 function Panel({ open, onOpen, trigger, label, title, children }: { open: boolean; onOpen: (v: boolean) => void; trigger: ReactNode; label: string; title: string; children: ReactNode }) {
@@ -29,7 +30,10 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
   const guest = useGuest();
   const side = sideOf(path);
   const [sheet, setSheet] = useState<"add">();
-  const [counts, setCounts] = useState<{ action: number; saved: number }>();
+  const [counts, setCounts] = useState<{ action?: number; saved?: number; adminQueue?: number }>();
+  const [kind, setKind] = useState<BusinessKind>();
+  // Brand and agency share /agency routes; the kind decides the wording. Generic until it loads.
+  useEffect(() => { if (side === "business") api<{ agencies: { kind?: string }[] }>("agency", "/me").then((me) => setKind(me.agencies[0]?.kind === "brand" ? "brand" : me.agencies[0]?.kind === "agency" ? "agency" : undefined), () => {}); }, [side]);
   useEffect(() => setSheet(undefined), [path]);
   // One underline for the header links, so it slides to the page you pick.
   const links = useRef<HTMLElement>(null);
@@ -47,23 +51,23 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
     return () => watch.disconnect();
   }, [path, guest, counts]);
   useEffect(() => {
-    const take = (e: Event) => setCounts((e as CustomEvent<{ action: number; saved: number }>).detail);
+    const take = (e: Event) => setCounts((old) => ({ ...old, ...(e as CustomEvent<object>).detail }));
     addEventListener("fusio-counts", take);
     return () => removeEventListener("fusio-counts", take);
   }, []);
 
   // Visitors do not see screens that need an account.
-  const shown = groups[side].filter((g) => !(guest && side === "creator" && g.title === "Me"));
+  const shown = (side === "business" ? businessGroups(kind) : groups[side]).filter((g) => !(guest && side === "creator" && g.title === "Me"));
   const current = activeHref(path, shown.flatMap((g) => g.items));
   const bar = pill[side].map((x) => (guest && x.href === "/profile" ? { ...x, href: "/login" } : x));
   const barOn = activeHref(path, bar);
-  const badge = (href: string) => (href === "/my-campaigns" ? counts?.action : href === "/saved" ? counts?.saved : 0) || 0;
+  const badge = (href: string) => (href === "/my-campaigns" ? counts?.action : href === "/saved" ? counts?.saved : href === "/admin" ? counts?.adminQueue : 0) || 0;
   const link = ({ href, label, icon: Icon }: Item) => (
     <Link key={href} href={href} aria-current={current === href ? "page" : undefined} onClick={() => setSheet(undefined)}>
-      <Icon size={21} aria-hidden />{label}{badge(href) > 0 && <b>{badge(href)}</b>}
+      <Icon size={21} aria-hidden />{label}{badge(href) > 0 && <b aria-label={`${badge(href)} waiting`}>{badge(href)}</b>}
     </Link>
   );
-  const nav = shown.map((g) => <section key={g.title} aria-label={g.title}><h3>{g.title}</h3>{g.items.map(link)}</section>);
+  const nav = shown.map((g) => <section key={g.title} aria-label={g.title}><p className="fl-group" aria-hidden>{g.title}</p>{g.items.map(link)}</section>);
   // Creators and visitors get the landing page's top header on desktop. Other sides keep the sidebar.
   const up = side === "creator";
   const top: [href: string, label: string][] = guest
@@ -74,14 +78,14 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
   const onPhone = new Set(bar.map((x) => x.href));
   const menu = shown.map((g) => {
     const items = g.items.filter((x) => !x.href.endsWith("/notifications"));
-    return !!items.length && <section key={g.title} aria-label={g.title}><h3>{g.title}</h3>{items.map(({ href, label, icon: Icon }) => (
+    return !!items.length && <section key={g.title} aria-label={g.title}><p className="fl-group" aria-hidden>{g.title}</p>{items.map(({ href, label, icon: Icon }) => (
       <Link key={href} href={href} aria-current={current === href ? "page" : undefined} className={[onPhone.has(href) && "fl-on-bar", (side !== "creator" || top.some(([h]) => h === href)) && "fl-on-top"].filter(Boolean).join(" ") || undefined}>
         <Icon size={21} aria-hidden />{label}{badge(href) > 0 && <b>{badge(href)}</b>}<CaretRight className="fl-next" size={16} aria-hidden />
       </Link>
     ))}</section>;
   });
   const tab = ({ href, label, icon: Icon }: Item) => <Link key={href} href={href} aria-current={barOn === href ? "page" : undefined}><Icon size={22} aria-hidden /><span>{label}</span></Link>;
-  const add = actions[side === "business" ? "business" : guest ? "guest" : "creator"];
+  const add = side === "business" ? businessActions(kind) : actions[guest ? "guest" : "creator"];
 
   return (
     <div className={up ? "shell fl fl-up" : "shell fl"}>

@@ -81,7 +81,8 @@ export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campai
 
   return (<>
     <p><Link href={side === "agency" ? "/agency/new#yours" : "/pr"}>Back</Link></p>
-    <h1>PR shortlist: {campaign.title}</h1>
+    <p className="muted small">PR shortlist</p>
+    <h1>{campaign.title}</h1>
     <p className="muted">{campaign.area} · {campaign.filled} of {campaign.spots} spots filled</p>
     {note && <p role={note.ok ? "status" : "alert"} className={note.ok ? "done" : "msg err"}>{note.text}</p>}
 

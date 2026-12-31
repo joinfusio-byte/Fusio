@@ -17,6 +17,8 @@ export default function Login() {
   const next = useSearchParams().get("next");
   const admin = path.startsWith("/admin") || next === "/admin";
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [typed, setTyped] = useState({ email: "", password: "" });
+  const empty = !typed.email.trim() || !typed.password;
   const side = role || "creator";
   const query = role ? `?as=${role}` : "";
   async function signIn(event: React.FormEvent<HTMLFormElement>) {
@@ -45,14 +47,15 @@ export default function Login() {
     {emailOpen && <>
       {googleOn && <div className="fa-divider">or with email</div>}
       <form onSubmit={signIn}>
-        <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
-        <Field label="Password" name="password" type="password" autoComplete="current-password" placeholder="Your password" required />
+        <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required onChange={(e) => setTyped({ ...typed, email: e.target.value })} />
+        <Field label="Password" name="password" type="password" autoComplete="current-password" placeholder="Your password" required onChange={(e) => setTyped({ ...typed, password: e.target.value })} />
         {failed && <Alert><b>{failed}</b></Alert>}
-        <button type="submit" className="fa-button" disabled={busy} aria-busy={busy}>{busy ? "Signing in" : "Sign in"}</button>
+        {empty && <p className="fa-hint" id="au-empty">Enter your email and password to sign in.</p>}
+        <button type="submit" className="fa-button" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Signing in" : "Sign in"}</button>
       </form>
     </>}
   </AuthShell>);
-  const submit = <button type="submit" form="au-form" className="fa-button" disabled={busy} aria-busy={busy}>{busy ? "Logging in" : "Log in"}</button>;
+  const submit = <><p className="fa-hint" id="au-empty" hidden={!empty}>Enter your email and password to log in.</p><button type="submit" form="au-form" className="fa-button" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Logging in" : "Log in"}</button></>;
   const lede = side === "creator" ? "Your next deal is waiting." : side === "brand" ? "Your next creator is nearby." : "Your campaigns are waiting.";
   return (<AuthShell brand promises={false}>
     <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
@@ -66,8 +69,8 @@ export default function Login() {
     {emailOpen && <>
       {googleOn && <div className="fa-divider">or with email</div>}
       <form id="au-form" noValidate onSubmit={signIn}>
-        <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email} />
-        <Field label="Password" name="password" type="password" autoComplete="current-password" placeholder="Your password" error={errors.password} />
+        <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email} onChange={(e) => setTyped({ ...typed, email: e.target.value })} />
+        <Field label="Password" name="password" type="password" autoComplete="current-password" placeholder="Your password" error={errors.password} onChange={(e) => setTyped({ ...typed, password: e.target.value })} />
         <Link className="fa-end" href={`/forgot${query}`}>Forgot password?</Link>
         {failed && <Alert><b>{failed}</b>{failed === "Wrong email or password." && " Check both and try again, or use Forgot password to set a new one."}</Alert>}
         {submit}

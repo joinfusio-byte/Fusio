@@ -11,8 +11,9 @@ export default function PrHome() {
   const { data, error, reload } = useLoad(load);
   if (!data) return <div className="ph"><h1>Your shortlists</h1><Pending noTitle error={error} retry={reload} /></div>;
   return (<div className="ph">
-    <header className="bz-hero"><h1>Your shortlists</h1><p>{data.items.length} {data.items.length === 1 ? "campaign" : "campaigns"}</p></header>
-    {!data.items.length && <EmptyState title="No shortlists yet. Open the invite link an agency or brand sent you." />}
+    <h1>Your shortlists</h1>
+    <p className="muted">{data.items.length} {data.items.length === 1 ? "campaign" : "campaigns"} you are building a creator list for. Expected and earned commission are on each sheet.</p>
+    {!data.items.length && <EmptyState title="No shortlists yet"><p>Open the invite link an agency or brand sent you, and the campaign sheet will appear here.</p></EmptyState>}
     <div className="grid g2">{data.items.map((c) => (
       <article key={c.campaignId} className="card col">
         <h2>{c.title}</h2>

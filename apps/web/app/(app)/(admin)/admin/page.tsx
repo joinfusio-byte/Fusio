@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ConfirmDialog, CountUp, EmptyState, NumberField, Tabs } from "@fusio/ui";
 import { api, useLoad } from "../../../../lib/api";
 import { Pending } from "../../load";
@@ -13,6 +13,10 @@ export default function Admin() {
   const { data, error, reload } = useLoad(load);
   const [failed, setFailed] = useState("");
   const [tab, setTab] = useState<"overview" | "checks" | "reports" | "logs">("overview");
+  // One source for every queue count: the arrays below feed the tab badges, headings and nav badge alike.
+  const checks = data ? (data.instagram?.length ?? 0) + data.agencies.length : 0;
+  const reports = data?.reports.length ?? 0;
+  useEffect(() => { if (data) dispatchEvent(new CustomEvent("fusio-counts", { detail: { adminQueue: checks + reports } })); }, [data, checks, reports]);
   if (!data) return <div className="ad"><h1>Overview</h1><Pending noTitle error={error} retry={reload} /></div>;
   const act = (path: string, body?: object) => { setFailed(""); api("admin", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   const viewProof = (agencyId: string) => { setFailed(""); api<{ url: string }>("admin", `/admin/agencies/${agencyId}/proof`).then((r) => window.open(r.url, "_blank", "noopener"), (e: Error) => setFailed(e.message)); };
@@ -20,10 +24,11 @@ export default function Admin() {
     <h1>Overview</h1>
     <PushToggle side="admin" />
     {failed && <p role="alert" className="msg err">{failed}</p>}
-    <Tabs label="Admin sections" value={tab} onChange={setTab} tabs={[{ key: "overview", label: "Summary" }, { key: "checks", label: "Checks", count: (data.instagram?.length ?? 0) + data.agencies.length }, { key: "reports", label: "Reports", count: data.reports.length }, { key: "logs", label: "Logs" }]} />
+    <Tabs label="Admin sections" value={tab} onChange={setTab} tabs={[{ key: "overview", label: "Summary" }, { key: "checks", label: "Checks", count: checks }, { key: "reports", label: "Reports", count: reports }, { key: "logs", label: "Logs" }]} />
     {tab === "overview" && (<>
     {data.counts && (<>
       <h2>Numbers</h2>
+      <p className="muted small">Live totals from the same queue data as the Checks and Reports badges above.</p>
       <dl className="ad-stats">
         {([["Accounts", data.counts.people, "All sign-ups"], ["New accounts", data.counts.newPeople, "Last 7 days"], ["Creator profiles", data.counts.creators, "Created"], ["Agencies", data.counts.agencies, "Registered"], ["Verified agencies", data.counts.verifiedAgencies, "Can publish"], ["Published campaigns", data.counts.publishedCampaigns, "Published"], ["Applications", data.counts.applications, "Received"], ["Finished work", data.counts.finishedWork, "Approved or paid"]] as const).map(([label, value, note]) => <div key={label}><dt>{label}</dt><dd><CountUp value={value} /></dd><dd>{note}</dd></div>)}
       </dl>
@@ -42,7 +47,7 @@ export default function Admin() {
     </>)}
     </>)}
     {tab === "checks" && (<>
-    <h2>Instagram checks</h2>
+    <h2>Instagram checks ({data.instagram?.length ?? 0})</h2>
     <div className="ad-grid">
     {!data.instagram?.length && <EmptyState title="No checks waiting" />}
     {data.instagram?.map((i) => (
@@ -59,7 +64,7 @@ export default function Admin() {
       </article>
     ))}
     </div>
-    <h2>Brands and agencies to approve</h2>
+    <h2>Brands and agencies to approve ({data.agencies.length})</h2>
     <div className="ad-grid">
     {!data.agencies.length && <EmptyState title="No organisations waiting" />}
     {data.agencies.map((a) => (
@@ -83,7 +88,7 @@ export default function Admin() {
     </div>
     </>)}
     {tab === "reports" && (<>
-    <h2>Reported content</h2>
+    <h2>Reported content ({reports})</h2>
     <div className="ad-grid">
     {!data.reports.length && <EmptyState title="No open reports" />}
     {data.reports.map((r) => (

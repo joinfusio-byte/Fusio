@@ -2,15 +2,14 @@
 html{scrollbar-gutter:stable}
 body{overflow-x:clip}
 html .shell .grid>.card,html .shell>main>.card{animation:none}
-html .shell.shell>main{padding-top:24px}
+html .shell.shell>main{padding-top:var(--space-6)}
 html .shell:has(.home){background:none}
 html .shell:has(.home)::before{display:none}
 @media(min-width:768px){
 html .shell:not(:has(.top-nav)){grid-template-rows:auto 1fr}
-html .shell .p7-rail{top:92px}
 }
 @media(max-width:767px){
-html .shell.shell>main{padding-top:16px}
+html .shell.shell>main{padding-top:var(--space-4)}
 }
 html .shell img{animation:none}
 @media(max-width:767px){
@@ -20,28 +19,28 @@ html body,html body:has(.shell){background:var(--background);color:var(--text);f
 html :is(h1,h2,h3){font-family:var(--font-body);color:var(--text)}
 html h1{font-size:clamp(32px,9vw,44px);line-height:1.1;font-weight:800}
 html h1 .lt{font-weight:300}
-html h2{font-size:20px;font-weight:700}
+html h2{font-size:var(--fs-title);font-weight:700}
 html .btn-primary{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
 html .btn-primary:hover{background:var(--primary);color:var(--primary-foreground);filter:brightness(1.08)}
-html .shell :is(.card,.p4-panel,.p4-empty,.p6-card,.p6-notice,.p7-card,.p8-card,.p8-section-card,.p8-strip,.p8-faq,.p8-empty,.p8-how li,.notif,.sk-card,.cd-card){background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-2xl);box-shadow:var(--shadow-1)}
-html .shell :is(.p8,.p8-hero){background:transparent;color:var(--text);border:0;padding-inline:0}
-html .shell.shell>main{width:100%;max-width:1040px;margin-inline:auto;padding:16px 16px 112px;gap:20px}
-.hero-x{display:grid;gap:16px;padding:28px 24px;border-radius:0 0 32px 32px;background:var(--primary-soft)}
+html .shell :is(.card,.p4-panel,.p4-empty,.p6-card,.p6-notice,.p7-card,.p8-card,.p8-section-card,.p8-empty,.notif,.sk-card,.cd-card){background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-2xl);box-shadow:var(--shadow-1)}
+html .shell .p8{background:transparent;color:var(--text);border:0;padding-inline:0}
+html .shell.shell>main{width:100%;max-width:1040px;margin-inline:auto;padding:var(--space-4) var(--space-4) 112px;gap:var(--space-5)}
+.hero-x{display:grid;gap:var(--space-4);padding:28px var(--space-6);border-radius:0 0 var(--radius-sheet) var(--radius-sheet);background:var(--primary-soft)}
 .hero-x h1{margin:0}
-.hero-x p{margin:0;max-width:36rem;font-size:16px;color:var(--text)}
+.hero-x p{margin:0;max-width:36rem;font-size:var(--fs-body-lg);color:var(--text)}
 .hero-x .btn{justify-self:start}
-.seg-x{display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--surface)}
-.shell .seg-x a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 8px;border-radius:999px;color:var(--text);font-weight:700;font-size:14px;text-align:center}
+.seg-x{display:flex;gap:var(--space-1);padding:6px;border-radius:var(--radius-full);background:var(--surface)}
+.shell .seg-x a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 var(--space-2);border-radius:var(--radius-full);color:var(--text);font-weight:700;font-size:var(--fs-label);text-align:center}
 .shell .seg-x a[aria-current="page"]{background:var(--primary);color:var(--primary-foreground)}
-.cc-top{display:flex;gap:16px;align-items:flex-start}
-.cc-logo{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--blush);color:var(--text);font-size:22px;font-weight:800}
+.cc-top{display:flex;gap:var(--space-4);align-items:flex-start}
+.cc-logo{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--blush);color:var(--text);font-size:var(--fs-h2);font-weight:800}
 .cc-logo img{width:100%;height:100%;object-fit:cover}
 .cc-food .cc-logo{background:var(--tan)}
 .cc-fashion .cc-logo{background:var(--sky)}
 .cc-fitness .cc-logo{background:var(--sage)}
-.cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
-html .shell .p4-search .input{border-radius:16px}
-html .shell .p4-filter{border-radius:16px;background:var(--surface-2)}
+.cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:var(--space-4)}
+html .shell .p4-search .input{border-radius:var(--radius-lg)}
+html .shell .p4-filter{border-radius:var(--radius-lg);background:var(--surface-2)}
 .fx-beam{position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--fx-angle),transparent 0 80%,var(--primary) 92%,transparent);mask:linear-gradient(var(--text) 0 0) content-box,linear-gradient(var(--text) 0 0);mask-composite:exclude;opacity:0;animation:fx-beam 2.4s cubic-bezier(.22,1,.36,1) 2}
 @property --fx-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes fx-beam{0%{--fx-angle:0deg;opacity:1}90%{opacity:1}100%{--fx-angle:360deg;opacity:0}}
@@ -49,9 +48,50 @@ html .shell .p4-filter{border-radius:16px;background:var(--surface-2)}
 .fx-beam{display:none}
 }
 .fx-overlay{position:fixed;inset:0;z-index:60;background:rgba(10,9,12,.56)}
-.fx-sheet{position:fixed;inset:0 auto 0 0;z-index:61;width:min(100%,400px);overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));background:var(--background);color:var(--text)}
+.fx-sheet{position:fixed;inset:0 auto 0 0;z-index:var(--z-sheet);width:min(100%,400px);overflow-y:auto;display:flex;flex-direction:column;gap:var(--space-3);padding:calc(var(--space-4) + env(safe-area-inset-top,0px)) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom,0px));background:var(--background);color:var(--text)}
 .fx-sheet svg{width:20px;height:20px;flex:none}
 html .shell .hero-x h1{font-size:clamp(34px,9.5vw,48px);line-height:1.08}
 html .input:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 html .vote button{min-width:48px;min-height:48px}
 html .install .x{width:48px;height:48px}
+
+/* P2/P3 standard patterns. :where() keeps feature CSS in charge of its own look;
+   these fill the gaps every tab/table/toast pattern shared (targets, focus, overflow). */
+html :is(h1,h2,h3,h4){overflow-wrap:break-word}
+html h3{font-size:var(--fs-body-lg);font-weight:700;line-height:1.3}
+html h4{font-size:var(--fs-body);font-weight:700;line-height:1.35}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+html .input:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+/* Fixed bottom bar must never cover the focused control (WCAG 2.4.11) or page end. */
+html{scroll-padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
+:where(a,button,input,select,textarea,summary,[tabindex]){scroll-margin-top:88px;scroll-margin-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
+@media(max-width:1023px){
+html .shell.shell>main{padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
+}
+/* One pill-tab pattern: .tabs (shell), .seg-x, .ci-tabs, .p6/p7/p8-tabs, .p8-seg. */
+:where(.tabs,.seg-x,.ci-tabs,.p6-tabs,.p7-tabs,.p8-tabs,.p8-seg){max-width:100%;overflow-x:auto;scrollbar-width:none}
+:where(.tabs,.seg-x,.ci-tabs,.p6-tabs,.p7-tabs,.p8-tabs,.p8-seg)>:where(a,button){min-height:var(--control-h);border-radius:var(--radius-full);font-size:var(--fs-label);font-weight:600;text-align:center}
+:where(.tabs,.seg-x,.ci-tabs,.p6-tabs,.p7-tabs,.p8-tabs,.p8-seg)>:where(a,button):focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+:where(.seg-x,.ci-tabs,.p6-tabs,.p7-tabs,.p8-tabs,.p8-seg)>:where([aria-current],[aria-pressed="true"],.on){background:var(--primary);color:var(--primary-foreground)}
+/* One table pattern: .fl-table (admin/team/invoices) and .pr-table (PR sheet). */
+:where(.fl-table,.pr-table){max-width:100%;font-size:var(--fs-label)}
+:where(.fl-table,.pr-table) :where(th,td){min-width:0;overflow-wrap:anywhere;text-align:left;vertical-align:middle}
+:where(.fl-table,.pr-table) th{font-size:var(--fs-small);font-weight:700}
+:where(.fl-table,.pr-table) :where(a,button){min-height:var(--touch-min)}
+/* One toast pattern: #toasts container and the .p6-toast undo bar. */
+#toasts>*{pointer-events:auto}
+:where(#toasts>*,.p6-toast){box-shadow:var(--shadow-2);font-size:var(--fs-label)}
+:where(.p6-toast){display:flex;align-items:center;gap:var(--space-3)}
+:where(.p6-toast) button{min-height:var(--touch-min);padding:0 var(--space-3);border:0;border-radius:var(--radius-full);background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+/* Zoom reflow (200-400%): media and long words shrink, tab/table rows scroll in place. */
+:where(img,video){max-width:100%;height:auto}
+:where(main,section,article,aside,li,td,th){min-width:0}
+@media(max-width:480px){
+:where(.tabs,.seg-x,.ci-tabs,.p6-tabs,.p7-tabs,.p8-tabs,.p8-seg){flex-wrap:nowrap}
+:where(.fl-table,.pr-table) :where(th,td){padding-inline:var(--space-2)}
+}
+/* Small targets grow on touch pointers only; dense desktop layouts stay dense. */
+@media(pointer:coarse){
+.btn-sm,.link,.chip,.fx-day,.vote button,.tabs button{min-height:var(--touch-min)}
+.fx-day{min-width:var(--touch-min)}
+}

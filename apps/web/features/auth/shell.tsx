@@ -21,7 +21,7 @@ function Brand({ children, kept }: { children: ReactNode; kept?: ReactNode }) {
     <div className="fa fa-brand">
       <section className="fa-brand-side">
         <Link className="fa-brand-logo" href="/"><img src="/favicon.svg" alt="" width={36} height={36} />Fusio</Link>
-        <h2 aria-hidden>Quick connections.<br /><b>Real collaborations.</b></h2>
+        <p className="fa-brand-head" aria-hidden>Quick connections.<br /><b>Real collaborations.</b></p>
         <p aria-hidden>Same city. Real pay. Zero DM chase.</p>
         <div className="fw-map" aria-hidden>
           <span className="fw-road fw-road-a" /><span className="fw-road fw-road-b" />
