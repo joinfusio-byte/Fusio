@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ConfirmDialog, EmptyState } from "@fusio/ui";
+import { ConfirmDialog, EmptyState, Tabs } from "@fusio/ui";
 import { api, useLoad, type Options } from "../../../../../lib/api";
 import { Pending } from "../../../load";
 import "../../../../../features/admin/admin.css";
@@ -16,7 +16,8 @@ const load = async () => {
 export default function AdminOptions() {
   const { data, error, reload } = useLoad(load);
   const [failed, setFailed] = useState("");
-  if (!data) return <div className="ad"><h1>Cities and categories</h1><Pending noTitle error={error} retry={reload} /></div>;
+  const [tab, setTab] = useState<"cities" | "categories" | "circles" | "instagram">("cities");
+  if (!data) return <div className="ad"><h1>Options</h1><Pending noTitle error={error} retry={reload} /></div>;
   const change = (path: string, kind: "category" | "city", name: string, done?: () => void) => {
     setFailed("");
     api("admin", path, "POST", { kind, name }).then(() => { done?.(); return reload(); }, (e: Error & { fields?: Record<string, string> }) => setFailed(e.fields ? Object.values(e.fields).join(". ") : e.message));
@@ -26,34 +27,36 @@ export default function AdminOptions() {
     api("admin", path, method, body).then(() => { done?.(); return reload(); }, (e: Error & { fields?: Record<string, string> }) => setFailed(e.fields ? Object.values(e.fields).join(". ") : e.message));
   };
   const list = (kind: "category" | "city", title: string, one: string, names: string[]) => (<>
-    <h2>{title}</h2>
-    <form className="card col" onSubmit={(e) => { e.preventDefault(); const form = e.currentTarget; change("/admin/options", kind, String(new FormData(form).get("name")), () => form.reset()); }}>
+    <form className="card ad-add" onSubmit={(e) => { e.preventDefault(); const form = e.currentTarget; change("/admin/options", kind, String(new FormData(form).get("name")), () => form.reset()); }}>
       <label>New {one}<input className="input" name="name" required maxLength={40} /></label>
       <button className="btn btn-primary">Add {one}</button>
     </form>
     {!names.length && <EmptyState title={`No ${title.toLowerCase()} yet`} />}
-    <div className="ad-grid">{names.map((name) => (
-      <article key={name} className="card ad-item">
+    <div className="ad-list">{names.map((name) => (
+      <article key={name} className="ad-item">
         <h3>{name}</h3>
-        <ConfirmDialog trigger={`Remove ${name}`} title={`Remove ${name}?`} onConfirm={() => change("/admin/options/remove", kind, name)}>It can no longer be chosen. Campaigns and profiles that already use it keep it.</ConfirmDialog>
+        <ConfirmDialog trigger="Remove" label={`Remove ${name}`} title={`Remove ${name}?`} onConfirm={() => change("/admin/options/remove", kind, name)}>It can no longer be chosen. Campaigns and profiles that already use it keep it.</ConfirmDialog>
       </article>
     ))}</div>
   </>);
   return (<div className="ad">
-    <h1>Cities and categories</h1>
+    <h1>Options</h1>
+    <Tabs label="Option lists" value={tab} onChange={setTab} tabs={[{ key: "cities", label: "Cities" }, { key: "categories", label: "Categories" }, { key: "circles", label: "Circles" }, { key: "instagram", label: "Instagram" }]} />
     {failed && <p role="alert" className="msg err">{failed}</p>}
-    {list("city", "Cities", "city", data.cities)}
-    <section className="card col" aria-label="Instagram setup">
+    {tab === "cities" && list("city", "Cities", "city", data.cities)}
+    {tab === "instagram" && <section className="card col" aria-label="Instagram setup">
       <h2>Instagram connection: {data.instagram.ready ? "Ready" : "Config needed"}</h2>
       {data.instagram.ready ? <p>Creators can connect from their profile. Meta App Review is needed before people without a role on the Meta app can use it.</p> : <>
         <p>Creators see "Not switched on yet". Set these on the API project, then redeploy. Steps are in docs/19-instagram.md.</p>
         <ul>{data.instagram.missing.map((name) => <li key={name}><code>{name}</code></li>)}</ul>
       </>}
-    </section>
+    </section>}
+    {tab === "categories" && <>
     {list("category", "Categories", "category", data.categories)}
     <p className="muted small">"Other" is always a category.</p>
-    <h2>Circles</h2>
-    <form className="card col" onSubmit={(e) => {
+    </>}
+    {tab === "circles" && <>
+    <form className="card ad-add" onSubmit={(e) => {
       e.preventDefault();
       const el = e.currentTarget, form = new FormData(el);
       circle("/admin/circles", "POST", { name: String(form.get("name")), description: String(form.get("description")) }, () => el.reset());
@@ -62,11 +65,12 @@ export default function AdminOptions() {
       <label>Short description<input className="input" name="description" required maxLength={200} /></label>
       <button className="btn btn-primary">Add circle</button>
     </form>
-    <div className="ad-grid">{data.circles.map((c) => (
-      <article key={c.id} className="card ad-item">
+    <div className="ad-list">{data.circles.map((c) => (
+      <article key={c.id} className="ad-item">
         <h3><Link href={`/circles/${c.name.slice(1)}`}>{c.name}</Link></h3>
-        <ConfirmDialog trigger={`Remove ${c.name}`} title={`Remove ${c.name}?`} onConfirm={() => circle(`/admin/circles/${c.id}`, "DELETE")}>The circle is hidden with its posts.</ConfirmDialog>
+        <ConfirmDialog trigger="Remove" label={`Remove ${c.name}`} title={`Remove ${c.name}?`} onConfirm={() => circle(`/admin/circles/${c.id}`, "DELETE")}>The circle is hidden with its posts.</ConfirmDialog>
       </article>
     ))}</div>
+    </>}
   </div>);
 }

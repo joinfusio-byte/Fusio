@@ -29,7 +29,7 @@ Logic inside UI files moves before deletion: `p6/model.ts` to `lib/`, plus data 
 
 Top bar: title, notifications, menu (grouped sheet).
 
-## IA, desktop (left sidebar; top search, notifications, avatar)
+## IA, desktop (creators and visitors: top header; business and admin: left sidebar)
 - Creator: Home. **Deals**: Discover, My campaigns, Saved, Deliverables. **Community**: Circles, Campaign rooms. **Me**: Profile, Passport, Media kit, Invoices.
 - Brand/Agency: Dashboard. **Campaigns**: All, New, Applicants, Deliverables. Community. **Business**: Team, Profile.
 - PR: Shortlists. Admin: Overview, Users, Options.

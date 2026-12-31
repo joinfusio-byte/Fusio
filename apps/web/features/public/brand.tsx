@@ -26,7 +26,7 @@ export function BrandPage() {
           <h1>Creator campaigns <b>for your business.</b></h1>
           <p>Post what you need, choose from the creators who apply, and pay them directly.</p>
           <div className="pb-actions">
-            <Link className="btn btn-primary" href="/login?as=brand">Continue as a brand</Link>
+            <Link className="btn btn-primary" href="/signup?as=brand">Continue as a brand</Link>
             <Link className="pb-quiet" href="/discover">Browse campaigns</Link>
           </div>
         </div>

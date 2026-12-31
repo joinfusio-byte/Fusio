@@ -53,7 +53,7 @@ main.pb .pb-hero .pb-actions{display:none}
 }
 @media(min-width:768px){
 main.pb{padding-inline:32px;padding-bottom:32px}
-.pb-nav nav{display:flex;margin-left:24px}
+.pb-nav nav{margin-left:24px}
 .pb-nav .brand{margin-right:0}
 .pb-nav nav{margin-right:auto}
 .pb-hero>:first-child{padding:40px}
@@ -278,3 +278,14 @@ main.pb{grid-template-rows:1fr}
 .pb3-login{text-align:center}
 .pb3-browse{margin-top:auto}
 }
+
+/* Visitor header: six links need a wide screen. */
+.pb-login{margin-left:auto;display:inline-flex;align-items:center;min-height:48px;padding:0 12px;color:var(--text);font-weight:600;text-decoration:none}
+.pb-login+.pb-signin{margin-left:0}
+@media(min-width:1024px){.pb-nav nav{display:flex;gap:18px;white-space:nowrap;font-size:14px}.pb-nav .pb-login{margin-left:0}}
+
+/* Header line matches the content width; no section rule under the hero. */
+.pb-nav{border-bottom:0}
+.pb-nav::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:1px;background:var(--border)}
+@media(min-width:768px){.pb-nav::after{left:32px;right:32px}}
+.pb :where(section:not(.pb-card)){padding-bottom:0;border-bottom:0}

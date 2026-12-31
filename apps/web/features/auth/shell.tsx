@@ -1,7 +1,7 @@
 "use client";
-import { Check, EnvelopeSimple, Eye, EyeSlash, Heart, Lock, MapPin, Star, Storefront, Users, VideoCamera } from "@fusio/ui";
+import { Check, UserRound, EnvelopeSimple, Eye, EyeSlash, Heart, Lock, MapPin, Star, Storefront, Users, VideoCamera } from "@fusio/ui";
 import Link from "next/link";
-import { useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { createContext, useContext, useState, type CSSProperties, type InputHTMLAttributes, type ReactNode } from "react";
 import type { Role } from "../../lib/role";
 import "./auth.css";
 
@@ -13,15 +13,17 @@ export const ROLE_COPY = {
 
 const trust = [["Verified publishers", "ID and business checked before publishing."], ["No platform fee today", "Payment is direct between you and the brand."], ["Browse before signup", "See real pay and deadlines first."]];
 
-/** One centred column on every width, with no app navigation. */
-export function AuthShell({ children, wide, promises = true, brand = false }: { children: ReactNode; wide?: boolean; promises?: boolean; brand?: boolean }) {
-  if (brand) return (
+const Framed = createContext(false);
+
+/** The side panel and card around the sign-in pages. */
+function Brand({ children, kept }: { children: ReactNode; kept?: ReactNode }) {
+  return (
     <div className="fa fa-brand">
-      <section className="fa-brand-side" aria-hidden>
-        <span className="fa-brand-logo"><img src="/favicon.svg" alt="" width={36} height={36} />Fusio</span>
-        <h2>Quick connections.<br /><b>Real collaborations.</b></h2>
-        <p>Same city. Real pay. Zero DM chase.</p>
-        <div className="fw-map">
+      <section className="fa-brand-side">
+        <Link className="fa-brand-logo" href="/"><img src="/favicon.svg" alt="" width={36} height={36} />Fusio</Link>
+        <h2 aria-hidden>Quick connections.<br /><b>Real collaborations.</b></h2>
+        <p aria-hidden>Same city. Real pay. Zero DM chase.</p>
+        <div className="fw-map" aria-hidden>
           <span className="fw-road fw-road-a" /><span className="fw-road fw-road-b" />
           <span className="fw-pin fw-pin-a"><i><Storefront size={13} /></i>Cafe</span>
           <span className="fw-pin fw-pin-b"><i><Star size={13} /></i>Salon</span>
@@ -29,15 +31,26 @@ export function AuthShell({ children, wide, promises = true, brand = false }: { 
           <span className="fw-pin fw-pin-d"><i><Heart size={13} /></i>Gym</span>
           <span className="fw-you"><MapPin size={24} /></span>
         </div>
-        <div className="fa-trust-strip">
+        <div className="fa-trust-strip" aria-hidden>
           <div><b>Verified brands</b>Checked before publishing</div>
-          <div><b>Pay upfront clear</b>Terms before you apply</div>
+          <div><b>Pay shown upfront</b>Terms before you apply</div>
           <div><b>No platform fee</b>Direct payment, today</div>
         </div>
       </section>
-      <div className="fa-card">{children}</div>
+      <div className="fa-card">{kept}{children}</div>
     </div>
   );
+}
+
+/** Used by the sign-in layout, so the panel stays put while the card's contents change. */
+export function AuthFrame({ children, kept }: { children: ReactNode; kept?: ReactNode }) {
+  return <Framed.Provider value><Brand kept={kept}>{children}</Brand></Framed.Provider>;
+}
+
+/** One centred column on every width, with no app navigation. */
+export function AuthShell({ children, wide, promises = true, brand = false }: { children: ReactNode; wide?: boolean; promises?: boolean; brand?: boolean }) {
+  const framed = useContext(Framed);
+  if (brand) return framed ? <>{children}</> : <Brand>{children}</Brand>;
   return (
     <div className={wide ? "fa fa-wide" : "fa"}>
       <Link className="fa-logo" href="/home">fus<span>io</span></Link>
@@ -48,9 +61,12 @@ export function AuthShell({ children, wide, promises = true, brand = false }: { 
 }
 
 export function Roles({ role, onChange }: { role: Role; onChange: (role: Role) => void }) {
+  const all = ["creator", "brand", "agency"] as const;
+  // Slides only after a click, so arriving with a role already picked does not animate.
+  const [moved, setMoved] = useState(false);
   return (
-    <div className="fa-roles" role="group" aria-label="I am joining as a">
-      {(["creator", "brand", "agency"] as const).map((r) => <button key={r} type="button" aria-pressed={role === r} onClick={() => onChange(r)}>{ROLE_COPY[r].label}</button>)}
+    <div className={moved ? "fa-roles fa-roles-moved" : "fa-roles"} style={{ "--at": Math.max(0, all.findIndex((r) => r === role)) } as CSSProperties} role="group" aria-label="I am joining as a">
+      {all.map((r) => <button key={r} type="button" aria-pressed={role === r} onClick={() => { setMoved(true); onChange(r); }}>{ROLE_COPY[r].label}</button>)}
     </div>
   );
 }
@@ -63,7 +79,7 @@ export function Field({ label, error, children, ...input }: InputHTMLAttributes<
     <div className="fa-field">
       <label htmlFor={id}>{label}</label>
       <div className="fa-input">
-        <span className="fa-field-icon" aria-hidden>{password ? <Lock size={17} /> : <EnvelopeSimple size={17} />}</span>
+        <span className="fa-field-icon" aria-hidden>{password ? <Lock size={17} /> : input.autoComplete === "name" ? <UserRound size={17} /> : <EnvelopeSimple size={17} />}</span>
         <input id={id} {...input} type={password && show ? "text" : input.type} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} />
         {password && <button type="button" aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} onClick={() => setShow(!show)}>{show ? <EyeSlash size={17} /> : <Eye size={17} />}</button>}
       </div>
@@ -82,7 +98,7 @@ export function Alert({ children }: { children: ReactNode }) {
 export function Sent({ text, email, back }: { text: string; email: string; back: string }) {
   return (
     <AuthShell brand promises={false}>
-      <span className="fa-mobile-logo"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</span>
+      <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
       <h1 className="fa-welcome">Check your <b>email.</b></h1>
       <p className="fa-sub" role="status">{text}</p>
       <p>Sent to <b>{email}</b></p>

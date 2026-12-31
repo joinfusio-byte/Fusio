@@ -217,7 +217,7 @@ dialog.sheet::backdrop{background:rgba(43,38,51,.52)}
 .sheet-actions{display:grid;grid-template-columns:auto 1fr;gap:12px;position:sticky;bottom:0;background:var(--surface);padding:12px 0}
 body:has(dialog.sheet[open]){overflow:hidden}
 :root{color-scheme:light;--control:40px}
-:root@media(pointer:coarse),(max-width:767px){
+@media(pointer:coarse),(max-width:767px){
 :root{--control:44px}
 }
 *{scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
@@ -367,8 +367,8 @@ textarea.input[data-ok]{background-position:right 10px top 10px}
 .install{left:auto;right:24px;bottom:24px;width:340px}
 }
 .sec>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:space-between}
-.sec>summary::after{content:"+";font-size:20px;color:var(--text-muted)}
-.sec[open]>summary::after{content:"\2212"}
+.sec>summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border-right:2px solid var(--text-muted);border-bottom:2px solid var(--text-muted);transform:rotate(-45deg)}
+.sec[open]>summary::after{transform:rotate(45deg)}
 .profile-form .sec{border-top:1px solid var(--border)}
 .sec>div{padding:6px 0 12px}
 .save-bar{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:5;display:grid}

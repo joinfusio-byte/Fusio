@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { authFor, onAdmin, supabase } from "../../../../lib/auth";
+import { useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { authFor, supabase } from "../../../../lib/auth";
 import { GoogleSignIn, emailOpen, googleOn } from "../../google";
 import { useRole } from "../../role-switch";
 import { Alert, AuthShell, Field, ROLE_COPY, Roles, emailError } from "../../../../features/auth/shell";
@@ -11,8 +12,10 @@ export default function Login() {
   const [failed, setFailed] = useState("");
   const [busy, setBusy] = useState(false);
   const [role, setRole] = useRole();
-  const [admin, setAdmin] = useState<boolean>();
-  useEffect(() => setAdmin(onAdmin()), []);
+  // Read from the address on the server too, so there is no blank frame.
+  const path = usePathname();
+  const next = useSearchParams().get("next");
+  const admin = path.startsWith("/admin") || next === "/admin";
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const side = role || "creator";
   const copy = ROLE_COPY[side];
@@ -34,33 +37,32 @@ export default function Login() {
     setFailed(error.status === 400 ? "Wrong email or password." : "Cannot sign in right now. Try again.");
   }
   if (!supabase) return (<><h1>Sign in</h1><p className="muted">Sign-in is not set up here. Pick a test user at the top of the screen.</p></>);
-  // Which screen this is comes from the address, so nothing is drawn until it has been read.
-  if (admin === undefined) return <div className="fa" />;
-  // Admin keeps its own screen; only the colour theme applies to it.
-  if (admin) return (<div className="auth">
-    <h1>Fusio Admin</h1>
-    <p className="muted">Sign in with your admin account.</p>
-    <div className="card col">
-      <div style={{ minHeight: 104 }}><GoogleSignIn /></div>
-      {emailOpen && <form className="col" onSubmit={signIn}>
-        <label>Email<input className="input" name="email" type="email" autoComplete="email" required /></label>
-        <label>Password<input className="input" name="password" type="password" autoComplete="current-password" required /></label>
-        {failed && <p role="alert" className="msg err">{failed}</p>}
-        <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Signing in" : "Sign in"}</button>
-      </form>}
-    </div>
-  </div>);
+  // Admin has its own wording and sign-in, in the same layout as the other logins.
+  if (admin) return (<AuthShell brand promises={false}>
+    <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
+    <h1 className="fa-welcome">Fusio <b>Admin</b></h1>
+    <p className="fa-sub">Sign in with your admin account.</p>
+    <div className="fa-google"><GoogleSignIn consent={false} /></div>
+    {emailOpen && <>
+      {googleOn && <div className="fa-divider">or with email</div>}
+      <form onSubmit={signIn}>
+        <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
+        <Field label="Password" name="password" type="password" autoComplete="current-password" placeholder="Your password" required />
+        {failed && <Alert><b>{failed}</b></Alert>}
+        <button type="submit" className="fa-button" disabled={busy} aria-busy={busy}>{busy ? "Signing in" : "Sign in"}</button>
+      </form>
+    </>}
+  </AuthShell>);
   const submit = <button type="submit" form="au-form" className="fa-button" disabled={busy} aria-busy={busy}>{busy ? "Logging in" : "Log in"}</button>;
   const lede = side === "creator" ? "Your next deal is waiting." : side === "brand" ? "Your next creator is nearby." : "Your campaigns are waiting.";
   return (<AuthShell brand promises={false}>
-    <span className="fa-mobile-logo"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</span>
+    <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
     <h1 className="fa-welcome">Welcome <b>back.</b></h1>
     <p className="fa-sub">{lede}</p>
     <div className="fa-pick-role">
       <p>I am a</p>
       <Roles role={side} onChange={(next) => { setRole(next); setFailed(""); setErrors({}); }} />
     </div>
-    <div className="fa-google"><GoogleSignIn consent={false} /></div>
     <p className="fa-terms">By continuing with Google, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
     {emailOpen && <>
       {googleOn && <div className="fa-divider">or with email</div>}
@@ -71,7 +73,7 @@ export default function Login() {
         {failed && <Alert><b>{failed}</b>{failed === "Wrong email or password." && " Check both and try again, or use Forgot password to set a new one."}</Alert>}
         {submit}
       </form>
-      <p className="fa-center">New to Fusio? <Link href={`/signup${query}`}>Create account</Link></p>
     </>}
+    <p className="fa-center">New to Fusio? <Link href={`/signup${query}`}>Create account</Link></p>
   </AuthShell>);
 }

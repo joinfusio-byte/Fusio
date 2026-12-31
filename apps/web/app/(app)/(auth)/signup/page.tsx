@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { supabase } from "../../../../lib/auth";
-import { GoogleSignIn, emailOpen, googleOn } from "../../google";
+import { emailOpen, googleOn } from "../../google";
 import { useRole } from "../../role-switch";
 import { Alert, AuthShell, Field, ROLE_COPY, Roles, Sent, emailError } from "../../../../features/auth/shell";
 import { afterSignIn, readRole } from "../../../../lib/role";
@@ -52,20 +52,19 @@ export default function SignUp() {
     : password.length >= 8 ? 1 : 0;
   const hint = ["Use 8 characters or more.", "Okay - 8 characters reached. Add numbers to make it stronger.", "Good password.", "Strong password."][level];
   const submit = <button type="submit" form="au-form" className="fa-button" disabled={busy} aria-busy={busy}>{busy ? "Creating account" : "Create account"}</button>;
-  const headline = side === "creator" ? <>Your next<br /><b>brand deal.</b></> : side === "brand" ? <>Your next<br /><b>creator is nearby.</b></> : <>Run campaigns<br /><b>for many brands.</b></>;
+  const headline = side === "creator" ? <>Your next <br /><b>brand deal.</b></> : side === "brand" ? <>Your next <br /><b>creator is nearby.</b></> : <>Run campaigns <br /><b>for many brands.</b></>;
   const lede = side === "creator" ? "Paid deals near you. No follower minimum." : side === "brand" ? "Hire local creators for your business." : "Publish campaigns and choose creators.";
   return (<AuthShell brand promises={false}>
-    <span className="fa-mobile-logo"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</span>
-    {side === "creator" && <span className="fa-free-pill">Free for creators</span>}
+    <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
+    <span className="fa-free-pill">Free for everyone</span>
     <h1 className="fa-welcome">{headline}</h1>
     <p className="fa-sub">{lede}</p>
     <div className="fa-pick-role">
       <p>I am a</p>
       <Roles role={side} onChange={(next) => { setRole(next); setFailed(""); setErrors({}); }} />
     </div>
-    <div className="fa-google"><GoogleSignIn consent={false} /></div>
-    <p className="fa-terms">By continuing with Google, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
-    <>
+    <p className="fa-terms">By continuing with Google, you {emailOpen ? "" : "confirm that you are 18 or over and "}agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
+    {emailOpen && <>
       {googleOn && <div className="fa-divider">or with email</div>}
       <form id="au-form" noValidate onSubmit={create}>
         <Field label="Your name" name="name" autoComplete="name" maxLength={80} placeholder="Full name" error={errors.name} />
@@ -78,7 +77,7 @@ export default function SignUp() {
         {failed && <Alert><b>{failed}</b></Alert>}
         {submit}
       </form>
-    </>
+    </>}
     <p className="fa-center">Already have an account? <Link href={`/login${query}`}>Log in</Link></p>
   </AuthShell>);
 }

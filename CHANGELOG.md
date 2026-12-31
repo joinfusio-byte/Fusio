@@ -1,5 +1,89 @@
 # Changelog
 
+## 2026-12-31 - Profile matches onboarding (not built or tested)
+
+- Closed rows with a chevron, one open at a time. The shared section marker is now a chevron, not plus and minus.
+- Instagram connect and verification are inside Instagram and reach. Account and privacy is the last row.
+- Removed Your tools (in the account menu) and the privacy note.
+- Desktop: compact header, section list, panel and preview side by side.
+
+## 2026-12-31 - Profile visual fixes (not built or tested)
+
+- Camera badge no longer clipped. Preview card band and stat labels fixed.
+- Desktop: tools in three columns, shorter buttons, no stray section line.
+- Save floats only when there are changes.
+
+## 2026-12-31 - Profile screen cleanup (not built or tested)
+
+- Fixed the clipped "Profile complete" block.
+- One next-step button instead of six.
+- Removed the Applications, Deliverables, Saved and Notifications tiles. They are in the account menu or the bell.
+- Desktop: section list beside the chosen section. Phones keep the stacked sections.
+
+## 2026-12-31 - Onboarding desktop layout (not built or tested)
+
+- Desktop only: step list on the left, the chosen step's fields in a two-column panel on the right. Phones are unchanged.
+
+## 2026-12-31 - One menu under the avatar (not built or tested)
+
+- Removed the hamburger button. Its screens are now in the account menu under the avatar.
+- The menu hides links already on screen (bottom bar, header, sidebar, bell).
+
+## 2026-12-31 - Onboarding: checklist layout (not built or tested)
+
+- Creator onboarding is now a checklist: progress card and four closed step cards, one open at a time, with the next step highlighted.
+- Desktop: heading and progress on the left, steps on the right. The profile preview card is removed.
+- Progress now counts completed steps out of four.
+
+## 2026-12-31 - UI review: login, sign-in gate, onboarding
+
+- Onboarding: fixed broken section headers, double card, see-through save bar, repeated logo and side padding.
+- Login on phones: removed the outer card.
+- Home, Onboarding, Deals, My campaigns, Saved, Deliverables, Notifications and Profile on phones: one 16px side gutter, lined up with the header.
+- Onboarding on phones: the hint above Save is hidden so it covers less of the form.
+- Docs: older desktop sidebar wording now matches the decision (creators use the top header).
+- Sign-in gate: narrower on desktop, no outer card on phones.
+
+## Sign-up matches Google-only sign-in (not built or tested)
+- The email sign-up form is hidden while Google is on, as decided on 30 December. EMAIL_SIGNUP=1 brings it back.
+- Log-in always offers "Create account". Landing and brand buttons go to sign-up.
+
+## Free badge wording (not built or tested)
+- Sign-up says "Free for everyone" for creators, brands and agencies.
+
+## Shorter sign-up form (not built or tested)
+- On short desktop screens the badge and intro line are hidden, the heading is one line and spacing is tighter.
+
+## Sign-up and sign-in page (not built or tested)
+- The side panel no longer stretches the map to the form height.
+- The Fusio logo goes to the home page, and the name field has a person icon.
+
+## Discover for visitors and empty list (not built or tested)
+- "No open campaigns yet" when nothing is open, without counts, search or filters; visitors get "Get started".
+- Mine and Saved tabs show only when signed in. The filter button shows only on phones.
+
+## Landing page fixes (not built or tested)
+- "Pay shown upfront", "Pick your side to get started", and matching role names.
+- Header line matches the content width; removed the line under the hero.
+
+## Visitor header (not built or tested)
+- Visitors see the same header links everywhere: Campaigns, For creators, For brands, For agencies, How it works, Fees, with Log in and Get started. Signed-in header unchanged.
+
+## Home and footer tidy (not built or tested)
+- Home says "No open campaigns yet" when nothing is open, without "View all".
+- Signed-in creators without a profile see a "Complete your profile" card.
+- Signed-in footer: Contact, Fees, Privacy, Terms. The intro line is for visitors only.
+- Desktop header line matches the content width; the footer stays at the bottom.
+
+## Shorter desktop header (not built or tested)
+- Creator header now has Home, Discover, My campaigns and Circles. Saved and Deliverables moved to the avatar menu; Profile was already there.
+
+## Theme leftovers removed (not built)
+- Deleted the unused theme-choice.tsx (it broke the type check) and the unused packages/ui/src/shell.tsx.
+
+## CSS build fix (not built)
+- Removed a stray `:root` before the touch-screen media rule in components.css, which stopped the build.
+
 ## Icon sizes and pastel tiles (not built or tested)
 - Phosphor regular: tile icons 19px, field icons 17px, navigation 21-22px.
 - Pastel tiles rotate lilac, blush, sky, sage, tan.

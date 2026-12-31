@@ -1,9 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { CaretRight, Check, CurrencyInr, InstagramLogo, NumberField, PencilSimple, Select, User } from "@fusio/ui";
+import { flushSync } from "react-dom";
+import { CaretRight, Check, CurrencyInr, InstagramLogo, NumberField, PencilSimple, Select, SlidersHorizontal, User } from "@fusio/ui";
 import { api, isSynced, useLoad, type Me, type Options } from "../../../../lib/api";
 import { Pending } from "../../load";
+import "../../../../features/onboarding/onboarding.css";
 
 const load = async () => {
   const [me, options] = await Promise.all([api<Me>("creator", "/me"), api<Options>("creator", "/options")]);
@@ -11,11 +13,12 @@ const load = async () => {
 };
 
 /** Creator profile, used by onboarding and the profile screen. */
-export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?: "h1" | "h2"; title?: string; rail?: boolean }) {
+export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, account }: { heading?: "h1" | "h2"; title?: string; rail?: boolean; reachExtra?: React.ReactNode; account?: React.ReactNode }) {
   const { data, error, reload } = useLoad(load);
   const [result, setResult] = useState<{ ok: boolean; text: string }>();
   const [busy, setBusy] = useState(false);
   const form = useRef<HTMLFormElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const ready = !!data;
   const [v, setV] = useState<Record<string, string>>({});
   const [dirty, setDirty] = useState(false);
@@ -24,11 +27,40 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
   // Read after the custom controls have updated their inputs.
   const read = () => { setTimeout(() => { if (form.current) setV(Object.fromEntries(new FormData(form.current)) as Record<string, string>); }); };
   useEffect(read, [ready]);
-  // On a phone, an existing profile starts with only the first section open.
+  // Desktop onboarding shows one step beside the step list. It starts on the first unfinished one.
+  const [step, setStep] = useState<number>();
+  const [wide, setWide] = useState(false);
   useEffect(() => {
-    if (!rail || !data?.creatorProfile || !matchMedia("(max-width: 767px)").matches) return;
-    form.current?.querySelectorAll<HTMLDetailsElement>("details.sec").forEach((d, i) => { d.open = i === 0; });
-  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+    const query = matchMedia("(min-width: 1024px)");
+    const update = () => setWide(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    if (step !== undefined || !Object.keys(v).length) return;
+    const all = (keys: string[]) => keys.every((k) => v[k]);
+    const filled = rail
+      ? [all(["name", "area", "niche", "phone"]), all(["instagram", "followers"]), !!(v.languages || v.bio || v.portfolio), !!(v.reel || v.story || v.post)]
+      : [all(["name", "area", "niche", "phone"]), all(["instagram", "followers", "avgViews", "engagementRate"]), all(["languages", "bio", "portfolio"]), all(["reel", "story", "post"])];
+    // The profile screen lists reach first, onboarding lists basics first.
+    setStep((rail ? [0, 1, 2, 3] : [1, 3, 2, 0]).find((i) => !filled[i]) ?? (rail ? 0 : 1));
+  }, [v, rail, step]);
+  const active = step ?? (rail ? 0 : 1);
+  useEffect(() => {
+    if (!wide || step === undefined) return;
+    const panel = (box.current ?? form.current)?.querySelector<HTMLDetailsElement>(`details[data-step="${active}"]`);
+    if (panel) panel.open = true;
+  }, [wide, step, active, ready]);
+  // "Add reel rate" and the like must show the step that holds the field.
+  useEffect(() => {
+    const go = (e: Event) => {
+      const card = form.current?.querySelector(`[name="${(e as CustomEvent<string>).detail}"]`)?.closest("details");
+      if (card) flushSync(() => setStep(Number(card.dataset.step)));
+    };
+    addEventListener("profile-jump", go);
+    return () => removeEventListener("profile-jump", go);
+  }, []);
   if (!data) return <Pending error={error} retry={reload} />;
   const profile = data.creatorProfile;
   // A niche that was removed from the list stays selectable for those who already have it.
@@ -36,6 +68,16 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
 
   const done = [["name", "area", "niche", "phone"].every((k) => v[k]), !!(v.instagram && v.followers), !!(v.languages || v.bio || v.portfolio), !!(v.reel || v.story || v.post)];
   const count = done.filter(Boolean).length;
+  const next = done.indexOf(false);
+  // Both screens use the same rows: closed, one open at a time, each showing what is filled.
+  const fields = [["name", "area", "niche", "phone"], ["instagram", "followers", "avgViews", "engagementRate"], ["languages", "bio", "portfolio"], ["reel", "story", "post"]];
+  const empty = fields.map((keys) => keys.filter((k) => !v[k]).length);
+  const complete = rail ? done : empty.map((n) => !n);
+  const sec = (i: number) => ({ "data-done": complete[i], "data-next": (rail && i === next) || undefined, name: rail ? "ob-step" : "pf-step", "data-step": i, "data-active": i === active || undefined, onToggle: (e: React.SyntheticEvent<HTMLDetailsElement>) => { if (!wide && e.currentTarget.open) setStep(i); } });
+  // On desktop the card title is a heading, not a toggle.
+  const still = (e: React.MouseEvent) => { if (wide) e.preventDefault(); };
+  const hint = (i: number, blank: string, filled: string) => <small>{!rail ? (empty[i] ? `${empty[i]} empty` : "Done") : done[i] ? filled : i === next ? "Next step" : blank}</small>;
+  const mark = (i: number) => (complete[i] ? <span className="ob-tick"><Check size={16} aria-label="Done" /></span> : <CaretRight size={15} className="ob-chev" />);
 
   function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,17 +91,14 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
       .finally(() => setBusy(false));
   }
 
-  // Plain text beside each section title, on the profile screen only.
-  const state = (keys: string[]) => {
-    if (rail) return null;
-    const missing = keys.filter((k) => !v[k]).length;
-    return <span className={missing ? "p7-state" : "p7-state ok"}>{missing ? `${missing} empty` : "Done"}</span>;
-  };
   const lowest = Math.min(...["reel", "story", "post"].map((k) => Number(v[k]) || Infinity));
 
+  const short = (n?: string) => (Number(n) ? new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 }).format(Number(n)) : "0");
+  const from = Number.isFinite(lowest) ? `From ₹${lowest.toLocaleString("en-IN")}` : "";
+
   const basics = (
-      <details data-done={done[0]} className="sec span" open>
-        <summary>{rail && <span className="ob-tile ob-tile-lilac"><User size={19} /></span>}<span className="ob-sec-text">Basics and contact{rail && <small>Name, area, niche, phone</small>}</span>{state(["name", "area", "niche", "phone"])}{rail && (done[0] ? <span className="ob-tick"><Check size={15} /></span> : <CaretRight size={15} className="ob-chev" />)}</summary>
+      <details {...sec(0)} className="sec span">
+        <summary onClick={still}><span className="ob-tile ob-tile-lilac"><User size={19} /></span><span className="ob-sec-text">Basics and contact{hint(0, "Name, area, niche, phone", [v.name, v.niche].join(" · "))}</span>{mark(0)}</summary>
         <div className="form-grid">
       <label>Name<input className="input" name="name" placeholder="Your name" required maxLength={80} defaultValue={profile ? data.name : ""} /></label>
       <label>Area<input className="input" name="area" placeholder="Your neighbourhood" required maxLength={80} defaultValue={profile?.area} /></label>
@@ -70,8 +109,8 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
       </details>
   );
   const reach = (
-      <details data-done={done[1]} className="sec span" open>
-        <summary>{rail && <span className="ob-tile ob-tile-blush"><InstagramLogo size={19} /></span>}<span className="ob-sec-text">Instagram and reach{rail && <small>Handle, followers, views</small>}</span>{state(["instagram", "followers", "avgViews", "engagementRate"])}{rail && (done[1] ? <span className="ob-tick"><Check size={15} /></span> : <CaretRight size={15} className="ob-chev" />)}</summary>
+      <details {...sec(1)} className="sec span">
+        <summary onClick={still}><span className="ob-tile ob-tile-blush"><InstagramLogo size={19} /></span><span className="ob-sec-text">Instagram and reach{hint(1, "Handle, followers, views", `${short(v.followers)} followers`)}</span>{mark(1)}</summary>
         <div className="form-grid">
       {isSynced(profile?.followersCheckedOn) ? <>
         <input type="hidden" name="instagram" value={profile!.instagram} readOnly />
@@ -86,13 +125,14 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
         <label>Engagement rate in % (optional, self-reported)<NumberField name="engagementRate" placeholder="e.g. 4.5" min={0} max={100} decimal defaultValue={profile?.engagementRate} /></label>
       </>}
       <p className="muted small span">Engagement rate is likes and comments on a typical post, divided by your followers, times 100.</p>
+      {reachExtra && <div className="span pfs-extra">{reachExtra}</div>}
       {rail && !isSynced(profile?.followersCheckedOn) && <p className="ob-note span">These numbers are self-reported and shown as such. Honest numbers get you matched to the right campaigns - agencies check your profile before shortlisting.</p>}
         </div>
       </details>
   );
   const about = (
-      <details data-done={done[2]} className="sec span" open>
-        <summary>{rail && <span className="ob-tile ob-tile-sky"><PencilSimple size={19} /></span>}<span className="ob-sec-text">About and portfolio{rail && <small>Languages, bio, links</small>}</span>{state(["languages", "bio", "portfolio"])}{rail && (done[2] ? <span className="ob-tick"><Check size={15} /></span> : <CaretRight size={15} className="ob-chev" />)}</summary>
+      <details {...sec(2)} className="sec span">
+        <summary onClick={still}><span className="ob-tile ob-tile-sky"><PencilSimple size={19} /></span><span className="ob-sec-text">About and portfolio{hint(2, "Languages, bio, links", v.languages || "Added")}</span>{mark(2)}</summary>
         <div className="form-grid">
       <label>Languages you create in (optional)<input className="input" name="languages" maxLength={100} placeholder="Separate with commas" defaultValue={profile?.languages} /></label>
       <label className="span">About you (optional)<textarea className="input" name="bio" placeholder="What do you make, and who watches it?" rows={3} maxLength={300} defaultValue={profile?.bio} /></label>
@@ -102,8 +142,8 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
       </details>
   );
   const rates = (
-      <details data-done={done[3]} className="sec span" open>
-        <summary>{rail && <span className="ob-tile ob-tile-sage"><CurrencyInr size={19} /></span>}<span className="ob-sec-text">Rates{rail && <small>Reel, story, post</small>}</span>{state(["reel", "story", "post"])}{rail && (done[3] ? <span className="ob-tick"><Check size={15} /></span> : <CaretRight size={15} className="ob-chev" />)}</summary>
+      <details {...sec(3)} className="sec span">
+        <summary onClick={still}><span className="ob-tile ob-tile-sage"><CurrencyInr size={19} /></span><span className="ob-sec-text">Rates{hint(3, "Reel, story, post", from)}</span>{mark(3)}</summary>
         <div className="form-grid p7-rates">
       {([["reel", "Reel", profile?.reelPaise], ["story", "Story", profile?.storyPaise], ["post", "Post", profile?.postPaise]] as const).map(([name, label, current]) => (
         <label key={name}>{label} rate in ₹ (optional)<NumberField name={name} min={1} max={10_000_000} defaultValue={current ? current / 100 : ""} />{!rail && Number(v[name]) === lowest && <span className="p7-lowest">Lowest - agencies see this</span>}</label>
@@ -113,10 +153,17 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
       </details>
   );
   const view = (
-    <form onInput={() => { setDirty(true); read(); }} ref={form} className="card form-grid profile-form" onSubmit={save} onInvalidCapture={(e) => (e.target as HTMLElement).closest("details")?.setAttribute("open", "")} onChange={() => { setResult(undefined); setDirty(true); read(); }}>
-      {title && <Heading className="span ob-title">Set up your<br /><b>creator profile.</b></Heading>}
+    <form onInput={() => { setDirty(true); read(); }} ref={form} className="card form-grid profile-form" onSubmit={save} onInvalidCapture={(e) => {
+      // One card is open at a time, so only the first invalid field may open its card.
+      if (e.target === form.current?.querySelector("input:invalid, textarea:invalid, select:invalid")) {
+        const card = (e.target as HTMLElement).closest("details");
+        // Show the card before the browser tries to focus the field.
+        if (card) flushSync(() => setStep(Number(card.dataset.step)));
+        card?.setAttribute("open", "");
+      }
+    }} onChange={() => { setResult(undefined); setDirty(true); read(); }}>
       {rail ? <>{basics}{reach}{about}{rates}</> : <>{reach}{rates}{about}{basics}</>}
-      <div className="save-bar span">
+      <div className={!rail && (dirty || result) ? "save-bar span dirty" : "save-bar span"}>
       {rail && <div className="ob-status">{result ? <>
       {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? "done span" : "msg err span"}>{result.text}</p>}
       {result?.ok && <Link className="btn btn-outline span" href="/home">Browse campaigns</Link>}
@@ -129,23 +176,57 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
       {!rail && result?.ok && <Link className="btn btn-outline span" href="/home">Browse campaigns</Link>}
     </form>
   );
-  if (!rail) return view;
-  const filled = ["name", "area", "niche", "phone", "instagram", "followers", "languages", "bio", "portfolio", "reel", "story", "post"].filter((k) => v[k]).length;
-  const percent = Math.round(filled / 12 * 100);
-  const short = (n?: string) => (Number(n) ? new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 }).format(Number(n)) : "-");
-  return (<div className="ob">
-    <span className="ob-logo"><img src="/favicon.svg" alt="" width={32} height={32} />fusio</span>
-    <div className="ob-meter"><span>{count} of 4 sections complete</span><b>{percent}%</b><progress max={100} value={percent} aria-label="Profile completeness" /></div>
-    {view}
-    <aside>
-      <div className="ob-preview">
-          <span className="ob-avatar" aria-hidden>{v.name?.[0]?.toUpperCase() ?? "?"}</span>
-          <h2>{v.name || "Your name"}</h2>
-          <p className="ob-sub">{v.area || "Your area"} · {v.instagram ? "@" + v.instagram.replace(/^@/, "") : "@yourhandle"}</p>
-          <div className="ob-chips"><span>{v.niche || "Main niche"}</span><span>{v.languages || "Languages"}</span></div>
-          <div className="ob-stats"><p><b>{short(v.followers)}</b>Followers ({isSynced(profile?.followersCheckedOn) ? "from Instagram" : "self-reported"})</p><p><b>{short(v.avgViews)}</b>Avg reel views</p></div>
+  if (!rail) {
+    const tabs = [
+      [1, "Instagram and reach", InstagramLogo, "blush"],
+      [3, "Rates", CurrencyInr, "sage"],
+      [2, "About and portfolio", PencilSimple, "sky"],
+      [0, "Basics and contact", User, "lilac"],
+    ] as const;
+    return (<div className="pfs" ref={box} data-open={active}>
+      <nav className="ob-steps" aria-label="Profile sections">
+        {tabs.map(([i, label, Icon, tone]) => (
+          <button key={label} type="button" aria-current={i === active ? "step" : undefined} onClick={() => setStep(i)}>
+            <span className={`ob-tile ob-tile-${tone}`}><Icon size={19} /></span>
+            <span className="ob-sec-text">{label}{hint(i, "", "")}</span>
+            {complete[i] && <span className="ob-tick"><Check size={16} aria-label="Done" /></span>}
+          </button>
+        ))}
+        {account && <button type="button" aria-current={active === 4 ? "step" : undefined} onClick={() => setStep(4)}>
+          <span className="ob-tile ob-tile-tan"><SlidersHorizontal size={19} /></span>
+          <span className="ob-sec-text">Account and privacy</span>
+        </button>}
+      </nav>
+      <div className="pfs-main">
+        {view}
+        {account && <details className="sec pfs-account" name="pf-step" data-step={4} data-active={active === 4 || undefined} onToggle={(e) => { if (!wide && e.currentTarget.open) setStep(4); }}>
+          <summary onClick={still}><span className="ob-tile ob-tile-tan"><SlidersHorizontal size={19} /></span><span className="ob-sec-text">Account and privacy</span><CaretRight size={15} className="ob-chev" /></summary>
+          <div className="col">{account}</div>
+        </details>}
       </div>
-      <p className="ob-sub">This is how agencies see you when you apply. Fill the sections and watch it come together.</p>
-    </aside>
+    </div>);
+  }
+  const percent = count * 25;
+  const steps = [
+    ["Basics and contact", User, "lilac", hint(0, "Name, area, niche, phone", [v.name, v.niche].join(" · "))],
+    ["Instagram and reach", InstagramLogo, "blush", hint(1, "Handle, followers, views", `${short(v.followers)} followers`)],
+    ["About and portfolio", PencilSimple, "sky", hint(2, "Languages, bio, links", v.languages || "Added")],
+    ["Rates", CurrencyInr, "sage", hint(3, "Reel, story, post", from)],
+  ] as const;
+  return (<div className="ob">
+    <header className="ob-head">
+      {title && <Heading className="ob-title">Set up your<br /><b>creator profile.</b></Heading>}
+      <div className="ob-meter"><span>{count} of 4 complete</span><b>{percent}%</b><progress max={100} value={percent} aria-label="Profile completeness" /></div>
+      <nav className="ob-steps" aria-label="Profile steps">
+        {steps.map(([label, Icon, tone, text], i) => (
+          <button key={label} type="button" aria-current={i === active ? "step" : undefined} onClick={() => setStep(i)}>
+            <span className={`ob-tile ob-tile-${tone}`}><Icon size={19} /></span>
+            <span className="ob-sec-text">{label}{text}</span>
+            {done[i] && <span className="ob-tick"><Check size={16} aria-label="Done" /></span>}
+          </button>
+        ))}
+      </nav>
+    </header>
+    {view}
   </div>);
 }

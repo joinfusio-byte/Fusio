@@ -37,6 +37,9 @@ export const actions: Record<"creator" | "guest" | "business", [href: string, la
   business: [["/agency/new", "New campaign", "Post what you need"], ["/agency/applicants", "Review applicants", "Shortlist and select"], ["/agency/deliverables", "Check content", "Review and mark paid"]],
 };
 
+/** One set of header links for everyone who is not signed in. */
+export const visitorLinks: [href: string, label: string][] = [["/discover", "Campaigns"], ["/#creators", "For creators"], ["/brand", "For brands"], ["/#agencies", "For agencies"], ["/#how", "How it works"], ["/#pricing", "Fees"]];
+
 /** The longest matching link is the open one. A campaign page belongs to Discover. */
 export const activeHref = (path: string, items: Item[]) => {
   const at = path.startsWith("/campaigns/") ? "/discover" : path;

@@ -31,7 +31,7 @@ export default function Forgot() {
   if (sent) return <Sent text="If this address has an account, we have sent it a link to set a new password." email={sent} back={back} />;
   const submit = <button type="submit" form="au-form" className="fa-button" disabled={busy} aria-busy={busy}>{busy ? "Sending" : "Send reset link"}</button>;
   return (<AuthShell brand promises={false}>
-    <span className="fa-mobile-logo"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</span>
+    <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
     <h1 className="fa-welcome">Forgot your <b>password?</b></h1>
     <p className="fa-sub">Enter your email. We will send a reset link.</p>
     <form id="au-form" noValidate onSubmit={send}>

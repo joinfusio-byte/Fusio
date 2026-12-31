@@ -15,3 +15,6 @@
 @container (min-width:900px){.sk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .sk .skel{border-radius:999px}
 .sk-card .skel{max-width:100%}
+.sk-auth{min-height:100dvh;background:var(--background)}
+.shell.fl:has(.sk-auth)>:is(.fl-side,.fl-top,.fl-pill),.shell.fl:has(.sk-auth)>main>footer{display:none}
+html body .shell.shell.fl:has(.sk-auth){padding-left:0}

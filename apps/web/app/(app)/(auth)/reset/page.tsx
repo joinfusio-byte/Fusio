@@ -32,11 +32,11 @@ export default function Reset() {
       : "Cannot save the password. Ask for a new link and try again.");
   }
   if (!supabase) return (<><h1>Set a new password</h1><p className="muted">Sign-in is not set up here. Pick a test user at the top of the screen.</p></>);
-  if (signedIn === undefined) return (<AuthShell brand promises={false}><span className="fa-mobile-logo"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</span><h1 className="fa-welcome">Set a new <b>password.</b></h1><p role="status" className="fa-sub">Checking your link</p></AuthShell>);
-  if (!signedIn) return (<AuthShell brand promises={false}><span className="fa-mobile-logo"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</span><h1 className="fa-welcome">Link <b>expired.</b></h1><p className="fa-sub">This link has expired or was already used.</p><Link className="fa-button" href="/forgot">Send a new link</Link></AuthShell>);
+  if (signedIn === undefined) return (<AuthShell brand promises={false}><Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link><h1 className="fa-welcome">Set a new <b>password.</b></h1><p role="status" className="fa-sub">Checking your link</p></AuthShell>);
+  if (!signedIn) return (<AuthShell brand promises={false}><Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link><h1 className="fa-welcome">Link <b>expired.</b></h1><p className="fa-sub">This link has expired or was already used.</p><Link className="fa-button" href="/forgot">Send a new link</Link></AuthShell>);
   const submit = <button type="submit" form="au-form" className="fa-button" disabled={busy} aria-busy={busy}>{busy ? "Saving" : "Save password"}</button>;
   return (<AuthShell brand promises={false}>
-    <span className="fa-mobile-logo"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</span>
+    <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
     <h1 className="fa-welcome">Set a new <b>password.</b></h1>
     <p className="fa-sub">Choose a strong one. 8 characters or more.</p>
     <form id="au-form" noValidate onSubmit={save}>

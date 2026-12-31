@@ -7,6 +7,7 @@ import { apiAll, toCard, type ApiCampaign } from "../../lib/api";
 import { supabase } from "../../lib/auth";
 import { CampaignCard } from "../campaigns/card";
 import { Fees, HowItWorks, SiteLinks } from "./content";
+import { visitorLinks } from "../shell/nav";
 import "./public.css";
 
 // Without Supabase (local testing) there is nothing to sign in to.
@@ -29,13 +30,14 @@ export function PublicHome() {
     apiAll<ApiCampaign>("creator", "/campaigns").then((r) => setLive(r.items), () => setLive([]));
   }, []);
   if (!ready) return <main className="pb" aria-busy="true"><Skeleton /></main>;
-  const hrefFor = (r: (typeof roles)[number]) => supabase ? `/login?as=${r.as}` : r.local;
+  const hrefFor = (r: (typeof roles)[number]) => supabase ? `/signup?as=${r.as}` : r.local;
   return (
     <main className="pb">
       <header className="pb-nav">
         <Logo href="/" />
-        <nav aria-label="Main"><Link href="/discover">Campaigns</Link><Link href="/brand">For brands</Link><a href="#how">How it works</a></nav>
-        <Link className="pb-signin" href="/login">Sign in</Link>
+        <nav aria-label="Main">{visitorLinks.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}</nav>
+        <Link className="pb-login" href="/login">Log in</Link>
+        <Link className="pb-signin" href="/signup">Get started</Link>
       </header>
       <section className="pb3-hero">
         <div className="pb3-left">
@@ -52,13 +54,13 @@ export function PublicHome() {
           </div>
           <div className="pb3-trust">
             <div><b>Verified brands</b>Checked before publishing</div>
-            <div><b>Pay upfront clear</b>Terms before you apply</div>
+            <div><b>Pay shown upfront</b>Terms before you apply</div>
             <div><b>No platform fee</b>Direct payment, today</div>
           </div>
         </div>
         <div className="pb3-panel">
           <h2>Join Fusio</h2>
-          <p className="pb3-hint">Pick your side. One tap, you&apos;re in.</p>
+          <p className="pb3-hint">Pick your side to get started.</p>
           <Link id="creators" className="pb3-role" href={hrefFor(roles[0])}>
             <span className="pb3-tile pb3-tile-lilac"><VideoCamera size={19} aria-hidden /></span>
             <span><b>I&apos;m a creator</b><small>See paid deals near you. No follower minimum.</small></span>
@@ -66,12 +68,12 @@ export function PublicHome() {
           </Link>
           <Link id="brands" className="pb3-role" href={hrefFor(roles[1])}>
             <span className="pb3-tile pb3-tile-blush"><Storefront size={19} aria-hidden /></span>
-            <span><b>Brand</b><small>Hire local creators for your business</small></span>
+            <span><b>I&apos;m a brand</b><small>Hire local creators for your business</small></span>
             <CaretRight size={20} aria-hidden />
           </Link>
           <Link id="agencies" className="pb3-role" href={hrefFor(roles[2])}>
             <span className="pb3-tile pb3-tile-sky"><Users size={19} aria-hidden /></span>
-            <span><b>Agency</b><small>Run campaigns for many brands</small></span>
+            <span><b>I&apos;m an agency</b><small>Run campaigns for many brands</small></span>
             <CaretRight size={20} aria-hidden />
           </Link>
           <Link className="pb3-browse" href="/discover">

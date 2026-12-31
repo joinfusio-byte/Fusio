@@ -11,3 +11,6 @@
 .bz-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start}
 .bz-card{display:grid;gap:12px;min-width:0;padding:20px;border:1px solid var(--border);border-radius:28px;background:var(--surface)}
 .bz-pill{justify-self:start;padding:4px 12px;border-radius:999px;background:var(--primary-soft);font-size:13px;font-weight:600}
+
+/* The shared shell rule removes padding from every section, so this card states its own. */
+html .shell .bz section.bz-next{padding:24px}

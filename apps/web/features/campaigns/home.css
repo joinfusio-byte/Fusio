@@ -23,7 +23,7 @@ html .shell.shell .hm-empty{display:grid;justify-items:center;gap:8px;padding:32
 @media(min-width:1024px){html .shell.shell .hm-rail{grid-template-columns:minmax(0,1fr) 300px}html .shell.shell .hm-head,html .shell.shell .hm-main{grid-column:1}html .shell.shell .hm-side{grid-column:2;grid-row:1/span 2;position:sticky;top:80px}}
 
 /* Batch 31: deal-first home A. */
-html .shell.shell .hm{gap:16px;padding:4px 16px 0}
+html .shell.shell .hm{gap:16px;padding:4px 0 0}
 html .shell.shell .hm h1{font-size:29px;font-weight:800;color:var(--primary)}
 html .shell.shell .hm h1 span{font-weight:300;color:var(--text)}
 html .shell.shell .hm-search .input{min-height:48px;border:1.5px solid var(--border);background:var(--surface);padding:0 18px}

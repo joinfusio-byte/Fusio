@@ -1,5 +1,4 @@
 "use client";
-import { BellIcon, Bookmark, ClipboardList, Send } from "@fusio/ui";
 import Link from "next/link";
 import { useEffect } from "react";
 import { api, profileDone, useLoad, type Me } from "../../../../lib/api";
@@ -11,7 +10,6 @@ import { ProfileTabs } from "./tabs";
 import "../../../../features/profile/profile.css";
 import { InstagramCheck } from "./instagram";
 import { InstagramConnection } from "./instagram-connect";
-import { CreatorTools } from "./tools";
 import { DeleteAccount } from "./delete";
 import { ProfileForm } from "./form";
 
@@ -45,13 +43,14 @@ export default function Profile() {
     [!c.languages, "languages", "Languages"],
   ] as const).filter(([empty]) => empty) : [];
   const jump = (name: string) => {
+    dispatchEvent(new CustomEvent("profile-jump", { detail: name }));
     const field = document.querySelector<HTMLElement>(`.profile-form [name="${name}"]`);
     field?.closest("details")?.setAttribute("open", "");
     field?.scrollIntoView({ block: "center" });
     field?.focus({ preventScroll: true });
   };
   const name = c ? data.me!.name : "";
-  const [first, ...rest] = missing;
+  const [first] = missing;
   return (
     <div className="pf">
       <header className="pf-hero">
@@ -66,23 +65,16 @@ export default function Profile() {
           <div className="pf-meter"><span>Profile complete</span><b>{done}%</b><progress max={100} value={done} aria-label="Profile completion" /></div>
           {first && <div className="pf-actions">
             <button type="button" className="btn btn-primary" onClick={() => jump(first[1])}>Add {first[2].toLowerCase()}</button>
-            {rest.map(([, field, label]) => <button key={field} type="button" className="pf-chip" onClick={() => jump(field)}>+ {label}</button>)}
           </div>}
-          <p className="pf-safe">Your phone stays hidden until you are selected. Agencies see only your lowest rate until they shortlist you.</p>
         </div> : <p>Fill the form below and save to get started.</p>}
       </header>
       <ProfileTabs on="edit" />
-      <ul className="pf-links">{([["/my-campaigns", "Applications", ClipboardList], ["/deliverables", "Deliverables", Send], ["/saved", "Saved", Bookmark], ["/notifications", "Notifications", BellIcon]] as const).map(([href, label, Icon]) => <li key={href}><Link href={href}><Icon size={20} aria-hidden />{label}</Link></li>)}</ul>
-      {c && <CreatorTools />}
       <div className="pf-grid">
         <div className="p7-col">
-          <InstagramConnection hasProfile={!!c} />
-          <InstagramCheck />
-          <ProfileForm />
-          <details className="card sec">
-            <summary>Account and privacy</summary>
-            <div className="col"><AccountData /><DeleteAccount /></div>
-          </details>
+          <ProfileForm
+            reachExtra={<><InstagramConnection hasProfile={!!c} /><InstagramCheck /></>}
+            account={<><AccountData /><DeleteAccount /></>}
+          />
         </div>
         <Rail me={data.me} />
       </div>

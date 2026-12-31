@@ -13,13 +13,13 @@ export default function Admin() {
   const { data, error, reload } = useLoad(load);
   const [failed, setFailed] = useState("");
   const [tab, setTab] = useState<"overview" | "checks" | "reports" | "logs">("overview");
-  if (!data) return <div className="ad"><h1>Admin</h1><Pending noTitle error={error} retry={reload} /></div>;
+  if (!data) return <div className="ad"><h1>Overview</h1><Pending noTitle error={error} retry={reload} /></div>;
   const act = (path: string, body?: object) => { setFailed(""); api("admin", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   return (<div className="ad">
-    <h1>Admin</h1>
+    <h1>Overview</h1>
     <PushToggle side="admin" />
     {failed && <p role="alert" className="msg err">{failed}</p>}
-    <Tabs label="Admin sections" value={tab} onChange={setTab} tabs={[{ key: "overview", label: "Overview" }, { key: "checks", label: "Checks", count: (data.instagram?.length ?? 0) + data.agencies.length }, { key: "reports", label: "Reports", count: data.reports.length }, { key: "logs", label: "Logs" }]} />
+    <Tabs label="Admin sections" value={tab} onChange={setTab} tabs={[{ key: "overview", label: "Summary" }, { key: "checks", label: "Checks", count: (data.instagram?.length ?? 0) + data.agencies.length }, { key: "reports", label: "Reports", count: data.reports.length }, { key: "logs", label: "Logs" }]} />
     {tab === "overview" && (<>
     {data.counts && (<>
       <h2>Numbers</h2>
@@ -90,10 +90,10 @@ export default function Admin() {
     {tab === "logs" && (<>
     <h2>Recent activity</h2>
     {!data.activity?.length && <EmptyState title="No activity yet" />}
-    {data.activity?.map((a) => <p key={a.id} className="ad-log">{new Date(a.createdAt).toLocaleString()} - {a.actorName}: {a.action} ({a.entityId.slice(0, 8)})</p>)}
+    <div className="ad-list">{data.activity?.map((a) => <p key={a.id} className="ad-log">{new Date(a.createdAt).toLocaleString()} - {a.actorName}: {a.action} ({a.entityId.slice(0, 8)})</p>)}</div>
     <h2>Recent server errors</h2>
     {!data.errors.length && <EmptyState title="No errors recorded" />}
-    {data.errors.map((e) => <p key={e.id} className="ad-log">{new Date(e.createdAt).toLocaleString()} - {e.name} on {e.path} (request {e.requestId})</p>)}
+    <div className="ad-list">{data.errors.map((e) => <p key={e.id} className="ad-log">{new Date(e.createdAt).toLocaleString()} - {e.name} on {e.path} (request {e.requestId})</p>)}</div>
     </>)}
   </div>);
 }

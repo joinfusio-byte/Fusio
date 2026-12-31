@@ -8,14 +8,14 @@ type Tab<K extends string> = { key: K; label: string; count?: number };
 /** Tabs whose highlight glides to the chosen one. */
 export function Tabs<K extends string>({ label, tabs, value, onChange }: { label: string; tabs: Tab<K>[]; value: K; onChange: (key: K) => void }) {
   const box = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState<{ left: number; top: number; width: number }>();
+  const [at, setAt] = useState<{ left: number; top: number; width: number; "--h": string }>();
   const shape = tabs.map((t) => `${t.key}${t.count ?? ""}`).join();
   useEffect(() => {
     const el = box.current;
     if (!el) return;
     const measure = () => {
       const on = el.querySelector<HTMLElement>("button.on");
-      if (on) setAt({ left: on.offsetLeft, top: on.offsetTop + on.offsetHeight - 3, width: on.offsetWidth });
+      if (on) setAt({ left: on.offsetLeft, top: on.offsetTop + on.offsetHeight - 3, width: on.offsetWidth, "--h": `${on.offsetHeight}px` });
     };
     measure();
     const watch = new ResizeObserver(measure);

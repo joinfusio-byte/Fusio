@@ -41,7 +41,7 @@ export function Pending({ error, retry, noTitle }: { error?: string; retry: () =
   if (guest) {
     const [, title, text, as] = sections.find(([p]) => path.startsWith(p)) ?? [path, "Sign in to continue", "This part of Fusio is for signed-in members."];
     const query = as ? `?as=${as}` : "";
-    return (<section className="card col">
+    return (<section className="card col gate">
       <h1>{title}</h1>
       <p>{text}</p>
       <Link className="btn btn-primary" href={`/login${query}`}>Sign in</Link>

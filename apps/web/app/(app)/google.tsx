@@ -28,9 +28,13 @@ const loadGoogle = () => (script ??= new Promise<void>((done, fail) => {
 export function GoogleSignIn({ consent = true }: { consent?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState("");
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     if (!supabase || !googleOn) return;
     let gone = false;
+    // The stand-in stays until Google's frame has drawn.
+    const watch = new MutationObserver(() => box.current?.querySelector("iframe")?.addEventListener("load", () => setReady(true), { once: true }));
+    watch.observe(box.current!, { childList: true, subtree: true });
     const show = async () => {
       // Google gets the hash and Supabase the value, so a copied token cannot be used again.
       const nonce = crypto.randomUUID();
@@ -51,11 +55,12 @@ export function GoogleSignIn({ consent = true }: { consent?: boolean }) {
       window.google!.accounts.id.renderButton(box.current, { theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: Math.min(box.current.clientWidth, 400) });
     };
     show().catch(() => setFailed("Cannot use Google right now. Reload and try again."));
-    return () => { gone = true; };
+    return () => { gone = true; watch.disconnect(); };
   }, []);
   if (!supabase || !googleOn) return null;
   return (<>
     <div ref={box} style={{ minHeight: 44 }} />
+    {!ready && !failed && <span className="fa-google-wait" aria-hidden>Continue with Google</span>}
     {consent && <p className="muted small">By continuing with Google you confirm that you are 18 or over and accept the <Link href="/terms">terms</Link> and <Link href="/privacy">privacy notice</Link>.</p>}
     {failed && <p role="alert" className="msg err">{failed}</p>}
   </>);

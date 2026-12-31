@@ -1,21 +1,23 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Select, X } from "@fusio/ui";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../../components/ui/sheet";
 import { api, devUser, users, type Me } from "../../lib/api";
 import { authFor, onAdmin, supabase } from "../../lib/auth";
 import { turnOff } from "../../lib/push";
 
-export function Account() {
-  return supabase ? <AccountMenu /> : <Picker />;
+type Menu = { menu: ReactNode; listed: string[] };
+
+export function Account(props: Menu) {
+  return supabase ? <AccountMenu {...props} /> : <Picker {...props} />;
 }
 
 type Links = readonly (readonly [href: string, label: string])[];
 
 /** A bottom sheet on a phone, a panel under the avatar on a wide screen. */
-function AccountMenu() {
+function AccountMenu({ menu, listed }: Menu) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [admin, setAdmin] = useState(false);
@@ -36,11 +38,15 @@ function AccountMenu() {
   }, [path]);
   useEffect(() => setOpen(false), [path]);
   if (email === undefined) return null;
-  if (!email) return <Link className="fl-join fl-signin" href={admin ? "/admin/login?next=/admin" : agency ? "/login?as=agency" : "/login"}>Sign in</Link>;
+  if (!email) return admin || agency
+    ? <Link className="fl-join fl-signin" href={admin ? "/admin/login?next=/admin" : "/login?as=agency"}>Sign in</Link>
+    : <Link className="fl-login" href="/login">Log in</Link>;
   const links: Links = admin ? [["/admin", "Admin overview"]]
     : agency ? [["/agency/me", "Business profile"], ["/agency/team", "Team"], ["/agency/notifications", "Notifications"]]
     : pr ? [["/pr", "Your shortlists"]]
-    : [["/profile", "Profile"], ["/notifications", "Notifications"], ...(isPr ? [["/pr", "Your PR shortlists"] as const] : []), ["/agency", "For businesses"]];
+    : [["/profile", "Profile"], ["/saved", "Saved"], ["/deliverables", "Deliverables"], ["/notifications", "Notifications"], ...(isPr ? [["/pr", "Your PR shortlists"] as const] : []), ["/agency", "For businesses"]];
+  // Only what the screen list does not already have. Notifications is the bell.
+  const extra = links.filter(([href]) => !listed.includes(href) && !href.endsWith("/notifications"));
   const signOut = () => turnOff(admin ? "admin" : "creator").catch(() => {}).then(() => authFor(admin)!.auth.signOut(admin ? { scope: "local" } : undefined)).then(() => location.assign(admin ? "/admin/login?next=/admin" : "/login"));
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -48,7 +54,10 @@ function AccountMenu() {
       <SheetContent className="fl-sheet fl-account">
         <div className="fl-head"><SheetTitle>Account</SheetTitle><SheetClose className="fl-icon" aria-label="Close"><X aria-hidden /></SheetClose></div>
         <p className="fl-email">{email}</p>
-        <nav className="fl-list" aria-label="Account">{links.map(([href, label]) => <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>)}</nav>
+        <nav className="fl-list" aria-label="All screens" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
+          {menu}
+          {!!extra.length && <section aria-label="More"><h3>More</h3>{extra.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}</section>}
+        </nav>
         <button type="button" className="btn btn-outline" onClick={() => void signOut()}>Sign out</button>
       </SheetContent>
     </Sheet>
@@ -56,9 +65,21 @@ function AccountMenu() {
 }
 
 /** Stand-in login picker, for local testing only. */
-function Picker() {
+function Picker({ menu }: Menu) {
   const side = usePathname().startsWith("/agency") ? "agency" : "creator";
   const [name, setName] = useState("");
   useEffect(() => setName(devUser(side)), [side]);
-  return <div className="who-pick"><Select key={name} aria-label="Test user" defaultValue={name} options={users[side]} onChange={(v) => { localStorage.setItem(`dev-${side}`, v); location.reload(); }} /></div>;
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [path]);
+  return (<>
+    <div className="who-pick"><Select key={name} aria-label="Test user" defaultValue={name} options={users[side]} onChange={(v) => { localStorage.setItem(`dev-${side}`, v); location.reload(); }} /></div>
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger className="fl-avatar" aria-label="Account menu"><b aria-hidden>{name[0]?.toUpperCase() ?? "?"}</b></SheetTrigger>
+      <SheetContent className="fl-sheet fl-account">
+        <div className="fl-head"><SheetTitle>Account</SheetTitle><SheetClose className="fl-icon" aria-label="Close"><X aria-hidden /></SheetClose></div>
+        <nav className="fl-list" aria-label="All screens">{menu}</nav>
+      </SheetContent>
+    </Sheet>
+  </>);
 }

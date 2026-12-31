@@ -11,7 +11,7 @@ html .shell.shell.fl>main{padding-bottom:calc(112px + env(safe-area-inset-bottom
 .fl-pill a{display:grid;flex:1;justify-items:center;gap:2px;min-height:48px;align-content:center;border-radius:999px;color:var(--text-muted);font-size:12px;font-weight:600}
 .fl-pill a[aria-current]{background:var(--primary-soft);color:var(--text)}
 .fl-pill .fl-icon{width:56px;height:56px;background:var(--primary);color:var(--primary-foreground)}
-html .fx-sheet.fl-sheet{position:fixed;inset:auto 0 0 0;z-index:50;width:auto;height:auto;max-width:none;max-height:85dvh;overflow-y:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));border-radius:32px 32px 0 0;background:var(--surface);color:var(--text)}
+html .fx-sheet.fl-sheet{position:fixed;inset:auto 0 0 0;z-index:61;width:auto;height:auto;max-width:none;max-height:85dvh;overflow-y:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));border-radius:32px 32px 0 0;background:var(--surface);color:var(--text)}
 .fl-head{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700}
 .fl h3,.fl-sheet h3{margin:16px 12px 4px;font-size:13px;font-weight:600;color:var(--text-muted)}
 .fl-side a,.fl-list a{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:999px;color:var(--text);font-weight:500}
@@ -43,6 +43,7 @@ html .fx-sheet.fl-account{display:flex;flex-direction:column;gap:12px}
 .fl-account .btn{min-height:48px;flex:none}
 .fl-email{margin:0;color:var(--text-muted);overflow-wrap:anywhere}
 .fl-signin{flex:none}
+.fl-login{display:inline-flex;flex:none;align-items:center;min-height:48px;padding:0 12px;color:var(--text);font-weight:600;text-decoration:none}
 .fl-search{display:flex;align-items:center;gap:8px;width:min(360px,30vw);min-height:48px;padding:0 20px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text-muted)}
 .fl-search:focus-within{outline:2px solid var(--primary);outline-offset:2px}
 .fl-search input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);font:inherit}
@@ -51,8 +52,11 @@ html .fx-sheet.fl-account{display:flex;flex-direction:column;gap:12px}
 html .shell.fl .tabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;overflow:visible;border:0;border-radius:28px;background:var(--primary-soft)}
 html .shell.fl .tabs button{flex:1 1 auto;min-height:48px;margin:0;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--text);font-weight:600}
 html .shell.fl .tabs button.on{background:var(--primary);color:var(--primary-foreground)}
+html .shell.fl .tabs.glide:has(>.glide-line) button.on{background:none}
+html .shell.fl .tabs.glide button{position:relative;z-index:1}
 html .shell.fl .tabs .count{margin-left:8px;padding:0 8px;border-radius:999px;background:var(--accent);color:var(--accent-foreground);font-size:12px}
-html .shell.fl .tabs .glide-line{display:none}
+/* The measured line becomes the sliding highlight behind the chosen tab. */
+html .shell.fl .tabs .glide-line{height:var(--h);margin-top:calc(3px - var(--h));border-radius:999px}
 /* One table for every list: cards on a phone, a full-width table on a wide screen. */
 .fl-table,.fl-table tbody,.fl-table tr,.fl-table th,.fl-table td{display:block;text-align:left;overflow-wrap:anywhere}
 .fl-table{width:100%}
@@ -101,10 +105,15 @@ html .shell.fl main table{width:100%}
 @media(min-width:1024px){
 html body .shell.shell.fl.fl-up{padding-left:0}
 .fl-up>.fl-side{display:none}
-.fl-up>.fl-top{gap:12px;padding:16px max(32px,calc((100% - 1200px)/2 + 32px));border-bottom:1px solid var(--border)}
+.fl-up>.fl-top{gap:12px;padding:16px max(32px,calc((100% - 1200px)/2 + 32px))}
+.fl-up>.fl-top::after{content:"";position:absolute;bottom:0;left:max(32px,calc((100% - 1200px)/2 + 32px));right:max(32px,calc((100% - 1200px)/2 + 32px));height:1px;background:var(--border)}
+html .shell.shell.fl.fl-up>main{display:flex;flex-direction:column;min-height:calc(100dvh - 85px)}
+html .shell.fl.fl-up>main>footer{margin-top:auto}
 .fl-up .fl-brand{display:block}
 .fl-up .fl-brand .brand{display:flex;align-items:center;gap:10px;font:800 20px var(--font-head);color:var(--text);text-decoration:none}
-.fl-up .fl-links{display:flex;gap:18px;margin-left:16px;white-space:nowrap}
+.fl-up .fl-links{position:relative;display:flex;gap:18px;margin-left:16px;white-space:nowrap}
+.fl-links>i{position:absolute;bottom:0;height:2px;background:var(--primary);transition:left .38s cubic-bezier(.22,1,.36,1),width .38s cubic-bezier(.22,1,.36,1)}
+.fl-links:has(>i) a[aria-current]:not(:hover){border-color:transparent}
 .fl-links a{display:inline-flex;align-items:center;gap:6px;min-height:48px;border-bottom:2px solid transparent;color:var(--text);font-size:14px;font-weight:600;text-decoration:none}
 .fl-links a:hover,.fl-links a[aria-current]{border-color:var(--primary)}
 .fl-links a b{padding:0 7px;border-radius:999px;background:var(--blush);color:var(--primary);font-size:11px}
@@ -117,3 +126,32 @@ html body .shell.shell.fl.fl-up{padding-left:0}
 
 /* The phone bar styles above come later than the first desktop rule, so hide it again here. */
 @media(min-width:1024px){.fl .fl-pill{display:none}}
+
+/* Hover highlights in the account panel and menus. */
+@media(hover:hover){
+html .fx-sheet.fl-sheet .fl-list a:not([aria-current]):hover{background:var(--primary-soft)}
+html .fx-sheet.fl-sheet :is(.fl-icon,.fl-list+.btn):hover{background:var(--primary-soft)}
+}
+.fl-list a,.fl-sheet :is(.fl-icon,.btn){transition:background-color .2s ease}
+
+/* Same bold wordmark in the sidebar and phone bar as in the top header. */
+.fl-side .brand,.fl-phone .brand{display:flex;align-items:center;gap:10px;font:800 20px var(--font-head);color:var(--text);text-decoration:none}
+
+/* Desktop sidebar: compact rows with a gap, and a soft fill for the current page. */
+@media(min-width:1024px){
+html body .shell.shell.fl{padding-left:232px}
+.fl-side{width:232px;padding:16px 10px}
+.fl-side section{display:grid;gap:2px}
+.fl-side a{min-height:36px;gap:10px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:500;color:var(--text);transition:background-color .15s ease}
+.fl-side a svg{width:18px;height:18px}
+.fl-side a:hover{background:var(--surface-2)}
+.fl-side a[aria-current]{background:var(--primary-soft);color:var(--text);font-weight:700}
+}
+
+/* Sign-in gate: a narrow centred card on desktop, no outer card on phones. */
+html .shell.shell .gate{width:100%;max-width:440px;justify-self:center}
+@media(max-width:767px){html .shell.shell .gate{border:0;background:none;box-shadow:none}}
+
+/* Account menu: hide links that are already on screen, and headings left empty. */
+@media(max-width:1023px){.fl-account .fl-on-bar{display:none}.fl-account .fl-list section:not(:has(a:not(.fl-on-bar))){display:none}}
+@media(min-width:1024px){.fl-account .fl-on-top{display:none}.fl-account .fl-list section:not(:has(a:not(.fl-on-top))){display:none}}

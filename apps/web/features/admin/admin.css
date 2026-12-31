@@ -21,3 +21,43 @@ html .ad .ad-item{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justif
 @media(min-width:1024px){
 .ad-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* Desktop: tighter and denser, so the whole overview fits on one screen. */
+@media(min-width:1024px){
+.ad{gap:12px}
+html body .shell.fl .ad h1{font-size:24px}
+html body .shell.fl .ad h2{margin-top:8px;font-size:13px;font-weight:700;color:var(--text-muted)}
+html body .shell.fl .ad .tabs{justify-self:start;width:fit-content;max-width:100%;gap:2px;padding:3px}
+html body .shell.fl .ad .tabs button{flex:0 0 auto;min-height:36px;padding:0 18px;font-size:13px}
+.ad-stats{gap:10px}
+.ad-stats>div{gap:2px;padding:14px 16px;border-radius:14px}
+.ad-stats dt{font-size:13px;color:var(--text-muted)}
+.ad-stats dd{font-size:12px}
+.ad-stats dd:first-of-type{font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}
+.ad-grid{gap:10px;grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+html body .shell.fl .ad .card{padding:14px 16px;border-radius:14px;box-shadow:none}
+html body .shell.fl .ad :is(.btn,.input){min-height:38px;border-radius:10px;font-size:13px}
+/* Each limit is one row: the field with its Save button beside it. */
+html body .shell.fl .ad form.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.ad form.card>p{grid-column:1/-1;font-size:13px}
+.ad form.card>label{display:grid;gap:4px;font-size:12px}
+.ad-log{padding:8px 12px;border-radius:8px;font-size:13px}
+}
+
+/* One pattern for every admin page: title, tabs, a toolbar, then rows. */
+.ad-list{display:grid;overflow:hidden;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.ad-list:empty{display:none}
+.ad-list>*+*{border-top:1px solid var(--border)}
+.ad-list>.ad-item{padding:8px 16px}
+html body .shell.fl .ad .ad-item h3{margin:0;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text)}
+.ad-list>.ad-log{border-radius:0}
+.ad-add{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.ad-add>label{display:grid;flex:1 1 200px;gap:4px}
+html body .shell .ad .ad-add>.btn{width:auto}
+@media(min-width:1024px){
+html body .shell.fl .ad .fl-table{overflow:hidden;border-radius:14px}
+html body .shell.fl .ad .fl-table :is(th,td){padding:10px 16px}
+html body .shell.fl .ad .ad-search .btn{min-height:38px}
+.ad .ad-grid:has(>form){grid-template-columns:repeat(2,minmax(0,1fr))}
+html body .shell.shell.fl:has(.ad)>main>footer{display:none}
+}

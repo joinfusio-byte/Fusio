@@ -26,11 +26,11 @@ export function StatusTracker({ current, unpaid }: { current: (typeof APPLICATIO
   ))}</ol>;
 }
 /** Native modal dialog: the browser handles Escape, inert background and focus return. */
-export function ConfirmDialog({ trigger, title, children, onConfirm }: { trigger: string; title: string; children: ReactNode; onConfirm: () => void }) {
+export function ConfirmDialog({ trigger, label, title, children, onConfirm }: { trigger: string; label?: string; title: string; children: ReactNode; onConfirm: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   return <>
-    <button type="button" className="btn btn-outline" onClick={() => ref.current?.showModal()}>{trigger}</button>
+    <button type="button" className="btn btn-outline" aria-label={label} onClick={() => ref.current?.showModal()}>{trigger}</button>
     <dialog ref={ref} aria-labelledby={id} className="modal">
       <div className="col"><h2 id={id}>{title}</h2><p className="muted">{children}</p>
         <div className="row" style={{ justifyContent: "flex-end" }}><button type="button" className="btn btn-outline" autoFocus onClick={() => ref.current?.close()}>Cancel</button><button type="button" className="btn btn-primary" onClick={() => { onConfirm(); ref.current?.close(); }}>Confirm</button></div>

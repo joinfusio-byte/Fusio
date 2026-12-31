@@ -127,7 +127,7 @@ Do not invent API keys or credentials.
 ARCHITECTURE RULES
 
 - One responsive website with separate desktop, tablet and mobile layouts.
-- Desktop: sidebar, wider content, right rail where useful, tables for agency work.
+- Desktop: creators and visitors use a top header, business and admin use a sidebar; wider content, right rail where useful, tables for agency work.
 - Mobile: single-column cards, sticky actions and bottom navigation.
 - Same domain, API, database and accounts for every layout.
 - Public campaign and creator-profile pages must support SEO and social-sharing metadata.
@@ -173,7 +173,7 @@ The UI kit must include:
 - Inputs, textarea, select, multi-select, search, OTP, password, phone, currency, date/time, file upload, sliders, steppers, checkbox, radio and switches
 - Chips, badges, tags, avatars and avatar groups
 - Tabs, segmented controls, accordion, breadcrumbs, pagination and steppers
-- Desktop sidebar/topbar, mobile header/bottom navigation
+- Desktop topbar (sidebar for business and admin), mobile header/bottom navigation
 - Cards, lists, tables, kanban, calendar, timeline, charts and stat blocks
 - Modal, drawer, bottom sheet, dropdown, popover, tooltip and context menu
 - Toasts, alerts, banners and inline validation

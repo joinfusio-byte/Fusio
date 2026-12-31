@@ -138,7 +138,7 @@ Brand tokens:
 - Dark primary #8B5CF6
 - Dark coral #FF7A5C
 
-Use semantic tokens only in components. Support desktop, tablet and mobile layouts plus light/dark themes. Desktop uses sidebar/topbar/tables/kanban/comparison; mobile uses single-column cards, bottom navigation, bottom-sheet filters and sticky actions. Minimum touch target is 44px. Meet WCAG AA, keyboard operation, visible focus, screen-reader labels, status text beyond colour, and prefers-reduced-motion.
+Use semantic tokens only in components. Support desktop, tablet and mobile layouts plus light/dark themes. On desktop, creators and visitors use a top header, business and admin use a sidebar, with tables/kanban/comparison; mobile uses single-column cards, bottom navigation, bottom-sheet filters and sticky actions. Minimum touch target is 44px. Meet WCAG AA, keyboard operation, visible focus, screen-reader labels, status text beyond colour, and prefers-reduced-motion.
 
 No product screen may invent a new button, card, input, badge, colour, radius, shadow or spacing value when a UI-kit token/component exists. If something is missing, add it to packages/ui, showcase it, document it in doc 04, test it, then use it. The useful UIkit-reference additions are already specified in doc 12; do not add Dropbar, dotted Leader or Parallax unless a real approved screen needs them.
 

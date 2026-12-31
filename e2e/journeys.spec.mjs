@@ -96,7 +96,7 @@ test("new screens: save, notifications and deliverables", async ({ page }) => {
   await page.goto("/home");
   await page.getByRole("button", { name: "Save", exact: true }).first().click();
   await page.goto("/profile");
-  await page.getByRole("link", { name: "Notifications", exact: true }).and(page.locator(":not(.bell)")).click();
+  await page.locator(".bell").click();
   await page.getByRole("link", { name: /You were selected/ }).click();
   await expect(page.getByRole("heading", { name: "Deliverables" })).toBeVisible();
 });
@@ -150,10 +150,14 @@ test("submit content, ask for changes, approve and mark paid", async ({ page }) 
 test("creator profile is saved and loads again", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("dev-creator", "meena"));
   await page.goto("/profile");
+  // A closed row on a phone, a step button on desktop.
+  const basics = () => page.locator('details[data-step="0"] > summary, .pfs .ob-steps button:has-text("Basics and contact")').filter({ visible: true }).first().click();
+  await basics();
   await page.getByLabel("Area", { exact: true }).fill("Gandhipuram");
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByRole("status")).toHaveText("Profile saved.");
   await page.reload();
+  await basics();
   await expect(page.getByLabel("Area", { exact: true })).toHaveValue("Gandhipuram");
 });
 

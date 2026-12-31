@@ -2,6 +2,41 @@
 
 Current state only. Older notes: archive/HANDOFF-history.md.
 
+## CSS build fix (31 December 2026)
+- Fixed the parse error in components.css line 220. Run `pnpm web:live` again.
+
+## Sign-up and log-in (31 December 2026, not tested)
+- Test both with Google on: no email form on either, "Create account" shows on log-in, landing buttons open sign-up.
+- Check whether anyone registered by email while the form was showing.
+
+## Free badge (31 December 2026, not tested)
+- Sign-up badge reads "Free for everyone" on all three roles.
+
+## Shorter sign-up form (31 December 2026, not tested)
+- Test at 100% and 150% display scaling: is "Create account" in view?
+
+## Sign-up page (31 December 2026, not tested)
+- Test sign-up and log-in on desktop and phone: map height, logo link, name icon.
+
+## Discover (31 December 2026, not tested)
+- Test /discover signed out and in, with and without open campaigns, on desktop and phone.
+
+## Landing page fixes (31 December 2026, not tested)
+- Test the landing and welcome pages on desktop and phone.
+
+## Visitor header (31 December 2026, not tested)
+- Test signed out on /, /discover, /brand and /privacy, at 800px, 1024px and full width, and on phone.
+- For creators and For agencies only jump to the sign-up cards on the landing page; they have no pages of their own.
+
+## Home and footer tidy (31 December 2026, not tested)
+- Test: Home signed in with and without a profile, signed out, and with no open campaigns; footer and header line on desktop and phone.
+
+## Shorter header (31 December 2026, not tested)
+- Test: avatar menu opens Profile, Saved and Deliverables on desktop and phone.
+
+## Theme leftovers (31 December 2026)
+- Delete apps/web/app/(app)/theme-choice.tsx and packages/ui/src/shell.tsx (a ZIP cannot delete files), then run `pnpm web:live`.
+
 ## Icon sizes and tiles (31 December 2026, not built or tested)
 - Test: build, then check tiles, field and nav icons, and text on pastel cards, on phone and desktop.
 - No build output or screenshots were received, so build errors are not checked.

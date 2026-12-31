@@ -37,7 +37,7 @@ Build one website with separate layouts by breakpoint. Do not build a separate `
 
 ### Desktop: above 1024px
 
-- Left sidebar
+- Top header for creators and visitors; left sidebar for business and admin
 - Main content area
 - Right rail for deadlines, saved campaigns or recommendations where useful
 - Tables, kanban and side-by-side comparison for agencies

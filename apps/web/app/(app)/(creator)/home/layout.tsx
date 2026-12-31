@@ -1,3 +1,4 @@
+import { VisitorNote } from "../../site-footer";
 import type { Metadata } from "next";
 import { indexing } from "../../../../lib/site";
 
@@ -5,5 +6,5 @@ export const metadata: Metadata = { title: "Campaigns - Fusio", description: "Pa
 
 export default function HomeLayout({ children }: { children: React.ReactNode }) {
   // Google's brand check expects the home page to say what the app does.
-  return (<>{children}<p className="muted small">Fusio connects local creators with agencies: browse campaigns, apply and follow your work.</p></>);
+  return (<>{children}<VisitorNote>Fusio connects local creators with agencies: browse campaigns, apply and follow your work.</VisitorNote></>);
 }

@@ -180,7 +180,7 @@ Fonts:
 
 ### Navigation
 
-- Desktop sidebar
+- Desktop sidebar (business and admin only)
 - Desktop topbar
 - Mobile header
 - Mobile bottom navigation

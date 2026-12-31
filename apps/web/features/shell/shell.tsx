@@ -1,15 +1,15 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
-import { MenuIcon, Plus, X } from "@fusio/ui";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Plus, X } from "@fusio/ui";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../../components/ui/sheet";
 import { Bell } from "./bell";
 import { useGuest } from "../../app/(app)/load";
 import { TopSearch } from "./search";
 import { Account } from "./account";
 import { Logo } from "../../app/logo";
-import { actions, activeHref, groups, pill, sideOf, type Item } from "./nav";
+import { actions, activeHref, groups, pill, sideOf, visitorLinks, type Item } from "./nav";
 import "./shell.css";
 
 function Panel({ open, onOpen, trigger, label, title, children }: { open: boolean; onOpen: (v: boolean) => void; trigger: ReactNode; label: string; title: string; children: ReactNode }) {
@@ -28,9 +28,24 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
   const path = usePathname();
   const guest = useGuest();
   const side = sideOf(path);
-  const [sheet, setSheet] = useState<"menu" | "add">();
+  const [sheet, setSheet] = useState<"add">();
   const [counts, setCounts] = useState<{ action: number; saved: number }>();
   useEffect(() => setSheet(undefined), [path]);
+  // One underline for the header links, so it slides to the page you pick.
+  const links = useRef<HTMLElement>(null);
+  const [line, setLine] = useState<{ left: number; width: number }>();
+  useEffect(() => {
+    const nav = links.current;
+    if (!nav) return setLine(undefined);
+    const measure = () => {
+      const on = nav.querySelector<HTMLElement>("a[aria-current]");
+      setLine(on ? { left: on.offsetLeft, width: on.offsetWidth } : undefined);
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(nav);
+    return () => watch.disconnect();
+  }, [path, guest, counts]);
   useEffect(() => {
     const take = (e: Event) => setCounts((e as CustomEvent<{ action: number; saved: number }>).detail);
     addEventListener("fusio-counts", take);
@@ -49,14 +64,24 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
     </Link>
   );
   const nav = shown.map((g) => <section key={g.title} aria-label={g.title}><h3>{g.title}</h3>{g.items.map(link)}</section>);
-  const tab = ({ href, label, icon: Icon }: Item) => <Link key={href} href={href} aria-current={barOn === href ? "page" : undefined}><Icon size={22} aria-hidden /><span>{label}</span></Link>;
-  const add = actions[side === "business" ? "business" : guest ? "guest" : "creator"];
-
   // Creators and visitors get the landing page's top header on desktop. Other sides keep the sidebar.
   const up = side === "creator";
   const top: [href: string, label: string][] = guest
-    ? [["/discover", "Campaigns"], ["/brand", "For brands"], ["/#how", "How it works"]]
-    : [["/home", "Home"], ["/discover", "Discover"], ["/my-campaigns", "My campaigns"], ["/saved", "Saved"], ["/deliverables", "Deliverables"], ["/circles", "Circles"], ["/profile", "Profile"]];
+    ? visitorLinks
+    : [["/home", "Home"], ["/discover", "Discover"], ["/my-campaigns", "My campaigns"], ["/circles", "Circles"]];
+  // The account menu holds every screen. A link already on screen is hidden there: bottom bar and bell on a phone, header or sidebar on desktop.
+  const menuItems = shown.flatMap((g) => g.items);
+  const onPhone = new Set(bar.map((x) => x.href));
+  const menu = shown.map((g) => {
+    const items = g.items.filter((x) => !x.href.endsWith("/notifications"));
+    return !!items.length && <section key={g.title} aria-label={g.title}><h3>{g.title}</h3>{items.map(({ href, label, icon: Icon }) => (
+      <Link key={href} href={href} aria-current={current === href ? "page" : undefined} className={[onPhone.has(href) && "fl-on-bar", (side !== "creator" || top.some(([h]) => h === href)) && "fl-on-top"].filter(Boolean).join(" ") || undefined}>
+        <Icon size={21} aria-hidden />{label}{badge(href) > 0 && <b>{badge(href)}</b>}
+      </Link>
+    ))}</section>;
+  });
+  const tab = ({ href, label, icon: Icon }: Item) => <Link key={href} href={href} aria-current={barOn === href ? "page" : undefined}><Icon size={22} aria-hidden /><span>{label}</span></Link>;
+  const add = actions[side === "business" ? "business" : guest ? "guest" : "creator"];
 
   return (
     <div className={up ? "shell fl fl-up" : "shell fl"}>
@@ -64,9 +89,6 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
       <aside className="fl-side"><Logo /><nav aria-label="Main">{nav}</nav></aside>
       <header className="fl-top">
         <div className="fl-phone">
-          <Panel open={sheet === "menu"} onOpen={(v) => setSheet(v ? "menu" : undefined)} label="Open menu" title="Menu" trigger={<MenuIcon size={22} aria-hidden />}>
-            <nav className="fl-list" aria-label="All screens">{nav}</nav>
-          </Panel>
           <Logo />
         </div>
         {up && (
@@ -75,15 +97,16 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
           </div>
         )}
         {up && (
-          <nav className="fl-links" aria-label="Main">
+          <nav ref={links} className="fl-links" aria-label="Main">
             {top.map(([href, label]) => <Link key={href} href={href} aria-current={current === href ? "page" : undefined}>{label}{badge(href) > 0 && <b>{badge(href)}</b>}</Link>)}
+            {line && <i aria-hidden style={line} />}
           </nav>
         )}
         <div className="fl-wide fl-find"><TopSearch /></div>
         <span className="fl-gap" />
-        {guest && side === "creator" && <Link className="fl-join" href="/signup?as=creator">Join Fusio</Link>}
         <Bell />
-        <Account />
+        <Account menu={menu} listed={menuItems.map((x) => x.href)} />
+        {guest && side === "creator" && <Link className="fl-join" href="/signup">Get started</Link>}
       </header>
       <main id="content" tabIndex={-1}>{children}{footer}</main>
       {!!bar.length && (

@@ -73,9 +73,8 @@ function List({ kind }: { kind: Kind }) {
 export default function AdminLists() {
   const [kind, setKind] = useState<Kind>("users");
   return (<div className="ad">
-    <h1>Admin lists</h1>
+    <h1>Users</h1>
     <Tabs label="List" value={kind} onChange={setKind} tabs={(Object.keys(names) as Kind[]).map((k) => ({ key: k, label: names[k] }))} />
-    <h2>{names[kind]}</h2>
     {/* A new key drops the old rows, so one kind is never read as another. */}
     <List key={kind} kind={kind} />
   </div>);

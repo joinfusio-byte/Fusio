@@ -5,6 +5,7 @@ import { ConfirmDialog, DateField, EmptyState, NumberField, Select } from "@fusi
 import { api, useLoad, type ApiCampaign, type Options, apiAll } from "../../../../../lib/api";
 import { Pending } from "../../../load";
 import { readRole } from "../../../../../lib/role";
+import { supabase } from "../../../../../lib/auth";
 import { P8Card, day, money, rupees } from "../../../p8/card";
 import { YourCampaigns, type Own } from "../../../p8/yours";
 
@@ -49,6 +50,13 @@ export default function NewCampaign() {
   // The form as last saved. Publishing from below waits until nothing has changed since.
   const [saved, setSaved] = useState("");
   const [fromList, setFromList] = useState(false);
+  // Name and email from the signed-in account (Google sends both). Shown on the registration form.
+  const [account, setAccount] = useState<{ name: string; email: string }>();
+  useEffect(() => {
+    void supabase?.auth.getSession().then(({ data: { session } }) => {
+      if (session) setAccount({ name: String(session.user.user_metadata.full_name ?? ""), email: session.user.email ?? "" });
+    });
+  }, []);
   const [showPreview, setShowPreview] = useState(false);
   const message = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
@@ -81,6 +89,8 @@ export default function NewCampaign() {
           .then(() => setRegistered(true), (x: Error) => setResult({ ok: false, text: x.message }))
           .finally(() => setSending(false));
       }}>
+        {account?.name && <label>Your name<input className="input" value={account.name} readOnly /></label>}
+        {account?.email && <label>Email<input className="input" type="email" value={account.email} readOnly /></label>}
         <span className="fx-label">Business type</span>
         <div className="p8-seg" role="group" aria-label="Business type">{([["agency", "Agency"], ["brand", "Brand / local business"]] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={kind === id} onClick={() => setKind(id)}>{label}</button>)}</div>
         <label>{isBrand ? "Brand or business name" : "Agency name"}<input className="input" name="name" autoComplete="organization" placeholder="Your business name" required maxLength={80} /></label>

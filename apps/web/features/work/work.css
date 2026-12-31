@@ -54,7 +54,7 @@ html .shell.shell .p6 :is(.p6-tick,.p6-clear,.p6-empty)>span[aria-hidden] svg,ht
 html .shell.shell .p6 .p6-clear{display:flex;gap:12px;align-items:center;margin:0;padding:16px 20px;border-radius:24px;background:var(--primary-soft)}
 
 /* Batch 34: My campaigns approved visual. Whose turn + stepper. */
-html .shell.shell .p6{gap:14px;padding:4px 16px 0}
+html .shell.shell .p6{gap:14px;padding:4px 0 0}
 html .shell.shell .p6 h1{font-size:28px;font-weight:300}
 html .shell.shell .p6 h1 b{font-weight:800;color:var(--primary)}
 html .shell.shell .p6 .p6-tabs a{min-height:44px;font-size:13px;font-weight:700}

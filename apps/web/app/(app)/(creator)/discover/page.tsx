@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FilterButton, FilterFields, FilterSheet, activeCount, matches, none, order, toItem, type Filters } from "./filters";
 import { CampaignCard, CardSkeletons } from "../../../../features/campaigns/card";
 import { api, useLoad, type ApiCampaign, type Me, apiAll } from "../../../../lib/api";
-import { Pending } from "../../load";
+import { Pending, useGuest } from "../../load";
 import "../../../../features/campaigns/discover.css";
 
 const load = async () => {
@@ -26,6 +26,7 @@ const watchPhone = (changed: () => void) => {
 const isPhone = () => window.matchMedia(PHONE).matches;
 
 export default function Discover() {
+  const guest = useGuest();
   const [f, setF] = useState(none);
   useEffect(() => { const p = new URLSearchParams(location.search); const q = p.get("q") ?? "", area = p.get("area") ?? "", days = p.get("days") ?? ""; if (q || area || days) setF((old) => ({ ...old, q, area, days })); }, []);
   const [sort, setSort] = useState("");
@@ -37,7 +38,6 @@ export default function Discover() {
   }, []);
   const phone = useSyncExternalStore(watchPhone, isPhone, () => false);
   const sheet = useRef<HTMLDialogElement>(null);
-  const panel = useRef<HTMLElement>(null);
   const { data, error, reload } = useLoad(load, true);
   if (!data) return error ? <Pending error={error} retry={reload} /> : <CardSkeletons />;
   const { items, profile, saved } = data;
@@ -48,14 +48,27 @@ export default function Discover() {
     .map((key) => ({ key, count: items.filter((i) => matches(i, { ...f, [key]: none[key] }, followers)).length })).filter((s) => s.count);
   const active = activeCount(f);
   const filterProps = { items, followers, f, setF, sort, setSort };
+  // Visitors have no applications or saved list, so they get no tabs.
+  const tabs = guest === false && (
+    <nav className="seg-x" aria-label="Campaign views">
+      <Link href="/discover" aria-current="page">Discover</Link>
+      <Link href="/my-campaigns">Mine</Link>
+      <Link href="/saved">Saved{saved !== undefined && <b className="p4-count">{saved + change}</b>}</Link>
+    </nav>
+  );
+  // Nothing open: counts, search and filters would have nothing to work on.
+  if (!items.length) return (<div className="p4">
+    <Hero title={<><span className="lt">Find your next</span> deal</>}>{tabs}</Hero>
+    <div className="p4-empty">
+      <h2>No open campaigns yet</h2>
+      <p>Check back soon.</p>
+      {guest && <div><Link className="btn btn-primary" href="/signup">Get started</Link></div>}
+    </div>
+  </div>);
   return (<div className="p4">
     <Hero title={<><span className="lt">Find your next</span> deal</>}>
       <p>Paid and barter campaigns from verified publishers.</p>
-      <nav className="seg-x" aria-label="Campaign views">
-        <Link href="/discover" aria-current="page">Discover</Link>
-        <Link href="/my-campaigns">Mine</Link>
-        <Link href="/saved">Saved{saved !== undefined && <b className="p4-count">{saved + change}</b>}</Link>
-      </nav>
+      {tabs}
     </Hero>
     <div className="p4-counts" aria-label="Campaign counts">
       <span className="p4-count-chip live">{items.length} Live</span>
@@ -64,11 +77,11 @@ export default function Discover() {
     </div>
     <div className="p4-search">
       <input className="input" aria-label="Keyword" placeholder="Title, area, agency or work" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
-      <FilterButton active={active} onClick={() => phone ? sheet.current?.showModal() : panel.current?.querySelector<HTMLElement>("button,input,select")?.focus()} />
+      {phone && <FilterButton active={active} onClick={() => sheet.current?.showModal()} />}
     </div>
     {phone && <FilterSheet sheet={sheet} shown={shown.length} {...filterProps} />}
     <div className="p4-layout">
-      {!phone && <section ref={panel} className="p4-panel" aria-label="Filters">
+      {!phone && <section className="p4-panel" aria-label="Filters">
         <div className="p4-section"><h2>Filters</h2><button type="button" className="btn btn-ghost" disabled={!active} onClick={() => setF({ ...none, q: f.q })}>Clear all</button></div>
         <FilterFields {...filterProps} />
       </section>}
