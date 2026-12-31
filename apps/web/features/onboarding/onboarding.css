@@ -12,14 +12,14 @@ html .ob .profile-form .sec{counter-increment:sec;padding:12px 20px;border:1px s
 .ob .sec>summary::after{content:"To do";margin-left:auto;font-size:13px;font-weight:600;color:var(--text-muted)}
 .ob .sec[data-done=true]>summary::after{content:"Complete";color:var(--success)}
 .ob .btn{min-height:48px;border-radius:999px}
-.ob-note{padding:12px 16px;border-radius:16px;background:var(--peach);font-size:14px}
+.ob-note{padding:12px 16px;border-radius:16px;background:var(--blush);font-size:14px}
 .ob-count{text-align:right;font-size:12px;color:var(--text-muted)}
 html .ob .save-bar{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom));z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--border);border-radius:28px;background:var(--surface)}
 .ob-status{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--text-muted)}
 .ob .save-bar>.btn{flex:1}
 .ob>aside{display:grid;gap:8px;align-content:start}
 .ob-preview{display:grid;gap:12px;padding:24px;overflow-wrap:anywhere;border:1px solid var(--border);border-radius:28px;background:var(--surface)}
-.ob-avatar{display:grid;place-items:center;width:56px;height:56px;border-radius:999px;background:var(--peach);font-weight:800;font-size:22px}
+.ob-avatar{display:grid;place-items:center;width:56px;height:56px;border-radius:999px;background:var(--blush);font-weight:800;font-size:22px}
 .ob-sub{font-size:14px;color:var(--text-muted)}
 .ob-chips{display:flex;flex-wrap:wrap;gap:8px}
 .ob-chips span{padding:6px 12px;border-radius:999px;background:var(--primary-soft);font-size:13px;font-weight:600}
@@ -45,19 +45,20 @@ html .ob .save-bar{bottom:16px}
 .ob-meter b{color:var(--primary)}
 .ob-meter progress{height:8px;border:0;border-radius:999px;overflow:hidden;background:var(--primary-soft)}
 .ob-meter progress::-webkit-progress-bar{background:var(--primary-soft)}
-.ob-meter progress::-webkit-progress-value{background:linear-gradient(90deg,#B9AEC6,#E8C4A8);border-radius:999px}
-.ob-meter progress::-moz-progress-bar{background:linear-gradient(90deg,#B9AEC6,#E8C4A8)}
+.ob-meter progress::-webkit-progress-value{background:linear-gradient(90deg,var(--border-strong),var(--tan));border-radius:999px}
+.ob-meter progress::-moz-progress-bar{background:linear-gradient(90deg,var(--border-strong),var(--tan))}
 html .ob .profile-form{gap:14px}
 html .ob .profile-form .sec{padding:16px;border:1.5px solid var(--border);border-radius:20px;background:var(--surface)}
 .ob .sec>summary{display:grid;grid-template-columns:40px 1fr 28px;align-items:center;gap:12px;min-height:40px;font-size:14px;font-weight:800}
 .ob .sec>summary::before,.ob .sec>summary::after{content:none}
 .ob-tile{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;color:var(--primary)}
 .ob-tile-lilac{background:var(--primary-soft)}.ob-tile-blush{background:var(--blush)}
-.ob-tile-sky{background:var(--sky)}.ob-tile-tan{background:var(--tan)}
+.ob-tile-sky{background:var(--sky)}.ob-tile-sage{background:var(--sage)}
+.ob-tile-tan{background:var(--tan)}
 .ob-sec-text{display:grid;gap:2px}
 .ob-sec-text small{color:var(--text-muted);font-size:11px;font-weight:500}
 .ob-tick{display:grid;place-items:center;justify-self:center;width:26px;height:26px;border-radius:50%;background:var(--sage);color:var(--success)}
-.ob-chev{justify-self:center;color:#8E82A3;transition:transform .2s}
+.ob-chev{justify-self:center;color:var(--text-muted);transition:transform .2s}
 .ob .sec[open] .ob-chev{transform:rotate(90deg)}
 .ob .sec>div{padding:14px 0 0}
 .ob .form-grid{gap:14px}

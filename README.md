@@ -31,6 +31,13 @@ Needs a computer that can reach port 5432. In `.env`: the Supabase values (docs/
 
 Never use this on a database that holds real people's data.
 
+### Live data on this computer
+Same sign-in, API and database as production. Everything you do is real. `.env`: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `GOOGLE_SIGNIN`, `GOOGLE_CLIENT_ID` (as in the Vercel web project). Add `http://localhost:3000` to the Google client's authorised JavaScript origins.
+
+    pnpm web:live    # open http://localhost:3000
+
+`pnpm e2e` keeps its own throwaway data and never touches production.
+
 ### Sign in with Supabase (local)
 `.env`: `NODE_ENV=development`, `DEV_LOGIN=0`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`. Leave `DATABASE_URL` empty to keep data in memory. Add users in Supabase under Authentication > Users. Two PowerShell windows:
 

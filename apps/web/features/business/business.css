@@ -2,7 +2,7 @@
 .bz h1{margin:0;font-size:32px;font-weight:800;line-height:1.15}
 .bz h2,.bz p{margin:0}
 .shell .bz .btn{min-height:48px;border-radius:999px}
-.bz-next{display:grid;gap:10px;padding:24px;border-radius:32px;background:var(--peach)}
+.bz-next{display:grid;gap:10px;padding:24px;border-radius:32px;background:var(--blush)}
 .bz-next .btn{justify-self:start}
 .bz-stats,.bz-grid{display:grid;gap:12px}
 .bz-stats{grid-template-columns:repeat(3,minmax(0,1fr))}

@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function accessible(page) {
-  for (const colorScheme of ["light", "dark"]) {
+  for (const colorScheme of ["light"]) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.waitForLoadState("networkidle");
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();

@@ -13,7 +13,6 @@ import { InstagramCheck } from "./instagram";
 import { InstagramConnection } from "./instagram-connect";
 import { CreatorTools } from "./tools";
 import { DeleteAccount } from "./delete";
-import { ThemeChoice } from "../../theme-choice";
 import { ProfileForm } from "./form";
 
 const load = () => api<Me & { agencies: unknown[] }>("creator", "/me").catch(() => null).then((me) => ({ me }));
@@ -30,7 +29,6 @@ export default function Profile() {
   if (data.me && data.me.agencies.length && !data.me.creatorProfile) return (<div className="pf">
     <h1>Profile</h1>
     <Link className="btn btn-primary" href="/agency">Agency dashboard</Link>
-    <section className="card" aria-label="Appearance"><ThemeChoice /></section>
     <AccountData />
     <DeleteAccount />
   </div>);
@@ -81,7 +79,6 @@ export default function Profile() {
           <InstagramConnection hasProfile={!!c} />
           <InstagramCheck />
           <ProfileForm />
-          <section className="card" aria-label="Appearance"><ThemeChoice /></section>
           <details className="card sec">
             <summary>Account and privacy</summary>
             <div className="col"><AccountData /><DeleteAccount /></div>

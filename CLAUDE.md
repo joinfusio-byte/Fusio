@@ -27,11 +27,11 @@ Markdown docs are the living source of truth. Every meaningful code change must 
 - Secrets server-only and never committed/logged; validate environment at startup
 - Cursor pagination, database constraints/indexes, idempotency, audit logs, rate limits and PII-redacted structured logs
 
-## Design rules (Lilac Peach, replaces all older colour, type and shape rules)
+## Design rules (locked palette, replaces all older colour, type and shape rules)
 
-- Colours live only in `packages/ui/src/tokens.css`. No page-local colours or variants. Light, Dark and System, WCAG AA.
+- Colours live only in `packages/ui/src/tokens.css`. No page-local colours or variants. Light theme only, WCAG AA.
 - Soft pastel minimalism: 24-32px cards, pill buttons, breathing space, mixed-weight headlines, one next step per screen, inline status.
-- Phone: floating pill Home, Deals, +, Circles, Me; bottom sheets; safe areas; 48px targets. Desktop: grouped sidebar, no pill.
+- Phone: floating pill Home, Deals, +, Circles, Me; bottom sheets; safe areas; 48px targets. Desktop: creators and visitors use a top header like the landing page, business and admin use a grouped sidebar; no pill.
 - Fonts Plus Jakarta Sans and Inter; Phosphor icons; shadcn/ui primitives; Magic UI on the homepage only.
 - Where `unslop` or older docs disagree, these rules win.
 

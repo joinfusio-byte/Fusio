@@ -22,7 +22,7 @@ export function TopSearch() {
   if (hidden) return null;
   return (
     <form className="fl-search" role="search" action="/discover">
-      <Search size={18} aria-hidden />
+      <Search size={17} aria-hidden />
       <input ref={box} type="search" name="q" aria-label="Search campaigns" aria-keyshortcuts="/" placeholder="Search campaigns" maxLength={80} />
     </form>
   );

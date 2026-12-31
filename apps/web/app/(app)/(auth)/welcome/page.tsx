@@ -41,11 +41,11 @@ export default function Welcome() {
     </Link>
     <div className="fw-duo">
       <Link className="fw-mini" href="/agency/new?as=brand">
-        <span className="fw-tile fw-tile-blush"><Storefront size={20} aria-hidden /></span>
+        <span className="fw-tile fw-tile-lilac"><Storefront size={19} aria-hidden /></span>
         <b>Brand</b><small>Hire local creators for your business</small>
       </Link>
       <Link className="fw-mini" href="/agency/new">
-        <span className="fw-tile fw-tile-sky"><Users size={20} aria-hidden /></span>
+        <span className="fw-tile fw-tile-blush"><Users size={19} aria-hidden /></span>
         <b>Agency</b><small>Run campaigns for many brands</small>
       </Link>
     </div>

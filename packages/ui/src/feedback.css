@@ -1,30 +1,30 @@
 /* Empty state, skeleton, status steps and dialog, moved from kit.css. Load after components.css. */
 .step-flow{display:flex;align-items:flex-start}
-.step-flow .st{flex:1;text-align:center;position:relative;font-size:12px;font-weight:600;color:var(--ch-text-3);padding:0 2px}
-.step-flow .st:before{content:"";position:absolute;top:17px;left:-50%;width:100%;height:3px;background:var(--ch-border);z-index:0}
+.step-flow .st{flex:1;text-align:center;position:relative;font-size:12px;font-weight:600;color:var(--text-muted);padding:0 2px}
+.step-flow .st:before{content:"";position:absolute;top:17px;left:-50%;width:100%;height:3px;background:var(--border);z-index:0}
 .step-flow .st:first-child:before{display:none}
-.step-flow .st.done:before{background:var(--ch-green-500)}
-.step-flow .bubble{width:36px;height:36px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;background:var(--ch-surface);border:2.5px solid var(--ch-border);position:relative;z-index:1;font-size:13px}
+.step-flow .st.done:before{background:var(--success)}
+.step-flow .bubble{width:36px;height:36px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;background:var(--surface);border:2.5px solid var(--border);position:relative;z-index:1;font-size:13px}
 .step-flow .bubble svg{width:16px;height:16px}
-.step-flow .st.done{color:var(--ch-green-700)}
-.step-flow .st.done .bubble{background:var(--success);border-color:var(--success);color:var(--on-status)}
-.step-flow .st.now{color:var(--ch-primary)}
-.step-flow .st.now .bubble{border-color:var(--ch-primary);color:var(--ch-primary);box-shadow:0 0 0 5px color-mix(in srgb,var(--ch-primary) 15%,transparent)}
-.modal{background:var(--ch-surface);border-radius:var(--r-2xl);max-width:520px;width:100%;padding:28px;box-shadow:var(--sh-lg);animation:pop var(--dur) var(--ease);max-height:88dvh;overflow:auto}
-.skel{border-radius:var(--r-md);background:linear-gradient(100deg,var(--ch-grey-100) 40%,var(--ch-surface-3) 50%,var(--ch-grey-100) 60%);background-size:220% 100%;animation:shimmer 1.4s infinite}
+.step-flow .st.done{color:var(--success)}
+.step-flow .st.done .bubble{background:var(--success);border-color:var(--success);color:var(--primary-foreground)}
+.step-flow .st.now{color:var(--primary)}
+.step-flow .st.now .bubble{border-color:var(--primary);color:var(--primary);box-shadow:0 0 0 5px color-mix(in srgb,var(--primary) 15%,transparent)}
+.modal{background:var(--surface);border-radius:var(--r-2xl);max-width:520px;width:100%;padding:28px;box-shadow:var(--sh-lg);animation:pop var(--dur) var(--ease);max-height:88dvh;overflow:auto}
+.skel{border-radius:var(--r-md);background:linear-gradient(100deg,var(--surface-2) 40%,var(--surface-2) 50%,var(--surface-2) 60%);background-size:220% 100%;animation:shimmer 1.4s infinite}
 .empty{text-align:center;padding:40px 24px;display:grid;justify-items:center;gap:8px}
-.empty .ill{width:82px;height:82px;border-radius:16px;background:var(--ch-violet-50);display:grid;place-items:center;color:var(--ch-primary)}
+.empty .ill{width:82px;height:82px;border-radius:16px;background:var(--surface-2);display:grid;place-items:center;color:var(--primary)}
 .empty .ill svg{width:38px;height:38px}
 .empty h4{font-size:16px}
-.empty p{color:var(--ch-text-3);font-size:14px;max-width:40ch}
+.empty p{color:var(--text-muted);font-size:14px;max-width:40ch}
 @media(max-width:520px){
 .step-flow .st{font-size:12px}
 }
 @media(max-width:900px){
 .step-flow .st{overflow-wrap:anywhere}
 }
-dialog.modal{margin:auto;border:0;color:var(--ch-text);max-width:min(420px,92vw)}
-dialog.modal::backdrop{background:var(--ch-overlay)}
+dialog.modal{margin:auto;border:0;color:var(--text);max-width:min(420px,92vw)}
+dialog.modal::backdrop{background:rgba(43,38,51,.52)}
 ol.step-flow{list-style:none;margin:8px 0 0;padding:0}
 @media(max-width:600px){
 ol.step-flow{display:grid;gap:8px}

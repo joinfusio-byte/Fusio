@@ -50,42 +50,28 @@ Expose a development showcase at `/ui-kit`. (Removed in UI reset 5c-5.)
 
 ### Colour
 
-- Brand palette and ramps
-- Semantic tokens
-- Status colours
-- Chart colours
-- Light and dark themes
-- Contrast guidance
-- Copy-hex/token actions in the visual kit
+Light theme only. Colours are defined only in `packages/ui/src/tokens.css`.
 
-Core brand colours:
+| Token | Value | Use |
+|---|---|---|
+| --background | #F6F3F8 | Page |
+| --surface | #FFFFFF | Cards |
+| --surface-2 | #EFEAF3 | Raised areas |
+| --primary-soft | #E3DCEC | Lilac tile |
+| --blush | #F0DED2 | Blush tile |
+| --primary | #3D3548 | Main action, active state |
+| --text | #2B2633 | Text |
+| --text-muted | #6F6879 | Secondary text |
+| --border | #E6DFEC | Lines |
+| --border-strong | #B9AEC6 | Strong lines |
+| --sky | #DCE4EF | Sky tile |
+| --tan | #E7D9BE | Tan tile |
+| --sage | #DDE3D2 | Sage tile |
+| --success | #2E7D4F | Success |
+| --warning | #9A5B13 | Warning |
+| --danger | #B42318 | Errors |
 
-```css
---brand-cobalt: #2B4BFF;
---brand-lime: #D8FF3E;
---brand-ink: #18122B;
---brand-green: #12B76A;
---brand-lavender: #FAF9FF;
-```
-
-Components should use semantic tokens such as:
-
-```css
---background
---surface
---surface-muted
---text
---text-muted
---border
---primary
---primary-foreground
---accent
---success
---warning
---danger
---information
---focus-ring
-```
+Pastel tiles rotate lilac, blush, sky, sage, tan. Plum is only for the main action and active state.
 
 ### Typography
 
@@ -354,29 +340,7 @@ Navigation changes by breakpoint, but component identity, colours, spacing and s
 
 ## 9. Token implementation
 
-Provide copyable CSS variables and Tailwind theme tokens using identical names.
-
-Example structure:
-
-```css
-:root {
-  --background: #FAF9FF;
-  --surface: #FFFFFF;
-  --text: #18122B;
-  --text-muted: #6B7280;
-  --border: #E7E2F5;
-  --primary: #2B4BFF;
-  --primary-foreground: #FFFFFF;
-  --accent: #D8FF3E;
-  --success: #087443;
-  --warning: #B45309;
-  --danger: #DC2626;
-}
-```
-
-Dark theme overrides semantic tokens rather than requiring component-level colour changes.
-
-Accessible shades (brand hexes stay decorative): success #087443, warning #B45309, primary fill #2B4BFF in both themes, ink text on coral.
+See `packages/ui/src/tokens.css` and the colour table in section 3.
 
 ## 10. Consistency checklist
 
@@ -404,10 +368,6 @@ Before merging any screen, verify:
 ## Implementation status (27 December 2026)
 In code: Button, Badge, Field, Card, ThemeToggle, AppShell (creator), Textarea, Select, Checkbox, Radio, Switch, OtpInput, Alert, EmptyState, Skeleton, StatusTracker, ConfirmDialog (native controls, basic variants). Everything else in section 4 is not built yet.
 
-## Contrast adjustments (27 December 2026)
-
-In the dark theme, violet text uses #8FA6FF and primary buttons use #2B4BFF. The light Closed badge uses #554B78 text. These are in the app's `kit.css`; the HTML kit still shows the earlier colours.
-
 ## Step 4c (27 December 2026)
 StatusTracker, EmptyState, Skeleton and ConfirmDialog in `packages/ui` now use the class names in `apps/web/app/(app)/kit.css`, so that file must be loaded with them. Screens also use the kit's notification item, chips, segmented control and error alert. Other older `packages/ui` components still use Tailwind styles. Not built until a screen needs them: toast, field-level error messages (likely step 5).
 
@@ -431,26 +391,6 @@ Stays native: Google's sign-in button, the file chooser, the on-screen keyboard 
 Sizing (after UIkit, which is not a dependency): controls 40px with a mouse and 44px on touch; gaps 8 to 15px; card padding 15px.
 
 Patterns: long list cards show a summary with "Show more" (applicants). Long admin pages use tabs with a waiting count.
-## Soft Pop surfaces and theme choice (31 December 2026, not tested)
+## Colour lock (31 December 2026)
 
-- Light: page #F2F4FF, cards white. Dark: page #171321, cards #221D31, raised #2B253D, links #8FA6FF.
-- Cards use a 24px radius. Headlines may mix regular and extrabold weight.
-- Theme has three choices: Light, Dark, System. These values are in `pop.css`; the HTML kit does not show them yet.
-
-## Current design (31 December 2026)
-
-This replaces older statements above about colour, type, spacing, gradients and capitals. Rules: `.claude/skills/unslop/`.
-
-| Role | Light | Dark |
-| --- | --- | --- |
-| Page | #F4F4F4 (signed-in shell) | #151515 |
-| Card | #FFFFFF | #202020 |
-| Text | #151515 | #F8F8F8 |
-| Accent | #2B4BFF | #4C66FF |
-| Signature | #D8FF3E | #D8FF3E |
-
-- Titles 500, other weights up to 600, smallest text 12px.
-- Spacing on a 4px grid; panels and cards up to 16px radius.
-- One easing curve; cards do not lift on hover; icons at 1.5 stroke.
-
-Adapted from unslop by Damir Sokolovsky (@heydamir), CC BY 4.0: https://github.com/heydamir/unslop
+Section 3 is the only current colour reference.

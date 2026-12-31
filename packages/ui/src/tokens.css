@@ -1,10 +1,20 @@
-/* Dusty Lilac (locked 2026-12-31). The only place colours are defined.
-   Muted, warm, premium: colour whispers, ink does the work.
-   Light only. Old variable names point here until their screens are rebuilt. */
+/* Fusio locked palette. The only place colours are defined. Light theme only. */
 html:root{color-scheme:light;
---background:#F6F3F8;--surface:#FFFFFF;--surface-2:#EFEAF3;--peach:#F0DED2;--primary:#3D3548;--primary-foreground:#FFFFFF;--primary-soft:#E3DCEC;--accent:#E3DCEC;--accent-foreground:#3D3548;--text:#2B2633;--text-muted:#6F6879;--border:#E6DFEC;--border-strong:#B9AEC6;
---success:#2E7D4F;--warning:#9A5B13;--danger:#B42318;--on-status:#FFFFFF;--danger-text:#B42318;
---fill:#3D3548;--on-fill:#FFFFFF;--hero:#E3DCEC;--blush:#F0DED2;--sky:#DCE4EF;--sand:#E7D9BE;--sage:#DDE3D2;--cobalt:#3D3548;--cobalt-dark:#2E2838;--cobalt-soft:#8E82A3;--lime:#E7D9BE;--mist:#EFEAF3;--ink:#2B2633;
---ch-bg:var(--background);--ch-surface:var(--surface);--ch-surface-2:var(--surface-2);--ch-surface-3:#E6DFEC;--ch-text:var(--text);--ch-text-2:var(--text-muted);--ch-text-3:var(--text-muted);--ch-border:var(--border);--ch-border-strong:#CFC4DC;--ch-primary:var(--primary);--ch-primary-hover:#2E2838;--ch-primary-active:#241E2D;--ch-on-primary:#FFFFFF;--ch-violet-50:#EFEAF3;--ch-grad:var(--fill);
---ch-success:var(--success);--ch-warning:var(--warning);--ch-danger:var(--danger);--ch-green-700:var(--success);--ch-red-700:var(--danger);--ch-blue-700:var(--primary);
+--background:#F6F3F8;--surface:#FFFFFF;--surface-2:#EFEAF3;--primary-soft:#E3DCEC;--blush:#F0DED2;--primary:#3D3548;--text:#2B2633;--text-muted:#6F6879;--border:#E6DFEC;--border-strong:#B9AEC6;--sky:#DCE4EF;--tan:#E7D9BE;--sage:#DDE3D2;--success:#2E7D4F;--warning:#9A5B13;--danger:#B42318;
+--primary-foreground:var(--surface);--accent:var(--primary-soft);--accent-foreground:var(--primary);
 --font-body:"Inter Variable",system-ui,sans-serif;--font-head:"Plus Jakarta Sans Variable",system-ui,sans-serif}
+
+/* Pastel tiles rotate lilac, blush, sky, sage, tan. */
+html:root body :is(.hm-stats,.p7-stats,.cv-stats,.tl-figures,.fa-trust)>:nth-child(5n+1):not(#_){background:var(--primary-soft)}
+html:root body .p6-tile.p6-tile0:not(#_){background:var(--primary-soft)}
+html:root body :is(.hm-stats,.p7-stats,.cv-stats,.tl-figures,.fa-trust)>:nth-child(5n+2):not(#_){background:var(--blush)}
+html:root body .p6-tile.p6-tile1:not(#_){background:var(--blush)}
+html:root body :is(.hm-stats,.p7-stats,.cv-stats,.tl-figures,.fa-trust)>:nth-child(5n+3):not(#_){background:var(--sky)}
+html:root body .p6-tile.p6-tile2:not(#_){background:var(--sky)}
+html:root body :is(.hm-stats,.p7-stats,.cv-stats,.tl-figures,.fa-trust)>:nth-child(5n+4):not(#_){background:var(--sage)}
+html:root body .p6-tile.p6-tile3:not(#_){background:var(--sage)}
+html:root body :is(.hm-stats,.p7-stats,.cv-stats,.tl-figures,.fa-trust)>:nth-child(5n+5):not(#_){background:var(--tan)}
+html:root body .p6-tile.p6-tile4:not(#_){background:var(--tan)}
+/* Muted and status text is below 4.5:1 on pastels, so use the main text colour there. */
+html:root body :is(.rm-head,.rm-reply,.bz-next,.bz-hero,.p8-head,.p8-gate,.p8-budget,.pf-hero,.tl-hero,.hm-next,.hm-stats>*,.p7-stats>*,.cv-stats>*,.tl-figures>*,.cd-facts>*,.cd-sheetpay,.cd-trust,.fl-actions,.fa-trust,.fa-roles,.pf-safe,.p7-safe,.p7-from,.ob-meter,.ob-note,.cc-receive,.cc-facts>span,.pb-soft,.pb-hero>:first-child,.hero-x,.pb2-cta,.danger-zone,.p6-clear,.p6-unread,.p6-tabs,.tabs,.ci-tabs,.p7-tabs,.p8-tabs,.p8-seg,.seg-x,.pr-table th):not(#_){--text-muted:var(--text)}
+html:root body :is(.cd-verified,.cd-badge.ink,.fa-free-pill,.b-paid,.p6-steps li.done>span,.p6-pill.p6-amber,.p4-count-chip.live):not(#_){color:var(--text)}

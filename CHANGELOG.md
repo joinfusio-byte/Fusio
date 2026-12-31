@@ -1,5 +1,24 @@
 # Changelog
 
+## Icon sizes and pastel tiles (not built or tested)
+- Phosphor regular: tile icons 19px, field icons 17px, navigation 21-22px.
+- Pastel tiles rotate lilac, blush, sky, sage, tan.
+- Muted and status text on pastel backgrounds now uses the main text colour (contrast).
+- No layout, logic, route, copy, API or SQL change.
+
+## Colour lock (not built or tested)
+- Locked light palette only; dark theme and theme choice removed; old colour names replaced.
+
+## UI reset 6c (untested)
+- Desktop login and other sign-in screens are centred like the landing page. Removed the second outline around the Google button.
+
+## UI reset 6b (untested)
+- `pnpm web:live` runs the local web app against the live API and database.
+- The phone bottom bar no longer shows on desktop. The header search box is wider.
+
+## UI reset 6 (untested)
+- Desktop creator and visitor pages now use a top header like the landing page, centred at 1200px, without the sidebar. Business, PR, admin and phone layouts are unchanged.
+
 ## UI reset 5c-7 (owner reports passing)
 - Removed the old AppShell navigation, which only the deleted /ui-kit page used.
 - Removed outdated notes from docs/HANDOFF.md.

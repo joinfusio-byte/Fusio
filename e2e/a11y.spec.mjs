@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 const paths = ["/", "/home", "/discover", "/campaigns/salon-makeover", "/communities", "/communities/salon-makeover", "/my-campaigns", "/profile", "/profile/preview", "/profile/passport", "/profile/kit", "/profile/invoices", "/kit/AAAAAAAAAAAAAAAA", "/saved", "/notifications", "/deliverables", "/onboarding", "/admin", "/admin/lists", "/admin/options", "/agency", "/agency/new", "/agency/applicants", "/agency/community", "/agency/deliverables", "/agency/notifications", "/login", "/signup", "/forgot", "/reset"];
 
-for (const theme of ["light", "dark"]) {
+for (const theme of ["light"]) {
   for (const path of paths) {
     test(`accessible: ${path} (${theme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
@@ -29,7 +29,7 @@ test("keyboard reaches a campaign with a visible focus ring", async ({ page }) =
   expect(await link.evaluate((el) => { const s = getComputedStyle(el); return s.outlineStyle !== "none" || s.boxShadow !== "none"; })).toBeTruthy();
 });
 
-for (const theme of ["light", "dark"]) {
+for (const theme of ["light"]) {
   test(`accessible: open confirm dialog (${theme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
     await page.goto("/agency/applicants");

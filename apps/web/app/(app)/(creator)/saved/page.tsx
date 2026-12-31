@@ -52,7 +52,7 @@ export default function Saved() {
         const full = card.spotsLeft === 0;
         return (
           <article key={c.id} id={`item-${c.id}`} className={`p6-card${days <= 2 ? " p6-attention" : ""}${list.length >= 3 && i === 0 ? " p6-wide" : ""}`}>
-            <Head word={closingText(c.deadline)} tone={days <= 2 ? "red" : days <= 6 ? "amber" : "cobalt"} pill={c.category && c.category !== "Other" ? { text: c.category, tone: "grey" } : undefined} />
+            <Head word={closingText(c.deadline)} tone={days <= 2 ? "red" : days <= 6 ? "amber" : "accent"} pill={c.category && c.category !== "Other" ? { text: c.category, tone: "grey" } : undefined} />
             <Title name={c.agencyName} title={c.title} area={c.area} {...payOf(c)} />
             <Facts items={[["Apply by", longDay(c.deadline)], ["Spots left", card.spotsLeft === undefined ? "Not stated" : full ? "None" : String(card.spotsLeft)], ["Deliverables", c.deliverables || "Not listed"]]} />
             <div className="p6-foot">

@@ -22,8 +22,8 @@ html h1{font-size:clamp(32px,9vw,44px);line-height:1.1;font-weight:800}
 html h1 .lt{font-weight:300}
 html h2{font-size:20px;font-weight:700}
 html .btn{min-height:48px;padding:0 24px;border-radius:999px;border:1px solid transparent;font-weight:700;box-shadow:none}
-html .btn-primary{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
-html .btn-primary:hover{background:var(--fill);color:var(--on-fill);filter:brightness(1.08)}
+html .btn-primary{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+html .btn-primary:hover{background:var(--primary);color:var(--primary-foreground);filter:brightness(1.08)}
 html .btn-outline,html .btn-soft{background:var(--surface);color:var(--text);border-color:var(--border)}
 html :is(.input,select.input,textarea.input){min-height:52px;border-radius:16px;border:1px solid var(--border);background-color:var(--surface);color:var(--text)}
 html .chip{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px}
@@ -31,27 +31,23 @@ html .chip.sel{background:var(--text);border-color:var(--text);color:var(--backg
 html .shell :is(.card,.p4-panel,.p4-empty,.p6-card,.p6-notice,.p7-card,.p8-card,.p8-section-card,.p8-strip,.p8-faq,.p8-empty,.p8-how li,.notif,.sk-card,.cd-card){background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:24px;box-shadow:0 1px 2px rgba(61,53,72,.04),0 8px 24px rgba(61,53,72,.05)}
 html .shell :is(.p8,.p8-hero){background:transparent;color:var(--text);border:0;padding-inline:0}
 html .shell.shell>main{width:100%;max-width:1040px;margin-inline:auto;padding:16px 16px 112px;gap:20px}
-.hero-x{display:grid;gap:16px;padding:28px 24px;border-radius:0 0 32px 32px;background:var(--hero)}
+.hero-x{display:grid;gap:16px;padding:28px 24px;border-radius:0 0 32px 32px;background:var(--primary-soft)}
 .hero-x h1{margin:0}
 .hero-x p{margin:0;max-width:36rem;font-size:16px;color:var(--text)}
 .hero-x .btn{justify-self:start}
 .seg-x{display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--surface)}
 .shell .seg-x a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 8px;border-radius:999px;color:var(--text);font-weight:700;font-size:14px;text-align:center}
-.shell .seg-x a[aria-current="page"]{background:var(--fill);color:var(--on-fill)}
+.shell .seg-x a[aria-current="page"]{background:var(--primary);color:var(--primary-foreground)}
 .cc-top{display:flex;gap:16px;align-items:flex-start}
 .cc-logo{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--blush);color:var(--text);font-size:22px;font-weight:800}
 .cc-logo img{width:100%;height:100%;object-fit:cover}
-.cc-food .cc-logo{background:var(--sand)}
+.cc-food .cc-logo{background:var(--tan)}
 .cc-fashion .cc-logo{background:var(--sky)}
 .cc-fitness .cc-logo{background:var(--sage)}
 .cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
 html .shell .p4-search .input{border-radius:16px}
 html .shell .p4-filter{border-radius:16px;background:var(--surface-2)}
-.theme-label{margin:0 0 12px;font-weight:700}
-.theme-choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px;border-radius:999px;background:var(--surface-2)}
-.theme-choice button{min-height:48px;border:0;border-radius:999px;background:transparent;color:var(--text);font:inherit;font-weight:600;cursor:pointer}
-.theme-choice button[aria-pressed="true"]{background:var(--fill);color:var(--on-fill)}
-.fx-beam{position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--fx-angle),transparent 0 80%,var(--primary) 92%,transparent);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;opacity:0;animation:fx-beam 2.4s cubic-bezier(.22,1,.36,1) 2}
+.fx-beam{position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--fx-angle),transparent 0 80%,var(--primary) 92%,transparent);mask:linear-gradient(var(--text) 0 0) content-box,linear-gradient(var(--text) 0 0);mask-composite:exclude;opacity:0;animation:fx-beam 2.4s cubic-bezier(.22,1,.36,1) 2}
 @property --fx-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes fx-beam{0%{--fx-angle:0deg;opacity:1}90%{opacity:1}100%{--fx-angle:360deg;opacity:0}}
 @media(prefers-reduced-motion:reduce){

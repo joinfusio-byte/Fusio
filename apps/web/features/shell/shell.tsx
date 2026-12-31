@@ -2,11 +2,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { MenuIcon, Plus, ThemeToggle, X } from "@fusio/ui";
+import { MenuIcon, Plus, X } from "@fusio/ui";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../../components/ui/sheet";
 import { Bell } from "./bell";
 import { useGuest } from "../../app/(app)/load";
-import { ThemeChoice } from "../../app/(app)/theme-choice";
 import { TopSearch } from "./search";
 import { Account } from "./account";
 import { Logo } from "../../app/logo";
@@ -46,30 +45,44 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
   const badge = (href: string) => (href === "/my-campaigns" ? counts?.action : href === "/saved" ? counts?.saved : 0) || 0;
   const link = ({ href, label, icon: Icon }: Item) => (
     <Link key={href} href={href} aria-current={current === href ? "page" : undefined} onClick={() => setSheet(undefined)}>
-      <Icon size={20} aria-hidden />{label}{badge(href) > 0 && <b>{badge(href)}</b>}
+      <Icon size={21} aria-hidden />{label}{badge(href) > 0 && <b>{badge(href)}</b>}
     </Link>
   );
   const nav = shown.map((g) => <section key={g.title} aria-label={g.title}><h3>{g.title}</h3>{g.items.map(link)}</section>);
   const tab = ({ href, label, icon: Icon }: Item) => <Link key={href} href={href} aria-current={barOn === href ? "page" : undefined}><Icon size={22} aria-hidden /><span>{label}</span></Link>;
   const add = actions[side === "business" ? "business" : guest ? "guest" : "creator"];
 
+  // Creators and visitors get the landing page's top header on desktop. Other sides keep the sidebar.
+  const up = side === "creator";
+  const top: [href: string, label: string][] = guest
+    ? [["/discover", "Campaigns"], ["/brand", "For brands"], ["/#how", "How it works"]]
+    : [["/home", "Home"], ["/discover", "Discover"], ["/my-campaigns", "My campaigns"], ["/saved", "Saved"], ["/deliverables", "Deliverables"], ["/circles", "Circles"], ["/profile", "Profile"]];
+
   return (
-    <div className="shell fl">
+    <div className={up ? "shell fl fl-up" : "shell fl"}>
       <a className="fl-skip" href="#content">Skip to content</a>
       <aside className="fl-side"><Logo /><nav aria-label="Main">{nav}</nav></aside>
       <header className="fl-top">
         <div className="fl-phone">
-          <Panel open={sheet === "menu"} onOpen={(v) => setSheet(v ? "menu" : undefined)} label="Open menu" title="Menu" trigger={<MenuIcon size={24} aria-hidden />}>
+          <Panel open={sheet === "menu"} onOpen={(v) => setSheet(v ? "menu" : undefined)} label="Open menu" title="Menu" trigger={<MenuIcon size={22} aria-hidden />}>
             <nav className="fl-list" aria-label="All screens">{nav}</nav>
-            <ThemeChoice />
           </Panel>
           <Logo />
         </div>
-        <div className="fl-wide"><TopSearch /></div>
+        {up && (
+          <div className="fl-brand">
+            <Logo href={guest ? "/" : "/home"} />
+          </div>
+        )}
+        {up && (
+          <nav className="fl-links" aria-label="Main">
+            {top.map(([href, label]) => <Link key={href} href={href} aria-current={current === href ? "page" : undefined}>{label}{badge(href) > 0 && <b>{badge(href)}</b>}</Link>)}
+          </nav>
+        )}
+        <div className="fl-wide fl-find"><TopSearch /></div>
         <span className="fl-gap" />
         {guest && side === "creator" && <Link className="fl-join" href="/signup?as=creator">Join Fusio</Link>}
         <Bell />
-        <div className="fl-wide"><ThemeToggle /></div>
         <Account />
       </header>
       <main id="content" tabIndex={-1}>{children}{footer}</main>
@@ -77,7 +90,7 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
         <nav className="fl-pill" aria-label="Main">
           {bar.slice(0, 2).map(tab)}
           {side !== "admin" && (
-            <Panel open={sheet === "add"} onOpen={(v) => setSheet(v ? "add" : undefined)} label="What do you want to do?" title="What do you want to do?" trigger={<Plus size={24} aria-hidden />}>
+            <Panel open={sheet === "add"} onOpen={(v) => setSheet(v ? "add" : undefined)} label="What do you want to do?" title="What do you want to do?" trigger={<Plus size={22} aria-hidden />}>
               <div className="fl-actions">{add.map(([href, label, hint]) => <Link key={href} href={href} onClick={() => setSheet(undefined)}><b>{label}</b><span>{hint}</span></Link>)}</div>
             </Panel>
           )}

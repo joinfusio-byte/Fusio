@@ -63,9 +63,9 @@ export function Field({ label, error, children, ...input }: InputHTMLAttributes<
     <div className="fa-field">
       <label htmlFor={id}>{label}</label>
       <div className="fa-input">
-        <span className="fa-field-icon" aria-hidden>{password ? <Lock size={19} /> : <EnvelopeSimple size={19} />}</span>
+        <span className="fa-field-icon" aria-hidden>{password ? <Lock size={17} /> : <EnvelopeSimple size={17} />}</span>
         <input id={id} {...input} type={password && show ? "text" : input.type} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} />
-        {password && <button type="button" aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} onClick={() => setShow(!show)}>{show ? <EyeSlash size={20} /> : <Eye size={20} />}</button>}
+        {password && <button type="button" aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} onClick={() => setShow(!show)}>{show ? <EyeSlash size={17} /> : <Eye size={17} />}</button>}
       </div>
       {error && <p id={`${id}-error`} className="fa-error" role="alert">{error}</p>}
       {children}
@@ -95,5 +95,5 @@ export function Sent({ text, email, back }: { text: string; email: string; back:
 const icons = { creator: VideoCamera, brand: Storefront, agency: Users, mail: EnvelopeSimple, check: Check };
 export function Icon({ name }: { name: keyof typeof icons }) {
   const Glyph = icons[name];
-  return <span className="fa-icon" aria-hidden><Glyph size={24} /></span>;
+  return <span className="fa-icon" aria-hidden><Glyph size={19} /></span>;
 }

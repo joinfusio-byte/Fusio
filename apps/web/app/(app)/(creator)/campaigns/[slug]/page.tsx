@@ -87,7 +87,7 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
       <div className={`cd-cover${found.coverUrl ? " photo" : ""}`} style={found.coverUrl ? { backgroundImage: `url("${found.coverUrl}")` } : undefined}>
         <div className="cd-badges">
           <Badge kind={found.payType} />
-          {found.featured && <span className="cd-badge lime">Featured</span>}
+          {found.featured && <span className="cd-badge tan">Featured</span>}
           <span className="cd-badge">{[card.category === "Other" ? "" : card.category, card.city].filter(Boolean).join(" · ") || "Campaign"}</span>
         </div>
         {!found.coverUrl && <p className="cd-caption">{found.agencyName} &middot; {found.area}</p>}

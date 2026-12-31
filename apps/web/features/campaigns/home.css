@@ -3,7 +3,7 @@ html .shell.shell .hm h1{margin:0;font-size:32px;font-weight:800;line-height:1.1
 html .shell.shell .hm h1 span{font-weight:400}
 html .shell.shell .hm-head,html .shell.shell .hm-side,html .shell.shell .hm-main{display:grid;gap:16px;min-width:0;align-content:start}
 html .shell.shell .hm-head .btn{justify-self:start}
-html .shell.shell .hm-next{display:grid;gap:10px;padding:24px;border-radius:32px;background:var(--peach)}
+html .shell.shell .hm-next{display:grid;gap:10px;padding:24px;border-radius:32px;background:var(--blush)}
 html .shell.shell .hm-next h2,html .shell.shell .hm-next p,html .shell.shell .hm-title h2{margin:0}
 html .shell.shell .hm-bar{display:flex;gap:10px;align-items:center}
 html .shell.shell .hm-bar progress{flex:1;height:10px;accent-color:var(--primary)}
@@ -30,7 +30,7 @@ html .shell.shell .hm-search .input{min-height:48px;border:1.5px solid var(--bor
 html .shell.shell .hm-chip{min-height:40px;padding:0 16px;font-weight:700;font-size:13px}
 html .shell.shell .hm-title{min-height:0;margin-bottom:10px}
 html .shell.shell .hm-title h2{font-size:15px;font-weight:800}
-html .shell.shell .hm-title a{color:#8E82A3;font-size:12px;font-weight:700}
+html .shell.shell .hm-title a{color:var(--text-muted);font-size:12px;font-weight:700}
 html .shell.shell .hm-stats a{border-radius:18px;padding:12px}
 html .shell.shell .hm-stats a:nth-child(1){background:var(--primary-soft)}
 html .shell.shell .hm-stats a:nth-child(2){background:var(--blush)}

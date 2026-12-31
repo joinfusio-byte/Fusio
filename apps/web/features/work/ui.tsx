@@ -50,7 +50,7 @@ export function Shell({ title, answer, chips = [], data, children }: { title: st
       <nav className="p6-tabs" aria-label="Your campaigns">{tabs.map(([href, label, key]) => (
         <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}{counts[key] > 0 && <b className={key === "action" ? "p6-urgent" : ""}>{counts[key]}</b>}</Link>
       ))}</nav>
-      {chips.length > 0 && <ul className="p6-chips" aria-label="Quick summary">{chips.map((c, i) => <li key={i}><a className={`p6-chip p6-${c.tone ?? "cobalt"}`} href={`#${c.to}`}><i aria-hidden />{c.text}</a></li>)}</ul>}
+      {chips.length > 0 && <ul className="p6-chips" aria-label="Quick summary">{chips.map((c, i) => <li key={i}><a className={`p6-chip p6-${c.tone ?? "accent"}`} href={`#${c.to}`}><i aria-hidden />{c.text}</a></li>)}</ul>}
       {children}
     </div>
   );
@@ -66,7 +66,7 @@ export function Group({ id, title, note, action, list, children }: { id: string;
 }
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
-export const Tile = ({ name }: { name: string }) => <span className={`p6-tile p6-tile${[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % 4}`} aria-hidden>{initials(name)}</span>;
+export const Tile = ({ name }: { name: string }) => <span className={`p6-tile p6-tile${[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % 5}`} aria-hidden>{initials(name)}</span>;
 
 export function Head({ word, tone, pill, tick }: { word: string; tone: Tone; pill?: Pill; tick?: boolean }) {
   return <div className="p6-head"><p className={`p6-status p6-${tone}`}>{tick ? <span className="p6-tick" aria-hidden><Icon name="check" /></span> : <i aria-hidden />}{word}</p>{pill && <span className={`p6-pill p6-${pill.tone}`}>{pill.text}</span>}</div>;

@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Select, X } from "@fusio/ui";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../../components/ui/sheet";
-import { ThemeChoice } from "../../app/(app)/theme-choice";
 import { api, devUser, users, type Me } from "../../lib/api";
 import { authFor, onAdmin, supabase } from "../../lib/auth";
 import { turnOff } from "../../lib/push";
@@ -50,7 +49,6 @@ function AccountMenu() {
         <div className="fl-head"><SheetTitle>Account</SheetTitle><SheetClose className="fl-icon" aria-label="Close"><X aria-hidden /></SheetClose></div>
         <p className="fl-email">{email}</p>
         <nav className="fl-list" aria-label="Account">{links.map(([href, label]) => <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>)}</nav>
-        <ThemeChoice />
         <button type="button" className="btn btn-outline" onClick={() => void signOut()}>Sign out</button>
       </SheetContent>
     </Sheet>

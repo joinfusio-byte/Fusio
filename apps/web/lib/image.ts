@@ -7,7 +7,7 @@ export async function shrink(file: File, width: number, height: number) {
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext("2d")!;
-  context.fillStyle = "#fff";
+  context.fillStyle = "#FFFFFF";
   context.fillRect(0, 0, width, height);
   context.drawImage(image, (image.width - w) / 2, (image.height - h) / 2, w, h, 0, 0, width, height);
   return new Promise<Blob>((done, fail) => canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error())), "image/jpeg", 0.82));

@@ -9,6 +9,7 @@
     "test": "turbo test",
     "lint": "eslint .",
     "web:supabase": "turbo build --filter=web^... && pnpm --filter web dev:supabase",
+    "web:live": "turbo build --filter=web^... && pnpm --filter web dev:live",
     "db:setup": "turbo build --filter=api && pnpm --filter @fusio/db db:setup",
     "api:supabase": "turbo build --filter=api && pnpm --filter api start:supabase",
     "e2e": "pnpm build && playwright test --project=desktop && playwright test --project=phone"

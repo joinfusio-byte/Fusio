@@ -5,7 +5,7 @@ html .shell.shell .bzs .btn-primary,html .shell.shell .bzs .p8-primary>.btn{back
 html .shell.shell .bzs .btn-outline{background:var(--surface);border:1px solid var(--border-strong);color:var(--text)}
 html .shell.shell .bzs .btn-ghost,html .shell.shell .bzs .btn-soft{background:var(--primary-soft);color:var(--text)}
 html .shell.shell .bzs .input{min-height:48px;border:1px solid var(--border-strong);border-radius:16px;background:var(--surface);color:var(--text)}
-html .shell.shell .bzs .avatar{background:var(--peach);color:var(--text)}
+html .shell.shell .bzs .avatar{background:var(--blush);color:var(--text)}
 html .shell.shell .bzs .badge{border-radius:999px}
 html .shell.shell .bzs .g2,html .shell.shell .bzs .g3{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start}
 
@@ -13,7 +13,7 @@ html .shell.shell .bzs .g2,html .shell.shell .bzs .g3{display:grid;gap:16px;grid
 .bzs :is(.ap,.dv,.tm,.cv,.ph){display:grid;gap:16px;align-content:start;min-width:0}
 .bzs :is(.ap,.dv,.tm,.cv,.ph)>*{min-width:0}
 .bzs :is(.ap,.dv,.tm,.cv,.ph) :is(h1,h2,h3,p,dl,dd){margin:0}
-.bz-hero{display:grid;gap:12px;padding:24px;border-radius:32px;background:var(--peach);overflow-wrap:anywhere}
+.bz-hero{display:grid;gap:12px;padding:24px;border-radius:32px;background:var(--blush);overflow-wrap:anywhere}
 .bz-hero progress{width:100%;height:8px;accent-color:var(--primary)}
 .ap-layout{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1fr)}
 .ap-layout>*{display:grid;gap:12px;align-content:start;min-width:0}

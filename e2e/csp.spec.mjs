@@ -13,7 +13,6 @@ test("each page gets a new script nonce, and inline scripts are not allowed", as
 });
 
 test("the policy blocks nothing the app needs", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark" });
   await page.addInitScript(() => {
     window.blocked = [];
     document.addEventListener("securitypolicyviolation", (e) => window.blocked.push(`${e.violatedDirective} ${e.blockedURI}`));
@@ -22,8 +21,6 @@ test("the policy blocks nothing the app needs", async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading").first()).toBeVisible();
     await page.waitForLoadState("networkidle");
-    // The theme script is the app's own inline script.
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     expect(await page.evaluate(() => window.blocked), path).toEqual([]);
   }
   // Typing only changes the page if the app's scripts ran.

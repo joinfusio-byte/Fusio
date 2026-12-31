@@ -103,7 +103,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
   );
   const rates = (
       <details data-done={done[3]} className="sec span" open>
-        <summary>{rail && <span className="ob-tile ob-tile-tan"><CurrencyInr size={19} /></span>}<span className="ob-sec-text">Rates{rail && <small>Reel, story, post</small>}</span>{state(["reel", "story", "post"])}{rail && (done[3] ? <span className="ob-tick"><Check size={15} /></span> : <CaretRight size={15} className="ob-chev" />)}</summary>
+        <summary>{rail && <span className="ob-tile ob-tile-sage"><CurrencyInr size={19} /></span>}<span className="ob-sec-text">Rates{rail && <small>Reel, story, post</small>}</span>{state(["reel", "story", "post"])}{rail && (done[3] ? <span className="ob-tick"><Check size={15} /></span> : <CaretRight size={15} className="ob-chev" />)}</summary>
         <div className="form-grid p7-rates">
       {([["reel", "Reel", profile?.reelPaise], ["story", "Story", profile?.storyPaise], ["post", "Post", profile?.postPaise]] as const).map(([name, label, current]) => (
         <label key={name}>{label} rate in ₹ (optional)<NumberField name={name} min={1} max={10_000_000} defaultValue={current ? current / 100 : ""} />{!rail && Number(v[name]) === lowest && <span className="p7-lowest">Lowest - agencies see this</span>}</label>

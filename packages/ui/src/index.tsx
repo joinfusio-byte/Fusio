@@ -22,7 +22,6 @@ export function Field({ label, error, id, ...p }: InputHTMLAttributes<HTMLInputE
 export function Card({ children }: { children: ReactNode }) {
   return <article className="grid content-start gap-3 rounded-3xl border border-border bg-surface p-5">{children}</article>;
 }
-export * from "./shell";
 export * from "./forms";
 export * from "./controls";
 export * from "./motion";

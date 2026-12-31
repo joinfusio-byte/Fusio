@@ -5,7 +5,7 @@ import type { Work } from "./work";
 // The extra fields are optional, so the screens still work while an older API is deployed.
 export type Mine = Application & { area?: string; deadline?: string; postBy?: string | null; submitBy?: string | null; payWithinDays?: number | null; barter?: string; paidAt?: string | null };
 export type Notice = { id: string; kind: string; readAt: string | null; campaignTitle: string; campaignId: string; createdAt?: string; agencyName?: string };
-export type Tone = "green" | "amber" | "cobalt" | "grey" | "red";
+export type Tone = "green" | "amber" | "accent" | "grey" | "red";
 export type Pill = { text: string; tone: Tone };
 export type View = {
   a: Mine; w?: Work; group: "action" | "waiting" | "past"; word: string; tone: Tone; step: number;
@@ -23,7 +23,7 @@ function pill(verb: string, day: string): Pill {
   const n = daysTo(day);
   if (n < 0) return { text: "Date passed", tone: "red" };
   const when = n === 0 ? "today" : n === 1 ? "tomorrow" : n < 7 ? format(day, { weekday: "short" }) : shortDay(day);
-  return { text: `${verb} ${when}`, tone: n <= 1 ? "amber" : "cobalt" };
+  return { text: `${verb} ${when}`, tone: n <= 1 ? "amber" : "accent" };
 }
 
 export function view(a: Mine, w?: Work): View {
@@ -34,17 +34,17 @@ export function view(a: Mine, w?: Work): View {
   const bySubmit = a.submitBy ? { when: longDay(a.submitBy), whenSub: daysTo(a.submitBy) < 0 ? "submit date passed" : "submit by", pill: pill("Due", a.submitBy), due: a.submitBy } : byPost;
   const closing = a.deadline ? { when: longDay(a.deadline), whenSub: daysTo(a.deadline) < 0 ? "applications closed" : "applications close" } : {};
   switch (a.status) {
-    case "Applied": return { ...base, ...closing, group: "waiting", word: "Applied", tone: "cobalt", step: 0, todoSub: "Wait for shortlist" };
-    case "Shortlisted": return { ...base, ...closing, group: "waiting", word: "Shortlisted", tone: "cobalt", step: 1, todoSub: "Wait for selection" };
+    case "Applied": return { ...base, ...closing, group: "waiting", word: "Applied", tone: "accent", step: 0, todoSub: "Wait for shortlist" };
+    case "Shortlisted": return { ...base, ...closing, group: "waiting", word: "Shortlisted", tone: "accent", step: 1, todoSub: "Wait for selection" };
     case "Selected": return { ...base, ...bySubmit, group: "action", word: "Selected", tone: "green", step: 2, todo: "Submit content", todoSub: "Send your link", cta: "Submit content", rank: 2 };
     case "Content Submitted":
       return w?.latest?.status === "changes_requested"
         ? { ...base, ...bySubmit, group: "action", word: "Changes requested", tone: "amber", step: 3, todo: "Re-submit content", todoSub: "See their note", cta: "Re-submit content", rank: 0 }
-        : { ...base, group: "waiting", word: "Waiting for review", tone: "cobalt", step: 3, todoSub: "Wait for approval", when: "-" };
+        : { ...base, group: "waiting", word: "Waiting for review", tone: "accent", step: 3, todoSub: "Wait for approval", when: "-" };
     case "Approved":
       if (!w?.latest?.liveUrl) return { ...base, ...byPost, group: "action", word: "Approved, post it", tone: "green", step: 4, todo: "Post content", todoSub: "Then add the live link", cta: "Add live link", rank: 1 };
       if (!a.quotePaise) return { ...base, group: "past", word: "Approved", tone: "green", step: 4 };
-      return { ...base, group: "waiting", word: "Payment pending", tone: "cobalt", step: 4, todoSub: "Wait for payment", ...(w.payBy ? { when: longDay(w.payBy), whenSub: daysTo(w.payBy) < 0 ? "not marked paid" : "payment due" } : { when: "-" }) };
+      return { ...base, group: "waiting", word: "Payment pending", tone: "accent", step: 4, todoSub: "Wait for payment", ...(w.payBy ? { when: longDay(w.payBy), whenSub: daysTo(w.payBy) < 0 ? "not marked paid" : "payment due" } : { when: "-" }) };
     case "Paid": return { ...base, group: "past", word: "Paid", tone: "green", step: 5 };
     case "Rejected": return { ...base, group: "past", word: "Not selected", tone: "red", step: 0 };
     default: return { ...base, group: "past", word: a.status, tone: "grey", step: 0 };

@@ -60,17 +60,17 @@ export function PublicHome() {
           <h2>Join Fusio</h2>
           <p className="pb3-hint">Pick your side. One tap, you&apos;re in.</p>
           <Link id="creators" className="pb3-role" href={hrefFor(roles[0])}>
-            <span className="pb3-tile pb3-tile-lilac"><VideoCamera size={22} aria-hidden /></span>
+            <span className="pb3-tile pb3-tile-lilac"><VideoCamera size={19} aria-hidden /></span>
             <span><b>I&apos;m a creator</b><small>See paid deals near you. No follower minimum.</small></span>
             <CaretRight size={20} aria-hidden />
           </Link>
           <Link id="brands" className="pb3-role" href={hrefFor(roles[1])}>
-            <span className="pb3-tile pb3-tile-blush"><Storefront size={22} aria-hidden /></span>
+            <span className="pb3-tile pb3-tile-blush"><Storefront size={19} aria-hidden /></span>
             <span><b>Brand</b><small>Hire local creators for your business</small></span>
             <CaretRight size={20} aria-hidden />
           </Link>
           <Link id="agencies" className="pb3-role" href={hrefFor(roles[2])}>
-            <span className="pb3-tile pb3-tile-sky"><Users size={22} aria-hidden /></span>
+            <span className="pb3-tile pb3-tile-sky"><Users size={19} aria-hidden /></span>
             <span><b>Agency</b><small>Run campaigns for many brands</small></span>
             <CaretRight size={20} aria-hidden />
           </Link>
