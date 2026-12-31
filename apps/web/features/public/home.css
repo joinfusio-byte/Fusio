@@ -55,3 +55,15 @@ html .shell .lp .lp-final .btn{background:var(--surface);color:var(--primary)}
   html .shell .lp .lp-hero{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
   html .shell .lp .lp-map{min-height:400px} /* hardcoded-ok: illustration height */
 }
+
+html .shell .lp .lp-about{display:none}
+
+/* Phones: one entry screen. The full page is for larger screens. */
+@media(max-width:767px){ /* hardcoded-ok: mobile breakpoint */
+  html .shell .lp>:not(.lp-hero){display:none}
+  html .shell .lp .lp-about{display:block;color:var(--text-muted);font-size:var(--fs-caption);line-height:1.6}
+  html .shell .lp .lp-about a{color:var(--text);font-weight:700}
+  html .shell .lp .lp-map{order:-1;min-height:160px;height:22dvh} /* hardcoded-ok: first screen fit */
+  html body .shell.shell.fl:has(.lp)>main>footer{display:none}
+  html body .shell.fl:has(.lp) .fl-top .fl-cta{display:none}
+}

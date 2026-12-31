@@ -36,6 +36,7 @@ export function GoogleSignIn({ consent = true }: { consent?: boolean }) {
     const watch = new MutationObserver(() => box.current?.querySelector("iframe")?.addEventListener("load", () => setReady(true), { once: true }));
     watch.observe(box.current!, { childList: true, subtree: true });
     let late: number | undefined;
+    let sized: ResizeObserver | undefined;
     const show = async () => {
       // Google gets the hash and Supabase the value, so a copied token cannot be used again.
       const nonce = crypto.randomUUID();
@@ -53,12 +54,20 @@ export function GoogleSignIn({ consent = true }: { consent?: boolean }) {
           location.assign(afterSignIn());
         },
       });
-      window.google!.accounts.id.renderButton(box.current, { theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: Math.min(box.current.clientWidth, 400) });
-      // If no frame reports in, show whatever Google drew.
-      late = window.setTimeout(() => setReady(true), 4000);
+      // The box can still be hidden here (zero wide), which made Google draw a tiny, cut-off button.
+      // So draw only once it has a width.
+      sized = new ResizeObserver(() => {
+        const width = box.current?.clientWidth;
+        if (!width) return;
+        sized!.disconnect();
+        window.google!.accounts.id.renderButton(box.current!, { theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: Math.min(width, 400) });
+        // If no frame reports in, show whatever Google drew.
+        late = window.setTimeout(() => setReady(true), 4000);
+      });
+      sized.observe(box.current);
     };
     show().catch(() => setFailed("Cannot use Google right now. Reload and try again."));
-    return () => { gone = true; clearTimeout(late); watch.disconnect(); };
+    return () => { gone = true; clearTimeout(late); sized?.disconnect(); watch.disconnect(); };
   }, []);
   if (!supabase || !googleOn) return null;
   return (<>

@@ -58,13 +58,13 @@ export const prGroups: Group[] = [
   { title: "Me", items: [i("/profile", "Profile", UserRound), i("/consents", "PR consent requests", ShieldCheck), i("/settings", "Settings", SlidersHorizontal)] },
 ];
 
-// Phone bar, same shape for every role: two tabs, Home in the centre, one tab, account last.
+// Signed-in phone bar, same shape for every role: Home first, Search in the centre,
+// account last. Visitors have no bar. "#search" opens the search sheet.
 export const pill = {
-  creator: [i("/discover", "Discover", Search), i("/circles", "Circles", Users), i("/home", "Home", House), i("/my-campaigns", "My work", ClipboardList), i("/profile", "Account", UserRound)],
-  guest: [i("/discover", "Discover", Search), i("/brand", "Brands", Users), i("/", "Home", House), i("/signup", "Join", Plus), i("/login", "Sign in", UserRound)],
-  pr: [i("/pr-mode/shortlists", "Shortlists", ListChecks), i("/pr-mode/creators", "Creators", Users), i("/pr-mode", "Home", House), i("/pr-mode/new-campaign", "Post", Plus), i("/profile", "Account", UserRound)],
-  business: [i("/agency/campaigns", "Campaigns", ClipboardList), i("/agency/applicants", "Applicants", ListChecks), i("/agency", "Home", House), i("/agency/new", "New", Plus), i("/agency/me", "Account", UserRound)],
-  admin: [i("/admin?tab=checks", "Approvals", ShieldCheck), i("/admin?tab=reports", "Reports", ClipboardList), i("/admin", "Home", House), i("/admin/lists", "Users", Users), i("/admin/options", "Options", SlidersHorizontal)],
+  creator: [i("/home", "Home", House), i("/circles", "Circles", Users), i("/discover", "Search", Search), i("/my-campaigns", "My work", ClipboardList), i("/profile", "Account", UserRound)],
+  pr: [i("/pr-mode", "Home", House), i("/pr-mode/shortlists", "Shortlists", ListChecks), i("#search", "Search", Search), i("/pr-mode/new-campaign", "Post", Plus), i("/profile", "Account", UserRound)],
+  business: [i("/agency", "Home", House), i("/agency/campaigns", "Campaigns", ClipboardList), i("#search", "Search", Search), i("/agency/applicants", "Applicants", ListChecks), i("/agency/me", "Account", UserRound)],
+  admin: [i("/admin", "Home", House), i("/admin?tab=checks", "Approvals", ShieldCheck), i("/admin/lists", "Search", Search), i("/admin?tab=reports", "Reports", ClipboardList), i("/admin/options", "Options", SlidersHorizontal)],
 } as const;
 
 /** Centre + sheet. Exactly the create/next actions for the hat being worn. */

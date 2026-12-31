@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { CaretRight, MenuIcon, Search, X } from "@fusio/ui";
+import { CaretRight, MenuIcon, Search, Skeleton, X } from "@fusio/ui";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../../components/ui/sheet";
 import { Bell } from "./bell";
 import { useGuest } from "../../app/(app)/load";
@@ -15,6 +15,22 @@ import { usePrMode } from "../pr-role/api";
 import "./shell.css";
 import "./mobile.css";
 import "./cards.css";
+
+const membersOnPhone = /^\/(home|discover|campaigns|circles|communities|saved)(\/|$)/;
+
+function PhoneGate() {
+  const path = usePathname();
+  // Signing in from a shared campaign link returns to that campaign.
+  const next = path.startsWith("/campaigns/") ? `?next=${path}` : "";
+  return (
+    <section className="card col gate">
+      <h1>Join Fusio to continue</h1>
+      <p>Tell us who you are first. It takes a minute, and then campaigns and circles open up.</p>
+      <Link className="btn btn-primary" href={`/signup${next}`}>Create account</Link>
+      <Link className="btn btn-outline" href={`/login${next}`}>Log in</Link>
+    </section>
+  );
+}
 
 function Panel({ open, onOpen, trigger, triggerClass, label, title, children }: { open: boolean; onOpen: (v: boolean) => void; trigger: ReactNode; triggerClass: string; label: string; title: string; children: ReactNode }) {
   return (
@@ -32,7 +48,7 @@ function Panel({ open, onOpen, trigger, triggerClass, label, title, children }: 
 /** Option A Glass Grid, every role: full-width glass bar (72px desktop / 60px mobile),
  *  locked inner grid, logo + role chip, four nav items at a fixed x, always-on scoped
  *  search, ghost Log in, exactly one dark CTA, Creator|PR toggle, bell, avatar.
- *  Brand/agency/admin keep a rail below the header; phones get a floating five-tab bar. */
+ *  Brand/agency/admin keep a rail below the header; signed-in phones get a floating five-tab bar. */
 export function Shell({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   const path = usePathname();
   const router = useRouter();
@@ -68,6 +84,17 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
     return () => removeEventListener("scroll", onScroll);
   }, [path]);
 
+  // On a phone, visitors give their details before browsing.
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const q = matchMedia("(max-width: 767px)");
+    const set = () => setPhone(q.matches);
+    set();
+    q.addEventListener("change", set);
+    return () => q.removeEventListener("change", set);
+  }, []);
+  const locked = phone && guest !== false && membersOnPhone.test(path);
+
   const prMode = side === "creator" && !guest && pr.approved && (pr.mode === "pr" || isPrModePath(path));
   const hat = guest && side === "creator" ? "guest" : side === "business" ? "business" : side === "admin" ? "admin" : prMode ? "pr" : "creator";
   const rail = side === "business" || side === "admin";
@@ -90,7 +117,7 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
   // Admin queues are tabs of one page; the open tab picks the highlighted link.
   const at = path === "/admin" && counts?.adminTab && counts.adminTab !== "overview" ? `/admin?tab=${counts.adminTab}` : path;
   const current = activeHref(at, [...shown.flatMap((g) => g.items), ...topItems]);
-  const bar: readonly Item[] = pill[hat];
+  const bar: readonly Item[] = guest === false && hat !== "guest" ? pill[hat] : [];
   const barOn = activeHref(at, bar);
   const badge = (href: string) => (href === "/my-campaigns" ? counts?.action : href === "/saved" ? counts?.saved
     : href === "/admin" ? counts?.adminQueue : href === "/admin?tab=checks" ? counts?.adminChecks : href === "/admin?tab=reports" ? counts?.adminReports : href === "/admin?tab=pr" ? counts?.prRequests
@@ -115,7 +142,13 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
   ));
   const tab = ({ href, label, icon: Icon }: Item, n: number) => {
     const on = barOn === href;
-    const photo = n === bar.length - 1 && hat !== "guest" ? counts?.photo : undefined;
+    if (href === "#search") return (
+      <button key={href} type="button" aria-haspopup="dialog" onClick={() => setSheet("search")}>
+        <span className="fl-tab-icon"><Icon size={24} aria-hidden /></span>
+        <span>{label}</span>
+      </button>
+    );
+    const photo = n === bar.length - 1 ? counts?.photo : undefined;
     return (
       <Link key={href} href={href} aria-label={badge(href) > 0 ? `${label}, ${badge(href)} waiting` : label} aria-current={on ? "page" : undefined}
         onClick={(e) => { if (at !== href) return; e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}>
@@ -180,11 +213,13 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
         )}
       </header>
       {rail && <aside className="fl-side"><nav aria-label="Main">{nav}</nav></aside>}
-      <main id="content" tabIndex={-1}>{children}{footer}</main>
+      <main id="content" tabIndex={-1}>{locked ? (guest ? <PhoneGate /> : <Skeleton />) : <>{children}{footer}</>}</main>
+      {bar.length > 0 && (
       <nav className={away ? "fl-pill fl-away" : "fl-pill"} aria-label="Main">
         <svg width="0" height="0" aria-hidden="true" focusable="false"><linearGradient id="fl-nav-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="256" y2="256"><stop offset="0" style={{ stopColor: "color-mix(in srgb,var(--primary) 55%,var(--border-strong))" }} /><stop offset="1" style={{ stopColor: "var(--primary)" }} /></linearGradient></svg>
         {bar.map(tab)}
       </nav>
+      )}
     </div>
   );
 }

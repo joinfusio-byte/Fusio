@@ -1,5 +1,15 @@
 # Changelog
 
+## 2027-01-01 — Phone entry screen and Google button
+
+- Phone visitors see one entry screen; the full homepage stays on larger screens.
+- Google button draws only once visible and is no longer clipped. Shared campaign links return after sign-in. Not tested.
+
+## 2027-01-01 — Visitor access on phones and bar order
+
+- Decision: no bottom bar for visitors; phone visitors sign in before browsing campaigns and circles (screen-level gate, not API security).
+- Signed-in bar: Home first, Search in the centre, account last. Replaces the Home-in-centre rule. Not tested.
+
 ## 2027-01-01 — Public homepage rebuild
 
 - Hero, trust strip, open campaigns (real only), role-tab steps, reviews and founder (hidden until filled), FAQ, one final button.

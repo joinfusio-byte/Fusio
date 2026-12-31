@@ -28,14 +28,18 @@
 
     &.fl-away:not(:focus-within){transform:translateY(calc(100% + 40px))} /* hardcoded-ok: fully off screen */
     & >svg{position:absolute}
-    & a{display:flex;flex:1 1 0;flex-direction:row;align-items:center;justify-content:center;gap:4px;min-width:0;height:100%;min-height:0;padding:0;border-radius:var(--radius-full);color:var(--text-muted);font-size:12px;font-weight:600} /* hardcoded-ok: tab */
+    & :is(a,button){display:flex;flex:1 1 0;flex-direction:row;align-items:center;justify-content:center;gap:4px;min-width:0;height:100%;min-height:0;padding:0;border-radius:var(--radius-full);color:var(--text-muted);font-size:12px;font-weight:600} /* hardcoded-ok: tab */
     & a[aria-current]{flex:none;padding:0 14px 0 8px;background:var(--primary-soft);color:var(--primary)} /* hardcoded-ok: named tab */
-    & a:not([aria-current])>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    & :is(a:not([aria-current]),button)>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    & button{border:0;background:none;font-family:inherit;cursor:pointer}
     & .fl-tab-icon{position:relative;display:flex;flex:none;align-items:center;justify-content:center;width:36px;height:28px} /* hardcoded-ok: icon box */
-    & a svg{box-sizing:border-box;width:24px;height:24px;padding:0;background:none} /* hardcoded-ok: icon size */
+    & :is(a,button) svg{box-sizing:border-box;width:24px;height:24px;padding:0;background:none} /* hardcoded-ok: icon size */
     & img{width:28px;height:28px;border-radius:var(--radius-full);object-fit:cover} /* hardcoded-ok: avatar */
     & b{position:absolute;top:-2px;right:0;min-width:16px;padding:2px 4px;border-radius:var(--radius-full);background:var(--danger);color:var(--surface);font-size:10px;line-height:1.2;text-align:center} /* hardcoded-ok: badge */
   }
 }
 /* Account screens are app-like on phones: no footer links. */
 @media(max-width:767px){html body .shell.shell.fl.fl-no-foot>main>footer.fl-foot{display:none}} /* hardcoded-ok: mobile breakpoint */
+/* Visitors have no bottom bar, so no room is kept for one. */
+@media(max-width:1023px){html .shell.shell.fl.fl-hat-guest>main{padding-bottom:var(--space-8)}} /* hardcoded-ok: below-desktop breakpoint */
+@media(max-width:767px){.shell.fl.fl-hat-guest .fl-top .fl-search-btn{display:none}} /* hardcoded-ok: mobile breakpoint */

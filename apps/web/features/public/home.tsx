@@ -32,7 +32,7 @@ const faq = [
   ["Who can join Fusio?", "Creators, brands, agencies and PR. The talent side is Creator-only at launch, with no editor, model or freelancer roles until they are real. PR is an extra hat on an approved creator account, not a separate login."],
   ["Does Fusio take a platform fee?", "No platform fee today. Fusio does not hold or move money and does not guarantee payment, so agree the terms in the brief before you start work."],
   ["When are my contact details shared?", "Only after you approve a shortlist or application. Never on a public profile, and never in a bulk export without your consent."],
-  ["Can I browse before signing up?", "Yes. Campaigns and Circles are visible signed-out. Applying asks you to sign in with your role already chosen, so nobody lands in the wrong dashboard."],
+  ["Can I browse before signing up?", "On a computer, yes. On a phone, create a free account or log in first."],
 ] as const;
 
 /** The first screen for a new visitor. Signed-in people are sent straight on. */
@@ -82,6 +82,7 @@ export function PublicHome() {
             <Link className="btn btn-outline" href={hrefFor(roles[1])}>Post a campaign</Link>
           </div>
           <p className="lp-login">Already have an account? <Link href="/login">Log in</Link></p>
+          <p className="lp-about">Fusio connects local creators with brands and agencies. <Link href="/terms">Terms</Link> · <Link href="/privacy">Privacy</Link></p>
         </div>
         {heroImage ? <img className="lp-photo" src={heroImage} alt="" /> : (
           <div className="pb3-map lp-map" aria-hidden>

@@ -238,3 +238,7 @@ html .fa.fa-brand:has(.fa-strength) .fa-brand-side{top:12px}
 /* The sidebar is hidden on these screens, so its space goes too. */
 html body .shell.shell.fl:has(.fa){padding-left:0}
 .fa-brand-head{font-size:var(--fs-display-sm);line-height:1.15;color:var(--text)}
+
+/* Never clip Google's button: its height is Google's to choose. */
+.fa .fa-google>div{height:auto;max-height:none;min-height:44px;overflow:visible;border-radius:0}
+.fa .fa-google iframe{max-height:none}
