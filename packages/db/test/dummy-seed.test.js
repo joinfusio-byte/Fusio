@@ -30,6 +30,12 @@ test("dummy seed is idempotent and removable", async () => {
   assert.ok((await count("select count(*) n from community_posts where id::text like 'd0000000-%'")) >= 4);
   assert.equal(await count("select count(*) n from applications where id::text like 'd0000000-%' and status='Paid'"), 2);
   assert.equal(await dummy("payments", "application_id"), 2);
+  // Rows other features may add against dummy users must not block removal.
+  await pg.exec(`insert into reports(reporter_id, agency_id, reason) values ('d0000000-0000-4000-8000-000000000001','d0000000-0000-4000-8000-000000000201','dummy check');
+    insert into user_blocks(blocker_id, blocked_id) values ('d0000000-0000-4000-8000-000000000001','d0000000-0000-4000-8000-000000000002');
+    insert into push_subscriptions(endpoint,user_id,p256dh,auth) values ('https://example.com/dummy','d0000000-0000-4000-8000-000000000001','x','y');
+    insert into platform_admins(user_id) values ('d0000000-0000-4000-8000-000000000001');
+    insert into idempotency_keys(user_id,key,fingerprint) values ('d0000000-0000-4000-8000-000000000001','dummy-key','x');`);
   await pg.exec(removeSql);
   assert.equal(await dummy("users"), 0);
   assert.equal(await dummy("campaigns"), 0);

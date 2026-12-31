@@ -1,5 +1,12 @@
 -- Remove Fusio dummy seed rows only. Circles themselves stay (they may pre-date dummy seed).
+-- WARNING: real interactions with dummy campaigns/posts (applications, saves, reports) are
+-- deleted too, because they point at dummy rows. Run before inviting real users, or accept that loss.
 begin;
+delete from reports where reporter_id::text like 'd0000000-%' or post_id::text like 'd0000000-%' or comment_id::text like 'd0000000-%' or review_application_id::text like 'd0000000-%' or agency_id::text like 'd0000000-%' or photo_of::text like 'd0000000-%' or cover_of::text like 'd0000000-%';
+delete from user_blocks where blocker_id::text like 'd0000000-%' or blocked_id::text like 'd0000000-%';
+delete from push_subscriptions where user_id::text like 'd0000000-%';
+delete from platform_admins where user_id::text like 'd0000000-%';
+delete from idempotency_keys where user_id::text like 'd0000000-%';
 delete from notifications where id::text like 'd0000000-%' or user_id::text like 'd0000000-%';
 delete from community_comments where id::text like 'd0000000-%' or author_id::text like 'd0000000-%';
 delete from post_votes where user_id::text like 'd0000000-%' or post_id::text like 'd0000000-%';

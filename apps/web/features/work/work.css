@@ -35,7 +35,7 @@ html .shell.shell .p6 .p6-facts{display:grid;gap:8px;margin:0}
 html .shell.shell .p6 .p6-facts div{display:flex;justify-content:space-between;gap:12px}
 html .shell.shell .p6 .p6-facts dd{display:grid;margin:0;text-align:right;font-weight:600}
 html .shell.shell .p6 .p6-steps{display:grid;gap:4px;margin:0;padding:0;list-style:none}
-html .shell.shell .p6 .p6-steps li{padding-top:10px;border-top:4px solid var(--border);color:var(--text-muted);font-size:10px;text-align:center;overflow-wrap:anywhere}
+html .shell.shell .p6 .p6-steps li{padding-top:10px;border-top:4px solid var(--border);color:var(--text-muted);font-size:11px;text-align:center;overflow-wrap:anywhere}
 html .shell.shell .p6 .p6-steps li:is(.done,.now){border-color:var(--primary);color:var(--text)}
 html .shell.shell .p6 .p6-steps li.now{font-weight:700}
 html .shell.shell .p6 .p6-steps li>span{display:none}
@@ -64,7 +64,7 @@ html .shell.shell .p6 .p6-group-head h2{font-size:14px;font-weight:800}
 html .shell.shell .p6 .p6-group-head p{font-size:11px}
 html .shell.shell .p6 :is(.p6-card,.p6-empty){gap:11px;padding:15px;border-radius:22px}
 html .shell.shell .p6 .p6-attention{background:var(--surface);border-color:var(--blush)}
-html .shell.shell .p6 .p6-pill{font-size:10px;font-weight:800;padding:6px 11px}
+html .shell.shell .p6 .p6-pill{font-size:11px;font-weight:800;padding:6px 11px}
 html .shell.shell .p6 .p6-pill.p6-amber{background:var(--blush);color:var(--warning)}
 html .shell.shell .p6 .p6-tile{width:44px;height:44px;border-radius:14px;color:var(--primary)}
 html .shell.shell .p6 .p6-tile1{background:var(--blush)}
@@ -74,7 +74,7 @@ html .shell.shell .p6 .p6-money strong{font-size:20px;color:var(--primary)}
 html .shell.shell .p6 .p6-steps{position:relative}
 html .shell.shell .p6 .p6-steps:before{content:"";position:absolute;left:10%;right:10%;top:12px;height:3px;border-radius:99px;background:var(--primary-soft)}
 html .shell.shell .p6 .p6-steps li{border-top:0;padding-top:0;position:relative;font-size:9px;font-weight:700;color:var(--text-muted)}
-html .shell.shell .p6 .p6-steps li>span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--surface-2);margin:0 auto 5px;position:relative;z-index:1;font-size:10px}
+html .shell.shell .p6 .p6-steps li>span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--surface-2);margin:0 auto 5px;position:relative;z-index:1;font-size:11px}
 html .shell.shell .p6 .p6-steps li.done{color:var(--success)}
 html .shell.shell .p6 .p6-steps li.done>span{background:var(--sage);color:var(--success)}
 html .shell.shell .p6 .p6-steps li.now{color:var(--primary)}
@@ -89,10 +89,10 @@ html .shell.shell .p6 :is(.p6-note,.p6-sent){background:var(--surface-2);border-
 /* Audit batch B: a clearer title and readable step names. */
 html .shell.shell .p6 .p6-names h3{font-size:16px;font-weight:800;line-height:1.3}
 html .shell.shell .p6 .p6-card{container-type:inline-size}
-html .shell.shell .p6 .p6-steps li{font-size:12px}
+html .shell.shell .p6 .p6-steps li{font-size:11px;overflow-wrap:normal;word-break:normal;hyphens:none;line-height:1.25}
 html .shell.shell .p6 .p6-stepof{display:none;margin:0;text-align:center;color:var(--text-muted);font-size:13px}
-/* On a narrow card six names do not fit, so only the current step is named. The rest stay readable to screen readers. */
-@container (max-width:419px){
+/* On a narrow card eight names do not fit, so only the current step is named. The rest stay readable to screen readers. */
+@container (max-width:639px){
 html .shell.shell .p6 .p6-steps li{display:flex;flex-direction:column;align-items:center;font-size:0}
 html .shell.shell .p6 .p6-steps li.now{font-size:12px;white-space:nowrap;overflow-wrap:normal}
 html .shell.shell .p6 .p6-stepof{display:block}

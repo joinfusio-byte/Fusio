@@ -1,6 +1,6 @@
 "use client";
 import { useId, useRef, useState, type ReactNode } from "react";
-import { Check, Tray as Inbox } from "@phosphor-icons/react/ssr";
+import { Tray as Inbox } from "@phosphor-icons/react/ssr";
 
 const tones = { info: "border-primary", success: "border-success", warning: "border-warning", danger: "border-danger" };
 export function Alert({ tone = "info", title, children }: { tone?: keyof typeof tones; title: string; children: ReactNode }) {
@@ -13,17 +13,6 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 export function Skeleton() {
   // Shaped like the cards that are coming, so the page does not jump.
   return <div role="status" aria-label="Loading" className="skel-grid">{[0, 1, 2].map((card) => <div key={card} className="card col" aria-hidden><div className="skel" style={{ height: 132 }} />{[55, 90, 70].map((w) => <div key={w} className="skel" style={{ height: 12, width: `${w}%` }} />)}</div>)}</div>;
-}
-export const APPLICATION_STEPS = ["Applied", "Shortlisted", "Selected", "Content Submitted", "Approved", "Paid"] as const;
-export function StatusTracker({ current, unpaid }: { current: (typeof APPLICATION_STEPS)[number]; unpaid?: boolean }) {
-  // Barter work has no payment step.
-  const steps = APPLICATION_STEPS.filter((s) => !unpaid || s !== "Paid");
-  const at = steps.indexOf(current);
-  return <ol aria-label="Application status" className="step-flow">{steps.map((s, i) => (
-    <li key={s} aria-current={i === at ? "step" : undefined} className={`st${i < at ? " done" : i === at ? " now" : ""}`}>
-      <span className="bubble" aria-hidden>{i < at ? <Check size={16} weight="bold" /> : i + 1}</span><span>{s}<span className="sr-only">: {i < at ? "Done" : i === at ? "Current" : "Pending"}</span></span>
-    </li>
-  ))}</ol>;
 }
 /** Native modal dialog: the browser handles Escape, inert background and focus return. */
 export function ConfirmDialog({ trigger, label, title, children, onConfirm, danger, word }: { trigger: string; label?: string; title: string; children: ReactNode; onConfirm: () => void; danger?: boolean; word?: string }) {

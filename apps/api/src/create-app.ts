@@ -1,13 +1,13 @@
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { ArgumentsHost, Catch, Controller, ExceptionFilter, Get, HttpException, HttpStatus, Inject, Module, Req } from "@nestjs/common";
+import { ArgumentsHost, Catch, Controller, ExceptionFilter, Get, HttpException, HttpStatus, Inject, Module } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { type Context, noContext } from "./context.js";
 import { errorsSince } from "@fusio/db/ops";
 import { ApiError, asApiError } from "./errors.js";
 import { pushAfterWrite } from "./push.js";
-import { address, rateLimit } from "./limit.js";
+import { rateLimit } from "./limit.js";
 import { CircleController } from "./circle-routes.js";
 import { PrController, PrSheetController } from "./pr-routes.js";
 import { InstagramController } from "./instagram-routes.js";
@@ -25,9 +25,6 @@ class HealthController {
     if (this.context.db && (await errorsSince(this.context.db, since))) throw new ApiError(503, "RECENT_ERRORS", "Server errors were recorded in the last 2 hours.");
     return { status: "ok" };
   }
-  // The caller's own address, as the rate limit sees it. Opened through the web app and directly,
-  // the two answers show whether signed-out visitors are counted apart (docs/14).
-  @Get("address") seen(@Req() req: IncomingMessage) { return { address: address(req) ?? null }; }
 }
 @Module({})
 class AppModule {
@@ -72,6 +69,8 @@ export async function createApp(log = true, context: Context = noContext) {
     res.setHeader("x-request-id", requestId);
     res.setHeader("x-content-type-options", "nosniff");
     res.setHeader("cache-control", "no-store");
+    res.setHeader("referrer-policy", "no-referrer");
+    res.setHeader("x-frame-options", "DENY");
     // Query strings are left out because they can carry personal data.
     if (log) res.on("finish", () => console.log(JSON.stringify({ level: "info", requestId, method: req.method, path: req.originalUrl.split("?")[0], status: res.statusCode, ms: Date.now() - start })));
     next();

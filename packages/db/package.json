@@ -86,7 +86,7 @@
   },
   "scripts": {
     "typecheck": "tsc -p .",
-    "test": "node --test test/db.test.js test/applications.test.js test/workflow.test.js test/read-rules.test.js test/spots.test.js test/recent.test.js test/barter.test.js test/payments.test.js test/retry.test.js test/pr.test.js test/circles.test.js test/passport.test.js test/instagram.test.js test/foundation.test.js test/eight-step.test.js test/contact-pr.test.js test/finance.test.js test/circles-roles-approval.test.js test/dummy-seed.test.js",
+    "test": "node --test test/db.test.js test/applications.test.js test/workflow.test.js test/read-rules.test.js test/spots.test.js test/recent.test.js test/barter.test.js test/payments.test.js test/retry.test.js test/pr.test.js test/circles.test.js test/passport.test.js test/instagram.test.js test/foundation.test.js test/eight-step.test.js test/contact-pr.test.js test/finance.test.js test/circles-roles-approval.test.js test/dummy-seed.test.js test/scenario-a.test.js",
     "generate": "drizzle-kit generate",
     "build": "tsc -p tsconfig.build.json",
     "db:setup": "node --env-file-if-exists=../../.env dist/setup.js"

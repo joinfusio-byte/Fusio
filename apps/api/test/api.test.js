@@ -18,6 +18,11 @@ test("health works and unknown routes use the error envelope", async () => {
     assert.deepEqual(await ok.json(), { status: "ok" });
     assert.ok(ok.headers.get("x-request-id"));
     assert.equal(ok.headers.get("x-powered-by"), null);
+    assert.equal(ok.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(ok.headers.get("referrer-policy"), "no-referrer");
+    assert.equal(ok.headers.get("x-frame-options"), "DENY");
+    // The old diagnostic that echoed the caller's address is gone.
+    assert.equal((await fetch(`${url}/health/address`)).status, 404);
     const missing = await fetch(`${url}/nope?phone=1`);
     assert.equal(missing.status, 404);
     const { error } = await missing.json();

@@ -41,7 +41,7 @@ function AccountMenu({ menu, listed }: Menu) {
   useEffect(() => setOpen(false), [path]);
   if (email === undefined) return null;
   if (!email) return admin || agency
-    ? <Link className="fl-join fl-signin" href={admin ? "/admin/login?next=/admin" : "/login?as=agency"}>Sign in</Link>
+    ? <Link className="fl-join fl-signin" href={admin ? "/admin/login?next=/admin" : "/login?as=agency"}>Log in</Link>
     : <Link className="fl-login" href="/login">Log in</Link>;
   const links: Links = admin ? [["/admin", "Admin overview"]]
     : agency ? [["/agency/me", "Business profile"], ["/agency/team", "Team"], ["/agency/notifications", "Notifications"]]

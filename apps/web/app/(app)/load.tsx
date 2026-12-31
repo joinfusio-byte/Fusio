@@ -32,6 +32,10 @@ const sections: [string, string, string, string?][] = [
   ["/agency/community", "Campaign community", "Message the creators on your campaigns.", "agency"],
   ["/agency/pr", "PR shortlist", "Review the creators your PR suggests.", "agency"],
   ["/pr", "PR shortlist", "Build the creator shortlist you were invited to."],
+  ["/agency/finance", "Finance", "Agency invoices, profit and money due.", "agency"],
+  ["/agency/growth", "Growth", "Brand investment, posts and cost per post.", "agency"],
+  ["/settings", "Settings", "Your account, notifications and privacy."],
+  ["/agency", "Business dashboard", "Manage your campaigns and applicants.", "agency"],
 ];
 
 export function Pending({ error, retry, noTitle }: { error?: string; retry: () => void; noTitle?: boolean }) {
@@ -39,12 +43,12 @@ export function Pending({ error, retry, noTitle }: { error?: string; retry: () =
   const path = usePathname();
   if (!error || guest === undefined) return <PageSkeleton noTitle={noTitle} />;
   if (guest) {
-    const [, title, text, as] = sections.find(([p]) => path.startsWith(p)) ?? [path, "Sign in to continue", "This part of Fusio is for signed-in members."];
+    const [, title, text, as] = sections.find(([p]) => path.startsWith(p)) ?? [path, "Log in to continue", "This part of Fusio is for signed-in members."];
     const query = as ? `?as=${as}` : "";
     return (<section className="card col gate">
       <h1>{title}</h1>
       <p>{text}</p>
-      <Link className="btn btn-primary" href={`/login${query}`}>Sign in</Link>
+      <Link className="btn btn-primary" href={`/login${query}`}>Log in</Link>
       <Link className="btn btn-soft" href={`/signup${query}`}>Create account</Link>
       <Link className="btn btn-ghost" href="/home">Browse campaigns</Link>
     </section>);

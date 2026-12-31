@@ -21,7 +21,7 @@ export function CampaignCard({ c, action = true, heading: Heading = "h2" }: { c:
           <span className="cc-logo" aria-hidden>{c.logoUrl ? <img src={c.logoUrl} alt="" loading="lazy" decoding="async" /> : c.agency[0]?.toUpperCase()}</span>
           <div>
             <Heading className="cc-title">{c.title}</Heading>
-            <p className="cc-line"><b>{c.agency}</b>{c.id && <span className="cc-ok" role="img" aria-label="Verified publisher"><Icon name="done" /></span>}{c.stars != null && <span className="cc-star">★ {c.stars}</span>}<span>{[c.area, c.city].filter(Boolean).join(", ")}</span></p>
+            <p className="cc-line"><b>{c.agency}</b>{c.id && <span className="cc-ok" role="img" aria-label="Verified publisher"><Icon name="done" /></span>}{c.stars != null && <span className="cc-star">★ {c.stars}</span>}<span>{[...new Set([c.area, c.city].filter(Boolean))].join(", ")}</span></p>
           </div>
         </div>
         <div className="cc-pay"><span className="pay">{c.pay}</span></div>
