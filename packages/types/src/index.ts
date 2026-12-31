@@ -97,6 +97,8 @@ export const agencyProfileInput = z.strictObject({
   panLast4: z.string().trim().regex(/^[A-Za-z0-9]{4}$/, "Enter only the last 4 characters of the PAN").nullable().optional(),
   proofFileKey: z.string().trim().max(300).regex(/^[A-Za-z0-9/_.-]+$/, "Invalid proof file").nullable().optional(),
 });
+export const proofInput = z.strictObject({ size: z.number().int().min(1).max(5_000_000), contentType: z.enum(["application/pdf", "image/jpeg", "image/png"]) });
+export const proofConfirmInput = z.strictObject({ contentType: z.enum(["application/pdf", "image/jpeg", "image/png"]) });
 export const rejectAgencyInput = z.strictObject({ reason: text(500) });
 export const panSeenInput = z.strictObject({ seen: z.boolean() });
 export const planInput = z.strictObject({ plan: z.enum(["free", "paid"]) });

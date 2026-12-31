@@ -15,6 +15,7 @@ export default function Admin() {
   const [tab, setTab] = useState<"overview" | "checks" | "reports" | "logs">("overview");
   if (!data) return <div className="ad"><h1>Overview</h1><Pending noTitle error={error} retry={reload} /></div>;
   const act = (path: string, body?: object) => { setFailed(""); api("admin", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
+  const viewProof = (agencyId: string) => { setFailed(""); api<{ url: string }>("admin", `/admin/agencies/${agencyId}/proof`).then((r) => window.open(r.url, "_blank", "noopener"), (e: Error) => setFailed(e.message)); };
   return (<div className="ad">
     <h1>Overview</h1>
     <PushToggle side="admin" />
@@ -69,6 +70,7 @@ export default function Admin() {
         {a.rejectionReason && <p className="muted small">Last rejection: {a.rejectionReason}</p>}
         <div className="row">
           <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/admin/agencies/${a.id}/approve`)}>Approve</button>
+          {a.proofUploaded && <button type="button" className="btn btn-outline btn-sm" onClick={() => viewProof(a.id)}>View proof</button>}
           <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/agencies/${a.id}/pan-seen`, { seen: !a.panSeen })}>{a.panSeen ? "PAN not seen" : "PAN seen"}</button>
           <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/agencies/${a.id}/plan`, { plan: a.plan === "paid" ? "free" : "paid" })}>Plan: {a.plan ?? "free"}</button>
         </div>

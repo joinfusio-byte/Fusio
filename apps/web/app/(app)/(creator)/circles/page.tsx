@@ -6,7 +6,7 @@ import { api, useLoad } from "../../../../lib/api";
 import { Pending, useGuest } from "../../load";
 import { CircleTabs } from "../../../../features/circles/tabs";
 
-type Circle = { id: string; slug: string; name: string; description: string; members: number; joined: boolean };
+type Circle = { id: string; slug: string; name: string; description: string; members: number; joined: boolean; canJoin?: boolean };
 const load = () => api<{ items: Circle[] }>("creator", "/circles");
 
 export default function Circles() {
@@ -30,8 +30,9 @@ export default function Circles() {
         <h2>{c.name}</h2>
         <p>{c.description}</p>
         <p>{c.members === 0 ? "New circle. Be the first to join." : `${c.members} ${c.members === 1 ? "member" : "members"}${c.joined ? ", you joined" : ""}`}</p>
-        {!c.joined && !guest && <button type="button" className="btn btn-outline" onClick={() => join(c.id)}>Join {c.name}</button>}
-        <Link className={c.joined || guest ? "btn btn-outline" : "ci-open"} href={`/circles/${c.slug}`}>Open {c.name}</Link>
+        {!c.joined && !guest && c.canJoin && <button type="button" className="btn btn-outline" onClick={() => join(c.id)}>Join {c.name}</button>}
+        {!c.joined && !guest && !c.canJoin && <p className="muted small">Approval pending — you can browse, joining unlocks after approval.</p>}
+        <Link className={c.joined || guest || !c.canJoin ? "btn btn-outline" : "ci-open"} href={`/circles/${c.slug}`}>Open {c.name}</Link>
       </article>
     ))}</div>
   </div>);

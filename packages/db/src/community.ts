@@ -1,12 +1,31 @@
 import { and, asc, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { StatusError } from "./applications.ts";
+import { isPr, StatusError } from "./applications.ts";
 import * as s from "./schema.ts";
 
 type Db = PgDatabase<PgQueryResultHKT>;
 type Type = (typeof s.postType.enumValues)[number];
 
+/** Who may take part in circles and campaign rooms. Pending or rejected organisations browse only; PR is excluded. */
+export async function circleAccess(db: Db, userId: string): Promise<"admin" | "eligible" | "browse" | "pr"> {
+  const [admin] = await db.select().from(s.platformAdmins).where(eq(s.platformAdmins.userId, userId));
+  if (admin) return "admin";
+  if (await isPr(db, userId)) return "pr";
+  const [creator] = await db.select({ userId: s.creatorProfiles.userId }).from(s.creatorProfiles).where(eq(s.creatorProfiles.userId, userId));
+  if (creator) return "eligible";
+  const [org] = await db.select({ approvalStatus: s.agencies.approvalStatus }).from(s.agencyMembers)
+    .innerJoin(s.agencies, eq(s.agencies.id, s.agencyMembers.agencyId)).where(eq(s.agencyMembers.userId, userId)).limit(1);
+  return org?.approvalStatus === "approved" ? "eligible" : "browse";
+}
+export async function requireCircleAccess(db: Db, userId: string) {
+  const access = await circleAccess(db, userId);
+  if (access === "pr") throw new StatusError("CIRCLES_NOT_FOR_PR");
+  if (access === "browse") throw new StatusError("APPROVAL_PENDING");
+  return access;
+}
+
 async function roleIn(db: Db, userId: string, campaignId: string) {
+  if ((await circleAccess(db, userId)) === "pr") return "visitor";
   const [agency] = await db.select({ role: s.agencyMembers.role }).from(s.campaigns).innerJoin(s.agencyMembers, eq(s.agencyMembers.agencyId, s.campaigns.agencyId)).where(and(eq(s.campaigns.id, campaignId), eq(s.agencyMembers.userId, userId)));
   if (agency) return agency.role === "viewer" ? "reader" : "agency";
   const [selected] = await db.select().from(s.applications).where(and(eq(s.applications.campaignId, campaignId), eq(s.applications.creatorId, userId), inArray(s.applications.status, ["Selected", "Content Submitted", "Approved", "Paid"])));
@@ -31,8 +50,9 @@ type Place = { campaignId: string | null; circleId: string | null };
 export async function circleRole(db: Db, userId: string, circleId: string) {
   const [circle] = await db.select({ removedAt: s.circles.removedAt }).from(s.circles).where(eq(s.circles.id, circleId));
   if (!circle || circle.removedAt) return "visitor";
-  const [admin] = await db.select().from(s.platformAdmins).where(eq(s.platformAdmins.userId, userId));
-  if (admin) return "agency";
+  const access = await circleAccess(db, userId);
+  if (access === "admin") return "agency";
+  if (access !== "eligible") return "visitor";
   const [joined] = await db.select().from(s.circleMembers).where(and(eq(s.circleMembers.circleId, circleId), eq(s.circleMembers.userId, userId)));
   return joined ? "member" : "visitor";
 }
@@ -62,6 +82,7 @@ async function requireNotRemoved(db: Db, campaignId: string) {
 }
 
 export async function join(db: Db, userId: string, campaignId: string) {
+  await requireCircleAccess(db, userId);
   const [campaign] = await db.select().from(s.campaigns).where(and(eq(s.campaigns.id, campaignId), eq(s.campaigns.status, "published")));
   if (!campaign) throw new StatusError("NOT_FOUND");
   await db.insert(s.campaignMembers).values({ campaignId, userId }).onConflictDoNothing();
@@ -71,6 +92,7 @@ export async function listPosts(db: Db, userId: string, campaignId: string, type
   return db.select().from(s.communityPosts).where(and(eq(s.communityPosts.campaignId, campaignId), eq(s.communityPosts.type, type), isNull(s.communityPosts.removedAt))).limit(50);
 }
 export async function addPost(db: Db, userId: string, campaignId: string, type: Type, text: string) {
+  await requireCircleAccess(db, userId);
   const role = await roleIn(db, userId, campaignId);
   if (!canRead(role, type)) throw new StatusError("NOT_FOUND");
   await requireNotRemoved(db, campaignId);
@@ -86,6 +108,7 @@ export async function addPost(db: Db, userId: string, campaignId: string, type: 
   return post!;
 }
 export async function addComment(db: Db, userId: string, postId: string, text: string) {
+  await requireCircleAccess(db, userId);
   const { role, post } = await readablePost(db, userId, postId);
   if (role === "reader") throw new StatusError("INVALID_TRANSITION");
   if (post.campaignId) await requireNotRemoved(db, post.campaignId);
@@ -94,6 +117,7 @@ export async function addComment(db: Db, userId: string, postId: string, text: s
   if (post.campaignId && post.authorId !== userId) await db.insert(s.notifications).values({ userId: post.authorId, kind: "community.reply", entityId: postId });
 }
 export async function addCirclePost(db: Db, userId: string, circleId: string, type: Type, text: string) {
+  await requireCircleAccess(db, userId);
   const role = await circleRole(db, userId, circleId);
   if (role === "visitor") throw new StatusError("NOT_FOUND");
   if (type === "selected" || (type === "announcement" && role !== "agency")) throw new StatusError("INVALID_TRANSITION");
@@ -152,6 +176,7 @@ export async function postsIn(db: Db, userId: string, place: Place, role: string
 
 /** One vote each on questions. 0 takes it back. */
 export async function vote(db: Db, userId: string, postId: string, value: -1 | 0 | 1) {
+  await requireCircleAccess(db, userId);
   const { role, post } = await readablePost(db, userId, postId);
   if (role === "reader" || post.type !== "question") throw new StatusError("INVALID_TRANSITION");
   if (value === 0) await db.delete(s.postVotes).where(and(eq(s.postVotes.postId, postId), eq(s.postVotes.userId, userId)));

@@ -244,6 +244,8 @@ export function saveAgencyProfile(db: Db, actorId: string, agencyId: string, fie
     await requireRole(tx, actorId, agencyId, MANAGERS);
     const [current] = await tx.select({ panLast4: s.agencies.panLast4 }).from(s.agencies).where(eq(s.agencies.id, agencyId));
     const { proofFileKey, ...rest } = fields;
+    // A manager may only point at this organisation's own proof slot, never another file.
+    if (proofFileKey && !["pdf", "jpg", "png"].some((ext) => proofFileKey === proofKey(agencyId, ext))) throw new StatusError("FORBIDDEN");
     await tx.update(s.agencies).set({
       ...rest,
       ...(fields.panLast4 !== undefined && fields.panLast4 !== current?.panLast4 ? { panSeenAt: null, panSeenBy: null } : {}),
@@ -252,6 +254,43 @@ export function saveAgencyProfile(db: Db, actorId: string, agencyId: string, fie
     await audit(tx, actorId, "agency.profile_saved", agencyId);
     return { ok: true };
   });
+}
+
+// Business proof: one private object per organisation. The key is never sent to creators or the public;
+// only an admin gets a short-lived signed view link from the API.
+export const proofKey = (agencyId: string, ext: string) => `proof/${agencyId}.${ext}`;
+const PROOF_EXT: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" };
+/** Checks that this person may upload proof, and returns where it is stored. */
+export async function proofSlot(db: Db, actorId: string, agencyId: string, contentType: string) {
+  const ext = PROOF_EXT[contentType];
+  if (!ext) throw new StatusError("FORBIDDEN");
+  await requireRole(db, actorId, agencyId, MANAGERS);
+  return proofKey(agencyId, ext);
+}
+export function confirmProof(db: Db, actorId: string, agencyId: string, contentType: string) {
+  return db.transaction(async (tx) => {
+    const key = await proofSlot(tx, actorId, agencyId, contentType);
+    const [current] = await tx.select({ proofFileKey: s.agencies.proofFileKey }).from(s.agencies).where(eq(s.agencies.id, agencyId));
+    await tx.update(s.agencies).set({ proofFileKey: key, proofUploadedAt: new Date() }).where(eq(s.agencies.id, agencyId));
+    await audit(tx, actorId, "agency.proof_uploaded", agencyId);
+    return { ok: true, removedKey: current?.proofFileKey && current.proofFileKey !== key ? current.proofFileKey : null };
+  });
+}
+export function removeProof(db: Db, actorId: string, agencyId: string) {
+  return db.transaction(async (tx) => {
+    await requireRole(tx, actorId, agencyId, MANAGERS);
+    const [current] = await tx.select({ proofFileKey: s.agencies.proofFileKey }).from(s.agencies).where(eq(s.agencies.id, agencyId));
+    await tx.update(s.agencies).set({ proofFileKey: null, proofUploadedAt: null }).where(eq(s.agencies.id, agencyId));
+    await audit(tx, actorId, "agency.proof_removed", agencyId);
+    return { ok: true, removedKey: current?.proofFileKey ?? null };
+  });
+}
+/** Admin only. Returns the private key so the API can sign a short-lived view link. */
+export async function adminProofKey(db: Db, adminId: string, agencyId: string) {
+  await requireAdmin(db, adminId);
+  const [agency] = await db.select({ proofFileKey: s.agencies.proofFileKey }).from(s.agencies).where(eq(s.agencies.id, agencyId));
+  if (!agency?.proofFileKey) throw new StatusError("NOT_FOUND");
+  return agency.proofFileKey;
 }
 
 /** Members cannot report their own agency, and an empty profile has nothing to report. */

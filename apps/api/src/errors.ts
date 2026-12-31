@@ -45,6 +45,8 @@ const domain: Record<StatusError["code"], [number, string]> = {
   INSTAGRAM_NOT_VERIFIED: [422, "This creator\u2019s Instagram is not verified yet. They must connect or verify Instagram before they can be selected."],
   INSTAGRAM_TAKEN: [409, "This Instagram account is already connected to another Fusio account."],
   PR_ACCESS_ENDED: [403, "PR access for this campaign has ended. It stays open until 7 days after the campaign deadline."],
+  APPROVAL_PENDING: [403, "Approval pending \u2014 you can browse, posting unlocks after approval."],
+  CIRCLES_NOT_FOR_PR: [403, "Circles are not available for PR accounts."],
   ROW_LOCKED: [409, "This creator is already selected, so the row cannot change."],
 };
 

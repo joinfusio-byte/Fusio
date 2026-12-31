@@ -11,10 +11,10 @@ import * as community from "@fusio/db/community";
 import * as content from "@fusio/db/deliverables";
 import { claimRequest, finishRequest, releaseRequest } from "@fusio/db/ops";
 import { addReview, reportReview } from "@fusio/db/reviews";
-import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, agencyProfileInput, resolveInput, pageQuery, commentInput, featureInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, instagramDecision, adminListQuery, optionInput, limitInput, inviteInput, joinInput, photoInput, rejectAgencyInput, panSeenInput, planInput, assignAgencyInput, assignmentRespondInput } from "@fusio/types";
+import { applyInput, campaignInput, contentInput, reviewInput, campaignPatch, campaignQuery, idSchema, agencyInput, agencyProfileInput, resolveInput, pageQuery, commentInput, featureInput, moderateInput, postInput, reportInput, profileInput, statusInput, voteInput, acceptInput, ratingInput, instagramDecision, adminListQuery, optionInput, limitInput, inviteInput, joinInput, photoInput, rejectAgencyInput, panSeenInput, planInput, assignAgencyInput, assignmentRespondInput, proofInput, proofConfirmInput } from "@fusio/types";
 import { acceptInvite, createInvite, removeMember, team } from "@fusio/db/team";
 import type { Context } from "./context.js";
-import { PHOTO_MAX_BYTES } from "./storage.js";
+import { PHOTO_MAX_BYTES, PROOF_MAX_BYTES } from "./storage.js";
 import { ApiError } from "./errors.js";
 
 export const CONTEXT = "CONTEXT";
@@ -487,6 +487,34 @@ export class AdminController {
   @Put("agencies/:id/profile") agencyProfile(@Req() req: IncomingMessage, @Param("id") agencyId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);
     return service.saveAgencyProfile(db, userId, id(agencyId), parse(agencyProfileInput, body));
+  }
+  @Post("agencies/:id/proof/upload") @HttpCode(200) async uploadProof(@Req() req: IncomingMessage, @Param("id") target: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    const photos = photoStorage(this.context);
+    const { size, contentType } = parse(proofInput, body);
+    if (size > PROOF_MAX_BYTES) throw new ApiError(422, "PROOF_TOO_LARGE", "Proof must be 5 MB or smaller.");
+    return { url: photos.uploadUrl(await service.proofSlot(db, userId, id(target), contentType), size, contentType) };
+  }
+  @Put("agencies/:id/proof") async savedProof(@Req() req: IncomingMessage, @Param("id") target: string, @Body() body: unknown) {
+    const { db, userId } = signedIn(this.context, req);
+    const { contentType } = parse(proofConfirmInput, body);
+    const key = await service.proofSlot(db, userId, id(target), contentType);
+    if (!(await photoStorage(this.context).exists(key))) throw new ApiError(422, "PROOF_MISSING", "The upload did not finish. Try again.");
+    const { removedKey, ...result } = await service.confirmProof(db, userId, id(target), contentType);
+    if (removedKey) await this.context.photos?.remove(removedKey).catch(() => {});
+    return result;
+  }
+  @Delete("agencies/:id/proof") async removeProof(@Req() req: IncomingMessage, @Param("id") target: string) {
+    const { db, userId } = signedIn(this.context, req);
+    const { removedKey, ...result } = await service.removeProof(db, userId, id(target));
+    if (removedKey) await photoStorage(this.context).remove(removedKey).catch(() => {});
+    return result;
+  }
+  @Get("admin/agencies/:id/proof") async adminProof(@Req() req: IncomingMessage, @Param("id") target: string) {
+    const { db, userId } = signedIn(this.context, req);
+    const key = await service.adminProofKey(db, userId, id(target));
+    // Five minutes, admin only. The key itself never leaves the server.
+    return { url: photoStorage(this.context).viewUrl(key, 300) };
   }
   @Post("agencies/:id/report") @HttpCode(200) async reportAgency(@Req() req: IncomingMessage, @Param("id") agencyId: string, @Body() body: unknown) {
     const { db, userId } = signedIn(this.context, req);

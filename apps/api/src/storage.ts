@@ -22,6 +22,7 @@ export function presign({ method, host, path, accessKeyId, secret, region, expir
 }
 
 export const PHOTO_MAX_BYTES = 500_000;
+export const PROOF_MAX_BYTES = 5_000_000;
 const NAMES = ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET"] as const;
 
 /** Undefined when none of the R2 settings is present, so photos are simply off. A partial set is a mistake. */
@@ -34,8 +35,8 @@ export function photoStore(source: Record<string, string | undefined>) {
     presign({ method, host: `${account}.r2.cloudflarestorage.com`, path: `/${bucket}/${key}`, accessKeyId: accessKeyId!, secret: secret!, region: "auto", expires, headers });
   return {
     /** The size and type are signed, so the link accepts only a JPEG of exactly that many bytes. */
-    uploadUrl: (key: string, size: number) => link("PUT", key, 300, { "content-length": String(size), "content-type": "image/jpeg" }),
-    viewUrl: (key: string) => link("GET", key, 3600),
+    uploadUrl: (key: string, size: number, contentType = "image/jpeg") => link("PUT", key, 300, { "content-length": String(size), "content-type": contentType }),
+    viewUrl: (key: string, expires = 3600) => link("GET", key, expires),
     async exists(key: string) {
       return (await fetch(link("HEAD", key, 60), { method: "HEAD" })).ok;
     },

@@ -2,7 +2,7 @@
 import { and, asc, count, eq, gte, inArray, isNull } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { StatusError, todayIn } from "./applications.ts";
-import { circleRole, postsIn } from "./community.ts";
+import { circleAccess, circleRole, postsIn, requireCircleAccess } from "./community.ts";
 import * as s from "./schema.ts";
 
 type Db = PgDatabase<PgQueryResultHKT>;
@@ -14,15 +14,19 @@ async function requireAdmin(db: Db, userId: string) {
 
 /** Open circles with real member counts. Signed-out visitors see these too. */
 export async function list(db: Db, userId: string | null) {
+  const access = userId ? await circleAccess(db, userId) : "browse";
+  if (access === "pr") throw new StatusError("CIRCLES_NOT_FOR_PR");
   const circles = await db.select({ id: s.circles.id, slug: s.circles.slug, name: s.circles.name, city: s.circles.city, description: s.circles.description }).from(s.circles)
     .where(isNull(s.circles.removedAt)).orderBy(asc(s.circles.name)).limit(100);
   const members = await db.select({ id: s.circleMembers.circleId, n: count() }).from(s.circleMembers).groupBy(s.circleMembers.circleId);
   const mine = userId ? await db.select({ id: s.circleMembers.circleId }).from(s.circleMembers).where(eq(s.circleMembers.userId, userId)) : [];
-  return { items: circles.map((c) => ({ ...c, members: members.find((m) => m.id === c.id)?.n ?? 0, joined: mine.some((m) => m.id === c.id) })) };
+  return { items: circles.map((c) => ({ ...c, members: members.find((m) => m.id === c.id)?.n ?? 0, joined: access !== "browse" && mine.some((m) => m.id === c.id), canJoin: access === "eligible" || access === "admin" })) };
 }
 
 /** One circle. Posts, and so member names, are only for members and admins. */
 export async function view(db: Db, userId: string | null, slug: string) {
+  const access = userId ? await circleAccess(db, userId) : "browse";
+  if (access === "pr") throw new StatusError("CIRCLES_NOT_FOR_PR");
   const [circle] = await db.select().from(s.circles).where(and(eq(s.circles.slug, slug), isNull(s.circles.removedAt)));
   if (!circle) throw new StatusError("NOT_FOUND");
   const [members] = await db.select({ n: count() }).from(s.circleMembers).where(eq(s.circleMembers.circleId, circle.id));
@@ -31,13 +35,14 @@ export async function view(db: Db, userId: string | null, slug: string) {
   const campaigns = await db.select({ id: s.campaigns.id }).from(s.campaignCircles).innerJoin(s.campaigns, eq(s.campaigns.id, s.campaignCircles.campaignId))
     .where(and(eq(s.campaignCircles.circleId, circle.id), eq(s.campaigns.status, "published"), isNull(s.campaigns.removedAt), gte(s.campaigns.deadline, todayIn())));
   return {
-    id: circle.id, title: circle.name, subtitle: circle.description, members: members!.n, joined: !!joined, role,
+    id: circle.id, title: circle.name, subtitle: circle.description, members: members!.n, joined: access !== "browse" && !!joined, canJoin: access === "eligible" || access === "admin", role,
     campaignIds: campaigns.map((c) => c.id),
     posts: userId && role !== "visitor" ? await postsIn(db, userId, { campaignId: null, circleId: circle.id }, role) : [],
   };
 }
 
 export async function join(db: Db, userId: string, circleId: string) {
+  await requireCircleAccess(db, userId);
   const [circle] = await db.select({ id: s.circles.id }).from(s.circles).where(and(eq(s.circles.id, circleId), isNull(s.circles.removedAt)));
   if (!circle) throw new StatusError("NOT_FOUND");
   await db.insert(s.circleMembers).values({ circleId, userId }).onConflictDoNothing();
