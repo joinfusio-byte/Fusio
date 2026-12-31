@@ -2,17 +2,18 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { CaretRight, MapPin, Search, X } from "@fusio/ui";
+import { CaretRight, MenuIcon, Search, X } from "@fusio/ui";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../../components/ui/sheet";
 import { Bell } from "./bell";
 import { useGuest } from "../../app/(app)/load";
 import { TopSearch, type SearchScope } from "./search";
 import { Account } from "./account";
 import { Logo } from "../../app/logo";
-import { actions, activeHref, businessActions, businessGroups, businessHeaderNav, groups, headerNav, isPrModePath, pill, prGroups, sideOf, visitorLinks, type BusinessKind, type Item } from "./nav";
+import { activeHref, businessGroups, businessHeaderNav, groups, headerNav, isPrModePath, pill, prGroups, sideOf, visitorLinks, type BusinessKind, type Item } from "./nav";
 import { api } from "../../lib/api";
 import { usePrMode } from "../pr-role/api";
 import "./shell.css";
+import "./mobile.css";
 
 function Panel({ open, onOpen, trigger, triggerClass, label, title, children }: { open: boolean; onOpen: (v: boolean) => void; trigger: ReactNode; triggerClass: string; label: string; title: string; children: ReactNode }) {
   return (
@@ -30,14 +31,14 @@ function Panel({ open, onOpen, trigger, triggerClass, label, title, children }: 
 /** Option A Glass Grid, every role: full-width glass bar (72px desktop / 60px mobile),
  *  locked inner grid, logo + role chip, four nav items at a fixed x, always-on scoped
  *  search, ghost Log in, exactly one dark CTA, Creator|PR toggle, bell, avatar.
- *  Brand/agency/admin keep a rail below the header; phones get 4 tabs + centre +. */
+ *  Brand/agency/admin keep a rail below the header; phones get a floating five-tab bar. */
 export function Shell({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const guest = useGuest();
   const side = sideOf(path);
   const [sheet, setSheet] = useState<"add" | "search">();
-  const [counts, setCounts] = useState<{ action?: number; saved?: number; adminQueue?: number; adminChecks?: number; adminReports?: number; prRequests?: number; applicants?: number }>();
+  const [counts, setCounts] = useState<{ action?: number; saved?: number; adminQueue?: number; adminChecks?: number; adminReports?: number; prRequests?: number; applicants?: number; unread?: number; photo?: string | null }>();
   const [kind, setKind] = useState<BusinessKind>();
   const pr = usePrMode(side === "creator" && guest === false);
   // Brand and agency share /agency routes; the kind decides the chip and rail. Generic until it loads.
@@ -50,6 +51,21 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
     addEventListener("fusio-counts", take);
     return () => removeEventListener("fusio-counts", take);
   }, []);
+
+  // The bottom bar slides away on scroll down and returns on scroll up, or at either end of the page.
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    setAway(false);
+    let last = scrollY;
+    const onScroll = () => {
+      const y = Math.max(0, scrollY), end = document.documentElement.scrollHeight - innerHeight;
+      if (Math.abs(y - last) <= 6 && y > 8) return;
+      setAway(y > 8 && y < end - 8 && y > last);
+      last = y;
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => removeEventListener("scroll", onScroll);
+  }, [path]);
 
   const prMode = side === "creator" && !guest && pr.approved && (pr.mode === "pr" || isPrModePath(path));
   const hat = guest && side === "creator" ? "guest" : side === "business" ? "business" : side === "admin" ? "admin" : prMode ? "pr" : "creator";
@@ -71,7 +87,7 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
     .filter((g) => g.items.length);
   const topItems: readonly Item[] = hat === "pr" ? headerNav.pr : hat === "creator" ? headerNav.creator : hat === "admin" ? headerNav.admin : hat === "business" ? businessHeaderNav(kind) : [];
   const current = activeHref(path, [...shown.flatMap((g) => g.items), ...topItems]);
-  const bar = pill[hat === "guest" ? "creator" : hat].map((x) => (guest && x.href === "/profile" ? { ...x, href: "/login" } : x));
+  const bar: readonly Item[] = pill[hat];
   const barOn = activeHref(path, bar);
   const badge = (href: string) => (href === "/my-campaigns" ? counts?.action : href === "/saved" ? counts?.saved
     : href === "/admin" ? counts?.adminQueue : href === "/admin?tab=checks" ? counts?.adminChecks : href === "/admin?tab=reports" ? counts?.adminReports : href === "/admin?tab=pr" ? counts?.prRequests
@@ -94,15 +110,17 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
       </Link>
     ))}</section>
   ));
-  const tab = ({ href, label, icon: Icon }: Item) => <Link key={href} href={href} aria-current={barOn === href ? "page" : undefined}><Icon size={20} aria-hidden /><span>{label}</span></Link>;
-  const add = hat === "business" ? businessActions(kind) : actions[hat];
-  // Raised centre action in the bottom-nav notch: one word per hat, the
-  // sheet behind it already carries that role's create/next actions.
-  const centre = hat === "guest" ? { word: "Join", label: "Join Fusio, or find a campaign" }
-    : hat === "business" ? { word: "New", label: "New campaign and next steps" }
-    : hat === "pr" ? { word: "Post", label: "Post in a circle, or start a shortlist" }
-    : hat === "admin" ? { word: "Review", label: "Review queues and next steps" }
-    : { word: "Find", label: "Find a campaign and next steps" };
+  const tab = ({ href, label, icon: Icon }: Item, n: number) => {
+    const on = barOn === href;
+    const photo = n === bar.length - 1 && hat !== "guest" ? counts?.photo : undefined;
+    return (
+      <Link key={href} href={href} aria-label={badge(href) > 0 ? `${label}, ${badge(href)} waiting` : label} aria-current={on ? "page" : undefined}
+        onClick={(e) => { if (path !== href) return; e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}>
+        <span className="fl-tab-icon">{photo ? <img src={photo} alt="" /> : <Icon size={24} weight={on ? "fill" : "regular"} style={on ? { fill: "url(#fl-nav-grad)" } : undefined} aria-hidden />}{badge(href) > 0 && <b>{badgeText(href)}</b>}</span>
+        <span>{label}</span>
+      </Link>
+    );
+  };
   const wear = (mode: "creator" | "pr") => { pr.setMode(mode); router.push(mode === "pr" ? "/pr-mode/shortlists" : "/home"); };
 
   return (
@@ -138,7 +156,13 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
             )}
             {cta && <Link className="fl-cta" href={cta.href} aria-label={cta.label}><span className="fl-cta-full" aria-hidden>{cta.label}</span><span className="fl-cta-short" aria-hidden>{cta.short}</span></Link>}
             {!guest && <Bell />}
-            <Account menu={menu} listed={shown.flatMap((g) => g.items.map((x) => x.href))} />
+            <Account menu={<><div className="fl-phone-only"><TopSearch scope={scope} /></div>{pr.approved && side === "creator" && !guest && (
+              <div className="fl-toggle-row fl-phone-only"><div className="fl-toggle" role="group" aria-label="Creator or PR mode">
+                <button type="button" aria-pressed={!prMode} className={!prMode ? "on" : undefined} onClick={() => wear("creator")}>Creator</button>
+                <button type="button" aria-pressed={prMode} className={prMode ? "on" : undefined} onClick={() => wear("pr")}>PR</button>
+              </div></div>
+            )}{menu}</>} listed={shown.flatMap((g) => g.items.map((x) => x.href))} />
+            {hat !== "guest" && <button type="button" className="fl-menu-btn" aria-label={counts?.unread ? `Menu, ${counts.unread} unread notifications` : "Menu"} aria-haspopup="dialog" onClick={() => dispatchEvent(new Event("fusio-account"))}><MenuIcon size={24} aria-hidden />{!!counts?.unread && <b aria-hidden>{counts.unread > 9 ? "9+" : counts.unread}</b>}</button>}
             {guest && hat !== "admin" && <Link className="fl-cta" href="/signup">Join Fusio</Link>}
           </div>
         </div>
@@ -153,17 +177,9 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
       </header>
       {rail && <aside className="fl-side"><nav aria-label="Main">{nav}</nav></aside>}
       <main id="content" tabIndex={-1}>{children}{footer}</main>
-      <nav className="fl-pill" aria-label="Main">
-        {/* White bar whose top edge curves down into a centre notch; the
-            raised plum disc sits in the dip. Decorative: links carry meaning. */}
-        <svg className="fl-pill-bg" viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path d="M0 22 H118 C150 22 158 52 200 52 C242 52 250 22 282 22 H400 V96 H0 Z" />
-        </svg>
-        {bar.slice(0, 2).map(tab)}
-        <Panel open={sheet === "add"} onOpen={(v) => setSheet(v ? "add" : undefined)} triggerClass="fl-centre" label={centre.label} title="What do you want to do?" trigger={<><span className="fl-centre-disc"><MapPin size={24} aria-hidden /></span><span className="fl-centre-word" aria-hidden>{centre.word}</span></>}>
-          <div className="fl-actions">{add.map(([href, label, hint]) => <Link key={href} href={href} onClick={() => setSheet(undefined)}><b>{label}</b><span>{hint}</span></Link>)}</div>
-        </Panel>
-        {bar.slice(2).map(tab)}
+      <nav className={away ? "fl-pill fl-away" : "fl-pill"} aria-label="Main">
+        <svg width="0" height="0" aria-hidden="true" focusable="false"><linearGradient id="fl-nav-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="256" y2="256"><stop offset="0" style={{ stopColor: "color-mix(in srgb,var(--primary) 55%,var(--border-strong))" }} /><stop offset="1" style={{ stopColor: "var(--primary)" }} /></linearGradient></svg>
+        {bar.map(tab)}
       </nav>
     </div>
   );

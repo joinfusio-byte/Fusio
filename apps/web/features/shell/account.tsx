@@ -29,6 +29,11 @@ const prLink = (status: PrStatus | undefined): Links =>
 function AccountMenu({ menu, listed }: Menu) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const show = () => setOpen(true);
+    addEventListener("fusio-account", show);
+    return () => removeEventListener("fusio-account", show);
+  }, []);
   const [admin, setAdmin] = useState(false);
   const [email, setEmail] = useState<string | null>();
   const [photo, setPhoto] = useState<string | null>(null);
@@ -38,6 +43,7 @@ function AccountMenu({ menu, listed }: Menu) {
   const agency = /^\/agency(\/|$)/.test(path);
   const creator = !agency && !admin;
   const pr = usePrMode(creator && !!email);
+  useEffect(() => { dispatchEvent(new CustomEvent("fusio-counts", { detail: { photo: creator ? photo : null } })); }, [creator, photo]);
   useEffect(() => {
     if (email && !admin) api<Me & { pr?: boolean; agencies?: { kind?: string }[] }>("creator", "/me").then((me) => { setKind(me.agencies?.[0]?.kind); setName(me.name); setPhoto(me.creatorProfile?.photoUrl ?? null); setInvited(!!me.pr); }, () => setName(""));
   }, [email, admin]);
@@ -57,8 +63,8 @@ function AccountMenu({ menu, listed }: Menu) {
       // Legacy agency invites keep working; they are not the approved PR role.
       ...(invited ? [["/pr", "Agency-invited sheets"] as const] : []),
       ["/agency", "For businesses"]];
-  // Only what the screen list does not already have. Notifications is the bell.
-  const extra = links.filter(([href]) => !listed.includes(href) && !href.endsWith("/notifications"));
+  // Only what the screen list does not already have. Notifications shows on phones only; wider screens have the bell.
+  const extra = links.filter(([href]) => !listed.includes(href));
   const signOut = () => turnOff(admin ? "admin" : "creator").catch(() => {}).then(() => authFor(admin)!.auth.signOut(admin ? { scope: "local" } : undefined)).then(() => location.assign(admin ? "/admin/login?next=/admin" : "/login"));
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -68,7 +74,7 @@ function AccountMenu({ menu, listed }: Menu) {
         <p className="fl-email">{email}</p>
         <nav className="fl-list" aria-label="All screens" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
           {menu}
-          {!!extra.length && <section aria-label="More"><p className="fl-group" aria-hidden>More</p>{extra.map(([href, label]) => { const Icon = icons[href] ?? UserRound; return <Link key={href} href={href}><Icon size={20} aria-hidden />{label}<CaretRight className="fl-next" size={20} aria-hidden /></Link>; })}</section>}
+          {!!extra.length && <section aria-label="More"><p className="fl-group" aria-hidden>More</p>{extra.map(([href, label]) => { const Icon = icons[href] ?? UserRound; return <Link key={href} href={href} className={href.endsWith("/notifications") ? "fl-phone-only" : undefined}><Icon size={20} aria-hidden />{label}<CaretRight className="fl-next" size={20} aria-hidden /></Link>; })}</section>}
         </nav>
         <button type="button" className="btn btn-outline" onClick={() => void signOut()}>Sign out</button>
       </SheetContent>
@@ -82,6 +88,11 @@ function Picker({ menu, listed }: Menu) {
   const side = path.startsWith("/agency") ? "agency" : "creator";
   const [name, setName] = useState("");
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const show = () => setOpen(true);
+    addEventListener("fusio-account", show);
+    return () => removeEventListener("fusio-account", show);
+  }, []);
   const pr = usePrMode(side === "creator");
   useEffect(() => setName(devUser(side)), [side]);
   useEffect(() => setOpen(false), [path]);
@@ -94,7 +105,7 @@ function Picker({ menu, listed }: Menu) {
         <div className="fl-head"><SheetTitle>Account</SheetTitle><SheetClose className="fl-icon" aria-label="Close"><X size={20} aria-hidden /></SheetClose></div>
         <nav className="fl-list" aria-label="All screens" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
           {menu}
-          {!!extra.length && <section aria-label="More"><p className="fl-group" aria-hidden>More</p>{extra.map(([href, label]) => { const Icon = icons[href] ?? UserRound; return <Link key={href} href={href}><Icon size={20} aria-hidden />{label}<CaretRight className="fl-next" size={20} aria-hidden /></Link>; })}</section>}
+          {!!extra.length && <section aria-label="More"><p className="fl-group" aria-hidden>More</p>{extra.map(([href, label]) => { const Icon = icons[href] ?? UserRound; return <Link key={href} href={href} className={href.endsWith("/notifications") ? "fl-phone-only" : undefined}><Icon size={20} aria-hidden />{label}<CaretRight className="fl-next" size={20} aria-hidden /></Link>; })}</section>}
         </nav>
       </SheetContent>
     </Sheet>

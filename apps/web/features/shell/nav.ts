@@ -1,4 +1,4 @@
-import { House, Users, UserRound, Search, Bookmark, ClipboardList, Send, MessagesSquare, BadgeCheck, IdCard, ReceiptText, LayoutDashboard, SlidersHorizontal, UsersRound, FileCheck2, ListChecks, CurrencyInr, Megaphone, ShieldCheck } from "@fusio/ui";
+import { House, Plus, Users, UserRound, Search, Bookmark, ClipboardList, Send, MessagesSquare, BadgeCheck, IdCard, ReceiptText, LayoutDashboard, SlidersHorizontal, UsersRound, FileCheck2, ListChecks, CurrencyInr, Megaphone, ShieldCheck } from "@fusio/ui";
 
 export type Item = { href: string; label: string; icon: typeof House };
 export type Group = { title: string; items: Item[] };
@@ -60,10 +60,12 @@ export const prGroups: Group[] = [
 
 // Two tabs sit either side of the centre + on a phone, for every role including PR and admin.
 export const pill = {
-  creator: [i("/home", "Home", House), i("/discover", "Discover", Search), i("/circles", "Circles", Users), i("/profile", "Me", UserRound)],
-  pr: [i("/pr-mode/campaigns", "Campaigns", ClipboardList), i("/pr-mode/shortlists", "Shortlists", ListChecks), i("/pr-mode/creators", "Creators", Users), i("/profile", "Me", UserRound)],
-  business: [i("/agency", "Home", House), i("/agency/campaigns", "Campaigns", ClipboardList), i("/agency/applicants", "Applicants", ListChecks), i("/agency/me", "Me", UserRound)],
-  admin: [i("/admin", "Overview", LayoutDashboard), i("/admin?tab=checks", "Approvals", ShieldCheck), i("/admin/lists", "Users", Users), i("/admin/options", "Me", UserRound)],
+  // Five tabs, the home screen in the centre, the account last.
+  creator: [i("/discover", "Discover", Search), i("/circles", "Circles", Users), i("/home", "Home", House), i("/my-campaigns", "Deals", ClipboardList), i("/profile", "Account", UserRound)],
+  guest: [i("/discover", "Discover", Search), i("/brand", "Brands", Users), i("/", "Home", House), i("/signup", "Join", Plus), i("/login", "Sign in", UserRound)],
+  pr: [i("/pr-mode/shortlists", "Shortlists", ListChecks), i("/pr-mode/creators", "Creators", Users), i("/pr-mode/campaigns", "Campaigns", ClipboardList), i("/pr-mode/new-campaign", "Post", Plus), i("/profile", "Account", UserRound)],
+  business: [i("/agency/campaigns", "Campaigns", ClipboardList), i("/agency/applicants", "Applicants", ListChecks), i("/agency", "Home", House), i("/agency/new", "New", Plus), i("/agency/me", "Account", UserRound)],
+  admin: [i("/admin?tab=checks", "Approvals", ShieldCheck), i("/admin?tab=reports", "Reports", ClipboardList), i("/admin", "Overview", LayoutDashboard), i("/admin/lists", "Users", Users), i("/admin/options", "Account", UserRound)],
 } as const;
 
 /** Centre + sheet. Exactly the create/next actions for the hat being worn. */

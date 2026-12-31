@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 - Phone header and bottom bar in the Ulaa style
+
+- Under 768px the header is the logo and a menu button (search, notifications, the Creator/PR switch and every screen are in the menu). Visitors keep their header.
+- Under 1024px a floating five-tab pill replaces the notched bar and centre action sheet: Home in the centre, Account last, icon only except the open tab, hides on scroll down.
+
 ## 2027-01-01 - Creator Home action-first, Discover chips, Circles segments (Dusty Lilac design)
 
 - Creator Home: work waiting on the creator ("Needs your action" blush rows, one CTA each) now sits directly under the greeting, above the profile next step and new deals, on phone and desktop. The duplicate "Send your content" next-step card and repeated Closing-this-week cards under Recommended are gone; dead search/filter state and the unused options fetch were removed (Home curates, Discover searches). No number tiles and no invented stats: only the real in-progress application count shows.

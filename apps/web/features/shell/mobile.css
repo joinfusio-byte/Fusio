@@ -1,0 +1,38 @@
+/* Phone header: logo left, menu right. Bottom bar: floating pill, icons only, the open tab named. */
+.fl-menu-btn{display:none}
+.fl-account .fl-toggle-row{padding:0 0 var(--space-3)}
+.fl-account .fl-search{margin-bottom:var(--space-3)}
+@media(min-width:768px){
+  .fl-phone-only,.fl-account .fl-list a.fl-phone-only{display:none!important}
+  .fl-account .fl-list section:not(:has(a:not(.fl-phone-only))){display:none}
+}
+@media(max-width:767px){ /* hardcoded-ok: mobile breakpoint */
+  .shell.fl:not(.fl-hat-guest)>.fl-top{border:0;box-shadow:none;background:var(--background);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .shell.fl:not(.fl-hat-guest) .fl-top :is(.fl-chip,.fl-search-btn,.bell,.fl-avatar,.fl-avatar-wait,.fl-toggle-row){display:none}
+  .shell.fl .fl-menu-btn{position:relative;display:grid;flex:none;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-full);background:none;color:var(--text);cursor:pointer} /* hardcoded-ok: thumb target */
+  .shell.fl .fl-menu-btn b{position:absolute;top:2px;right:2px;min-width:18px;padding:3px 4px;border-radius:var(--radius-full);background:var(--danger);color:var(--surface);font-size:10px;line-height:1.2} /* hardcoded-ok: unread badge */
+  html .shell.shell.fl:not(.fl-hat-guest)>main{overflow-x:clip;overflow-wrap:break-word}
+  html .shell.shell.fl:not(.fl-hat-guest)>main h1{font-size:clamp(24px,7vw,30px);line-height:1.15} /* hardcoded-ok: phone title */
+  html .shell.shell.fl:not(.fl-hat-guest)>main .btn{min-height:48px} /* hardcoded-ok: thumb target */
+  html .shell.shell.fl>main :is(input:not([type=checkbox],[type=radio]),select,textarea){font-size:16px} /* hardcoded-ok: stops iOS zoom */
+  html .shell.shell.fl .fl-table tr{padding:var(--space-4)}
+}
+@media(max-width:1023px){ /* hardcoded-ok: below-desktop breakpoint */
+  html body .shell.shell.fl:not(:has(.fa,.sk-auth,.pb))::after{display:none}
+  html .shell.fl:not(:has(.fa,.sk-auth,.inv-sheet)) .fl-pill{
+    display:flex;align-items:center;gap:0;left:16px;right:16px;width:auto;max-width:448px;height:60px;margin-inline:auto;padding:6px; /* hardcoded-ok: pill size */
+    bottom:max(env(safe-area-inset-bottom),12px);transform:none;transition:transform .3s ease-out; /* hardcoded-ok: slide away */
+    border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface);
+    box-shadow:0 10px 30px -10px color-mix(in srgb,var(--primary) 30%,transparent); /* hardcoded-ok: pill lift */
+
+    &.fl-away:not(:focus-within){transform:translateY(calc(100% + 40px))} /* hardcoded-ok: fully off screen */
+    & >svg{position:absolute}
+    & a{display:flex;flex:1 1 0;flex-direction:row;align-items:center;justify-content:center;gap:4px;min-width:0;height:100%;min-height:0;padding:0;border-radius:var(--radius-full);color:var(--text-muted);font-size:12px;font-weight:600} /* hardcoded-ok: tab */
+    & a[aria-current]{flex:none;padding:0 14px 0 8px;background:var(--primary-soft);color:var(--primary)} /* hardcoded-ok: named tab */
+    & a:not([aria-current])>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    & .fl-tab-icon{position:relative;display:flex;flex:none;align-items:center;justify-content:center;width:36px;height:28px} /* hardcoded-ok: icon box */
+    & a svg{box-sizing:border-box;width:24px;height:24px;padding:0;background:none} /* hardcoded-ok: icon size */
+    & img{width:28px;height:28px;border-radius:var(--radius-full);object-fit:cover} /* hardcoded-ok: avatar */
+    & b{position:absolute;top:-2px;right:0;min-width:16px;padding:2px 4px;border-radius:var(--radius-full);background:var(--danger);color:var(--surface);font-size:10px;line-height:1.2;text-align:center} /* hardcoded-ok: badge */
+  }
+}

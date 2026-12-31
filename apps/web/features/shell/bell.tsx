@@ -36,6 +36,7 @@ export function Bell() {
         // Also puts the number on the installed app's icon, where the phone supports it.
         const app = navigator as Navigator & { setAppBadge?: (n: number) => Promise<void> };
         app.setAppBadge?.(n).catch(() => {});
+        dispatchEvent(new CustomEvent("fusio-counts", { detail: { unread: n } }));
       } catch { if (live) setCount(null); }
     }
     void check();
