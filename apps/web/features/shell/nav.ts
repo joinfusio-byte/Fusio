@@ -1,4 +1,4 @@
-import { House, Tag, Users, UserRound, Search, Bookmark, ClipboardList, Send, BellIcon, MessagesSquare, BadgeCheck, IdCard, ReceiptText, LayoutDashboard, SlidersHorizontal, FilePlus2, UsersRound, FileCheck2, ListChecks } from "@fusio/ui";
+import { House, Tag, Users, UserRound, Search, Bookmark, ClipboardList, Send, BellIcon, MessagesSquare, BadgeCheck, IdCard, ReceiptText, LayoutDashboard, SlidersHorizontal, FilePlus2, UsersRound, FileCheck2, ListChecks, CurrencyInr, Megaphone } from "@fusio/ui";
 
 export type Item = { href: string; label: string; icon: typeof House };
 export type Group = { title: string; items: Item[] };
@@ -17,7 +17,7 @@ export const groups: Record<Side, Group[]> = {
   business: [
     { title: "Start", items: [i("/agency", "Dashboard", LayoutDashboard)] },
     { title: "Campaigns", items: [i("/agency/campaigns", "All campaigns", ClipboardList), i("/agency/new", "New campaign", FilePlus2), i("/agency/applicants", "Applicants", ListChecks), i("/agency/deliverables", "Deliverables", FileCheck2)] },
-    { title: "Business", items: [i("/agency/me", "Business profile", UserRound), i("/agency/team", "Team", UsersRound), i("/agency/community", "Community", MessagesSquare), i("/agency/notifications", "Notifications", BellIcon), i("/agency/settings", "Settings", SlidersHorizontal)] },
+    { title: "Business", items: [i("/agency/finance", "Finance", CurrencyInr), i("/agency/growth", "Growth", Megaphone), i("/agency/me", "Business profile", UserRound), i("/agency/team", "Team", UsersRound), i("/agency/community", "Community", MessagesSquare), i("/agency/notifications", "Notifications", BellIcon), i("/agency/settings", "Settings", SlidersHorizontal)] },
   ],
   pr: [{ title: "PR", items: [i("/pr", "Shortlists", ClipboardList)] }],
   admin: [{ title: "Admin", items: [i("/admin", "Overview", LayoutDashboard), i("/admin/lists", "Users", Users), i("/admin/options", "Options", SlidersHorizontal)] }],

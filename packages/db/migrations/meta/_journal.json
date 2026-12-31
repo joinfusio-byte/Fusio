@@ -351,6 +351,13 @@
       "when": 1799500000000,
       "tag": "0049_eight_step_flow",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1799600000000,
+      "tag": "0050_money_records",
+      "breakpoints": true
     }
   ]
 }

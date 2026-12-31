@@ -1,0 +1,38 @@
+"use client";
+import Link from "next/link";
+import { EmptyState } from "@fusio/ui";
+import { api, inr, useLoad } from "../../../../../lib/api";
+import { Pending } from "../../../load";
+import "../../../../../features/business/business.css";
+
+type Growth = { investmentPaise: number; campaigns: number; posts: number; creators: number; costPerPostPaise: number | null; views: number | null; costPerViewPaise: number | null; viewsNote: string; definitions: string };
+const load = async () => {
+  const me = await api<{ agencies: { agencyId: string; kind?: string; name: string }[] }>("agency", "/me");
+  const brand = me.agencies.find((a) => a.kind === "brand");
+  if (!brand) return { brand: null, growth: null as Growth | null };
+  return { brand, growth: await api<Growth>("agency", `/brand/growth?brandId=${brand.agencyId}`) };
+};
+
+export default function GrowthPage() {
+  const { data, error, reload } = useLoad(load);
+  if (!data) return <Pending error={error} retry={reload} />;
+  if (!data.brand || !data.growth) return (<div className="bz"><h1>Growth</h1><EmptyState title="Growth is for brands">Agency accounts see invoices and profit on the Finance page.</EmptyState><Link className="btn btn-primary" href="/agency/finance">Open Finance</Link></div>);
+  const g = data.growth;
+  const cards: [string, string, string][] = [
+    ["Investment", inr(g.investmentPaise), "Agency invoices including GST, plus creators you paid directly"],
+    ["Campaigns", String(g.campaigns), "Campaigns owned by your brand"],
+    ["Posts", String(g.posts), "Work marked Posted, Verified or Paid"],
+    ["Creators", String(g.creators), "People Selected or further"],
+    ["Cost per post", g.costPerPostPaise == null ? "No posts yet" : inr(g.costPerPostPaise), "Investment divided by posts"],
+    ["Views", g.views == null ? "Not connected" : g.views.toLocaleString("en-IN"), g.viewsNote],
+  ];
+  return (<div className="bz">
+    <h1>Growth</h1>
+    <p className="muted">Honest numbers from your own records. No estimated reach.</p>
+    <div className="bz-grid">{cards.map(([label, value, hint]) => (
+      <article key={label} className="bz-card"><span className="bz-pill">{label}</span><h2>{value}</h2><p className="muted small">{hint}</p></article>
+    ))}</div>
+    {!g.campaigns && <EmptyState title="No campaigns yet">Post a campaign, or assign one to an agency, and your numbers start here.</EmptyState>}
+    <p className="muted small">{g.definitions}</p>
+  </div>);
+}

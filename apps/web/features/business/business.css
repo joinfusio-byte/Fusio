@@ -14,3 +14,12 @@
 
 /* The shared shell rule removes padding from every section, so this card states its own. */
 html .shell .bz section.bz-next{padding:24px}
+
+/* Finance monthly bars. */
+.fin-bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;min-height:180px}
+.fin-bar{display:grid;gap:6px;justify-items:center;align-content:end;min-width:0;text-align:center}
+.fin-bar span{font-size:12px;color:var(--text-muted);overflow-wrap:anywhere}
+.fin-bar i{display:block;width:min(44px,100%);min-height:6px;border-radius:12px 12px 4px 4px;background:var(--primary)}
+.fin-bar i.neg{background:var(--danger,#c0392b)}
+.fin-bar b{font-size:13px}
+.bz .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}

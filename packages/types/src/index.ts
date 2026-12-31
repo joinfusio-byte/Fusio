@@ -153,3 +153,15 @@ export const invoiceInput = z.strictObject({
   gstBps: z.number().int().min(1).max(4000).optional(),
 }).refine((v) => v.gstBps === undefined || v.gstin !== undefined, { path: ["gstin"], message: "Enter your GSTIN to add GST" });
 export const kitCode = z.string().regex(/^[A-Za-z0-9_-]{16}$/);
+
+export const agencyInvoiceInput = z.strictObject({
+  agencyId: z.uuid().optional(),
+  brandId: z.uuid(),
+  campaignId: z.uuid().optional(),
+  billTo: text(200).optional(),
+  description: text(500),
+  amountPaise: paise,
+  gstin: z.string().trim().toUpperCase().regex(/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/, "Enter the 15 character GSTIN").optional(),
+  gstBps: z.number().int().min(1).max(4000).optional(),
+}).refine((v) => v.gstBps === undefined || v.gstin !== undefined, { path: ["gstin"], message: "Enter your GSTIN to add GST" });
+export type AgencyInvoiceInput = z.infer<typeof agencyInvoiceInput>;
