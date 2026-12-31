@@ -1,6 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
-import { ConfirmDialog, EmptyState, NumberField, Tabs } from "@fusio/ui";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ClipboardList, ConfirmDialog, EmptyState, ListChecks, NumberField, ShieldCheck, SlidersHorizontal, Tabs, Users } from "@fusio/ui";
+import { Shortcuts, type Shortcut } from "../../../../features/shell/home-kit";
 import { api, useLoad } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { PushToggle } from "../../push-toggle";
@@ -11,12 +13,30 @@ import "../../../../features/admin/admin.css";
 type Queue = { limits?: Partial<Record<"creator" | "agency", number>>; instagram?: { userId: string; name: string; handle: string; code: string; followers: number; verified: boolean }[]; counts?: Record<"people" | "newPeople" | "creators" | "agencies" | "verifiedAgencies" | "publishedCampaigns" | "applications" | "finishedWork", number>; agencies: { id: string; name: string; kind?: string; category?: string; approvalStatus?: string; rejectionReason?: string | null; panLast4?: string | null; panSeen?: boolean; proofUploaded?: boolean; plan?: string }[]; reports: { id: string; reason: string; kind: string; body: string; imageUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
 const load = () => api<Queue>("admin", "/admin/queue");
 
-export default function Admin() {
+const shortcuts: Shortcut[] = [
+  ["/admin/lists", "Users", "Search accounts", Users],
+  ["/admin/lists?kind=campaigns", "Campaigns", "Search campaigns", ClipboardList],
+  ["/admin?tab=reports", "Reports", "Moderate content", ShieldCheck],
+  ["/admin?tab=logs", "Logs", "Actions and errors", ListChecks],
+  ["/admin/options", "Options", "Platform settings", SlidersHorizontal],
+];
+const tabKeys = ["overview", "checks", "pr", "reports", "logs"] as const;
+type TabKey = (typeof tabKeys)[number];
+
+// useSearchParams needs a Suspense boundary.
+export default function AdminPage() {
+  return <Suspense><Admin /></Suspense>;
+}
+
+function Admin() {
   const { data, error, reload } = useLoad(load);
   const [failed, setFailed] = useState("");
-  const [tab, setTab] = useState<"overview" | "checks" | "pr" | "reports" | "logs">("overview");
-  // Nav lands on a queue directly: /admin?tab=checks|pr|reports|logs
-  useEffect(() => { const q = new URLSearchParams(location.search).get("tab"); if (q === "checks" || q === "pr" || q === "reports" || q === "logs") setTab(q); }, []);
+  // The URL holds the open tab, so nav links work while already on this page.
+  const router = useRouter();
+  const q = useSearchParams().get("tab");
+  const tab: TabKey = tabKeys.find((k) => k === q) ?? "overview";
+  const setTab = (k: TabKey) => router.replace(k === "overview" ? "/admin" : `/admin?tab=${k}`, { scroll: false });
+  useEffect(() => { dispatchEvent(new CustomEvent("fusio-counts", { detail: { adminTab: tab } })); }, [tab, data]);
   const [prPending, setPrPending] = useState(0);
   // One source for every queue count: the arrays below feed the tab badges, headings and nav badge alike.
   const checks = data ? (data.instagram?.length ?? 0) + data.agencies.length : 0;
@@ -28,7 +48,7 @@ export default function Admin() {
   const act = (path: string, body?: object) => { setFailed(""); api("admin", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   const viewProof = (agencyId: string) => { setFailed(""); api<{ url: string }>("admin", `/admin/agencies/${agencyId}/proof`).then((r) => window.open(r.url, "_blank", "noopener"), (e: Error) => setFailed(e.message)); };
   return (<div className="ad">
-    <div className="ad-head"><div><h1>Overview</h1><p className="muted">Approvals first — queues that block real people, then numbers.</p></div></div>
+    <div className="ad-head"><div><h1>Admin home</h1><p className="muted">Approvals first — queues that block real people, then numbers.</p></div></div>
     {failed && <p role="alert" className="msg err">{failed}</p>}
     <div className="ad-alerts"><span>Phone alerts for new queues</span><PushToggle side="admin" /></div>
     <Tabs label="Admin sections" value={tab} onChange={setTab} tabs={[{ key: "overview", label: "Summary" }, { key: "checks", label: "Approvals", count: checks }, { key: "pr", label: "PR requests", count: prPending }, { key: "reports", label: "Reports", count: reports }, { key: "logs", label: "Logs" }]} />
@@ -49,6 +69,7 @@ export default function Admin() {
         </section>
       ) : <EmptyState title="All queues clear"><p>Nothing is waiting on verification, publish approval, PR requests or reports.</p></EmptyState>;
     })()}
+    <Shortcuts items={shortcuts} />
     {data.counts && Object.values(data.counts).some((n) => n > 0) && (<>
       <h2>Numbers</h2>
       <p className="muted small">One live source: these totals also feed Places below. Zero-value tiles hide.</p>

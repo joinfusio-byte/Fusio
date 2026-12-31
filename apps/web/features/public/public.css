@@ -291,6 +291,7 @@ a.pb2-hero-card:hover{box-shadow:var(--shadow-2)}
 .hp-tag{font-size:var(--fs-small);font-weight:700;color:var(--text-muted)}
 .hp-final{display:grid;gap:var(--space-4);justify-items:start;padding:var(--space-8) var(--space-6);border-radius:var(--radius-sheet);background:var(--primary);color:var(--primary-foreground);box-shadow:var(--shadow-2)}
 .hp-final h2{font-size:clamp(26px,5vw,38px);letter-spacing:-.02em;max-width:22ch} /* hardcoded-ok: design final-CTA scale */
+.hp-final h2{color:inherit} /* base.css colours headings dark; this panel is dark */
 .hp-final p{line-height:1.6;max-width:56ch;opacity:.88}
 .hp-final-btn{background:var(--surface);color:var(--primary)}
 .hp .pb-faq{gap:0}

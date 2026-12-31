@@ -6,7 +6,6 @@ html .shell.shell .hm-head{display:grid;gap:var(--space-1);min-width:0;align-con
 html .shell.shell .hm-head .btn{justify-self:start}
 html .shell.shell .hm-hello{margin:0;color:var(--text-muted);font-size:var(--fs-small)}
 html .shell.shell .hm-hello b{color:var(--text)}
-html .shell.shell .hm-progress{justify-self:start;display:inline-flex;align-items:center;min-height:var(--control);color:var(--text-muted);font-size:var(--fs-small);text-decoration:underline}
 html .shell.shell .hm-title{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);margin-bottom:10px}
 html .shell.shell .hm-title h2{margin:0;font-size:var(--fs-body);font-weight:800}
 html .shell.shell .hm-title a{color:var(--text-muted);font-size:var(--fs-caption);font-weight:700;white-space:nowrap}
@@ -41,17 +40,14 @@ html .shell.shell .hm-empty h3{margin:0;font-size:var(--fs-h3);text-transform:no
 html .shell.shell .hm-icon{display:grid;place-items:center;width:56px;height:56px;border-radius:var(--radius-full);background:var(--primary-soft);color:var(--primary)}
 @media(min-width:1024px){html .shell.shell .hm{padding:0}}
 
-.hm-explore{display:grid;gap:var(--space-3);grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
-.hm-explore a{display:grid;gap:var(--space-1);align-content:start;min-height:112px;padding:var(--space-5);border:1px solid var(--border);border-radius:var(--radius-2xl);background:var(--surface);color:var(--text);text-decoration:none;box-shadow:var(--shadow-1)}
-.hm-explore span{color:var(--text-muted);line-height:1.5}
 .hm-head h1{font-size:clamp(30px,5vw,44px)} /* hardcoded-ok: creator home hierarchy */
 
 /* Home spacing standard: sections 48 desktop / 32 mobile, cards gap 24,
    title-to-content 16. Shell carries the 40/24 top offset; add none here. */
 html .shell.shell .hm{gap:var(--space-8);padding-top:0}
-html .shell.shell .hm>section{display:grid;gap:var(--space-4);align-content:start;min-width:0}
+html .shell.shell .hm .hx-main>section,html .shell.shell .hm>section{display:grid;gap:var(--space-4);align-content:start;min-width:0}
 html .shell.shell .hm-title{margin-bottom:0}
-html .shell.shell .hm-grid,html .shell.shell .hm-actions,html .shell.shell .hm-explore{gap:var(--space-6)}
+html .shell.shell .hm-grid,html .shell.shell .hm-actions{gap:var(--space-6)}
 html .shell.shell .hm-swipe{gap:var(--space-6);padding-bottom:var(--space-2)}
 @media(min-width:1024px){html .shell.shell .hm{gap:var(--space-12)}}
-@media(max-width:767px){html .shell.shell .hm-grid,html .shell.shell .hm-actions,html .shell.shell .hm-explore,html .shell.shell .hm-swipe{gap:var(--space-4)}}
+@media(max-width:767px){html .shell.shell .hm-grid,html .shell.shell .hm-actions,html .shell.shell .hm-swipe{gap:var(--space-4)}}

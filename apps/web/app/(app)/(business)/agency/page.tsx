@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { EmptyState } from "@fusio/ui";
+import { ClipboardList, CurrencyInr, EmptyState, FileCheck2, ListChecks, Megaphone, MessagesSquare, UsersRound } from "@fusio/ui";
+import { Shortcuts, Stats, type Shortcut } from "../../../../features/shell/home-kit";
 import { useLoad } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { load } from "../../../../features/business/data";
@@ -35,13 +36,20 @@ export default function Dashboard() {
     ["Content to review", total("toReview"), "/agency/deliverables"],
     brand ? ["Creators selected", total("filled"), "/agency/growth"] : ["Approved, not marked paid", total("toPay"), "/agency/deliverables"],
   ] as [string, number, string][]).filter(([, value]) => value > 0);
+  const shortcuts: Shortcut[] = [
+    ["/agency/campaigns", "Campaigns", "Drafts, live and closed", ClipboardList],
+    ["/agency/applicants", "Applicants", "Shortlist and select", ListChecks],
+    ["/agency/deliverables", "Deliverables", "Review content, mark paid", FileCheck2],
+    brand ? ["/agency/growth", "Growth", "Spend, posts, cost per post", Megaphone] : ["/agency/finance", "Finance", "Payments and margin", CurrencyInr],
+    ...(brand ? [] : [["/agency/team", "Team", "People and clients", UsersRound] as Shortcut]),
+    ["/agency/community", "Circles", "Reach local creators", MessagesSquare],
+  ];
   return (<div className="bz">
     <div className="bz-head">
       <div>
         <h1>{agency.name}</h1>
         <p className="muted">{brand ? "Your campaigns, creators and growth." : "Campaigns for every brand you run, in one pipeline."}</p>
       </div>
-      <Link className="btn btn-outline" href={brand ? "/agency/growth" : "/agency/finance"}>{brand ? "Open Growth" : "Open Finance"}</Link>
     </div>
     {!brand && brands.length > 1 && (
       <label className="bz-switch">Brand
@@ -51,15 +59,13 @@ export default function Dashboard() {
         </select>
       </label>
     )}
-    <section className="bz-next" aria-label="Next step">
+    <Stats items={stats} />
+    <div className="hx-cols hx-split">
+    <section className="bz-next hx-top" aria-label="Next step">
       <h2>{next.title}</h2><p>{next.text}</p>
       <Link className="btn btn-primary" href={next.href} onClick={() => { if (next.campaign) sessionStorage.setItem("agency-campaign", next.campaign); }}>{next.title}</Link>
     </section>
-    {stats.length > 0 && (
-      <div className="bz-stats">
-        {stats.map(([label, value, href]) => <Link key={label} href={href}><b>{value}</b>{label}</Link>)}
-      </div>
-    )}
+    <div className="hx-main">
     <section className="bz-pipeline" aria-label="Campaign pipeline">
       <div className="bz-head"><h2>Campaign pipeline</h2><Link className="btn btn-ghost btn-sm" href="/agency/campaigns">View all campaigns</Link></div>
       {!campaigns.length
@@ -67,5 +73,8 @@ export default function Dashboard() {
         : <div className="bz-grid">{pipelineOrder(campaigns).slice(0, 6).map((c) => <PipelineCard key={c.id} c={c} agency={!brand} />)}</div>}
       <p className="muted small">Contact details appear only after you select a creator — the same consent rule as PR shortlists.</p>
     </section>
+    </div>
+    <Shortcuts items={shortcuts} className="hx-bottom" />
+    </div>
   </div>);
 }

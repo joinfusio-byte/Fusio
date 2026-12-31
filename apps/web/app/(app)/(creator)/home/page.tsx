@@ -1,11 +1,12 @@
 "use client";
-import { Tag } from "@fusio/ui";
+import { BadgeCheck, Bookmark, ClipboardList, Plus, Search, Send, Tag, Users } from "@fusio/ui";
 import Link from "next/link";
 import { CampaignCard, CardSkeletons } from "../../../../features/campaigns/card";
 import { api, toCard, useLoad, type ApiCampaign, type Me, apiAll, profileDone, type Application } from "../../../../lib/api";
 import { Pending, useGuest } from "../../load";
 import "../../../../features/campaigns/home.css";
 import { order, toItem } from "../discover/filters";
+import { Shortcuts, Stats, type Shortcut } from "../../../../features/shell/home-kit";
 
 // Home curates; Discover searches and filters. No search or filter state here.
 const load = async () => {
@@ -39,13 +40,30 @@ export default function Home() {
     : done < 100 ? { title: "Complete your profile", text: "Finish the steps that are still open.", href: "/profile", action: "Complete profile", progress: true }
     : p.instagramStatus === "none" ? { title: "Get your Instagram checked", text: "Fusio checks a code in your bio. Your follower count is self-reported until then.", href: "/profile", action: "Start the check" }
     : null;
+  const stats: [string, number, string][] = ([
+    ["In progress", data.inProgress, "/my-campaigns"],
+    ["Waiting on you", data.action.length, "/deliverables"],
+    ["Open campaigns", items.length, "/discover"],
+  ] as [string, number, string][]).filter(([, value]) => value > 0);
+  const shortcuts: Shortcut[] = guest ? [
+    ["/discover", "Discover", "Every open campaign", Search],
+    ["/circles", "Circles", "City and interest groups", Users],
+    ["/signup?as=creator", "Join Fusio", "Apply when a brief fits", Plus],
+  ] : [
+    ["/discover", "Discover", "Filter by city, pay, deadline", Search],
+    ["/my-campaigns", "My campaigns", "From applied to paid", ClipboardList],
+    ["/deliverables", "Deliverables", "Send content and links", Send],
+    ["/saved", "Saved", "Campaigns you kept", Bookmark],
+    ["/circles", "Circles", "City and interest groups", Users],
+    ["/profile/passport", "Work Passport", "Your finished work", BadgeCheck],
+  ];
   return (<div className="hm">
     <header className="hm-head">
       {<p className="hm-hello">Vanakkam{data.name ? <>, <b>{data.name}</b></> : ", creator"}</p>}<h1>{guest ? <><span>Creator campaigns</span> in your city</> : <><span>Find your next</span> collab</>}</h1>
-      {data.inProgress > 0 && <Link className="hm-progress" href="/my-campaigns">{data.inProgress} {data.inProgress === 1 ? "application" : "applications"} in progress</Link>}
       {guest && <><p>Paid and barter campaigns from verified local brands. Join when you are ready to apply.</p>
         <Link className="btn btn-primary" href="/signup?as=creator">Join Fusio</Link></>}
     </header>
+    {!guest && <Stats items={stats} />}
     {/* Action first: work waiting on the creator sits above new deals, on
         phone and desktop alike. */}
     {data.action.length > 0 && <section aria-label="Needs your action">
@@ -61,12 +79,14 @@ export default function Home() {
         </article>
       ))}</div>
     </section>}
-    {next && <section className="hm-next" aria-label="Your next step">
+    <div className="hx-cols hx-split">
+    {next && <section className="hm-next hx-top" aria-label="Your next step">
       <h2>{next.title}</h2>
       <p>{next.text}</p>
       {next.progress && <div className="hm-bar"><progress max={100} value={done} aria-label="Profile completeness" /><b>{done}%</b></div>}
       <Link className="btn btn-primary" href={next.href}>{next.action}</Link>
     </section>}
+    <div className="hx-main">
     {soon.length > 0 && <section aria-label="Closing this week">
       <div className="hm-title"><h2>Closing this week</h2><Link href="/discover?days=7">View all closing soon</Link></div>
       <div className="hm-swipe">{soon.map((c) => <CampaignCard key={c.id} c={toCard(c)} heading="h3" />)}</div>
@@ -81,13 +101,8 @@ export default function Home() {
         <Link className="btn btn-primary" href="/circles">Visit Circles</Link>
       </div>}
     </section>}
-    <section aria-label="Keep exploring">
-      <div className="hm-title"><h2>Keep exploring</h2></div>
-      <div className="hm-explore">
-        <Link href="/circles"><b>Circles</b><span>City and interest groups, including PR Circle campaigns.</span></Link>
-        <Link href="/discover"><b>Discover</b><span>Filter every open campaign by city, pay and deadline.</span></Link>
-        <Link href={guest ? "/signup?as=creator" : "/my-campaigns"}><b>{guest ? "Join Fusio" : "My campaigns"}</b><span>{guest ? "Apply when a brief fits you." : "Follow each application from applied to paid."}</span></Link>
-      </div>
-    </section>
+    </div>
+    <Shortcuts items={shortcuts} className="hx-bottom" />
+    </div>
   </div>);
 }

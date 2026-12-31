@@ -54,18 +54,17 @@ export const groups: Record<"creator" | "admin", Group[]> = {
 
 /** Avatar-menu sections while wearing the PR hat. */
 export const prGroups: Group[] = [
-  { title: "PR", items: [...headerNav.pr, i("/pr-mode/creators", "Creators", Users), i("/pr-mode/commission", "Commission", CurrencyInr)] },
+  { title: "PR", items: [i("/pr-mode", "Home", House), ...headerNav.pr, i("/pr-mode/creators", "Creators", Users), i("/pr-mode/commission", "Commission", CurrencyInr)] },
   { title: "Me", items: [i("/profile", "Profile", UserRound), i("/consents", "PR consent requests", ShieldCheck), i("/settings", "Settings", SlidersHorizontal)] },
 ];
 
-// Two tabs sit either side of the centre + on a phone, for every role including PR and admin.
+// Phone bar, same shape for every role: two tabs, Home in the centre, one tab, account last.
 export const pill = {
-  // Five tabs, the home screen in the centre, the account last.
-  creator: [i("/discover", "Discover", Search), i("/circles", "Circles", Users), i("/home", "Home", House), i("/my-campaigns", "Mine", ClipboardList), i("/profile", "Account", UserRound)],
+  creator: [i("/discover", "Discover", Search), i("/circles", "Circles", Users), i("/home", "Home", House), i("/my-campaigns", "My work", ClipboardList), i("/profile", "Account", UserRound)],
   guest: [i("/discover", "Discover", Search), i("/brand", "Brands", Users), i("/", "Home", House), i("/signup", "Join", Plus), i("/login", "Sign in", UserRound)],
-  pr: [i("/pr-mode/shortlists", "Shortlists", ListChecks), i("/pr-mode/creators", "Creators", Users), i("/pr-mode/campaigns", "Campaigns", ClipboardList), i("/pr-mode/new-campaign", "Post", Plus), i("/profile", "Account", UserRound)],
+  pr: [i("/pr-mode/shortlists", "Shortlists", ListChecks), i("/pr-mode/creators", "Creators", Users), i("/pr-mode", "Home", House), i("/pr-mode/new-campaign", "Post", Plus), i("/profile", "Account", UserRound)],
   business: [i("/agency/campaigns", "Campaigns", ClipboardList), i("/agency/applicants", "Applicants", ListChecks), i("/agency", "Home", House), i("/agency/new", "New", Plus), i("/agency/me", "Account", UserRound)],
-  admin: [i("/admin?tab=checks", "Approvals", ShieldCheck), i("/admin?tab=reports", "Reports", ClipboardList), i("/admin", "Overview", LayoutDashboard), i("/admin/lists", "Users", Users), i("/admin/options", "Account", UserRound)],
+  admin: [i("/admin?tab=checks", "Approvals", ShieldCheck), i("/admin?tab=reports", "Reports", ClipboardList), i("/admin", "Home", House), i("/admin/lists", "Users", Users), i("/admin/options", "Options", SlidersHorizontal)],
 } as const;
 
 /** Centre + sheet. Exactly the create/next actions for the hat being worn. */
@@ -81,8 +80,11 @@ export const businessActions = (kind: BusinessKind): [string, string, string][] 
 
 /** The longest matching link is the open one. A campaign page belongs to Discover. */
 export const activeHref = (path: string, items: readonly Item[]) => {
-  const at = path.startsWith("/campaigns/") ? "/discover" : path;
-  const hits = items.map((x) => x.href).filter((h) => { const base = h.split("?")[0]!; return at === base || at.startsWith(`${base}/`); });
+  if (items.some((x) => x.href === path)) return path;
+  const plain = path.split("?")[0]!;
+  const at = plain.startsWith("/campaigns/") ? "/discover" : plain;
+  // PR home is the parent of every PR screen, so it only lights up on itself.
+  const hits = items.map((x) => x.href).filter((h) => { const base = h.split("?")[0]!; return at === base || (h !== "/pr-mode" && at.startsWith(`${base}/`)); });
   // Query-tab links (/admin?tab=reports) must not steal the plain page's
   // active state: exact path prefers the link without a query.
   return hits.sort((a, b) => (a.includes("?") ? 1 : 0) - (b.includes("?") ? 1 : 0) || b.split("?")[0]!.length - a.split("?")[0]!.length)[0];

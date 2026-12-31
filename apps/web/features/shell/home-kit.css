@@ -1,0 +1,39 @@
+/* Home layout for every role. Phone: one column in DOM order. Desktop: main + side. */
+.hx-cols{display:grid;gap:var(--space-6);grid-template-columns:minmax(0,1fr);min-width:0}
+.hx-cols>*{min-width:0}
+.hx-main{display:grid;gap:var(--space-8);align-content:start}
+
+.hx-stats{display:grid;gap:var(--space-2);grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr))}
+.hx-stats a{display:grid;gap:var(--space-1);align-content:start;min-width:0;padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface);color:var(--text);text-decoration:none}
+.hx-stats b{font-size:var(--fs-h1);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hx-stats span{color:var(--text-muted);font-size:var(--fs-small)}
+
+.hx-shortcuts{display:grid;gap:var(--space-3);align-content:start;min-width:0}
+.hx-label{margin:0;font-weight:800}
+.hx-shortcuts>div{display:grid;gap:var(--space-3);grid-template-columns:repeat(2,minmax(0,1fr))}
+.hx-shortcuts a{display:grid;gap:var(--space-1) var(--space-3);justify-items:start;align-content:start;min-width:0;padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface);color:var(--text);text-decoration:none}
+.hx-shortcuts i{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--radius-full);background:var(--primary-soft);color:var(--primary)} /* hardcoded-ok: icon disc */
+.hx-shortcuts b{overflow-wrap:anywhere}
+.hx-shortcuts span{display:none;color:var(--text-muted);font-size:var(--fs-small)}
+
+@media(min-width:768px){
+  .hx-shortcuts>div{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+  .hx-shortcuts span{display:block}
+}
+
+/* Side column. Rail roles lose width to the sidebar, so they split later. */
+@media(min-width:1024px){
+  .hx-split{grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto 1fr;align-items:start} /* hardcoded-ok: side column */
+  .hx-split>.hx-main{grid-column:1;grid-row:1/span 2}
+  .hx-split>.hx-top{grid-column:2;grid-row:1}
+  .hx-split>.hx-bottom{grid-column:2;grid-row:2}
+  .hx-split:not(:has(>.hx-top))>.hx-bottom{grid-row:1/span 2}
+  .hx-split .hx-shortcuts>div{grid-template-columns:minmax(0,1fr)}
+  .hx-split .hx-shortcuts a{grid-template-columns:auto minmax(0,1fr);align-items:center}
+  .hx-split .hx-shortcuts i{grid-row:span 2}
+}
+@media(min-width:1024px) and (max-width:1279px){ /* hardcoded-ok: laptop with sidebar */
+  .fl-rail .hx-split{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  .fl-rail .hx-split>*{grid-column:1!important;grid-row:auto!important}
+  .fl-rail .hx-split .hx-shortcuts>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

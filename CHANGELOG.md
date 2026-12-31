@@ -1,5 +1,17 @@
 # Changelog
 
+## 2027-01-01 — Section padding and dark panel fix
+
+- A shared rule stripped padding and borders from classed sections; it now only resets unstyled ones.
+- Landing final call-to-action heading is readable; visitor phone header is solid. Not tested.
+
+## 2027-01-01 — Bottom nav and role Home screens
+
+- Phone bar is the same shape for every role, Home in the centre. PR gains Home; admin last tab is Options.
+- Creator, business, PR and admin Home share stats and shortcuts; desktop uses a side column.
+- New PR Home at /pr-mode. Admin tabs now follow the URL.
+- Not tested or built.
+
 ## 2027-01-01 - Phone header and bottom bar in the Ulaa style
 
 - Under 768px the header is the logo and a menu button (search, notifications, the Creator/PR switch and every screen are in the menu). Visitors keep their header.

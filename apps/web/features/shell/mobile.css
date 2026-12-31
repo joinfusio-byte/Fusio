@@ -8,6 +8,7 @@
 }
 @media(max-width:767px){ /* hardcoded-ok: mobile breakpoint */
   .shell.fl:not(.fl-hat-guest)>.fl-top{border:0;box-shadow:none;background:var(--background);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .shell.fl.fl-hat-guest>.fl-top{background:var(--background);backdrop-filter:none;-webkit-backdrop-filter:none}
   .shell.fl:not(.fl-hat-guest) .fl-top :is(.fl-chip,.fl-search-btn,.bell,.fl-avatar,.fl-avatar-wait,.fl-toggle-row){display:none}
   .shell.fl .fl-menu-btn{position:relative;display:grid;flex:none;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-full);background:none;color:var(--text);cursor:pointer} /* hardcoded-ok: thumb target */
   .shell.fl .fl-menu-btn b{position:absolute;top:2px;right:2px;min-width:18px;padding:3px 4px;border-radius:var(--radius-full);background:var(--danger);color:var(--surface);font-size:10px;line-height:1.2} /* hardcoded-ok: unread badge */

@@ -39,7 +39,7 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
   const guest = useGuest();
   const side = sideOf(path);
   const [sheet, setSheet] = useState<"add" | "search">();
-  const [counts, setCounts] = useState<{ action?: number; saved?: number; adminQueue?: number; adminChecks?: number; adminReports?: number; prRequests?: number; applicants?: number; unread?: number; photo?: string | null }>();
+  const [counts, setCounts] = useState<{ action?: number; saved?: number; adminQueue?: number; adminChecks?: number; adminReports?: number; prRequests?: number; applicants?: number; unread?: number; photo?: string | null; adminTab?: string }>();
   const [kind, setKind] = useState<BusinessKind>();
   const pr = usePrMode(side === "creator" && guest === false);
   // Brand and agency share /agency routes; the kind decides the chip and rail. Generic until it loads.
@@ -81,15 +81,17 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
   const cta = guest ? undefined
     : hat === "business" ? { href: "/agency/new", label: "+ New campaign", short: "+ New" }
     : hat === "pr" ? { href: "/pr-mode/new-campaign", label: "+ Post in a circle", short: "+ Post" } : undefined;
-  const logoHref = hat === "guest" ? "/" : hat === "pr" ? "/pr-mode/shortlists" : hat === "business" ? "/agency" : hat === "admin" ? "/admin" : "/home";
+  const logoHref = hat === "guest" ? "/" : hat === "pr" ? "/pr-mode" : hat === "business" ? "/agency" : hat === "admin" ? "/admin" : "/home";
 
   const shown = (side === "business" ? businessGroups(kind) : side === "admin" ? groups.admin : prMode ? prGroups : groups.creator)
     .map((g) => ({ ...g, items: g.items.filter((x) => !(guest && (g.title === "Me" || x.href === "/consents"))) }))
     .filter((g) => g.items.length);
   const topItems: readonly Item[] = hat === "pr" ? headerNav.pr : hat === "creator" ? headerNav.creator : hat === "admin" ? headerNav.admin : hat === "business" ? businessHeaderNav(kind) : [];
-  const current = activeHref(path, [...shown.flatMap((g) => g.items), ...topItems]);
+  // Admin queues are tabs of one page; the open tab picks the highlighted link.
+  const at = path === "/admin" && counts?.adminTab && counts.adminTab !== "overview" ? `/admin?tab=${counts.adminTab}` : path;
+  const current = activeHref(at, [...shown.flatMap((g) => g.items), ...topItems]);
   const bar: readonly Item[] = pill[hat];
-  const barOn = activeHref(path, bar);
+  const barOn = activeHref(at, bar);
   const badge = (href: string) => (href === "/my-campaigns" ? counts?.action : href === "/saved" ? counts?.saved
     : href === "/admin" ? counts?.adminQueue : href === "/admin?tab=checks" ? counts?.adminChecks : href === "/admin?tab=reports" ? counts?.adminReports : href === "/admin?tab=pr" ? counts?.prRequests
     : href === "/agency/applicants" ? counts?.applicants : 0) || 0;
@@ -116,14 +118,14 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
     const photo = n === bar.length - 1 && hat !== "guest" ? counts?.photo : undefined;
     return (
       <Link key={href} href={href} aria-label={badge(href) > 0 ? `${label}, ${badge(href)} waiting` : label} aria-current={on ? "page" : undefined}
-        onClick={(e) => { if (path !== href) return; e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}>
+        onClick={(e) => { if (at !== href) return; e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}>
         <span className="fl-tab-icon">{photo ? <img src={photo} alt="" /> : <Icon size={24} weight={on ? "fill" : "regular"} style={on ? { fill: "url(#fl-nav-grad)" } : undefined} aria-hidden />}{badge(href) > 0 && <b>{badgeText(href)}</b>}</span>
         <span>{label}</span>
       </Link>
     );
   };
   const mainAction = hat === "business" ? ["/agency/new", "New campaign"] : hat === "pr" ? ["/pr-mode/new-campaign", "Post in a circle"] : hat === "creator" ? ["/discover", "Find a campaign"] : undefined;
-  const wear = (mode: "creator" | "pr") => { pr.setMode(mode); router.push(mode === "pr" ? "/pr-mode/shortlists" : "/home"); };
+  const wear = (mode: "creator" | "pr") => { pr.setMode(mode); router.push(mode === "pr" ? "/pr-mode" : "/home"); };
 
   return (
     <div className={`${rail ? "shell fl fl-rail" : "shell fl fl-up"} fl-hat-${hat}${["/profile", "/agency/me", "/admin/options"].includes(path) ? " fl-no-foot" : ""}`}>
