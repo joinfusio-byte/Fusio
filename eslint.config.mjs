@@ -7,5 +7,5 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { plugins: { "react-hooks": hooks }, rules: { "react-hooks/rules-of-hooks": "error", "react-hooks/exhaustive-deps": "warn" } },
-  { files: ["**/*.{js,mjs}"], languageOptions: { globals: { process: "readonly", console: "readonly", require: "readonly", fetch: "readonly", URL: "readonly", document: "readonly", localStorage: "readonly", navigator: "readonly", self: "readonly", caches: "readonly", getComputedStyle: "readonly" } }, rules: { "@typescript-eslint/no-require-imports": "off" } },
+  { files: ["**/*.{js,mjs}"], languageOptions: { globals: { process: "readonly", console: "readonly", require: "readonly", fetch: "readonly", Buffer: "readonly", URL: "readonly", document: "readonly", localStorage: "readonly", navigator: "readonly", self: "readonly", caches: "readonly", getComputedStyle: "readonly" } }, rules: { "@typescript-eslint/no-require-imports": "off" } },
 );

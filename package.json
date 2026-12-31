@@ -6,7 +6,7 @@
     "dev": "turbo dev",
     "build": "turbo build",
     "typecheck": "turbo typecheck",
-    "test": "turbo test",
+    "test": "turbo test --concurrency=1",
     "lint": "eslint .",
     "web:supabase": "turbo build --filter=web^... && pnpm --filter web dev:supabase",
     "web:live": "turbo build --filter=web^... && pnpm --filter web dev:live",

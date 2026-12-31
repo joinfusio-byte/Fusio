@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { supabase } from "../../../../lib/auth";
-import { emailOpen } from "../../google";
 import { useRole } from "../../role-switch";
 import { Alert, AuthShell, Field, Sent, emailError } from "../../../../features/auth/shell";
 

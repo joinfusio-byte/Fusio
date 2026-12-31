@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { authFor, supabase } from "../../../../lib/auth";
 import { GoogleSignIn, emailOpen, googleOn } from "../../google";
 import { useRole } from "../../role-switch";
-import { Alert, AuthShell, Field, ROLE_COPY, Roles, emailError } from "../../../../features/auth/shell";
+import { Alert, AuthShell, Field, Roles, emailError } from "../../../../features/auth/shell";
 import { afterSignIn } from "../../../../lib/role";
 
 export default function Login() {
@@ -18,7 +18,6 @@ export default function Login() {
   const admin = path.startsWith("/admin") || next === "/admin";
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const side = role || "creator";
-  const copy = ROLE_COPY[side];
   const query = role ? `?as=${role}` : "";
   async function signIn(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

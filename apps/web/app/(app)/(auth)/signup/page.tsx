@@ -4,7 +4,7 @@ import { useState } from "react";
 import { supabase } from "../../../../lib/auth";
 import { emailOpen, googleOn } from "../../google";
 import { useRole } from "../../role-switch";
-import { Alert, AuthShell, Field, ROLE_COPY, Roles, Sent, emailError } from "../../../../features/auth/shell";
+import { Alert, AuthShell, Field, Roles, Sent, emailError } from "../../../../features/auth/shell";
 import { afterSignIn, readRole } from "../../../../lib/role";
 
 export default function SignUp() {
@@ -46,7 +46,6 @@ export default function SignUp() {
   // The same words for a new and an existing address, so nobody can check who has an account.
   if (sent) return <Sent text="If this address can be registered, we have sent it a link to confirm the account." email={sent} back={`/login${query}`} />;
   const side = role || "creator";
-  const copy = ROLE_COPY[side];
   const level = password.length >= 12 && /[0-9]/.test(password) && /[^a-zA-Z0-9]/.test(password) ? 3
     : password.length >= 8 && /[0-9]/.test(password) && /[a-zA-Z]/.test(password) ? 2
     : password.length >= 8 ? 1 : 0;

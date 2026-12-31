@@ -1,12 +1,12 @@
 "use client";
 import { Tag } from "@fusio/ui";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { CampaignCard, CardSkeletons } from "../../../../features/campaigns/card";
 import { api, toCard, useLoad, type ApiCampaign, type Me, type Options, apiAll } from "../../../../lib/api";
 import { Pending, useGuest } from "../../load";
 import "../../../../features/campaigns/home.css";
-import { FilterButton, FilterSheet, activeCount, matches, none, order, toItem } from "../discover/filters";
+import { activeCount, matches, none, order, toItem } from "../discover/filters";
 import { profileDone, type Application } from "../../../../lib/api";
 
 // Signed-out visitors and accounts without a profile keep the usual order.
@@ -23,9 +23,8 @@ const load = async () => {
 export default function Home() {
   const guest = useGuest();
   const [f, setF] = useState(none);
-  const [sort, setSort] = useState("");
-  const sheet = useRef<HTMLDialogElement>(null);
-  const q = f.q, cat = f.category || "All";
+  const sort = "";
+  const q = f.q;
   const { data, error, reload } = useLoad(load, true);
   if (!data) return error ? <Pending error={error} retry={reload} /> : <CardSkeletons />;
   const items = data.items.map(toItem);
