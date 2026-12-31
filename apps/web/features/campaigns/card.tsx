@@ -27,7 +27,7 @@ export function CampaignCard({ c, action = true, heading: Heading = "h2" }: { c:
         <div className="cc-pay"><span className="pay">{c.pay}</span></div>
         {c.barter && <p className="cc-receive">You receive: <b>{c.barter}</b></p>}
         <div className="cc-facts"><span className="cc-tag">{kind === "barter" ? "Barter / product" : kind === "mixed" ? "Paid + barter" : "Paid"}</span><span className={c.urgent ? "cc-tag urgent" : "cc-tag"}><Clock aria-hidden />Apply by {c.deadline}</span><span className="cc-tag">{c.category}</span>{c.featured && <span className="cc-tag cc-featured">★ Featured</span>}<span><VideoCamera aria-hidden />{c.work}</span><span><Icon name="people" />{c.followers}</span>{c.spotsLeft !== undefined && <span><Clock aria-hidden />{c.spotsLeft === 0 ? "No spots left" : `${c.spotsLeft} ${c.spotsLeft === 1 ? "spot" : "spots"} left`}</span>}</div>
-        {action && <div className="cc-actions"><Link className="btn btn-primary" href={`/campaigns/${c.slug}`}>{c.spotsLeft === 0 ? "View details" : "View details and apply"}</Link>{c.id && <SaveButton id={c.id} />}</div>}
+        {action && <div className="cc-actions"><Link className="btn btn-primary" href={`/campaigns/${c.slug}`}>{c.spotsLeft === 0 ? "View details" : "Apply now"}</Link>{c.id && <SaveButton id={c.id} />}</div>}
       </div>
     </article>
   );

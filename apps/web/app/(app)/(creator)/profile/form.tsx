@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { NumberField, Select } from "@fusio/ui";
+import { CaretRight, Check, CurrencyInr, InstagramLogo, NumberField, PencilSimple, Select, User } from "@fusio/ui";
 import { api, isSynced, useLoad, type Me, type Options } from "../../../../lib/api";
 import { Pending } from "../../load";
 
@@ -59,7 +59,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
 
   const basics = (
       <details data-done={done[0]} className="sec span" open>
-        <summary>Basics and contact{state(["name", "area", "niche", "phone"])}</summary>
+        <summary>{rail && <span className="ob-tile ob-tile-lilac"><User size={19} /></span>}<span className="ob-sec-text">Basics and contact{rail && <small>Name, area, niche, phone</small>}</span>{state(["name", "area", "niche", "phone"])}{rail && (done[0] ? <span className="ob-tick"><Check size={15} /></span> : <CaretRight size={15} className="ob-chev" />)}</summary>
         <div className="form-grid">
       <label>Name<input className="input" name="name" placeholder="Your name" required maxLength={80} defaultValue={profile ? data.name : ""} /></label>
       <label>Area<input className="input" name="area" placeholder="Your neighbourhood" required maxLength={80} defaultValue={profile?.area} /></label>
@@ -71,7 +71,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
   );
   const reach = (
       <details data-done={done[1]} className="sec span" open>
-        <summary>Instagram and reach{state(["instagram", "followers", "avgViews", "engagementRate"])}</summary>
+        <summary>{rail && <span className="ob-tile ob-tile-blush"><InstagramLogo size={19} /></span>}<span className="ob-sec-text">Instagram and reach{rail && <small>Handle, followers, views</small>}</span>{state(["instagram", "followers", "avgViews", "engagementRate"])}{rail && (done[1] ? <span className="ob-tick"><Check size={15} /></span> : <CaretRight size={15} className="ob-chev" />)}</summary>
         <div className="form-grid">
       {isSynced(profile?.followersCheckedOn) ? <>
         <input type="hidden" name="instagram" value={profile!.instagram} readOnly />
@@ -92,7 +92,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
   );
   const about = (
       <details data-done={done[2]} className="sec span" open>
-        <summary>About and portfolio{state(["languages", "bio", "portfolio"])}</summary>
+        <summary>{rail && <span className="ob-tile ob-tile-sky"><PencilSimple size={19} /></span>}<span className="ob-sec-text">About and portfolio{rail && <small>Languages, bio, links</small>}</span>{state(["languages", "bio", "portfolio"])}{rail && (done[2] ? <span className="ob-tick"><Check size={15} /></span> : <CaretRight size={15} className="ob-chev" />)}</summary>
         <div className="form-grid">
       <label>Languages you create in (optional)<input className="input" name="languages" maxLength={100} placeholder="Separate with commas" defaultValue={profile?.languages} /></label>
       <label className="span">About you (optional)<textarea className="input" name="bio" placeholder="What do you make, and who watches it?" rows={3} maxLength={300} defaultValue={profile?.bio} /></label>
@@ -103,7 +103,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
   );
   const rates = (
       <details data-done={done[3]} className="sec span" open>
-        <summary>Rates{state(["reel", "story", "post"])}</summary>
+        <summary>{rail && <span className="ob-tile ob-tile-tan"><CurrencyInr size={19} /></span>}<span className="ob-sec-text">Rates{rail && <small>Reel, story, post</small>}</span>{state(["reel", "story", "post"])}{rail && (done[3] ? <span className="ob-tick"><Check size={15} /></span> : <CaretRight size={15} className="ob-chev" />)}</summary>
         <div className="form-grid p7-rates">
       {([["reel", "Reel", profile?.reelPaise], ["story", "Story", profile?.storyPaise], ["post", "Post", profile?.postPaise]] as const).map(([name, label, current]) => (
         <label key={name}>{label} rate in ₹ (optional)<NumberField name={name} min={1} max={10_000_000} defaultValue={current ? current / 100 : ""} />{!rail && Number(v[name]) === lowest && <span className="p7-lowest">Lowest - agencies see this</span>}</label>
@@ -114,7 +114,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
   );
   const view = (
     <form onInput={() => { setDirty(true); read(); }} ref={form} className="card form-grid profile-form" onSubmit={save} onInvalidCapture={(e) => (e.target as HTMLElement).closest("details")?.setAttribute("open", "")} onChange={() => { setResult(undefined); setDirty(true); read(); }}>
-      {title && <Heading className="span">{title}</Heading>}
+      {title && <Heading className="span ob-title">Set up your<br /><b>creator profile.</b></Heading>}
       {rail ? <>{basics}{reach}{about}{rates}</> : <>{reach}{rates}{about}{basics}</>}
       <div className="save-bar span">
       {rail && <div className="ob-status">{result ? <>
@@ -134,6 +134,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail }: { heading?
   const percent = Math.round(filled / 12 * 100);
   const short = (n?: string) => (Number(n) ? new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 }).format(Number(n)) : "-");
   return (<div className="ob">
+    <span className="ob-logo"><img src="/favicon.svg" alt="" width={32} height={32} />fusio</span>
     <div className="ob-meter"><span>{count} of 4 sections complete</span><b>{percent}%</b><progress max={100} value={percent} aria-label="Profile completeness" /></div>
     {view}
     <aside>

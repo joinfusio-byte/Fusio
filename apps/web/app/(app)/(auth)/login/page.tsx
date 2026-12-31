@@ -56,12 +56,12 @@ export default function Login() {
     <span className="fa-mobile-logo"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</span>
     <h1 className="fa-welcome">Welcome <b>back.</b></h1>
     <p className="fa-sub">{lede}</p>
-    <div className="fa-google"><GoogleSignIn consent={false} /></div>
-    <p className="fa-terms">By continuing with Google, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
-    <div className="fa-change-role">
-      <p>Not a {side}? Change role</p>
+    <div className="fa-pick-role">
+      <p>I am a</p>
       <Roles role={side} onChange={(next) => { setRole(next); setFailed(""); setErrors({}); }} />
     </div>
+    <div className="fa-google"><GoogleSignIn consent={false} /></div>
+    <p className="fa-terms">By continuing with Google, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
     {emailOpen && <>
       {googleOn && <div className="fa-divider">or with email</div>}
       <form id="au-form" noValidate onSubmit={signIn}>

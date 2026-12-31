@@ -28,17 +28,17 @@ export default function Forgot() {
     setFailed(error.status === 429 ? "Too many attempts. Wait a few minutes and try again." : "Cannot send the email right now. Try again.");
   }
   if (!supabase) return (<><h1>Reset password</h1><p className="muted">Sign-in is not set up here. Pick a test user at the top of the screen.</p></>);
-  if (!emailOpen) return (<AuthShell promises={false}><h1>Sign in with Google</h1><p className="fa-sub">Fusio uses Google sign-in, so there is no password to reset.</p><Link className="fa-button" href={back}>Go to sign in</Link></AuthShell>);
   if (sent) return <Sent text="If this address has an account, we have sent it a link to set a new password." email={sent} back={back} />;
   const submit = <button type="submit" form="au-form" className="fa-button" disabled={busy} aria-busy={busy}>{busy ? "Sending" : "Send reset link"}</button>;
-  return (<AuthShell promises={false}>
-    <h1>Reset password</h1>
-    <p className="fa-sub">Enter your email and we will send a link to set a new password.</p>
+  return (<AuthShell brand promises={false}>
+    <span className="fa-mobile-logo"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</span>
+    <h1 className="fa-welcome">Forgot your <b>password?</b></h1>
+    <p className="fa-sub">Enter your email. We will send a reset link.</p>
     <form id="au-form" noValidate onSubmit={send}>
       <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" error={invalid} />
       {failed && <Alert><b>{failed}</b></Alert>}
       {submit}
     </form>
-    <p className="fa-center"><Link href={back}>Back to sign in</Link></p>
+    <p className="fa-center">Remembered it? <Link href={back}>Log in</Link></p>
   </AuthShell>);
 }

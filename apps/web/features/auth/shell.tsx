@@ -81,8 +81,9 @@ export function Alert({ children }: { children: ReactNode }) {
 
 export function Sent({ text, email, back }: { text: string; email: string; back: string }) {
   return (
-    <AuthShell promises={false}>
-      <h1>Check your email</h1>
+    <AuthShell brand promises={false}>
+      <span className="fa-mobile-logo"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</span>
+      <h1 className="fa-welcome">Check your <b>email.</b></h1>
       <p className="fa-sub" role="status">{text}</p>
       <p>Sent to <b>{email}</b></p>
       <p className="fa-sub">Nothing arrived? Check spam, or wait a minute and try again.</p>

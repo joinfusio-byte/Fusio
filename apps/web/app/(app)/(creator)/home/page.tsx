@@ -51,7 +51,7 @@ export default function Home() {
     : null;
   return (<div className={`hm${data.profile ? " hm-rail" : ""}`}>
     <header className="hm-head">
-      <h1>{guest ? <><span>Creator campaigns</span> in your city</> : <><span>Find your next</span> collab{data.name ? `, ${data.name}` : ""}</>}</h1>
+      {!guest && data.name && <p className="hm-hello">Vanakkam, <b>{data.name}</b></p>}<h1>{guest ? <><span>Creator campaigns</span> in your city</> : <><span>Find your next</span> collab</>}</h1>
       {guest && <><p>Paid and barter campaigns from verified local brands. Join when you are ready to apply.</p>
         <Link className="btn btn-primary" href="/signup?as=creator">Join Fusio</Link></>}
     </header>
@@ -65,18 +65,13 @@ export default function Home() {
       <div className="hm-stats">{data.stats.map(([href, , n, label]) => <Link key={label} href={href}><b>{typeof n === "number" && label === "Saved" ? n + change : n}</b><span>{label}</span></Link>)}</div>
     </aside>}
     <div className="hm-main">
-      <div className="hm-search">
-        <input className="input" type="search" aria-label="Search campaigns or locations" placeholder="Search campaigns or locations" value={q} onChange={(e) => setF({ ...f, q: e.target.value })} />
-        <FilterButton active={active} onClick={() => sheet.current?.showModal()} />
-      </div>
-      <div className="hm-chips" role="group" aria-label="Category">{[...new Set(["All", ...data.categories, "Other"])].map((x) => <button key={x} type="button" className="hm-chip" aria-pressed={x === cat} onClick={() => setF({ ...f, category: x === "All" ? "" : x })}>{x}</button>)}</div>
       {soon.length > 0 && !q && !active && <section aria-label="Closing this week">
         <div className="hm-title"><h2>Closing this week</h2><Link href="/discover?days=7">View all</Link></div>
         <div className="hm-swipe">{soon.map((c) => <CampaignCard key={c.id} c={c} heading="h3" />)}</div>
       </section>}
       <section aria-label="Campaigns" id="campaigns">
         <div className="hm-title"><h2>{data.profile ? "Recommended for you" : "All campaigns"}</h2><Link href="/discover">View all</Link></div>
-        <div className="hm-grid">{shown.map((c) => <CampaignCard key={c.id} c={c} heading="h3" />)}</div>
+        <div className="hm-grid">{shown.slice(0, 6).map((c) => <CampaignCard key={c.id} c={c} heading="h3" />)}</div>
         {!shown.length && <div className="hm-empty">
           <h3>No campaigns match</h3>
           <p>Try another category, or show everything that is open.</p>
@@ -84,6 +79,5 @@ export default function Home() {
         </div>}
       </section>
     </div>
-    <FilterSheet sheet={sheet} shown={shown.length} items={items} followers={followers} f={f} setF={setF} sort={sort} setSort={setSort} />
   </div>);
 }

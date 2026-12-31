@@ -163,3 +163,11 @@
 .fa:has(.fa-change-role) .fa-card{grid-template-rows:auto auto auto auto auto auto 1fr auto}
 }
 .fa-mobile-logo{text-transform:lowercase}
+
+/* Batch 26: role first, then Google. No redundant not-a-creator line. */
+.fa-pick-role{display:grid;gap:9px}
+.fa-pick-role p{font-size:12px;font-weight:700;margin-left:4px}
+.fa-google>div{background:var(--surface);border:1.5px solid var(--border)}
+
+/* Batch 27: signup, Google + email/password, same structure as login. */
+.fa-free-pill{justify-self:start;padding:7px 13px;border-radius:999px;background:var(--sage);color:var(--success);font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}

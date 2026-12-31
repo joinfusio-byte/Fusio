@@ -49,7 +49,7 @@ export default function Discover() {
   const active = activeCount(f);
   const filterProps = { items, followers, f, setF, sort, setSort };
   return (<div className="p4">
-    <Hero title={<><span className="lt">Find your next</span> campaign</>}>
+    <Hero title={<><span className="lt">Find your next</span> deal</>}>
       <p>Paid and barter campaigns from verified publishers.</p>
       <nav className="seg-x" aria-label="Campaign views">
         <Link href="/discover" aria-current="page">Discover</Link>
@@ -57,6 +57,11 @@ export default function Discover() {
         <Link href="/saved">Saved{saved !== undefined && <b className="p4-count">{saved + change}</b>}</Link>
       </nav>
     </Hero>
+    <div className="p4-counts" aria-label="Campaign counts">
+      <span className="p4-count-chip live">{items.length} Live</span>
+      <span className="p4-count-chip paid">{items.filter((i) => (i.raw.payType ?? "paid") !== "barter").length} Paid</span>
+      <span className="p4-count-chip barter">{items.filter((i) => i.raw.payType === "barter").length} Barter</span>
+    </div>
     <div className="p4-search">
       <input className="input" aria-label="Keyword" placeholder="Title, area, agency or work" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
       <FilterButton active={active} onClick={() => phone ? sheet.current?.showModal() : panel.current?.querySelector<HTMLElement>("button,input,select")?.focus()} />

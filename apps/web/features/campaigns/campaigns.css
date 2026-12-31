@@ -27,3 +27,19 @@ html :is(.shell.shell,.pb) .cc-actions .btn-primary{flex:1;min-height:48px;borde
 .cc-facts{border-top:1px solid var(--border);padding-top:12px;font-weight:600}
 .cc-actions{flex-wrap:wrap;padding-top:8px}
 .cc-actions .btn-outline{color:var(--text)}.cc-actions .msg{flex-basis:100%}
+
+/* Batch 31: deal-first card. Pay hero, Apply + heart wishlist. */
+html :is(.shell.shell,.pb) .cc{border-radius:22px}
+html :is(.shell.shell,.pb) .cc-body{gap:10px;padding:16px}
+html :is(.shell.shell,.pb) .cc-logo{width:44px;height:44px;border-radius:14px;background:var(--blush);color:var(--primary)}
+html :is(.shell.shell,.pb) .cc .cc-title{font-size:15px}
+html :is(.shell.shell,.pb) .cc-line{font-size:12px}
+html :is(.shell.shell,.pb) .cc .pay{font-size:24px;color:var(--primary)}
+html :is(.shell.shell,.pb) .cc-facts{border-top:0;padding-top:0;gap:6px}
+html :is(.shell.shell,.pb) .cc-facts>span{min-height:28px;padding:0 10px;background:var(--surface-2);font-size:11px;font-weight:700}
+html :is(.shell.shell,.pb) .cc-actions{display:grid;grid-template-columns:1fr 48px;gap:10px;padding-top:4px}
+html :is(.shell.shell,.pb) .cc-actions .btn-primary{min-height:48px;background:var(--primary);color:var(--primary-foreground);font-weight:800;box-shadow:0 12px 24px rgba(61,53,72,.24)}
+.cc-heart{display:grid;place-items:center;width:48px;height:48px;border:1.5px solid var(--border);border-radius:50%;background:var(--surface);color:var(--primary);cursor:pointer;transition:transform .15s,background .15s,color .15s}
+.cc-heart:hover{transform:scale(1.06);border-color:var(--blush)}
+.cc-heart[aria-pressed="true"]{background:#FBE9E4;border-color:#F3C6B8;color:#C2452D}
+.cc-heart:disabled{opacity:.55;cursor:wait}
