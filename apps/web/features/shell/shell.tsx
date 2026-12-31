@@ -14,6 +14,7 @@ import { api } from "../../lib/api";
 import { usePrMode } from "../pr-role/api";
 import "./shell.css";
 import "./mobile.css";
+import "./cards.css";
 
 function Panel({ open, onOpen, trigger, triggerClass, label, title, children }: { open: boolean; onOpen: (v: boolean) => void; trigger: ReactNode; triggerClass: string; label: string; title: string; children: ReactNode }) {
   return (
@@ -121,10 +122,11 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
       </Link>
     );
   };
+  const mainAction = hat === "business" ? ["/agency/new", "New campaign"] : hat === "pr" ? ["/pr-mode/new-campaign", "Post in a circle"] : hat === "creator" ? ["/discover", "Find a campaign"] : undefined;
   const wear = (mode: "creator" | "pr") => { pr.setMode(mode); router.push(mode === "pr" ? "/pr-mode/shortlists" : "/home"); };
 
   return (
-    <div className={`${rail ? "shell fl fl-rail" : "shell fl fl-up"} fl-hat-${hat}`}>
+    <div className={`${rail ? "shell fl fl-rail" : "shell fl fl-up"} fl-hat-${hat}${["/profile", "/agency/me", "/admin/options"].includes(path) ? " fl-no-foot" : ""}`}>
       <a className="fl-skip" href="#content">Skip to content</a>
       <header className={`fl-top fl-hat-${hat}`}>
         <div className="fl-inner">
@@ -156,7 +158,7 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
             )}
             {cta && <Link className="fl-cta" href={cta.href} aria-label={cta.label}><span className="fl-cta-full" aria-hidden>{cta.label}</span><span className="fl-cta-short" aria-hidden>{cta.short}</span></Link>}
             {!guest && <Bell />}
-            <Account menu={<><div className="fl-phone-only"><TopSearch scope={scope} /></div>{pr.approved && side === "creator" && !guest && (
+            <Account cta={mainAction && <Link className="btn btn-primary fl-menu-cta" href={mainAction[0]!}>{mainAction[1]}</Link>} menu={<><div className="fl-phone-only"><TopSearch scope={scope} /></div>{pr.approved && side === "creator" && !guest && (
               <div className="fl-toggle-row fl-phone-only"><div className="fl-toggle" role="group" aria-label="Creator or PR mode">
                 <button type="button" aria-pressed={!prMode} className={!prMode ? "on" : undefined} onClick={() => wear("creator")}>Creator</button>
                 <button type="button" aria-pressed={prMode} className={prMode ? "on" : undefined} onClick={() => wear("pr")}>PR</button>

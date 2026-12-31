@@ -4,6 +4,9 @@
 
 - Under 768px the header is the logo and a menu button (search, notifications, the Creator/PR switch and every screen are in the menu). Visitors keep their header.
 - Under 1024px a floating five-tab pill replaces the notched bar and centre action sheet: Home in the centre, Account last, icon only except the open tab, hides on scroll down.
+- Ulaa structure in Fusio colours: the menu is a plain-row sheet with one main button; cards are 16px with a soft shadow; campaign covers carry the pay type as a badge.
+- Phone page movement as in Ulaa: tab changes slide, other screens fade and rise, swipe moves between tabs (not on pages with fields), and account screens have no footer.
+- Discover no longer has Discover / Mine / Saved tabs (they jumped to another page). Saved sits under the bottom tab, renamed from Deals to Mine.
 
 ## 2027-01-01 - Creator Home action-first, Discover chips, Circles segments (Dusty Lilac design)
 

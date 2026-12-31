@@ -1,0 +1,25 @@
+/* Cards: 16px corners, thin border, soft tinted shadow. Campaign cards lead with the cover. */
+html .shell.fl :is(.card,.p7-card,.p6-card,.pb-card,.prr-card,.ci-card,.p8-card,.p8-section-card,.rm-card,.bz-card,.fl-table tr){border-radius:var(--radius-card);box-shadow:var(--shadow-1)}
+html .shell.fl .cc{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface);box-shadow:var(--shadow-1)}
+html .shell.fl .cc .cc-media{position:relative;height:176px;overflow:hidden} /* hardcoded-ok: cover height */
+html .shell.fl .cc .cc-media .cc-cover{width:100%;height:100%;margin:0;border-radius:0;object-fit:cover}
+html .shell.fl .cc .cc-media::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,color-mix(in srgb,var(--text) 50%,transparent),transparent 60%)}
+html .shell.fl .cc .cc-badge{position:absolute;top:16px;left:16px;z-index:1;padding:4px 12px;border-radius:var(--radius-xs);background:var(--primary);color:var(--primary-foreground);font-size:12px;font-weight:600} /* hardcoded-ok: badge */
+html .shell.fl .cc .cc-body{display:flex;flex:1;flex-direction:column;gap:var(--space-3);padding:20px} /* hardcoded-ok: card inset */
+html .shell.fl .cc .cc-title{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:18px;font-weight:700} /* hardcoded-ok: card title */
+html .shell.fl .cc .cc-actions{margin-top:auto}
+html .shell.fl .cc .cc-actions .btn{flex:1}
+/* Menu sheet: title bar, plain rows, one main button. */
+.fl-menu-cta{display:flex;justify-content:center;width:100%;margin-block:var(--space-3)}
+@media(min-width:1024px){.fl-account .fl-menu-cta{display:none}}
+@media(max-width:1023px){ /* hardcoded-ok: below-desktop breakpoint */
+  html .fx-sheet.fl-sheet.fl-account{border-radius:var(--radius-2xl) var(--radius-2xl) 0 0}
+  html .fx-sheet.fl-account .fl-head{padding-bottom:var(--space-2);margin-bottom:var(--space-2);border-bottom:1px solid var(--border)}
+  html .fx-sheet.fl-account .fl-group{display:none}
+  html .fx-sheet.fl-account .fl-list section{margin:0;padding:0;border:0;background:none;box-shadow:none}
+  html .fx-sheet.fl-sheet.fl-account .fl-list a{display:flex;align-items:center;gap:var(--space-2);min-height:48px;padding:0 16px;border:0;border-radius:var(--radius-sm);color:var(--text);font-size:16px;font-weight:500} /* hardcoded-ok: menu row */
+  html .fx-sheet.fl-sheet.fl-account .fl-list a[aria-current]{background:var(--primary-soft);color:var(--primary)}
+  html .fx-sheet.fl-sheet.fl-account .fl-list a svg{display:none}
+  html .fx-sheet.fl-sheet.fl-account .fl-list a.fl-on-bar{display:none}
+}
+@media(min-width:768px) and (max-width:1023px){html .fx-sheet.fl-sheet.fl-account .fl-list a.fl-phone-only{display:none}} /* hardcoded-ok: tablet range */

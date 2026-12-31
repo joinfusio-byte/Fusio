@@ -11,3 +11,13 @@
 @keyframes fl-out{to{opacity:0}}
 @keyframes fl-in{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* Phones: tabs slide toward their side of the bar; other screens fade and rise. */
+@media(max-width:1023px){
+  ::view-transition-new(root){animation:fl-rise .4s cubic-bezier(.16,1,.3,1) .04s both}
+  html[data-slide=next]::view-transition-new(root){animation:fl-next .32s cubic-bezier(.22,1,.36,1) both}
+  html[data-slide=prev]::view-transition-new(root){animation:fl-prev .32s cubic-bezier(.22,1,.36,1) both}
+}
+@keyframes fl-rise{from{opacity:0;transform:translateY(10px)}} /* hardcoded-ok: entrance rise */
+@keyframes fl-next{from{opacity:0;transform:translateX(22%)}}
+@keyframes fl-prev{from{opacity:0;transform:translateX(-22%)}}

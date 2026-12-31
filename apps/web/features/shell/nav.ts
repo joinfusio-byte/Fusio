@@ -61,7 +61,7 @@ export const prGroups: Group[] = [
 // Two tabs sit either side of the centre + on a phone, for every role including PR and admin.
 export const pill = {
   // Five tabs, the home screen in the centre, the account last.
-  creator: [i("/discover", "Discover", Search), i("/circles", "Circles", Users), i("/home", "Home", House), i("/my-campaigns", "Deals", ClipboardList), i("/profile", "Account", UserRound)],
+  creator: [i("/discover", "Discover", Search), i("/circles", "Circles", Users), i("/home", "Home", House), i("/my-campaigns", "Mine", ClipboardList), i("/profile", "Account", UserRound)],
   guest: [i("/discover", "Discover", Search), i("/brand", "Brands", Users), i("/", "Home", House), i("/signup", "Join", Plus), i("/login", "Sign in", UserRound)],
   pr: [i("/pr-mode/shortlists", "Shortlists", ListChecks), i("/pr-mode/creators", "Creators", Users), i("/pr-mode/campaigns", "Campaigns", ClipboardList), i("/pr-mode/new-campaign", "Post", Plus), i("/profile", "Account", UserRound)],
   business: [i("/agency/campaigns", "Campaigns", ClipboardList), i("/agency/applicants", "Applicants", ListChecks), i("/agency", "Home", House), i("/agency/new", "New", Plus), i("/agency/me", "Account", UserRound)],

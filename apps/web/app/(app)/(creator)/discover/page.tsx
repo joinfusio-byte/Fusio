@@ -11,8 +11,7 @@ import "../../../../features/campaigns/discover.css";
 
 const load = async () => {
   const [list, me] = await Promise.all([apiAll<ApiCampaign>("creator", "/campaigns"), api<Me>("creator", "/me").catch(() => null)]);
-  const saved = me?.creatorProfile ? await apiAll<ApiCampaign>("creator", "/me/saved").catch(() => null) : null;
-  return { items: list.items.map(toItem), profile: me?.creatorProfile, saved: saved?.items.length };
+  return { items: list.items.map(toItem), profile: me?.creatorProfile };
 };
 
 const LABELS: Record<keyof Filters, string> = { q: "search", city: "city", area: "area", category: "category", pay: "compensation", min: "minimum pay", max: "maximum pay", days: "deadline", followers: "follower count", fits: "follower fit" };
@@ -31,17 +30,11 @@ export default function Discover() {
   const [f, setF] = useState(none);
   useEffect(() => { const p = new URLSearchParams(location.search); const q = p.get("q") ?? "", area = p.get("area") ?? "", days = p.get("days") ?? ""; if (q || area || days) setF((old) => ({ ...old, q, area, days })); }, []);
   const [sort, setSort] = useState("");
-  const [change, setChange] = useState(0);
-  useEffect(() => {
-    const count = (e: Event) => setChange((n) => n + ((e as CustomEvent<{ on: boolean }>).detail.on ? 1 : -1));
-    addEventListener("fusio-saved", count);
-    return () => removeEventListener("fusio-saved", count);
-  }, []);
   const phone = useSyncExternalStore(watchPhone, isPhone, () => false);
   const sheet = useRef<HTMLDialogElement>(null);
   const { data, error, reload } = useLoad(load, true);
   if (!data) return error ? <Pending error={error} retry={reload} /> : <CardSkeletons />;
-  const { items, profile, saved } = data;
+  const { items, profile } = data;
   const followers = profile?.followers;
   const shown = order(items.filter((i) => matches(i, f, followers)), sort, profile);
   // For an empty result: how many would show if one filter were cleared.
@@ -58,20 +51,11 @@ export default function Discover() {
   const chipKeys = new Set<keyof Filters>(["q", "followers", "category", "pay", "days"]);
   const removable = (Object.keys(none) as (keyof Filters)[]).filter((key) => !chipKeys.has(key) && f[key] !== none[key]);
   const filterProps = { items, followers, f, setF, sort, setSort };
-  // Visitors have no applications or saved list, so they get no tabs.
-  const tabs = guest === false && (
-    <nav className="seg-x" aria-label="Campaign views">
-      <Link href="/discover" aria-current="page">Discover</Link>
-      <Link href="/my-campaigns">Mine</Link>
-      <Link href="/saved">Saved{saved !== undefined && <b className="p4-count">{saved + change}</b>}</Link>
-    </nav>
-  );
   // With nothing open, one next step: finish the profile, or go to Circles.
   const [href, action] = guest ? ["/signup", "Join Fusio"] : profileDone(profile) < 100 ? ["/profile", "Complete profile"] : ["/circles", "Browse Circles"];
   return (<div className="p4">
     <Hero title="Discover">
       <p>Every open campaign, searchable. Pay, deliverables and deadline on every card — barter is labelled barter.</p>
-      {tabs}
     </Hero>
     {items.length > 0 && <div className="p4-counts" aria-label="Campaign counts">
       <span className="p4-count-chip live">{items.length} Live</span>

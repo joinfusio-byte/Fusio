@@ -36,3 +36,5 @@
     & b{position:absolute;top:-2px;right:0;min-width:16px;padding:2px 4px;border-radius:var(--radius-full);background:var(--danger);color:var(--surface);font-size:10px;line-height:1.2;text-align:center} /* hardcoded-ok: badge */
   }
 }
+/* Account screens are app-like on phones: no footer links. */
+@media(max-width:767px){html body .shell.shell.fl.fl-no-foot>main>footer.fl-foot{display:none}} /* hardcoded-ok: mobile breakpoint */

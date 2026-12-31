@@ -9,7 +9,7 @@ import { authFor, onAdmin, supabase } from "../../lib/auth";
 import { turnOff } from "../../lib/push";
 import { usePrMode, type PrStatus } from "../pr-role/api";
 
-type Menu = { menu: ReactNode; listed: string[] };
+type Menu = { menu: ReactNode; listed: string[]; cta?: ReactNode };
 const icons: Record<string, typeof UserRound> = { "/admin": LayoutDashboard, "/agency/me": UserRound, "/agency/team": UsersRound, "/agency/notifications": BellIcon, "/pr": ClipboardList, "/profile": UserRound, "/saved": Bookmark, "/deliverables": Send, "/notifications": BellIcon, "/agency": Storefront, "/pr-mode/request": ShieldCheck, "/pr-mode/shortlists": ClipboardList, "/consents": ShieldCheck };
 
 export function Account(props: Menu) {
@@ -26,7 +26,7 @@ const prLink = (status: PrStatus | undefined): Links =>
     : [];
 
 /** A bottom sheet on a phone, a panel under the avatar on a wide screen. */
-function AccountMenu({ menu, listed }: Menu) {
+function AccountMenu({ menu, listed, cta }: Menu) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -70,12 +70,13 @@ function AccountMenu({ menu, listed }: Menu) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger className="fl-avatar" aria-label="Account menu">{photo && creator ? <img src={photo} alt="" /> : <b aria-hidden>{(admin ? email[0] : name === undefined ? "" : (name.trim() || email)[0])?.toUpperCase()}</b>}</SheetTrigger>
       <SheetContent className="fl-sheet fl-account">
-        <div className="fl-head"><SheetTitle>Account</SheetTitle><SheetClose className="fl-icon" aria-label="Close"><X size={20} aria-hidden /></SheetClose></div>
+        <div className="fl-head"><SheetTitle>Menu</SheetTitle><SheetClose className="fl-icon" aria-label="Close"><X size={20} aria-hidden /></SheetClose></div>
         <p className="fl-email">{email}</p>
         <nav className="fl-list" aria-label="All screens" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
           {menu}
           {!!extra.length && <section aria-label="More"><p className="fl-group" aria-hidden>More</p>{extra.map(([href, label]) => { const Icon = icons[href] ?? UserRound; return <Link key={href} href={href} className={href.endsWith("/notifications") ? "fl-phone-only" : undefined}><Icon size={20} aria-hidden />{label}<CaretRight className="fl-next" size={20} aria-hidden /></Link>; })}</section>}
         </nav>
+        {cta}
         <button type="button" className="btn btn-outline" onClick={() => void signOut()}>Sign out</button>
       </SheetContent>
     </Sheet>
@@ -102,7 +103,7 @@ function Picker({ menu, listed }: Menu) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger className="fl-avatar" aria-label="Account menu"><b aria-hidden>{name[0]?.toUpperCase() ?? "?"}</b></SheetTrigger>
       <SheetContent className="fl-sheet fl-account">
-        <div className="fl-head"><SheetTitle>Account</SheetTitle><SheetClose className="fl-icon" aria-label="Close"><X size={20} aria-hidden /></SheetClose></div>
+        <div className="fl-head"><SheetTitle>Menu</SheetTitle><SheetClose className="fl-icon" aria-label="Close"><X size={20} aria-hidden /></SheetClose></div>
         <nav className="fl-list" aria-label="All screens" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
           {menu}
           {!!extra.length && <section aria-label="More"><p className="fl-group" aria-hidden>More</p>{extra.map(([href, label]) => { const Icon = icons[href] ?? UserRound; return <Link key={href} href={href} className={href.endsWith("/notifications") ? "fl-phone-only" : undefined}><Icon size={20} aria-hidden />{label}<CaretRight className="fl-next" size={20} aria-hidden /></Link>; })}</section>}

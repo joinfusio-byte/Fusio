@@ -13,9 +13,10 @@ export function CardSkeletons() {
 
 export function CampaignCard({ c, action = true, heading: Heading = "h2" }: { c: Campaign & { id?: string; stars?: number | null; city?: string; urgent?: boolean; payType?: "paid" | "barter" | "mixed"; barter?: string; coverUrl?: string | null; logoUrl?: string | null; featured?: boolean; spotsLeft?: number }; action?: boolean; heading?: "h1" | "h2" | "h3" }) {
   const kind = c.payType ?? "paid";
+  const payLabel = kind === "barter" ? "Barter / product" : kind === "mixed" ? "Paid + barter" : "Paid";
   return (
     <article className="cc">
-      {c.coverUrl && <img className="cc-cover" src={c.coverUrl} alt="" loading="lazy" decoding="async" />}
+      {c.coverUrl && <div className="cc-media"><img className="cc-cover" src={c.coverUrl} alt="" loading="lazy" decoding="async" /><span className="cc-badge">{payLabel}</span></div>}
       <div className={`cc-body cc-${c.category.toLowerCase()}`}>
         <div className="cc-top">
           <span className="cc-logo" aria-hidden>{c.logoUrl ? <img src={c.logoUrl} alt="" loading="lazy" decoding="async" /> : c.agency[0]?.toUpperCase()}</span>
@@ -26,7 +27,7 @@ export function CampaignCard({ c, action = true, heading: Heading = "h2" }: { c:
         </div>
         <div className="cc-pay"><span className="pay">{c.pay}</span><span className={c.urgent ? "cc-deadline urgent" : "cc-deadline"}>Apply by {c.deadline}</span></div>
         {c.barter && <p className="cc-receive">You receive: <b>{c.barter}</b></p>}
-        <div className="cc-facts"><span className="cc-tag">{kind === "barter" ? "Barter / product" : kind === "mixed" ? "Paid + barter" : "Paid"}</span><span className="cc-tag">{c.category}</span></div>
+        <div className="cc-facts">{!c.coverUrl && <span className="cc-tag">{payLabel}</span>}<span className="cc-tag">{c.category}</span></div>
         <p className="cc-meta">{c.featured && <span>★ Featured</span>}<span><VideoCamera aria-hidden />{c.work}</span><span><Icon name="people" />{c.followers}</span>{c.spotsLeft !== undefined && <span>{c.spotsLeft === 0 ? "No spots left" : `${c.spotsLeft} ${c.spotsLeft === 1 ? "spot" : "spots"} left`}</span>}</p>
         {action && <div className="cc-actions"><Link className="btn btn-primary" href={`/campaigns/${c.slug}`}>{c.spotsLeft === 0 ? "View details" : "Apply now"}</Link>{c.id && <SaveButton id={c.id} />}</div>}
       </div>

@@ -30,7 +30,7 @@ Markdown docs are the living source of truth. Every meaningful code change must 
 ## Design rules (locked palette, replaces all older colour, type and shape rules)
 
 - Colours live only in `packages/ui/src/tokens.css`. No page-local colours or variants. Light theme only, WCAG AA.
-- Soft pastel minimalism: 24-32px cards, pill buttons, breathing space, mixed-weight headlines, one next step per screen, inline status.
+- Soft pastel minimalism: 16px cards with a thin border and soft shadow, pill buttons, breathing space, mixed-weight headlines, one next step per screen, inline status.
 - Phone: header of logo and menu; floating five-tab pill with Home in the centre and Account last; bottom sheets; safe areas; 48px targets. Desktop: creators and visitors use a top header like the landing page, business and admin use a grouped sidebar; no pill.
 - Fonts Plus Jakarta Sans and Inter; Phosphor icons; shadcn/ui primitives; Magic UI on the homepage only.
 - Where `unslop` or older docs disagree, these rules win.

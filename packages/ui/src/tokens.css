@@ -35,7 +35,7 @@
 --grid-gap:24px;--card-min:300px;--measure:72ch;--measure-narrow:56ch;
 --fs-h1-desktop:36px;--lh-heading:1.12;--lh-subheading:1.25;
 /* --radius-card/--radius-sheet avoid Tailwind's --radius-3xl utility name. */
---radius-xs:6px;--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:20px;--radius-2xl:24px;--radius-card:28px;--radius-sheet:32px;--radius-full:999px;
+--radius-xs:6px;--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:20px;--radius-2xl:24px;--radius-card:16px;--radius-sheet:32px;--radius-full:999px;
 /* Elevation merged here from the old premium --elev-* layer (same values). */
 --shadow-0:none;
 --shadow-1:0 1px 2px color-mix(in srgb,var(--primary) 6%,transparent),0 6px 18px color-mix(in srgb,var(--primary) 7%,transparent);
