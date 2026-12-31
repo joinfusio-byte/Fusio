@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-31 - UI audit batch A
+
+- Withdraw dialog stays closed until pressed; backdrop, Cancel and Escape close it; destructive Confirm is red.
+- Page changes fade out before the next screen fades in.
+- Google button shows "Continue with Google" until Google has drawn.
+- More room above the bottom bar; the bar hides behind the account sheet.
+- Discover keeps search and filters when nothing is open, with one next step.
+- The header avatar uses the display name initial and the profile colour.
+
+## 2026-12-31 - Quieter Home (not built or tested)
+
+- Removed the three number tiles. Applications in progress show as one link under the headline, only when there are any.
+- The side column appears only when there is a next step; otherwise campaigns use the full width.
+- "No open campaigns yet" is in normal case.
+
 ## 2026-12-31 - Stable Home side column (not built or tested)
 
 - Number tiles sit above the next-step card, so nothing moves when the card goes away.

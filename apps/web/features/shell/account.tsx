@@ -24,12 +24,13 @@ function AccountMenu({ menu, listed }: Menu) {
   const [email, setEmail] = useState<string | null>();
   const [photo, setPhoto] = useState<string | null>(null);
   const [isPr, setIsPr] = useState(false);
+  const [name, setName] = useState<string>();
   const agency = /^\/agency(\/|$)/.test(path);
   const pr = /^\/pr(\/|$)/.test(path);
   const creator = !agency && !admin;
   useEffect(() => {
-    if (email && creator) api<Me & { pr?: boolean }>("creator", "/me").then((me) => { setPhoto(me.creatorProfile?.photoUrl ?? null); setIsPr(!!me.pr); }, () => {});
-  }, [email, creator]);
+    if (email && !admin) api<Me & { pr?: boolean }>("creator", "/me").then((me) => { setName(me.name); setPhoto(me.creatorProfile?.photoUrl ?? null); setIsPr(!!me.pr); }, () => setName(""));
+  }, [email, admin]);
   useEffect(() => {
     const side = onAdmin();
     setAdmin(side);
@@ -50,7 +51,7 @@ function AccountMenu({ menu, listed }: Menu) {
   const signOut = () => turnOff(admin ? "admin" : "creator").catch(() => {}).then(() => authFor(admin)!.auth.signOut(admin ? { scope: "local" } : undefined)).then(() => location.assign(admin ? "/admin/login?next=/admin" : "/login"));
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger className="fl-avatar" aria-label="Account menu">{photo && creator ? <img src={photo} alt="" /> : <b aria-hidden>{email[0]!.toUpperCase()}</b>}</SheetTrigger>
+      <SheetTrigger className="fl-avatar" aria-label="Account menu">{photo && creator ? <img src={photo} alt="" /> : <b aria-hidden>{(admin ? email[0] : name === undefined ? "" : (name.trim() || email)[0])?.toUpperCase()}</b>}</SheetTrigger>
       <SheetContent className="fl-sheet fl-account">
         <div className="fl-head"><SheetTitle>Account</SheetTitle><SheetClose className="fl-icon" aria-label="Close"><X aria-hidden /></SheetClose></div>
         <p className="fl-email">{email}</p>

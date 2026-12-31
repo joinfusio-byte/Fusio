@@ -37,8 +37,8 @@ export default function MyCampaigns() {
         <div className="p6-foot">
           <div className="p6-quiet">
             {slug && <Link href={`/campaigns/${slug}`}>View campaign</Link>}
-            {(a.status === "Applied" || a.status === "Shortlisted") && <ConfirmDialog trigger="Withdraw" title="Withdraw this application?" onConfirm={() => withdraw(a.id)}>You can apply again while the campaign is open.</ConfirmDialog>}
-            {!a.quotePaise && (a.status === "Selected" || a.status === "Content Submitted") && <ConfirmDialog trigger="Cancel this work" title="Cancel this barter work?" onConfirm={() => cancel(a.id)}>Use this if you did not receive what was offered, or cannot do the work. This cannot be undone.</ConfirmDialog>}
+            {(a.status === "Applied" || a.status === "Shortlisted") && <ConfirmDialog danger trigger="Withdraw" title="Withdraw this application?" onConfirm={() => withdraw(a.id)}>You can apply again while the campaign is open.</ConfirmDialog>}
+            {!a.quotePaise && (a.status === "Selected" || a.status === "Content Submitted") && <ConfirmDialog danger trigger="Cancel this work" title="Cancel this barter work?" onConfirm={() => cancel(a.id)}>Use this if you did not receive what was offered, or cannot do the work. This cannot be undone.</ConfirmDialog>}
           </div>
           {v.cta && <Link className="btn btn-primary" href={`/deliverables#item-${a.id}`}>{v.cta}</Link>}
         </div>

@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FilterButton, FilterFields, FilterSheet, activeCount, matches, none, order, toItem, type Filters } from "./filters";
 import { CampaignCard, CardSkeletons } from "../../../../features/campaigns/card";
-import { api, useLoad, type ApiCampaign, type Me, apiAll } from "../../../../lib/api";
+import { api, profileDone, useLoad, type ApiCampaign, type Me, apiAll } from "../../../../lib/api";
 import { Pending, useGuest } from "../../load";
+import { Icon } from "../../glyph";
 import "../../../../features/campaigns/discover.css";
 
 const load = async () => {
@@ -56,25 +57,18 @@ export default function Discover() {
       <Link href="/saved">Saved{saved !== undefined && <b className="p4-count">{saved + change}</b>}</Link>
     </nav>
   );
-  // Nothing open: counts, search and filters would have nothing to work on.
-  if (!items.length) return (<div className="p4">
-    <Hero title={<><span className="lt">Find your next</span> deal</>}>{tabs}</Hero>
-    <div className="p4-empty">
-      <h2>No open campaigns yet</h2>
-      <p>Check back soon.</p>
-      {guest && <div><Link className="btn btn-primary" href="/signup">Get started</Link></div>}
-    </div>
-  </div>);
+  // With nothing open, one next step: finish the profile, or go to Circles.
+  const [href, action] = guest ? ["/signup", "Get started"] : profileDone(profile) < 100 ? ["/profile", "Complete profile"] : ["/circles", "Browse Circles"];
   return (<div className="p4">
     <Hero title={<><span className="lt">Find your next</span> deal</>}>
       <p>Paid and barter campaigns from verified publishers.</p>
       {tabs}
     </Hero>
-    <div className="p4-counts" aria-label="Campaign counts">
+    {items.length > 0 && <div className="p4-counts" aria-label="Campaign counts">
       <span className="p4-count-chip live">{items.length} Live</span>
       <span className="p4-count-chip paid">{items.filter((i) => (i.raw.payType ?? "paid") !== "barter").length} Paid</span>
       <span className="p4-count-chip barter">{items.filter((i) => i.raw.payType === "barter").length} Barter</span>
-    </div>
+    </div>}
     <div className="p4-search">
       <input className="input" aria-label="Keyword" placeholder="Title, area, agency or work" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
       {phone && <FilterButton active={active} onClick={() => sheet.current?.showModal()} />}
@@ -86,10 +80,16 @@ export default function Discover() {
         <FilterFields {...filterProps} />
       </section>}
       <div>
-        <p role="status" className="muted small">{shown.length} of {items.length} campaigns</p>
+        {items.length > 0 && <p role="status" className="muted small">{shown.length} of {items.length} campaigns</p>}
         {f.area && <button type="button" className="chip sel" onClick={() => setF({ ...f, area: "" })}>Area: {f.area} ×</button>}
         <div className="cc-grid two">{shown.map((i) => <CampaignCard key={i.card.id} c={i.card} />)}</div>
-        {!shown.length && <div className="p4-empty">
+        {!items.length && <div className="p4-empty">
+          <span className="p4-ill" aria-hidden><Icon name="search" /></span>
+          <h2>No open campaigns yet</h2>
+          <p>Check back soon.</p>
+          <div><Link className="btn btn-primary" href={href}>{action}</Link></div>
+        </div>}
+        {items.length > 0 && !shown.length && <div className="p4-empty">
           <h2>No campaigns match</h2>
           <p>Try loosening one filter - most creators start by clearing the pay or deadline limit.</p>
           <div>

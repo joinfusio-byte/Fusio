@@ -80,7 +80,7 @@ html .shell.fl main table{width:100%}
 .fl-icon{width:42px;height:42px;background:var(--surface);border:1px solid var(--border);color:var(--primary)}
 .fl-top .bell{width:42px;height:42px;border:1px solid var(--border);color:var(--primary)}
 .fl-top .bell span{top:-2px;right:-2px;min-width:17px;height:17px;font-size:10px}
-.fl-avatar{width:42px;height:42px;background:var(--blush);color:var(--primary);font-weight:800}
+.fl-avatar{width:42px;height:42px;background:var(--primary-soft);color:var(--primary);font-weight:800}
 .fl-pill{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);align-items:center;gap:2px;padding:7px;border-radius:999px;box-shadow:0 14px 32px rgba(61,53,72,.14)}
 .fl-pill a{gap:2px;min-height:0;padding:7px 0;font-size:10px;font-weight:700;color:var(--text-muted)}
 .fl-pill a[aria-current]{background:var(--primary-soft);color:var(--primary)}
@@ -155,3 +155,12 @@ html .shell.shell .gate{width:100%;max-width:440px;justify-self:center}
 /* Account menu: hide links that are already on screen, and headings left empty. */
 @media(max-width:1023px){.fl-account .fl-on-bar{display:none}.fl-account .fl-list section:not(:has(a:not(.fl-on-bar))){display:none}}
 @media(min-width:1024px){.fl-account .fl-on-top{display:none}.fl-account .fl-list section:not(:has(a:not(.fl-on-top))){display:none}}
+/* Room for the fixed bottom bar and the sticky header, at the end of a page and when jumping to a field. */
+html{scroll-padding-top:calc(88px + env(safe-area-inset-top))}
+@media(max-width:1023px){
+html{scroll-padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+html .shell.shell.fl>main{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+/* Content fades out behind the bar instead of showing around it. */
+html body .shell.shell.fl:not(:has(.fa,.sk-auth,.pb))::after{content:"";position:fixed;z-index:24;left:0;right:0;bottom:0;height:calc(92px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--background) 60%);pointer-events:none}
+body:has(.fl-account) .fl-pill{visibility:hidden}
+}

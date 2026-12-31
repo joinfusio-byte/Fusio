@@ -40,7 +40,7 @@ html .shell.shell .p6 .p6-steps li:is(.done,.now){border-color:var(--primary);co
 html .shell.shell .p6 .p6-steps li.now{font-weight:700}
 html .shell.shell .p6 .p6-steps li>span{display:none}
 html .shell.shell .p6 .p6-quiet{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
-html .shell.shell .p6 :is(.p6-quiet>*,.p6-link){min-height:48px;display:inline-flex;align-items:center;border:0;background:none;color:var(--primary);font-weight:600;cursor:pointer}
+html .shell.shell .p6 :is(.p6-quiet>:not(dialog),.p6-link){min-height:48px;display:inline-flex;align-items:center;border:0;background:none;color:var(--primary);font-weight:600;cursor:pointer}
 html .shell.shell .p6 .p6-notice{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;padding:16px;border-radius:24px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
 html .shell.shell .p6 .p6-unread{background:var(--primary-soft)}
 html .shell.shell .p6 .p6-go{grid-column:2/-1;color:var(--primary);font-weight:600;font-size:14px}

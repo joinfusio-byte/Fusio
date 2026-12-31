@@ -37,3 +37,6 @@ ol.step-flow{display:grid;gap:8px}
 .empty .ill{width:52px;height:52px;border-radius:16px}
 .empty .ill svg{width:26px;height:26px}
 .skel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+/* A closed dialog stays hidden, even inside a row that sets display on its children. */
+dialog:not([open]){display:none!important}
+html .modal .btn.btn-danger{border-color:var(--danger);background:var(--danger);color:var(--primary-foreground)}

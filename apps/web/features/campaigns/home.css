@@ -7,9 +7,6 @@ html .shell.shell .hm-next{display:grid;gap:10px;padding:24px;border-radius:32px
 html .shell.shell .hm-next h2,html .shell.shell .hm-next p,html .shell.shell .hm-title h2{margin:0}
 html .shell.shell .hm-bar{display:flex;gap:10px;align-items:center}
 html .shell.shell .hm-bar progress{flex:1;height:10px;accent-color:var(--primary)}
-html .shell.shell .hm-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-html .shell.shell .hm-stats a{display:grid;gap:2px;padding:14px;border-radius:24px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px}
-html .shell.shell .hm-stats b{font-size:24px}
 html .shell.shell .hm-search{display:flex;gap:8px}
 html .shell.shell .hm-search .input{flex:1;min-width:0;min-height:48px;border-radius:999px}
 html .shell.shell .hm-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
@@ -20,6 +17,7 @@ html .shell.shell .hm-swipe{display:grid;grid-auto-flow:column;grid-auto-columns
 html .shell.shell .hm-swipe>*{scroll-snap-align:start}
 html .shell.shell .hm-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
 html .shell.shell .hm-empty{display:grid;justify-items:center;gap:8px;padding:32px;border-radius:28px;background:var(--surface);text-align:center}
+html .shell.shell .hm-empty h3{margin:0;font-size:17px;text-transform:none;letter-spacing:normal;color:var(--text)}
 @media(min-width:1024px){html .shell.shell .hm-rail{grid-template-columns:minmax(0,1fr) 300px}html .shell.shell .hm-head,html .shell.shell .hm-main{grid-column:1}html .shell.shell .hm-side{grid-column:2;grid-row:1/span 2;position:sticky;top:80px}}
 
 /* Batch 31: deal-first home A. */
@@ -31,11 +29,6 @@ html .shell.shell .hm-chip{min-height:40px;padding:0 16px;font-weight:700;font-s
 html .shell.shell .hm-title{min-height:0;margin-bottom:10px}
 html .shell.shell .hm-title h2{font-size:15px;font-weight:800}
 html .shell.shell .hm-title a{color:var(--text-muted);font-size:12px;font-weight:700}
-html .shell.shell .hm-stats a{border-radius:18px;padding:12px}
-html .shell.shell .hm-stats a:nth-child(1){background:var(--primary-soft)}
-html .shell.shell .hm-stats a:nth-child(2){background:var(--blush)}
-html .shell.shell .hm-stats a:nth-child(3){background:var(--sage)}
-html .shell.shell .hm-stats b{font-size:19px}
 html .shell.shell .hm-next{border-radius:22px;padding:18px}
 html .shell.shell .hm-empty{border-radius:22px}
 @media(min-width:1024px){html .shell.shell .hm{padding:0}}
@@ -45,3 +38,4 @@ html .shell.shell .hm-head{gap:4px}
 
 /* A white track reads better on the blush card. */
 html .shell.shell .hm-bar progress,html .shell.shell .hm-bar progress::-webkit-progress-bar{background:var(--surface)}
+html .shell.shell .hm-progress{justify-self:start;display:inline-flex;align-items:center;min-height:48px;color:var(--text-muted);font-size:13px;text-decoration:underline}

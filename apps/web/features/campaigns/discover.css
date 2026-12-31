@@ -47,3 +47,5 @@ html .shell.shell .p4-count-chip.barter{background:var(--blush)}
 html .shell.shell .p4-panel{border-radius:22px}
 html .shell.shell .p4-empty{border-radius:22px}
 @media(min-width:1024px){html .shell.shell .p4{padding:0}}
+html .shell.shell .p4-ill{display:grid;place-items:center;width:72px;height:72px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
+html .shell.shell .p4-ill svg{width:32px;height:32px}
