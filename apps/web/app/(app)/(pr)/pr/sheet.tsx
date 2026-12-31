@@ -8,13 +8,13 @@ import { Pending } from "../../load";
 import { shortSummary } from "../../passport-view";
 import "../../../../features/pr/pr.css";
 
-type Row = { id: string; linked: boolean; instagram: string; link: string; notes: string; comment: string; decision: string; state: string; source: string; name: string; followers: number | null; avgViews: number | null; niche: string; area: string; quotePaise: number | null; appQuotePaise: number | null; commissionPaise: number; passport: { completed: number; onTime: number; onTimeOf: number; rating?: number | null } | null };
+type Row = { id: string; linked: boolean; instagram: string; link: string; notes: string; comment: string; decision: string; state: string; source: string; name: string; followers: number | null; avgViews: number | null; niche: string; area: string; quotePaise: number | null; appQuotePaise: number | null; commissionPaise: number; earnedCommissionPaise?: number; phone?: string; paid?: boolean; passport: { completed: number; onTime: number; onTimeOf: number; rating?: number | null } | null };
 type Data = {
   campaign: { id: string; title: string; area: string; status: string; payType: string; spots: number; filled: number; maxPaise: number; prOn: boolean };
   canEdit: boolean; canReview: boolean;
   assignment: { commissionBps: number; budgetPaise: number; joined: boolean; prName: string | null } | null;
   rows: Row[];
-  totals: { count: number; approved: number; quotesPaise: number; commissionPaise: number; totalPaise: number };
+  totals: { count: number; approved: number; quotesPaise: number; commissionPaise: number; expectedCommissionPaise?: number; earnedCommissionPaise?: number; totalPaise: number };
 };
 type Match = { creatorId: string; name: string; area: string; niche: string; followers: number; checked: boolean; synced?: boolean };
 
@@ -115,7 +115,8 @@ export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campai
       <li><b>{totals.count}</b> on the sheet</li>
       <li><b>{totals.approved}</b> approved</li>
       <li><b>{inr(totals.quotesPaise)}</b> approved quotes</li>
-      <li><b>{inr(totals.commissionPaise)}</b> commission</li>
+      <li><b>{inr(totals.expectedCommissionPaise ?? totals.commissionPaise)}</b> expected commission</li>
+      <li><b>{inr(totals.earnedCommissionPaise ?? 0)}</b> earned commission (paid creators)</li>
       <li><b>{inr(totals.totalPaise)}</b> total</li>
     </ul>
     {assignment && <div className="pr-budget">
@@ -160,7 +161,8 @@ export function Sheet({ side, campaignId }: { side: "creator" | "agency"; campai
             <td data-label="Quote" className="wide">
               {barter ? <span>Barter, no cash</span> : open ? edit(r, "quotePaise") : <span>{r.quotePaise === null ? "No quote" : inr(r.quotePaise)}</span>}
               {!barter && r.appQuotePaise !== null && r.appQuotePaise !== r.quotePaise && <span className="msg err">Creator asked {inr(r.appQuotePaise)}</span>}
-              {!!r.commissionPaise && <small className="muted">+ {inr(r.commissionPaise)} commission</small>}
+              {!!r.commissionPaise && <small className="muted">+ {inr(r.commissionPaise)} commission{r.paid ? " (earned)" : " (expected)"}</small>}
+              {r.phone ? <small>Phone: {r.phone}</small> : r.state === "selected" ? null : <small className="muted">Contact available after Selected</small>}
             </td>
             <td data-label="Status" className="wide">
               <b>{words[r.state]}</b>

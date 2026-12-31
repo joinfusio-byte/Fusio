@@ -50,7 +50,7 @@ test("rows, approval, totals and confirm", async () => {
   await assert.rejects(review(db, viewer, at, linked.id, { decision: "approved", quotePaise: 300000 }), code("FORBIDDEN"));
   await assert.rejects(review(db, owner, at, linked.id, { decision: "approved", quotePaise: 1 }), code("PRICE_CHANGED"));
   for (const [row, quotePaise] of [[linked, 300000], [waiting, 200000], [outside, 100000]]) await review(db, owner, at, row.id, { decision: "approved", quotePaise });
-  assert.deepEqual((await sheet(db, owner, at)).totals, { count: 3, approved: 3, quotesPaise: 600000, commissionPaise: 60000, totalPaise: 660000 });
+  assert.deepEqual((await sheet(db, owner, at)).totals, { count: 3, approved: 3, quotesPaise: 600000, commissionPaise: 60000, expectedCommissionPaise: 60000, earnedCommissionPaise: 0, totalPaise: 660000 });
 
   await apply(db, priya, at, 300000);
   await apply(db, arun, at, 250000);

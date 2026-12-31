@@ -2,7 +2,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, asc, count, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { FILLED, instagramVerified, record, StatusError } from "./applications.ts";
+import { FILLED, instagramVerified, record, StatusError, todayIn } from "./applications.ts";
 import { type Ratings, stampsFor, summarise } from "./passport.ts";
 import * as s from "./schema.ts";
 
@@ -27,6 +27,8 @@ async function access(db: Db, userId: string, campaignId: string, lock = false) 
   const as: PrAs | undefined = member ? member.role : assignment?.userId === userId && campaign.prOn ? "pr" : undefined;
   // A campaign taken down by an admin is closed to its PR too. The agency or brand team can still read it.
   if (!as || (as === "pr" && campaign.removedAt)) throw new StatusError("NOT_FOUND");
+  // Decision D5: PR access ends 7 days after the campaign deadline.
+  if (as === "pr" && todayIn() > new Date(Date.parse(campaign.deadline) + 7 * 86_400_000).toISOString().slice(0, 10)) throw new StatusError("PR_ACCESS_ENDED");
   return { campaign, assignment, as };
 }
 async function only(db: Db, userId: string, campaignId: string, who: "pr" | "manager", lock = false) {
@@ -97,19 +99,20 @@ export function accept(db: Db, userId: string, token: string) {
 export async function mine(db: Db, userId: string) {
   const items = await db.select({ campaignId: s.campaigns.id, title: s.campaigns.title, area: s.campaigns.area, agencyName: s.agencies.name, rows: sql<number>`(select count(*)::int from pr_rows r where r.campaign_id = "campaigns"."id")` })
     .from(s.prAssignments).innerJoin(s.campaigns, eq(s.campaigns.id, s.prAssignments.campaignId)).innerJoin(s.agencies, eq(s.agencies.id, s.campaigns.agencyId))
-    .where(and(eq(s.prAssignments.userId, userId), isNull(s.prAssignments.removedAt), eq(s.campaigns.prOn, true), isNull(s.campaigns.removedAt))).orderBy(asc(s.campaigns.deadline));
+    .where(and(eq(s.prAssignments.userId, userId), isNull(s.prAssignments.removedAt), eq(s.campaigns.prOn, true), isNull(s.campaigns.removedAt), sql`${s.campaigns.deadline} >= (${todayIn()}::date - 7)`)).orderBy(asc(s.campaigns.deadline));
   return { items };
 }
 
-/** Rows with live profile figures for linked creators. No phone numbers. */
+/** Rows with live profile figures. Phone only for Selected creators on this campaign (D8). */
 async function rowsOf(db: Db, campaignId: string, ratings: Ratings = "none") {
-  const rows = await db.select({ row: s.prRows, profile: s.creatorProfiles, name: s.users.name }).from(s.prRows)
+  const rows = await db.select({ row: s.prRows, profile: s.creatorProfiles, name: s.users.name, phone: s.userContacts.phone }).from(s.prRows)
     .leftJoin(s.creatorProfiles, eq(s.creatorProfiles.userId, s.prRows.creatorId))
     .leftJoin(s.users, eq(s.users.id, s.prRows.creatorId))
+    .leftJoin(s.userContacts, eq(s.userContacts.userId, s.prRows.creatorId))
     .where(eq(s.prRows.campaignId, campaignId)).orderBy(asc(s.prRows.createdAt), asc(s.prRows.id));
   const apps = await db.select().from(s.applications).where(and(eq(s.applications.campaignId, campaignId), inArray(s.applications.status, ["Applied", "Shortlisted", ...FILLED])));
   const stamps = await stampsFor(db, rows.flatMap((r) => (r.profile ? [r.profile.userId] : [])), ratings);
-  return rows.map(({ row, profile, name }) => {
+  return rows.map(({ row, profile, name, phone }) => {
     // Linked rows carry a short Work Passport summary.
     const work = profile ? summarise(stamps.get(profile.userId)!) : null;
     const summary = work && { completed: work.completed, onTime: work.onTime, onTimeOf: work.onTimeOf, ...(ratings === "none" ? {} : { rating: work.rating }) };
@@ -123,6 +126,8 @@ async function rowsOf(db: Db, campaignId: string, ratings: Ratings = "none") {
       name: profile ? name! : row.name, followers: profile ? profile.followers : row.followers, avgViews: profile ? profile.avgViews : row.avgViews,
       niche: profile ? profile.niche : row.niche, area: profile ? profile.area : row.area,
       quotePaise: selected ? app.quotePaise : row.quotePaise, appQuotePaise: app ? app.quotePaise : null,
+      // Decision D8: PR sees the phone only once the creator is Selected on this campaign.
+      ...(selected && phone ? { phone } : {}), paid: app?.status === "Paid",
     };
   });
 }
@@ -138,12 +143,14 @@ export async function sheet(db: Db, userId: string, campaignId: string) {
   const approved = rows.filter((r) => r.decision === "approved");
   const quotes = approved.reduce((sum, r) => sum + (r.quotePaise ?? 0), 0);
   const fees = approved.reduce((sum, r) => sum + commission(r.quotePaise ?? 0, bps), 0);
+  // Decision D5: expected at approval, earned only when the creator reaches Paid.
+  const earned = approved.filter((r) => r.paid).reduce((sum, r) => sum + commission(r.quotePaise ?? 0, bps), 0);
   return {
     campaign: { id: campaign.id, title: campaign.title, area: campaign.area, status: campaign.status, payType: campaign.payType, spots: campaign.spots, filled: filled!.n, maxPaise: campaign.maxPaise, prOn: campaign.prOn },
     as, canEdit: as === "pr", canReview: manager(as),
     assignment: assignment ? { commissionBps: bps, budgetPaise: assignment.budgetPaise, joined: !!assignment.userId, prName: pr?.name ?? null } : null,
-    rows: rows.map((r) => ({ ...r, commissionPaise: commission(r.quotePaise ?? 0, bps) })),
-    totals: { count: rows.length, approved: approved.length, quotesPaise: quotes, commissionPaise: fees, totalPaise: quotes + fees },
+    rows: rows.map((r) => ({ ...r, commissionPaise: commission(r.quotePaise ?? 0, bps), earnedCommissionPaise: r.decision === "approved" && r.paid ? commission(r.quotePaise ?? 0, bps) : 0 })),
+    totals: { count: rows.length, approved: approved.length, quotesPaise: quotes, commissionPaise: fees, expectedCommissionPaise: fees, earnedCommissionPaise: earned, totalPaise: quotes + fees },
   };
 }
 

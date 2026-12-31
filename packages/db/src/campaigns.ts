@@ -582,20 +582,25 @@ export async function myApplications(db: Db, userId: string, page: Page) {
 async function withDetails<T extends { id: string }>(db: Db, rows: T[]) {
   const extra = rows.length ? await db.select({
     id: s.applications.id, area: s.campaigns.area, deadline: s.campaigns.deadline, postBy: s.campaigns.postBy, submitBy: s.campaigns.submitBy,
-    payWithinDays: s.campaigns.payWithinDays, barter: s.campaigns.barter, paidAt: s.payments.paidAt,
+    payWithinDays: s.campaigns.payWithinDays, barter: s.campaigns.barter, paidAt: s.payments.paidAt, status: s.applications.status, agencyPhone: s.agencyContacts.phone,
     termsAcceptedAt: s.applications.termsAcceptedAt, postedAt: s.applications.postedAt, verifiedAt: s.applications.verifiedAt,
     exitReason: sql<string | null>`(select h.reason from application_status_history h where h.application_id = "applications".id order by h."createdAt" desc limit 1)`,
   }).from(s.applications)
     .innerJoin(s.campaigns, eq(s.campaigns.id, s.applications.campaignId))
     .leftJoin(s.payments, eq(s.payments.applicationId, s.applications.id))
+    .leftJoin(s.agencyContacts, eq(s.agencyContacts.agencyId, s.campaigns.agencyId))
     .where(inArray(s.applications.id, rows.map((r) => r.id))) : [];
-  return rows.map((row) => ({ ...row, ...extra.find((e) => e.id === row.id) }));
+  // Decision D8: the creator sees the runner's contact only from Selected onwards.
+  return rows.map((row) => { const e = extra.find((x) => x.id === row.id); if (!e) return row; const { agencyPhone, status, ...rest } = e; return { ...row, ...rest, ...(agencyPhone && FILLED.includes(status) ? { agencyPhone } : {}) }; });
 }
 
 export async function listApplicants(db: Db, actorId: string, agencyId: string, campaignId: string, page: Page) {
-  const found = await asUser(db, actorId, async (tx) => {
+  // Decision D2/D8: the brand owner watches progress on an agency-run campaign, never creator phones.
+  const [owner] = await db.select({ agencyId: s.campaigns.agencyId, brandId: s.campaigns.brandId }).from(s.campaigns).where(eq(s.campaigns.id, campaignId));
+  const brandWatching = !!owner && owner.brandId === agencyId && owner.agencyId !== agencyId;
+  const runQuery = async (tx: Db) => {
     await requireRole(tx, actorId, agencyId, [...EDITORS, "viewer"]);
-    const [campaign] = await tx.select({ id: s.campaigns.id }).from(s.campaigns).where(and(eq(s.campaigns.id, campaignId), eq(s.campaigns.agencyId, agencyId)));
+    const [campaign] = await tx.select({ id: s.campaigns.id }).from(s.campaigns).where(and(eq(s.campaigns.id, campaignId), brandWatching ? eq(s.campaigns.brandId, agencyId) : eq(s.campaigns.agencyId, agencyId)));
     if (!campaign) throw new StatusError("NOT_FOUND");
     const rows = await tx.select({
       id: s.applications.id, status: s.applications.status, quotePaise: s.applications.quotePaise, createdAt: s.applications.createdAt,
@@ -619,9 +624,10 @@ export async function listApplicants(db: Db, actorId: string, agencyId: string, 
       const rates = [reelPaise, storyPaise, postPaise].filter((n): n is number => n !== null);
       // Decision D2: the starting price shows at once, the full rate card from shortlisting.
       const full = row.status === "Shortlisted" || FILLED.includes(row.status);
-      return { ...row, creatorId, photoKey: photoAt ? photoKey(creatorId) : null, fromPaise: rates.length ? Math.min(...rates) : null, ...(full ? { reelPaise, storyPaise, postPaise } : {}), ...(phone && FILLED.includes(row.status) ? { phone } : {}) };
+      return { ...row, creatorId, photoKey: photoAt ? photoKey(creatorId) : null, fromPaise: rates.length ? Math.min(...rates) : null, ...(full ? { reelPaise, storyPaise, postPaise } : {}), ...(phone && !brandWatching && FILLED.includes(row.status) ? { phone } : {}) };
     }), page.limit);
-  });
+  };
+  const found = brandWatching ? await runQuery(db) : await asUser(db, actorId, runQuery);
   // Payments and history have no row rules for applicants, so read them on the service connection.
   const facts = found.items.length ? await db.select({ id: s.applications.id, paidAt: s.payments.paidAt,
     exitReason: sql<string | null>`(select h.reason from application_status_history h where h.application_id = "applications".id order by h."createdAt" desc limit 1)` })

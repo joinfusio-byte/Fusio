@@ -1,0 +1,80 @@
+import test from "node:test";
+import assert from "node:assert";
+import { fileURLToPath } from "node:url";
+import { PGlite } from "@electric-sql/pglite";
+import { drizzle } from "drizzle-orm/pglite";
+import { migrate } from "drizzle-orm/pglite/migrator";
+import { eq } from "drizzle-orm";
+import { adminUsers, createAgency, listApplicants, myApplications, publicProfile } from "../src/campaigns.ts";
+import { accept, addRow, exportCsv, invite, review, send, setPr, sheet } from "../src/pr.ts";
+import { todayIn } from "../src/applications.ts";
+import * as s from "../src/schema.ts";
+import { ids, seed } from "../src/seed.ts";
+
+const db = drizzle(new PGlite());
+await migrate(db, { migrationsFolder: fileURLToPath(new URL("../migrations", import.meta.url)) });
+await seed(db);
+const code = (c) => (e) => e.code === c;
+const admin = "00000000-0000-4000-8000-000000000201";
+const brandOwner = "00000000-0000-4000-8000-000000000202";
+const pr = "00000000-0000-4000-8000-000000000203";
+await db.insert(s.users).values([{ id: admin, name: "Admin" }, { id: brandOwner, name: "Brand Owner" }, { id: pr, name: "PR Person" }]);
+await db.insert(s.platformAdmins).values({ userId: admin });
+await db.update(s.userContacts).set({ phone: "9876500001" }).where(eq(s.userContacts.userId, ids.priya));
+await db.insert(s.agencyContacts).values({ agencyId: ids.agency, area: "RS Puram", phone: "9876500099" });
+
+test("phone only from Selected, for runner and creator; never public or admin", async () => {
+  const list = await listApplicants(db, ids.owner, ids.agency, ids.campaign, { limit: 50 });
+  const priya = list.items.find((a) => a.creatorId === ids.priya);
+  const arun = list.items.find((a) => a.creatorId === ids.arun);
+  assert.equal(priya.status, "Selected");
+  assert.equal(priya.phone, "9876500001");
+  assert.equal(arun.status, "Applied");
+  assert.ok(!("phone" in arun));
+  const mine = await myApplications(db, ids.priya, { limit: 50 });
+  assert.equal(mine.items[0].agencyPhone, "9876500099");
+  const his = await myApplications(db, ids.arun, { limit: 50 });
+  assert.ok(!("agencyPhone" in his.items[0]));
+  const profile = await publicProfile(db, ids.owner, ids.priya);
+  assert.ok(!JSON.stringify(profile).includes("9876500001"));
+  const users = await adminUsers(db, admin, { limit: 50 });
+  assert.ok(!JSON.stringify(users).includes("9876500001"));
+});
+
+test("brand owner watches progress on agency campaign without phones", async () => {
+  const brand = await createAgency(db, brandOwner, "Watching Brand", "brand");
+  await db.update(s.campaigns).set({ brandId: brand.id, assignedAgencyId: ids.agency, assignmentStatus: "accepted", brandBudgetPaise: 900000 }).where(eq(s.campaigns.id, ids.campaign));
+  const list = await listApplicants(db, brandOwner, brand.id, ids.campaign, { limit: 50 });
+  assert.equal(list.items.length, 2);
+  assert.ok(list.items.some((a) => a.status === "Selected"));
+  assert.ok(!JSON.stringify(list).includes("9876500001"));
+  assert.ok(!JSON.stringify(list).includes("900000"));
+});
+
+test("PR phone at Selected, expected vs earned, CSV clean, access ends deadline+7", async () => {
+  await setPr(db, ids.owner, ids.campaign, true);
+  const { token } = await invite(db, ids.owner, ids.campaign, { commissionBps: 1000, budgetPaise: 1000000 });
+  await accept(db, pr, token);
+  const row = await addRow(db, pr, ids.campaign, { instagram: "priya.sample", creatorId: ids.priya, quotePaise: 400000 });
+  await db.update(s.applications).set({ status: "Shortlisted" }).where(eq(s.applications.id, ids.application));
+  await send(db, pr, ids.campaign);
+  await review(db, ids.owner, ids.campaign, row.id, { decision: "approved", quotePaise: 400000 });
+  await db.update(s.applications).set({ status: "Selected" }).where(eq(s.applications.id, ids.application));
+  let data = await sheet(db, pr, ids.campaign);
+  assert.equal(data.rows[0].phone, "9876500001");
+  assert.equal(data.totals.expectedCommissionPaise, 40000);
+  assert.equal(data.totals.earnedCommissionPaise, 0);
+  assert.ok(!("brandBudgetPaise" in data.campaign));
+  const { csv } = await exportCsv(db, pr, ids.campaign);
+  assert.ok(!csv.includes("9876500001"));
+  await assert.rejects(sheet(db, pr, ids.draft), code("NOT_FOUND"));
+  await db.update(s.applications).set({ status: "Paid" }).where(eq(s.applications.id, ids.application));
+  data = await sheet(db, pr, ids.campaign);
+  assert.equal(data.totals.earnedCommissionPaise, 40000);
+  assert.equal(data.rows[0].earnedCommissionPaise, 40000);
+  const day = (n) => new Date(Date.parse(todayIn()) + n * 86_400_000).toISOString().slice(0, 10);
+  await db.update(s.campaigns).set({ deadline: day(-7) }).where(eq(s.campaigns.id, ids.campaign));
+  await sheet(db, pr, ids.campaign);
+  await db.update(s.campaigns).set({ deadline: day(-8) }).where(eq(s.campaigns.id, ids.campaign));
+  await assert.rejects(sheet(db, pr, ids.campaign), code("PR_ACCESS_ENDED"));
+});

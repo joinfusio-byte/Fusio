@@ -4,7 +4,7 @@ import { inr, type Application, type ApiCampaign } from "./api";
 import type { Work } from "./work";
 
 // The extra fields are optional, so the screens still work while an older API is deployed.
-export type Mine = Application & { area?: string; deadline?: string; postBy?: string | null; submitBy?: string | null; payWithinDays?: number | null; barter?: string; paidAt?: string | null };
+export type Mine = Application & { area?: string; deadline?: string; postBy?: string | null; submitBy?: string | null; payWithinDays?: number | null; barter?: string; paidAt?: string | null; agencyPhone?: string };
 export type Notice = { id: string; kind: string; readAt: string | null; campaignTitle: string; campaignId: string; createdAt?: string; agencyName?: string };
 export type Tone = "green" | "amber" | "accent" | "grey" | "red";
 export type Pill = { text: string; tone: Tone };

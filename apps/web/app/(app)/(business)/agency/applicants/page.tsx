@@ -122,7 +122,7 @@ export default function Applicants() {
             {a.bio && <p style={{ overflowWrap: "anywhere" }}>{a.bio}</p>}
             {a.portfolio && <ul className="col">{a.portfolio.split("\n").map((url) => <li key={url} style={{ overflowWrap: "anywhere" }}><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ul>}
             {a.fromPaise !== null && <p>Rates from {inr(a.fromPaise)}{[["Reel", a.reelPaise], ["Story", a.storyPaise], ["Post", a.postPaise]].map(([label, value]) => (typeof value === "number" ? ` · ${label} ${inr(value)}` : ""))}</p>}
-            {!a.phone && <p className="muted">Contact hidden</p>}
+            {!a.phone && <p className="muted">Contact hidden — available after Selected</p>}
             {a.availableOn && <p>Available from {a.availableOn}</p>}
             {a.deliveryDays && <p>Delivers in {a.deliveryDays} days</p>}
             <div className="row">

@@ -34,6 +34,7 @@ export default function MyCampaigns() {
         <Title name={a.agencyName} title={a.campaignTitle} area={a.area} {...money(a)} />
         <Facts items={[["What to do", v.todo, v.todoSub], ["By when", v.when, v.whenSub], [a.quotePaise && a.status !== "Paid" ? "Payment terms" : "Payment", pay, paySub]]} />
         <Stepper v={v} />
+        {a.agencyPhone && <p className="muted small">{a.agencyName} contact: {a.agencyPhone}</p>}
         <div className="p6-foot">
           <div className="p6-quiet">
             {slug && <Link href={`/campaigns/${slug}`}>View campaign</Link>}
