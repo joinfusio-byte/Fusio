@@ -11,7 +11,6 @@ html :is(.shell.shell,.pb) .cc .pay{font-size:var(--fs-h1);font-weight:800;color
 html :is(.shell.shell,.pb) .cc-receive{margin:0;padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--blush)}
 html :is(.shell.shell,.pb) .cc-facts{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 html :is(.shell.shell,.pb) .cc-facts>span{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 var(--space-3);border-radius:var(--radius-full);background:var(--primary-soft);font-size:var(--fs-small)}
-html :is(.shell.shell,.pb) .cc-facts>.urgent,html :is(.shell.shell,.pb) .cc-facts>.cc-featured{background:var(--accent);color:var(--accent-foreground)}
 html :is(.shell.shell,.pb) .cc-actions{display:flex;gap:var(--space-2);align-items:center;margin-top:auto}
 html :is(.shell.shell,.pb) .cc-actions .btn-primary{flex:1;min-height:48px;border-radius:var(--radius-full)}
 /* Card basics, moved from p4.css. */
@@ -34,9 +33,15 @@ html :is(.shell.shell,.pb) .cc-body{gap:10px;padding:var(--space-4)}
 html :is(.shell.shell,.pb) .cc-logo{width:44px;height:44px;border-radius:var(--radius-lg);background:var(--blush);color:var(--primary)}
 html :is(.shell.shell,.pb) .cc .cc-title{font-size:var(--fs-body)}
 html :is(.shell.shell,.pb) .cc-line{font-size:var(--fs-caption)}
-html :is(.shell.shell,.pb) .cc .pay{font-size:var(--fs-heading);color:var(--primary)}
+html :is(.shell.shell,.pb) .cc .pay{font-size:var(--fs-heading);color:var(--text);font-variant-numeric:tabular-nums}
+html :is(.shell.shell,.pb) .cc-pay{align-items:baseline;gap:var(--space-2) var(--space-3)}
+html :is(.shell.shell,.pb) .cc-deadline{font-size:var(--fs-small);font-weight:600;color:var(--text-muted)}
+html :is(.shell.shell,.pb) .cc-deadline.urgent{color:var(--danger);font-weight:700}
 html :is(.shell.shell,.pb) .cc-facts{border-top:0;padding-top:0;gap:6px}
 html :is(.shell.shell,.pb) .cc-facts>span{min-height:28px;padding:0 10px;background:var(--surface-2);font-size:var(--fs-micro);font-weight:700}
+html :is(.shell.shell,.pb) .cc-meta{display:flex;flex-wrap:wrap;gap:6px var(--space-3);margin:0;color:var(--text-muted);font-size:var(--fs-small)}
+html :is(.shell.shell,.pb) .cc-meta>span{display:inline-flex;align-items:center;gap:6px}
+html :is(.shell.shell,.pb) .cc-meta svg{width:16px;height:16px}
 html :is(.shell.shell,.pb) .cc-actions{display:grid;grid-template-columns:1fr 48px;gap:10px;padding-top:var(--space-1)}
 html :is(.shell.shell,.pb) .cc-actions .btn-primary{min-height:48px;background:var(--primary);color:var(--primary-foreground);font-weight:800;box-shadow:var(--shadow-2)}
 .cc-heart{display:grid;place-items:center;width:48px;height:48px;border:1.5px solid var(--border);border-radius:50%;background:var(--surface);color:var(--primary);cursor:pointer;transition:transform .15s,background .15s,color .15s}

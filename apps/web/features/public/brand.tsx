@@ -19,7 +19,7 @@ export function BrandPage() {
     <div className="pb pb-inapp">
       <section className="pb-hero pb-one">
         <div>
-          <h1>Creator campaigns <b>for your business.</b></h1>
+          <h1>Creator campaigns for your business.</h1>
           <p>Post what you need, choose from the creators who apply, and pay them directly.</p>
           <div className="pb-actions">
             <Link className="btn btn-primary" href="/signup?as=brand">Continue as a brand</Link>
@@ -36,7 +36,7 @@ export function BrandPage() {
       </section>
       <div className="pb-grid">{trust.map(([head, text]) => <div key={head} className="pb-card"><h2>{head}</h2><p>{text}</p></div>)}</div>
       <section className="pb-section">
-        <h2>Common <b>questions</b></h2>
+        <h2>Common questions</h2>
         <div className="pb-faq">{faq.map(([q, a]) => <details key={q} name="brand-faq" className="pb-card"><summary>{q}<span className="pb-faq-open" aria-hidden>Show answer <ChevronDown size={18} /></span></summary><p>{a}</p></details>)}</div>
       </section>
     </div>

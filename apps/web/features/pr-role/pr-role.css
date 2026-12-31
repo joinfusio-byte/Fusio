@@ -23,6 +23,7 @@
 .prr-row{display:grid;gap:var(--space-1);padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--surface)}
 .prr-row-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2)}
 .prr-hidden{color:var(--text-muted);font-size:var(--fs-label)}
+.prr-consent{color:var(--text-muted);font-size:var(--fs-label)}
 .prr-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .prr-totals{display:grid;gap:var(--space-3);list-style:none;margin:0;padding:0}
 @media(min-width:640px){.prr-totals{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -33,3 +34,9 @@
   .prr-head .btn,.prr-card .btn,.prr-actions .btn{width:100%;justify-content:center}
   .prr-actions{display:grid}
 }
+
+/* Home spacing standard: sections 48 desktop / 32 mobile, cards gap 24. */
+.prr{gap:var(--space-8)}
+.prr-grid,.prr-rows,.prr-totals{gap:var(--space-6)}
+@media(min-width:1024px){.prr{gap:var(--space-12)}}
+@media(max-width:767px){.prr-grid,.prr-rows,.prr-totals{gap:var(--space-4)}}

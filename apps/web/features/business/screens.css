@@ -13,7 +13,7 @@ html .shell.shell .bzs .g2,html .shell.shell .bzs .g3{display:grid;gap:var(--spa
 .bzs :is(.ap,.dv,.tm,.cv,.ph){display:grid;gap:var(--space-4);align-content:start;min-width:0}
 .bzs :is(.ap,.dv,.tm,.cv,.ph)>*{min-width:0}
 .bzs :is(.ap,.dv,.tm,.cv,.ph) :is(h1,h2,h3,p,dl,dd){margin:0}
-.bz-hero{display:grid;gap:var(--space-3);padding:var(--space-6);border-radius:var(--radius-sheet);background:var(--blush);overflow-wrap:anywhere}
+.bz-hero{display:grid;gap:var(--space-3);padding:var(--space-6);border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface);overflow-wrap:anywhere}
 .bz-hero progress{width:100%;height:8px;accent-color:var(--primary)}
 .ap-layout{display:grid;gap:var(--space-4);align-items:start;grid-template-columns:minmax(0,1fr)}
 .ap-layout>*{display:grid;gap:var(--space-3);align-content:start;min-width:0}

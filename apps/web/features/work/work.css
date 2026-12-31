@@ -30,7 +30,6 @@ html .shell.shell .p6 .p6-names p,html .shell.shell .p6 .p6-money span,html .she
 html .shell.shell .p6 .p6-money{display:grid;text-align:right}
 html .shell.shell .p6 .p6-money strong{font-size:var(--fs-h2)}
 html .shell.shell .p6 .p6-tile{display:grid;flex:none;place-items:center;width:48px;height:48px;border-radius:var(--radius-lg);background:var(--primary-soft);color:var(--text);font-weight:700}
-html .shell.shell .p6 :is(.p6-tile1,.p6-tile3){background:var(--blush)}
 html .shell.shell .p6 .p6-facts{display:grid;gap:var(--space-2);margin:0}
 html .shell.shell .p6 .p6-facts div{display:flex;justify-content:space-between;gap:var(--space-3)}
 html .shell.shell .p6 .p6-facts dd{display:grid;margin:0;text-align:right;font-weight:600}
@@ -54,9 +53,9 @@ html .shell.shell .p6 :is(.p6-tick,.p6-clear,.p6-empty)>span[aria-hidden] svg,ht
 html .shell.shell .p6 .p6-clear{display:flex;gap:var(--space-3);align-items:center;margin:0;padding:var(--space-4) var(--space-5);border-radius:var(--radius-2xl);background:var(--primary-soft)}
 
 /* Batch 34: My campaigns approved visual. Whose turn + stepper. */
-html .shell.shell .p6{gap:14px;padding:var(--space-1) 0 0}
-html .shell.shell .p6 h1{font-size:var(--fs-h1);font-weight:300}
-html .shell.shell .p6 h1 b{font-weight:800;color:var(--primary)}
+html .shell.shell .p6{gap:14px;padding:0}
+html .shell.shell .p6 h1{font-size:var(--fs-h1);font-weight:700;color:var(--text)}
+html .shell.shell .p6 h1 b{font-weight:inherit;color:inherit}
 html .shell.shell .p6 .p6-tabs a{min-height:44px;font-size:var(--fs-small);font-weight:700}
 html .shell.shell .p6 .p6-tabs b{background:var(--blush);color:var(--primary)}
 html .shell.shell .p6 .p6-chip{min-height:var(--touch-min);font-size:var(--fs-caption);font-weight:700}
@@ -67,9 +66,7 @@ html .shell.shell .p6 .p6-attention{background:var(--surface);border-color:var(-
 html .shell.shell .p6 .p6-pill{font-size:var(--fs-micro);font-weight:800;padding:6px 11px}
 html .shell.shell .p6 .p6-pill.p6-amber{background:var(--blush);color:var(--warning)}
 html .shell.shell .p6 .p6-tile{width:44px;height:44px;border-radius:var(--radius-lg);color:var(--primary)}
-html .shell.shell .p6 .p6-tile1{background:var(--blush)}
-html .shell.shell .p6 .p6-tile2{background:var(--sky)}
-html .shell.shell .p6 .p6-tile3{background:var(--sage)}
+/* Tiles are one colour; the hash class no longer picks a pastel. */
 html .shell.shell .p6 .p6-money strong{font-size:var(--fs-title);color:var(--primary)}
 html .shell.shell .p6 .p6-steps{position:relative}
 html .shell.shell .p6 .p6-steps:before{content:"";position:absolute;left:10%;right:10%;top:12px;height:3px;border-radius:var(--radius-full);background:var(--primary-soft)}

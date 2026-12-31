@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CaretRight, EnvelopeSimple, Heart, MapPin, Skeleton, Star, Storefront, Users, VideoCamera } from "@fusio/ui";
+import { CaretRight, Heart, MapPin, Skeleton, Star, Storefront, Users, VideoCamera } from "@fusio/ui";
 import { apiAll, toCard, type ApiCampaign } from "../../lib/api";
 import { supabase } from "../../lib/auth";
 import { CampaignCard } from "../campaigns/card";
@@ -94,11 +94,7 @@ export function PublicHome() {
             <span className="pb3-pin pb3-pin-d"><i><Heart size={13} /></i>Gym</span>
             <span className="pb3-you"><MapPin size={24} /></span>
           </div>
-          <div className="pb3-trust">
-            <div><b>Verified brands</b>Checked before publishing</div>
-            <div><b>Pay upfront clear</b>Terms before you apply</div>
-            <div><b>No platform fee</b>Direct payment, today</div>
-          </div>
+          <p className="pb3-trust-line">Verified brands · Pay shown upfront · No platform fee</p>
         </div>
         <div className="pb3-panel">
           <h2>Join Fusio</h2>
@@ -127,8 +123,7 @@ export function PublicHome() {
       </section>
 
       <section className="hp-block" aria-labelledby="hp-deals">
-        <p className="hp-eyebrow">Discover by category</p>
-        <div className="pb-title"><h2 id="hp-deals">{hasLive ? <>Open <b>now</b></> : <>What a Fusio <b>brief looks like</b></>}</h2><Link className="pb-quiet" href="/discover">View all</Link></div>
+        <div className="pb-title"><h2 id="hp-deals">{hasLive ? "Open now" : "What a Fusio brief looks like"}</h2><Link className="pb-quiet" href="/discover">View all</Link></div>
         <p className="hp-intro">{hasLive
           ? "Live campaigns from the marketplace, filtered by category. Pay and deadline are on every card."
           : "These briefs are dummy examples, labelled as such, until real campaigns are live. Real briefs carry real pay, dates and spots."}</p>
@@ -157,8 +152,7 @@ export function PublicHome() {
         )}
       </section>
 
-      <section className="hp-block hp-alt" aria-labelledby="hp-process">
-        <p className="hp-eyebrow">The process</p>
+      <section className="hp-block" aria-labelledby="hp-process">
         <h2 id="hp-process">From brief to paid, without the DM chase</h2>
         <ol className="hp-steps">
           {steps.map(([head, text], i) => (
@@ -168,48 +162,25 @@ export function PublicHome() {
       </section>
 
       <section className="hp-block" aria-labelledby="hp-cities">
-        <p className="hp-eyebrow">Made for your city</p>
         <h2 id="hp-cities">Creators and brands, city by city</h2>
         <div className="hp-seo">
-          <p><b>For creators:</b> paid local campaigns with the pay and deadline written before you apply. No &ldquo;DM for details&rdquo;, and no unpaid &ldquo;exposure&rdquo; briefs dressed up as opportunities. Connect your socials once; every application carries your real profile.</p>
-          <p><b>For brands and local businesses:</b> post one clear brief and receive applications from verified creators in your city, with audience data from their connected accounts, not screenshots.</p>
-          <p><b>For agencies:</b> run seasonal campaigns for many brands from one dashboard, with applicant pipelines, shortlists and deliverable tracking per campaign.</p>
-          <p><b>For PR:</b> build consent-based creator shortlists inside Circles, share a clean sheet with the agency, and keep commission provable per campaign.</p>
-        </div>
-        <p className="hp-intro">Creator onboarding starts in Coimbatore, Tirupur, Salem, Erode and Chennai, then widens.</p>
-      </section>
-
-      <section className="hp-block hp-alt" aria-labelledby="hp-faces">
-        <p className="hp-eyebrow">Faces of Fusio</p>
-        <h2 id="hp-faces">Real creators, shown with consent</h2>
-        <p className="hp-intro">No stock faces and no invented names. These initials placeholders become real creators, with written consent, after soft launch.</p>
-        <div className="hp-faces">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="hp-face"><span aria-hidden>?</span><b>Creator, with consent</b><small>Your niche · your city</small></div>
-          ))}
+          <p><b>For creators:</b> paid local campaigns with the pay and deadline written before you apply. No &ldquo;DM for details&rdquo;, and no unpaid &ldquo;exposure&rdquo; briefs dressed up as opportunities. <b>For brands and local businesses:</b> post one clear brief and receive applications from verified creators in your city, with audience data from their connected accounts, not screenshots.</p>
+          <p><b>For agencies and PR:</b> run seasonal campaigns for many brands from one dashboard, and build consent-based creator shortlists inside Circles with provable commission per campaign. Creator onboarding starts in Coimbatore, Tirupur, Salem, Erode and Chennai, then widens.</p>
         </div>
       </section>
 
       <section className="hp-block" aria-labelledby="hp-guides">
-        <p className="hp-eyebrow">Guides and Circles</p>
         <h2 id="hp-guides">Learn the money side, not just the content side</h2>
-        <div className="hp-grid">
+        <ul className="hp-guides">
           {guides.map(([tag, head, text]) => (
-            <article key={head} className="hp-guide">
+            <li key={head}>
               <span className="hp-tag">{tag}</span>
               <h3>{head}</h3>
               <p>{text}</p>
               <Link className="pb-quiet" href="/circles">Ask in Circles<CaretRight size={16} aria-hidden /></Link>
-            </article>
+            </li>
           ))}
-        </div>
-        <div className="hp-subscribe">
-          <div>
-            <h3>Want new campaigns by email?</h3>
-            <p>There is no mailing-list form yet, so we will not pretend otherwise. Email us and a person will add you when campaign updates start.</p>
-          </div>
-          <a className="btn btn-primary" href="mailto:joinfusio@gmail.com?subject=Subscribe%20me%20to%20Fusio%20campaign%20updates"><EnvelopeSimple size={18} aria-hidden />Email us to subscribe</a>
-        </div>
+        </ul>
       </section>
 
       <section className="hp-final">
@@ -217,12 +188,10 @@ export function PublicHome() {
         <p>Join as a creator, brand, agency or PR. Your role is chosen before sign-in, so nobody lands in the wrong dashboard.</p>
         <div className="hp-actions">
           <Link className="btn hp-final-btn" href={hrefFor(picked)}>{picked.cta}</Link>
-          <Link className="btn hp-final-ghost" href="/discover">Browse campaigns first</Link>
         </div>
       </section>
 
       <section className="hp-block" aria-labelledby="hp-faq">
-        <p className="hp-eyebrow">FAQ</p>
         <h2 id="hp-faq">Straight answers</h2>
         <div className="pb-faq">
           {faq.map(([q, a], i) => (

@@ -1,7 +1,7 @@
 /* Creator Home: curated and action-first. Search and filters live on Discover. */
 html .shell.shell .hm{display:grid;gap:var(--space-4);padding:var(--space-1) 0 0;min-width:0}
-html .shell.shell .hm h1{margin:0;font-size:var(--fs-h1);font-weight:800;line-height:1.15;color:var(--primary)}
-html .shell.shell .hm h1 span{font-weight:300;color:var(--text)}
+html .shell.shell .hm h1{margin:0;font-size:var(--fs-h1);font-weight:700;line-height:1.15;color:var(--text)}
+html .shell.shell .hm h1 span{font-weight:inherit;color:inherit}
 html .shell.shell .hm-head{display:grid;gap:var(--space-1);min-width:0;align-content:start}
 html .shell.shell .hm-head .btn{justify-self:start}
 html .shell.shell .hm-hello{margin:0;color:var(--text-muted);font-size:var(--fs-small)}
@@ -13,8 +13,8 @@ html .shell.shell .hm-title a{color:var(--text-muted);font-size:var(--fs-caption
 
 /* Needs your action: blush rows, status pill first, one dark CTA per row. */
 html .shell.shell .hm-actions{display:grid;gap:var(--space-3)}
-html .shell.shell .hm-action{display:grid;gap:var(--space-2);padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-2xl);background:var(--blush-soft);color:var(--text);box-shadow:var(--shadow-1)}
-html .shell.shell .hm-pill{justify-self:start;padding:4px 10px;border-radius:var(--radius-full);background:var(--blush);color:var(--text);font-size:var(--fs-micro);font-weight:800}
+html .shell.shell .hm-action{display:grid;gap:var(--space-2);padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-2xl);background:var(--surface);color:var(--text)}
+html .shell.shell .hm-pill{justify-self:start;padding:4px 10px;border-radius:var(--radius-full);background:var(--primary-soft);color:var(--text);font-size:var(--fs-micro);font-weight:700}
 html .shell.shell .hm-action-text{min-width:0}
 html .shell.shell .hm-action h3{margin:0;font-size:var(--fs-body);font-weight:800;overflow-wrap:anywhere}
 html .shell.shell .hm-action p{margin:2px 0 0;color:var(--text);font-size:var(--fs-small)}
@@ -25,7 +25,7 @@ html .shell.shell .hm-action .btn{min-height:48px}
 }
 
 /* One profile next step, below real work waiting on the creator. */
-html .shell.shell .hm-next{display:grid;gap:6px;padding:14px var(--space-4);border-radius:var(--radius-2xl);background:var(--blush);color:var(--text)}
+html .shell.shell .hm-next{display:grid;gap:6px;padding:14px var(--space-4);border:1px solid var(--border);border-radius:var(--radius-2xl);background:var(--surface);color:var(--text)}
 html .shell.shell .hm-next h2{margin:0;font-size:var(--fs-body-lg)}
 html .shell.shell .hm-next p{margin:0;font-size:var(--fs-small)}
 html .shell.shell .hm-next .btn{justify-self:start;min-height:48px;margin-top:var(--space-1)}
@@ -43,7 +43,15 @@ html .shell.shell .hm-icon{display:grid;place-items:center;width:56px;height:56p
 
 .hm-explore{display:grid;gap:var(--space-3);grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .hm-explore a{display:grid;gap:var(--space-1);align-content:start;min-height:112px;padding:var(--space-5);border:1px solid var(--border);border-radius:var(--radius-2xl);background:var(--surface);color:var(--text);text-decoration:none;box-shadow:var(--shadow-1)}
-.hm-explore a:nth-child(2){background:color-mix(in srgb,var(--blush) 45%,var(--surface))}
-.hm-explore a:nth-child(3){background:color-mix(in srgb,var(--sage) 45%,var(--surface))}
 .hm-explore span{color:var(--text-muted);line-height:1.5}
 .hm-head h1{font-size:clamp(30px,5vw,44px)} /* hardcoded-ok: creator home hierarchy */
+
+/* Home spacing standard: sections 48 desktop / 32 mobile, cards gap 24,
+   title-to-content 16. Shell carries the 40/24 top offset; add none here. */
+html .shell.shell .hm{gap:var(--space-8);padding-top:0}
+html .shell.shell .hm>section{display:grid;gap:var(--space-4);align-content:start;min-width:0}
+html .shell.shell .hm-title{margin-bottom:0}
+html .shell.shell .hm-grid,html .shell.shell .hm-actions,html .shell.shell .hm-explore{gap:var(--space-6)}
+html .shell.shell .hm-swipe{gap:var(--space-6);padding-bottom:var(--space-2)}
+@media(min-width:1024px){html .shell.shell .hm{gap:var(--space-12)}}
+@media(max-width:767px){html .shell.shell .hm-grid,html .shell.shell .hm-actions,html .shell.shell .hm-explore,html .shell.shell .hm-swipe{gap:var(--space-4)}}

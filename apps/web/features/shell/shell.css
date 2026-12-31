@@ -54,7 +54,7 @@ html .shell.shell.fl>main{padding-bottom:calc(112px + env(safe-area-inset-bottom
 .fl-pill .fl-centre svg{width:20px;height:20px} /* hardcoded-ok: header standard */
 html .fx-sheet.fl-sheet{position:fixed;inset:auto 0 0 0;z-index:var(--z-sheet);width:auto;height:auto;max-width:none;max-height:85dvh;overflow-y:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;background:var(--surface);color:var(--text)} /* hardcoded-ok: sheet standard */
 .fl-head{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:20px;font-weight:700} /* hardcoded-ok: sheet standard */
-.fl-group{margin:16px 12px 8px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)} /* hardcoded-ok: menu standard */
+.fl-group{margin:16px 12px 8px;font-size:var(--fs-caption);font-weight:600;color:var(--text-muted)}
 .fl-side a,.fl-list a{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:var(--radius-full);color:var(--text);font-size:14px;font-weight:500;text-decoration:none} /* hardcoded-ok: menu row standard */
 .fl-side a svg,.fl-list a svg{width:20px;height:20px;flex:none} /* hardcoded-ok: header standard */
 .fl-side a:hover{background:var(--surface-2)}
@@ -79,7 +79,7 @@ html .fx-sheet.fl-account :is(.fl-email,h3){color:var(--text)}
 /* Account menu: hide links that are already on screen, and headings left empty. */
 @media(max-width:1023px){.fl-account .fl-on-bar{display:none}.fl-account .fl-list section:not(:has(a:not(.fl-on-bar))){display:none}}
 @media(min-width:1024px){.fl-account .fl-on-top{display:none}.fl-account .fl-list section:not(:has(a:not(.fl-on-top))){display:none}}
-/* Small phones: one line at 360px. Guest Log in hides (Get started stays);
+/* Small phones: one line at 360px. Guest Log in hides (Join Fusio stays);
    business/PR dark CTA lives in the centre + sheet on phones. */
 @media(max-width:767px){
   .fl-hat-business .fl-cta,.fl-hat-pr .fl-cta{display:none}
@@ -185,4 +185,16 @@ html .shell.shell .gate{width:100%;max-width:440px;justify-self:center} /* hardc
 @media(min-width:1024px){
   .fl-rail>main{max-width:1280px;margin-inline:0}
   .fl-rail .fl-inner{width:min(1440px,calc(100% - 48px))}
+}
+
+/* Home spacing standard (2027-01-01): one vertical rhythm, every role.
+   Hero/page top 40px desktop / 24px mobile below the bar; container
+   1200 guest / 1280 signed-in with 24px inline padding (16px mobile).
+   No dead space: main carries the top offset once, pages add none. */
+@media(max-width:1023px){
+  html .shell.shell.fl>main{padding-top:var(--space-6);padding-inline:var(--space-4)}
+}
+@media(min-width:1024px){
+  html .shell.shell.fl>main{padding:var(--space-10) var(--space-6) var(--space-12)}
+  html .shell.shell.fl.fl-rail>main{max-width:1328px;padding:var(--space-10) var(--space-6) var(--space-12)}
 }

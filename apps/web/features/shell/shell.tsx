@@ -56,11 +56,11 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
   const rail = side === "business" || side === "admin";
   const chip = hat === "business" ? (kind === "brand" ? "Brand" : kind === "agency" ? "Agency" : "Brand / Agency")
     : hat === "admin" ? "Admin" : hat === "creator" ? "Creator" : hat === "pr" ? "PR mode" : /^\/pr(\/|$)/.test(path) ? "PR sheet" : undefined;
-  const scope: SearchScope = hat === "pr" ? { action: "/pr-mode/shortlists", label: "Search circles and shortlists", placeholder: "Search shortlists…" }
-    : hat === "admin" ? { action: "/admin/lists", label: "Search users and campaigns", placeholder: "Search users…" }
-    : hat === "business" && kind === "agency" ? { action: "/agency/team", label: "Search campaigns and clients", placeholder: "Search clients…" }
-    : hat === "business" ? { action: "/agency/applicants", label: "Search campaigns and applicants", placeholder: "Search applicants…" }
-    : { action: "/discover", label: "Search campaigns and circles", placeholder: "Search campaigns…" };
+  const scope: SearchScope = hat === "pr" ? { action: "/pr-mode/shortlists", label: "Search circles and shortlists", placeholder: "Search shortlists" }
+    : hat === "admin" ? { action: "/admin/lists", label: "Search users and campaigns", placeholder: "Search users" }
+    : hat === "business" && kind === "agency" ? { action: "/agency/team", label: "Search campaigns and clients", placeholder: "Search clients" }
+    : hat === "business" ? { action: "/agency/applicants", label: "Search campaigns and applicants", placeholder: "Search applicants" }
+    : { action: "/discover", label: "Search campaigns and circles", placeholder: "Search campaigns" };
   const cta = guest ? undefined
     : hat === "business" ? { href: "/agency/new", label: "+ New campaign", short: "+ New" }
     : hat === "pr" ? { href: "/pr-mode/new-campaign", label: "+ Post in a circle", short: "+ Post" } : undefined;
@@ -132,7 +132,7 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
             {cta && <Link className="fl-cta" href={cta.href} aria-label={cta.label}><span className="fl-cta-full" aria-hidden>{cta.label}</span><span className="fl-cta-short" aria-hidden>{cta.short}</span></Link>}
             {!guest && <Bell />}
             <Account menu={menu} listed={shown.flatMap((g) => g.items.map((x) => x.href))} />
-            {guest && hat !== "admin" && <Link className="fl-cta" href="/signup">Get started</Link>}
+            {guest && hat !== "admin" && <Link className="fl-cta" href="/signup">Join Fusio</Link>}
           </div>
         </div>
         {pr.approved && side === "creator" && !guest && (

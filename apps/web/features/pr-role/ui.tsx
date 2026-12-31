@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { EmptyState } from "@fusio/ui";
 import { api, inr } from "../../lib/api";
 import { Pending, useGuest } from "../../app/(app)/load";
-import { consentLabel, loadPrRequests, rupeesToPaise, usePrMode, type Shortlist } from "./api";
+import { loadPrRequests, rupeesToPaise, usePrMode, type Shortlist } from "./api";
 import "./pr-role.css";
 
 /** PR-mode pages need an approved PR role. Everyone else gets the request path, not a dead end. */
@@ -82,7 +82,7 @@ export function ShortlistForm({ onDone }: { onDone?: (id?: string) => void }) {
       </div>
       <label>Commission % (optional)<input className="input" name="commissionPercent" type="number" min="0" max="100" step="0.01" placeholder="e.g. 10" /></label>
       <label>Or flat commission ₹ (optional)<input className="input" name="commissionRupees" type="number" min="0" step="1" placeholder="Used only if % is blank" /></label>
-      <p className="prr-note"><b>Consent gate</b>Each creator approves before their payment details are shared with the brand or agency. Until then, payment details stay hidden.</p>
+      <p className="prr-note">Each creator approves before their payment details are shared with the brand or agency. Until then, payment details stay hidden.</p>
       <button className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Creating" : "Create shortlist"}</button>
     </form>
   );
@@ -121,12 +121,14 @@ export function RowList({ shortlist }: { shortlist: Shortlist }) {
         <li key={r.id} className="prr-row">
           <div className="prr-row-head">
             <b>{r.name}{r.instagram && <> · <a href={`https://www.instagram.com/${r.instagram}/`} target="_blank" rel="noreferrer">@{r.instagram}</a></>}</b>
-            <span className={`prr-pill${r.consent === "approved" ? " sage" : r.consent === "declined" ? " blush" : ""}`}>{consentLabel(r.consent)}</span>
           </div>
           <span className="prr-meta">{r.quotePaise != null ? `Quote ${inr(r.quotePaise)}` : "No quote yet"}</span>
-          {r.consent === "approved" && r.paymentDetails
-            ? <span>Payment details: {r.paymentDetails}</span>
-            : <span className="prr-hidden">Payment details hidden until the creator approves sharing them.</span>}
+          <span className="prr-consent">{r.consent === "approved"
+            ? "Creator approved sharing payment details."
+            : r.consent === "declined" || r.consent === "rejected"
+              ? "Creator declined sharing payment details."
+              : "Waiting for creator approval to share payment details."}</span>
+          {r.consent === "approved" && r.paymentDetails && <span>Payment details: {r.paymentDetails}</span>}
         </li>
       ))}
     </ul>
@@ -160,7 +162,7 @@ export function AdminPrQueue({ onCount }: { onCount?: (pending: number) => void 
       <div className="prr-grid">
         {items.map((q) => (
           <article key={q.id} className="card prr-card">
-            <div className="prr-row-head"><h2>{q.name}</h2><span className={`prr-pill${q.status === "approved" ? " sage" : q.status === "rejected" ? " blush" : ""}`}>{q.status}</span></div>
+            <div className="prr-row-head"><h2>{q.name}</h2><span className="prr-meta">{q.status === "approved" ? "Approved" : q.status === "rejected" ? "Rejected" : "Waiting for approval"}</span></div>
             <p className="prr-meta">{[q.email, q.instagram && `@${q.instagram}`, q.whatsapp && `WhatsApp ${q.whatsapp}`, q.createdAt && new Date(q.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })].filter(Boolean).join(" · ")}</p>
             {q.justification && <p><b>Why PR:</b> {q.justification}</p>}
             {q.agenciesWorked && <p><b>Agencies worked with:</b> {q.agenciesWorked}</p>}

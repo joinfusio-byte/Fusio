@@ -1,41 +1,26 @@
 /* Fusio premium layer — Dusty Lilac, Material + Apple discipline, own identity.
-   One place for elevation, glass, micro-interactions and motion so every screen
-   (creator, business, admin, PR) feels like the same product. Transform/opacity
-   only; backdrop blur only on header, bottom pill and sheets. No libraries. */
-:root{
-  --ease-out:cubic-bezier(.22,1,.36,1);
-  --ease-spring:cubic-bezier(.34,1.4,.64,1);
-  --dur-press:120ms;--dur-ui:200ms;--dur-page:320ms;
-  --elev-1:0 1px 2px color-mix(in srgb,var(--primary) 6%,transparent),0 6px 18px color-mix(in srgb,var(--primary) 7%,transparent); /* hardcoded-ok: premium elevation/motion value, defined once here */
-  --elev-2:0 2px 6px color-mix(in srgb,var(--primary) 8%,transparent),0 16px 38px color-mix(in srgb,var(--primary) 13%,transparent); /* hardcoded-ok: premium elevation/motion value, defined once here */
-  --elev-3:0 8px 20px color-mix(in srgb,var(--primary) 12%,transparent),0 28px 64px color-mix(in srgb,var(--primary) 18%,transparent); /* hardcoded-ok: premium elevation/motion value, defined once here */
-  --glass:color-mix(in srgb,var(--surface) 82%,transparent);
-  --glass-edge:color-mix(in srgb,var(--surface) 65%,var(--border));
-}
+   Elevation, press, sheet, tab, stepper and skeleton motion only; tokens
+   live in tokens.css and keyframes live in components.css. Transform and
+   opacity only; backdrop blur only on header, bottom pill and sheets. */
 html{scroll-behavior:smooth}
 html,body{overflow-x:clip}
 body{
-  background:
-    radial-gradient(58rem 34rem at 88% -12%,color-mix(in srgb,var(--primary-soft) 72%,transparent),transparent 62%),
-    radial-gradient(44rem 30rem at -14% 22%,color-mix(in srgb,var(--blush) 58%,transparent),transparent 60%),
-    radial-gradient(38rem 28rem at 108% 78%,color-mix(in srgb,var(--sky) 42%,transparent),transparent 62%),
-    var(--background);
-  background-attachment:fixed;
+  background:var(--background);
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
 }
 ::selection{background:var(--primary-soft);color:var(--text)}
 img,video,svg{max-width:100%}
-h1{letter-spacing:-.02em;text-wrap:balance}
-h2,h3{letter-spacing:-.012em;text-wrap:balance}
+h1{font-family:var(--font-display);letter-spacing:var(--tracking-display);text-wrap:balance}
+h2,h3{font-family:var(--font-display);letter-spacing:var(--tracking-heading);text-wrap:balance}
 p{text-wrap:pretty}
 
 
 /* Cards: quiet elevation, lift only where the card is a doorway. */
-.card,.bz-card,.ci-card,.ad-stats>div,.prr-card,.prr-row,.prr-totals li,.sk-card{box-shadow:var(--elev-1);border-color:color-mix(in srgb,var(--border) 78%,transparent)}
+.card,.bz-card,.ci-card,.ad-stats>div,.prr-card,.prr-row,.prr-totals li,.sk-card{box-shadow:var(--shadow-1);border-color:color-mix(in srgb,var(--border) 78%,transparent)}
 @media(hover:hover) and (pointer:fine){
   .bz-card,.ci-card,.prr-card,.cc{transition:transform var(--dur-ui) var(--ease-out),box-shadow var(--dur-ui) var(--ease-out),border-color var(--dur-ui) var(--ease-out)}
-  .bz-card:hover,.ci-card:hover,.prr-card:hover,.cc:hover{box-shadow:var(--elev-2);border-color:var(--border)} /* hardcoded-ok: premium elevation/motion value, defined once here */
-  .btn-primary:hover{box-shadow:var(--elev-2)}
+  .bz-card:hover,.ci-card:hover,.prr-card:hover,.cc:hover{box-shadow:var(--shadow-2);border-color:var(--border)}
+  .btn-primary:hover{box-shadow:var(--shadow-2)}
 }
 /* Pressed: one spring everywhere. */
 .btn:active:not(:disabled),.chip:active,.fl-cta:active,.fl-login:active,.fl-toggle button:active,
@@ -43,15 +28,15 @@ p{text-wrap:pretty}
 .btn,.chip,.fl-cta,.fl-login,.fl-toggle button,.fl-pill a,.fl-pill .fl-centre,.prr-seg button,.seg-x a{
   transition:transform var(--dur-press) var(--ease-spring),background-color var(--dur-press) var(--ease-out),color var(--dur-press) var(--ease-out),box-shadow var(--dur-ui) var(--ease-out),border-color var(--dur-press) var(--ease-out)}
 /* Focus: one visible ring, never removed. */
-:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:var(--radius-sm)} /* hardcoded-ok: premium elevation/motion value, defined once here */
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:var(--radius-sm)}
 .input:focus-visible{outline-offset:0}
 
 /* Creator|PR toggle + segmented controls animate their chosen state. */
 
 /* Hierarchy: page titles, stats and hero cards read first. */
-.shell main h1{font-size:clamp(var(--fs-h1),4.6vw,var(--fs-display-sm));font-weight:800;line-height:1.12;color:var(--primary)}
-.bz-stats b,.ad-stats dd:first-of-type,.prr-totals b,.cv-stats b{letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.bz-hero,.hm-next,.prr-note{box-shadow:var(--elev-1)}
+.shell main h1{font-size:clamp(var(--fs-h1),4.6vw,var(--fs-display-sm));font-weight:var(--fw-bold);letter-spacing:var(--tracking-display);line-height:1.12;color:var(--text)}
+.bz-stats b,.ad-stats dd:first-of-type,.prr-totals b,.cv-stats b{letter-spacing:var(--tracking-display);font-variant-numeric:tabular-nums}
+.bz-hero,.hm-next,.prr-note{box-shadow:var(--shadow-1)}
 .cc-pay,.bz-pill,.prr-pill{font-variant-numeric:tabular-nums}
 
 /* Status language: same tint + ink pairing everywhere, contrast-safe on pastels. */
@@ -71,38 +56,27 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--border-strong
 /* Skeleton shimmer: one sweep, GPU-cheap, stops for reduced motion below. */
 .skel{position:relative;overflow:hidden;background:var(--surface-2)}
 .skel::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 22%,color-mix(in srgb,var(--surface) 78%,transparent) 50%,transparent 78%);transform:translateX(-110%);animation:fx-shimmer 1.35s var(--ease-out) infinite}
-@keyframes fx-shimmer{to{transform:translateX(110%)}}
 
 /* Sheets rise like an app; overlay fades. Drag handle on phones. */
-.fx-overlay{background:color-mix(in srgb,var(--primary) 34%,transparent);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fx-fade var(--dur-ui) var(--ease-out)} /* hardcoded-ok: premium elevation/motion value, defined once here */
-@keyframes fx-fade{from{opacity:0}}
+.fx-overlay{background:color-mix(in srgb,var(--primary) 34%,transparent);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fx-fade var(--dur-ui) var(--ease-out)}
 @media(max-width:1023px){
-  html .fx-sheet.fl-sheet{animation:fx-rise var(--dur-page) var(--ease-out);box-shadow:var(--elev-3)}
+  html .fx-sheet.fl-sheet{animation:fx-rise var(--dur-page) var(--ease-out);box-shadow:var(--shadow-3)}
   html .fx-sheet.fl-sheet::before{content:"";display:block;width:40px;height:4px;margin:0 auto var(--space-3);border-radius:var(--radius-full);background:var(--border-strong)} /* hardcoded-ok: sheet drag handle */
 }
-@keyframes fx-rise{from{transform:translateY(28px);opacity:.4}} /* hardcoded-ok: premium elevation/motion value, defined once here */
-@media(min-width:1024px){html .fx-sheet.fl-account{animation:fx-pop var(--dur-ui) var(--ease-out);box-shadow:var(--elev-3)}}
-@keyframes fx-pop{from{transform:translateY(-6px) scale(.985);opacity:0}} /* hardcoded-ok: premium elevation/motion value, defined once here */
+@media(min-width:1024px){html .fx-sheet.fl-account{animation:fx-pop var(--dur-ui) var(--ease-out);box-shadow:var(--shadow-3)}}
 
-/* Content settles in once per screen; staggered only by structure, capped. */
-@media(prefers-reduced-motion:no-preference){
-  .shell main>*{animation:fx-enter var(--dur-page) var(--ease-out) both}
-  .shell main>*:nth-child(2){animation-delay:35ms}
-  .shell main>*:nth-child(3){animation-delay:70ms}
-  .shell main>*:nth-child(n+4){animation-delay:100ms}
-}
-@keyframes fx-enter{from{opacity:0;transform:translateY(10px)}} /* hardcoded-ok: premium elevation/motion value, defined once here */
+/* No page-level enter animation: animating main>* double-moved every
+   section (visible shake). Geometry reserves are at the end of this file. */
 
 /* Mobile: completely app-like. Header spacing lives only in shell.css. */
 @media(max-width:1023px){
-  body{background-attachment:scroll}
   .shell main{padding-inline:var(--space-4)}
   .shell main h1{font-size:clamp(24px,7vw,var(--fs-display-sm))} /* hardcoded-ok: fluid phone title floor */
   .btn{min-height:48px} /* hardcoded-ok: 48px touch target */
   .input,textarea.input,select.input{min-height:52px;font-size:var(--fs-body-lg)} /* hardcoded-ok: 16px stops iOS focus zoom */
   .fl-list a,.fl-actions a{min-height:52px} /* hardcoded-ok: sheet rows are thumb targets */
   /* Sticky primary action above the bottom pill on form screens. */
-  .prr-form>.btn-primary,.gate>.btn-primary{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:5;box-shadow:var(--elev-2)} /* hardcoded-ok: clears the bottom pill */
+  .prr-form>.btn-primary,.gate>.btn-primary{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:5;box-shadow:var(--shadow-2)} /* hardcoded-ok: clears the bottom pill */
   .hm-swipe,.p4-quick,.chips{scroll-padding-inline:var(--space-4);-webkit-overflow-scrolling:touch}
   .hm-swipe{margin-inline:calc(-1 * var(--space-4));padding-inline:var(--space-4)}
 }
@@ -117,9 +91,8 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--border-strong
 }
 @media(print){body{background:var(--surface)}.fl-top,.fl-pill,.fl-side{display:none!important}}
 
-/* Cascade + anti-shakiness (home-defects fix).
-   Transform/opacity only, capped stagger, reduced-motion off below.
-   Reserved geometry stops layout shift while data/fonts/images arrive. */
+/* Anti-shakiness reserves: geometry is held while data, fonts and images
+   arrive, so nothing shifts. No cascade entrance — content is simply there. */
 html{scrollbar-gutter:stable}
 body{min-height:100dvh}
 img{height:auto}
@@ -128,17 +101,3 @@ img{height:auto}
 .cc-line{min-height:2.6em;align-content:flex-start}
 .cc-facts{min-height:5.2em;align-content:flex-start}
 .sk,.sk-card,.sk-auth{min-height:180px} /* hardcoded-ok: skeleton reserves card geometry */
-@media(prefers-reduced-motion:no-preference){
-  .shell main :is(section,article,.card,.cc,.hp-deal,.hp-guide,.pb-card,.bz-stats>*,.ad-stats>div,.hm-explore>*){
-    animation:fx-cascade .42s var(--ease-out) both}
-  .shell main :is(section,article,.card,.cc,.hp-deal,.hp-guide,.pb-card):nth-child(2){animation-delay:45ms}
-  .shell main :is(section,article,.card,.cc,.hp-deal,.hp-guide,.pb-card):nth-child(3){animation-delay:90ms}
-  .shell main :is(section,article,.card,.cc,.hp-deal,.hp-guide,.pb-card):nth-child(4){animation-delay:135ms}
-  .shell main :is(section,article,.card,.cc,.hp-deal,.hp-guide,.pb-card):nth-child(n+5){animation-delay:180ms}
-  .fl-links a{animation:fx-cascade .3s var(--ease-out) both}
-  .fl-links a:nth-child(2){animation-delay:35ms}.fl-links a:nth-child(3){animation-delay:70ms}.fl-links a:nth-child(4){animation-delay:105ms}
-}
-@keyframes fx-cascade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){
-  .shell main :is(section,article,.card,.cc,.hp-deal,.hp-guide,.pb-card),.fl-links a{animation:none!important}
-}

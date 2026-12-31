@@ -60,7 +60,7 @@ export default function Deliverables() {
         {w.latest && <p className="p6-sent">You sent: <Out url={w.latest.url} /></p>}
         {a.status === "Approved"
           ? <LinkForm id={a.id} label="Live post link" button="Save live post link" hint={a.quotePaise ? "Post it, then paste the live link so the agency can see it." : "Post it, then paste the live link."} primary onSend={post(a.id, "live")} />
-          : <LinkForm key={w.latest?.id ?? "first"} id={a.id} label={changes ? "Updated content link" : "Content link"} button={changes ? "Re-submit link" : "Submit link"} hint="Paste a Drive, Instagram or YouTube link. The agency reviews it here." primary onSend={post(a.id, "deliverables")} />}
+          : <LinkForm key={w.latest?.id ?? "first"} id={a.id} label={changes ? "Updated content link" : "Content link"} button={changes ? "Send updated link" : "Send link"} hint="Paste a Drive, Instagram or YouTube link. The agency reviews it here." primary onSend={post(a.id, "deliverables")} />}
       </article>
     );
   };

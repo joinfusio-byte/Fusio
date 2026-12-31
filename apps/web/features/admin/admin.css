@@ -9,7 +9,8 @@
 .ad-grid{display:grid;gap:var(--space-3);grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start}
 .ad-grid:empty{display:none}
 .ad-stats{display:grid;gap:var(--space-3);grid-template-columns:repeat(2,minmax(0,1fr))}
-.ad-stats>div{display:grid;gap:var(--space-1);padding:var(--space-5);border-radius:var(--radius-card);background:var(--surface);border:1px solid var(--border)}
+/* Admin numbers sit over a hairline; rows and tables carry the rest. */
+.ad-stats>div{display:grid;gap:var(--space-1);padding:var(--space-3) 0;border-top:1px solid var(--border)}
 .ad-stats dt{font-weight:600}
 .ad-stats dd{font-size:var(--fs-small);color:var(--text-muted)}
 .ad-stats dd:first-of-type{font-size:var(--fs-display-sm);font-weight:800;color:var(--text)}
@@ -30,7 +31,7 @@ html body .shell.fl .ad h2{margin-top:var(--space-2);font-size:var(--fs-small);f
 html body .shell.fl .ad .tabs{justify-self:start;width:fit-content;max-width:100%;gap:2px;padding:3px}
 html body .shell.fl .ad .tabs button{flex:0 0 auto;min-height:36px;padding:0 18px;font-size:var(--fs-small)}
 .ad-stats{gap:10px}
-.ad-stats>div{gap:2px;padding:14px var(--space-4);border-radius:var(--radius-lg)}
+.ad-stats>div{gap:2px;padding:var(--space-3) 0}
 .ad-stats dt{font-size:var(--fs-small);color:var(--text-muted)}
 .ad-stats dd{font-size:var(--fs-caption)}
 .ad-stats dd:first-of-type{font-size:var(--fs-h1);line-height:1.2;font-variant-numeric:tabular-nums}
@@ -68,8 +69,17 @@ html body .shell.fl .ad .tabs button,html body .shell.fl .ad :is(.btn,.input),ht
 .ad-queue{align-content:start}
 .ad-queue h3{font-size:var(--fs-h2)}
 @media(max-width:760px){.ad-queue .btn{width:100%;justify-content:center}}
-.ad .bz-eyebrow{font-size:var(--fs-caption);font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--text-muted)}
+.ad .bz-eyebrow{font-size:var(--fs-small);font-weight:600;color:var(--text-muted)}
 
 .ad-alerts{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;justify-content:space-between;padding:var(--space-2) var(--space-4);border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface);color:var(--text-muted);font-size:var(--fs-small)}
 .ad-alerts .btn{min-height:40px}
 .ad .empty,.ad [class*=empty]{max-width:640px}
+
+/* Home spacing standard: sections 48 desktop / 32 mobile, cards gap 24.
+   Headings carry no extra top margin; the root gap owns the rhythm. */
+.ad{gap:var(--space-8)}
+.ad h2,html body .shell.fl .ad h2{margin-top:0}
+.ad-grid,.ad-stats{gap:var(--space-6)}
+.ad-head>div{display:grid;gap:var(--space-1);align-content:start}
+@media(min-width:1024px){.ad{gap:var(--space-12)}}
+@media(max-width:767px){.ad-grid,.ad-stats{gap:var(--space-4)}}

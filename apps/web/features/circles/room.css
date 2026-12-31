@@ -1,8 +1,8 @@
 .rm{display:grid;gap:var(--space-4);align-content:start;min-width:0;width:100%;max-width:760px;margin-inline:auto}
 .rm h1,.rm h2,.rm p{margin:0}
 .rm>*,.rm-main{min-width:0}
-.rm-head{display:grid;gap:var(--space-2);justify-items:start;padding:var(--space-6);overflow-wrap:anywhere;border:1px solid var(--border);border-radius:var(--radius-2xl);background:var(--blush);color:var(--text)}
-.rm-head h1{font-size:var(--fs-display-sm);font-weight:800;line-height:1.15;color:var(--primary)}
+.rm-head{display:grid;gap:var(--space-2);justify-items:start;padding:var(--space-6);overflow-wrap:anywhere;border:1px solid var(--border);border-radius:var(--radius-2xl);background:var(--surface);color:var(--text)}
+.rm-head h1{font-size:var(--fs-display-sm);font-weight:700;line-height:1.15;color:var(--text)}
 .rm-main,.rm-side{display:grid;gap:var(--space-3);align-content:start}
 .rm-side:empty{display:none}
 .rm-side h2{font-size:var(--fs-h3)}

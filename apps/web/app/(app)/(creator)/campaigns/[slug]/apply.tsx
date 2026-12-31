@@ -144,7 +144,7 @@ export function ApplySheet({ ref, campaign, me, next, status, onSent }: Props) {
           </div>
           {error && <p role="alert" className="cd-err">{error}</p>}
           {needsProfile && <Link className="cd-btn outline" href="/onboarding">Set up profile</Link>}
-          <button className="cd-btn" disabled={busy || sent} aria-busy={busy}>{sent ? "✓ Sent" : busy ? "Sending" : "Submit application"}</button>
+          <button className="cd-btn" disabled={busy || sent} aria-busy={busy}>{sent ? "✓ Sent" : busy ? "Sending" : "Send application"}</button>
           {closing}
         </form>}
 

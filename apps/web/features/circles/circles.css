@@ -1,7 +1,7 @@
 /* Circles: community first. Same card, pill and segment language as Home/Discover. */
 .ci{display:grid;gap:var(--space-4);align-content:start;min-width:0}
 .ci h1,.ci h2,.ci p{margin:0}
-.ci h1,.nf h1{font-size:var(--fs-display-sm);font-weight:800;line-height:1.15;color:var(--primary)}
+.ci h1,.nf h1{font-size:var(--fs-display-sm);font-weight:700;line-height:1.15;color:var(--text)}
 .ci-tabs{display:flex;gap:var(--space-1);padding:var(--space-1);max-width:420px;border-radius:var(--radius-full);background:var(--primary-soft)}
 .ci-tabs a{display:grid;flex:1;place-items:center;min-height:48px;border-radius:var(--radius-full);color:var(--text);font-weight:600}
 .ci-tabs a[aria-current]{background:var(--primary);color:var(--primary-foreground)}
@@ -15,7 +15,10 @@
 .ci-card p{color:var(--text-muted)}
 .ci-card .ci-members{color:var(--text);font-size:var(--fs-small);font-weight:700}
 .ci-card-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
-.ci-tile{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--radius-md);color:var(--text);box-shadow:var(--shadow-1)}
+/* One tile colour for every circle; the page still sets a per-circle inline
+   background, so this needs !important until that hash goes. Pill colour
+   keeps its meaning: sage = joined, tan = approval pending. */
+.ci-tile{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--radius-md);background:var(--primary-soft)!important;color:var(--primary)}
 .ci-pill{padding:4px 10px;border-radius:var(--radius-full);background:var(--primary-soft);color:var(--text);font-size:var(--fs-micro);font-weight:800;white-space:nowrap}
 .ci-pill.sage{background:var(--sage)}
 .ci-pill.gold{background:var(--gold)}

@@ -99,7 +99,7 @@ export function Sent({ text, email, back }: { text: string; email: string; back:
   return (
     <AuthShell brand promises={false}>
       <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
-      <h1 className="fa-welcome">Check your <b>email.</b></h1>
+      <h1 className="fa-welcome">Check your email.</h1>
       <p className="fa-sub" role="status">{text}</p>
       <p>Sent to <b>{email}</b></p>
       <p className="fa-sub">Nothing arrived? Check spam, or wait a minute and try again.</p>

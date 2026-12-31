@@ -2,11 +2,12 @@
 .bz h1{margin:0;font-size:var(--fs-display-sm);font-weight:800;line-height:1.15}
 .bz h2,.bz p{margin:0}
 .shell .bz .btn{min-height:48px;border-radius:var(--radius-full)}
-.bz-next{display:grid;gap:10px;padding:var(--space-6);border-radius:var(--radius-sheet);background:var(--blush)}
+.bz-next{display:grid;gap:10px;padding:var(--space-6);border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface)}
 .bz-next .btn{justify-self:start}
 .bz-stats,.bz-grid{display:grid;gap:var(--space-3)}
 .bz-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
-.bz-stats a{display:grid;gap:var(--space-1);padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-2xl);background:var(--surface);color:var(--text);font-size:var(--fs-small)}
+/* Dashboard numbers are typography over a hairline, not stat cards. */
+.bz-stats a{display:grid;gap:var(--space-1);padding:var(--space-3) 0;border-top:1px solid var(--border);color:var(--text);font-size:var(--fs-small)}
 .bz-stats b{font-size:var(--fs-h1)}
 .bz-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start}
 .bz-card{display:grid;gap:var(--space-3);min-width:0;padding:var(--space-5);border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface)}
@@ -27,7 +28,7 @@ html .shell .bz section.bz-next{padding:var(--space-6)}
 /* Design pipeline: one card/status language for Brand + Agency. */
 .bz-head{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:flex-start;justify-content:space-between}
 .bz-head h2{font-size:var(--fs-title)}
-.bz-eyebrow{font-size:var(--fs-caption);font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--text-muted)}
+.bz-eyebrow{font-size:var(--fs-small);font-weight:600;color:var(--text-muted)}
 .bz-switch{display:grid;gap:var(--space-1);font-weight:700;max-width:420px}
 .bz-pipeline{display:grid;gap:var(--space-3)}
 .bz-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
@@ -45,3 +46,11 @@ html .shell .bz section.bz-next{padding:var(--space-6)}
   .bz-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .bz-switch{max-width:none}
 }
+
+/* Home spacing standard: sections 48 desktop / 32 mobile, cards gap 24. */
+.bz{gap:var(--space-8)}
+.bz-head>div{display:grid;gap:var(--space-1);align-content:start}
+.bz-pipeline{gap:var(--space-4)}
+.bz-stats,.bz-grid{gap:var(--space-6)}
+@media(min-width:1024px){.bz{gap:var(--space-12)}}
+@media(max-width:767px){.bz-stats,.bz-grid{gap:var(--space-4)}}

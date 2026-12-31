@@ -67,7 +67,7 @@ export default function Discover() {
     </nav>
   );
   // With nothing open, one next step: finish the profile, or go to Circles.
-  const [href, action] = guest ? ["/signup", "Get started"] : profileDone(profile) < 100 ? ["/profile", "Complete profile"] : ["/circles", "Browse Circles"];
+  const [href, action] = guest ? ["/signup", "Join Fusio"] : profileDone(profile) < 100 ? ["/profile", "Complete profile"] : ["/circles", "Browse Circles"];
   return (<div className="p4">
     <Hero title="Discover">
       <p>Every open campaign, searchable. Pay, deliverables and deadline on every card — barter is labelled barter.</p>

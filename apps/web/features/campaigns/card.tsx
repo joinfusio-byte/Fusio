@@ -1,4 +1,4 @@
-import { Clock, VideoCamera } from "@fusio/ui";
+import { VideoCamera } from "@fusio/ui";
 import { PageSkeleton } from "../../app/(app)/page-skeleton";
 import Link from "next/link";
 import "./campaigns.css";
@@ -24,9 +24,10 @@ export function CampaignCard({ c, action = true, heading: Heading = "h2" }: { c:
             <p className="cc-line"><b>{c.agency}</b>{c.id && <span className="cc-ok" role="img" aria-label="Verified publisher"><Icon name="done" /></span>}{c.stars != null && <span className="cc-star">★ {c.stars}</span>}<span>{[...new Set([c.area, c.city].filter(Boolean))].join(", ")}</span></p>
           </div>
         </div>
-        <div className="cc-pay"><span className="pay">{c.pay}</span></div>
+        <div className="cc-pay"><span className="pay">{c.pay}</span><span className={c.urgent ? "cc-deadline urgent" : "cc-deadline"}>Apply by {c.deadline}</span></div>
         {c.barter && <p className="cc-receive">You receive: <b>{c.barter}</b></p>}
-        <div className="cc-facts"><span className="cc-tag">{kind === "barter" ? "Barter / product" : kind === "mixed" ? "Paid + barter" : "Paid"}</span><span className={c.urgent ? "cc-tag urgent" : "cc-tag"}><Clock aria-hidden />Apply by {c.deadline}</span><span className="cc-tag">{c.category}</span>{c.featured && <span className="cc-tag cc-featured">★ Featured</span>}<span><VideoCamera aria-hidden />{c.work}</span><span><Icon name="people" />{c.followers}</span>{c.spotsLeft !== undefined && <span><Clock aria-hidden />{c.spotsLeft === 0 ? "No spots left" : `${c.spotsLeft} ${c.spotsLeft === 1 ? "spot" : "spots"} left`}</span>}</div>
+        <div className="cc-facts"><span className="cc-tag">{kind === "barter" ? "Barter / product" : kind === "mixed" ? "Paid + barter" : "Paid"}</span><span className="cc-tag">{c.category}</span></div>
+        <p className="cc-meta">{c.featured && <span>★ Featured</span>}<span><VideoCamera aria-hidden />{c.work}</span><span><Icon name="people" />{c.followers}</span>{c.spotsLeft !== undefined && <span>{c.spotsLeft === 0 ? "No spots left" : `${c.spotsLeft} ${c.spotsLeft === 1 ? "spot" : "spots"} left`}</span>}</p>
         {action && <div className="cc-actions"><Link className="btn btn-primary" href={`/campaigns/${c.slug}`}>{c.spotsLeft === 0 ? "View details" : "Apply now"}</Link>{c.id && <SaveButton id={c.id} />}</div>}
       </div>
     </article>

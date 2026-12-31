@@ -91,9 +91,10 @@
 }
 
 /* Batch 20: login visual. Google pill, icon fields, brand desktop. */
-.fa-role-pill{justify-self:start;padding:7px 13px;border-radius:var(--radius-full);background:var(--primary-soft);color:var(--primary);font-size:var(--fs-micro);font-weight:800;letter-spacing:.05em;text-transform:uppercase}
-.shell .fa h1.fa-welcome{font-size:34px;font-weight:300;line-height:1.12}
-.fa-welcome b{font-weight:800;color:var(--primary)}
+.fa-role-pill{justify-self:start;padding:7px 13px;border-radius:var(--radius-full);background:var(--primary-soft);color:var(--primary);font-size:var(--fs-small);font-weight:700}
+/* Auth headings are one weight; the 300/800 contrast belongs to the hero only. */
+.shell .fa h1.fa-welcome{font-size:34px;font-weight:700;line-height:1.12;color:var(--text)}
+.fa-welcome b{font-weight:inherit;color:inherit}
 .fa-google{width:100%}
 .fa-google>div{border-radius:var(--radius-full);overflow:hidden;box-shadow:var(--shadow-2)}
 .fa-field label{font-size:var(--fs-caption);margin-left:var(--space-1)}
@@ -179,7 +180,7 @@
 .fa-google>div{background:var(--surface);border:1.5px solid var(--border)}
 
 /* Batch 27: signup, Google + email/password, same structure as login. */
-.fa-free-pill{justify-self:start;padding:7px 13px;border-radius:var(--radius-full);background:var(--sage);color:var(--success);font-size:var(--fs-micro);font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.fa-free-pill{justify-self:start;padding:7px 13px;border-radius:var(--radius-full);background:var(--sage);color:var(--success);font-size:var(--fs-small);font-weight:700}
 
 
 /* The shared desktop rule for main is stronger than the one at the top, and left these screens off centre. */

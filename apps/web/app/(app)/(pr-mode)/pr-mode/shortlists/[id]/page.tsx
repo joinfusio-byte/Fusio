@@ -33,7 +33,7 @@ export default function ShortlistDetail() {
               </div>
             </div>
             {note && <p role={note.ok ? "status" : "alert"} className={note.ok ? "done" : "msg err"}>{note.text}</p>}
-            <p className="prr-note"><b>Consent gate</b>Payment details stay hidden from the brand or agency until each creator approves sharing them. Sending asks every listed creator for that approval.</p>
+            <p className="prr-note">Payment details stay hidden from the brand or agency until each creator approves sharing them. Sending asks every listed creator for that approval.</p>
             {data.rows.length > 0 && <ul className="prr-totals" aria-label="Totals">
               <li><b>{data.rows.length}</b> creators listed</li>
               {data.rows.some((r) => r.consent === "approved") && <li><b>{data.rows.filter((r) => r.consent === "approved").length}</b> approved sharing</li>}

@@ -3,7 +3,6 @@ import { Heart } from "@fusio/ui";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useGuest } from "./load";
-import { flyHeart } from "@fusio/ui";
 import { api, apiAll, type ApiCampaign } from "../../lib/api";
 
 // One request shared by all buttons on a screen.
@@ -22,11 +21,10 @@ export function SaveButton({ id }: { id: string }) {
     return () => removeEventListener("fusio-saved", sync);
   }, [id]);
   const guest = useGuest();
-  const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const toggle = () => {
     if (guest) return setFailed(true);
-    const button = e.currentTarget;
     setBusy(true); setFailed(false);
-    api("creator", `/me/saved/${id}`, on ? "DELETE" : "PUT").then(() => { dispatchEvent(new CustomEvent("fusio-saved", { detail: { id, on: !on } })); if (!on) flyHeart(button); }, () => setFailed(true)).finally(() => setBusy(false));
+    api("creator", `/me/saved/${id}`, on ? "DELETE" : "PUT").then(() => { dispatchEvent(new CustomEvent("fusio-saved", { detail: { id, on: !on } })); }, () => setFailed(true)).finally(() => setBusy(false));
   };
   return (<>
     <button type="button" className="cc-heart" aria-pressed={on} aria-label={on ? "Remove from wishlist" : "Save to wishlist"} title={on ? "Saved" : "Save"} disabled={busy} onClick={toggle}><Heart size={20} weight={on ? "fill" : "regular"} aria-hidden /></button>
