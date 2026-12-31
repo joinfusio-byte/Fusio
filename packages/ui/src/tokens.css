@@ -9,6 +9,9 @@
 --surface:#FFFFFF;--surface-2:#F1EAF6;--text-muted:#6F6478;--border:#E2D7EC;--border-strong:#A79AB8;
 --success:#2E7D4F;--warning:#9A5B13;--danger:#B42318;
 --primary-foreground:var(--surface);--accent:var(--primary-soft);--accent-foreground:var(--primary);
+/* Semantic aliases: name the job, not the hue, so colour keeps its meaning
+   (selected / brand side / verified / dummy) wherever it is used. */
+--selected:var(--primary-soft);--brand-soft:var(--blush);--verified-soft:var(--sage);--dummy-soft:var(--tan);
 /* Compatibility aliases for files outside this layer: each points at its
    canonical token above, so there is still only one value to change. */
 --sky:var(--surface-2);--gold:var(--tan);--blush-soft:var(--blush);
@@ -20,6 +23,17 @@
 --fs-micro:11px;--fs-caption:12px;--fs-small:13px;--fs-label:14px;--fs-body:15px;--fs-body-lg:16px;--fs-h3:18px;--fs-title:20px;--fs-h2:22px;--fs-heading:24px;--fs-h1:28px;--fs-display-sm:32px;--fs-display:40px;
 --lh-tight:1.15;--lh-body:1.55;--fw-regular:400;--fw-medium:500;--fw-semibold:600;--fw-bold:700;
 --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;--space-16:64px;
+/* Desktop shell standard (1440/1920, same at every wider width): guest
+   content 1200, signed-in content 1280, dashboard = 256 rail + 1280
+   content inside one centred frame. Gutter 24 desktop / 16 mobile, page
+   top 40 / 24, section rhythm 48 / 32, card grid gap 24, reading measure
+   under 80ch. Breakpoints stay literal in media queries: 768 / 1024 / 1280. */
+--container-guest:1200px;--container-app:1280px;--rail-w:256px;
+--frame-dashboard:calc(var(--rail-w) + var(--gutter) + var(--container-app) + var(--gutter));
+--gutter:24px;--gutter-mobile:16px;--header-h:72px;--header-h-mobile:60px;
+--page-top:40px;--page-top-mobile:24px;--section-pad:48px;--section-pad-mobile:32px;
+--grid-gap:24px;--card-min:300px;--measure:72ch;--measure-narrow:56ch;
+--fs-h1-desktop:36px;--lh-heading:1.12;--lh-subheading:1.25;
 /* --radius-card/--radius-sheet avoid Tailwind's --radius-3xl utility name. */
 --radius-xs:6px;--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:20px;--radius-2xl:24px;--radius-card:28px;--radius-sheet:32px;--radius-full:999px;
 /* Elevation merged here from the old premium --elev-* layer (same values). */

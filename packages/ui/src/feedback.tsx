@@ -4,11 +4,11 @@ import { Tray as Inbox } from "@phosphor-icons/react/ssr";
 
 const tones = { info: "border-primary", success: "border-success", warning: "border-warning", danger: "border-danger" };
 export function Alert({ tone = "info", title, children }: { tone?: keyof typeof tones; title: string; children: ReactNode }) {
-  return <div role={tone === "danger" ? "alert" : "status"} className={`rounded-xl border-l-4 bg-surface p-3 ${tones[tone]}`}><b>{title}</b><p className="text-text-muted">{children}</p></div>;
+  return <div role={tone === "danger" ? "alert" : "status"} className={`grid min-w-0 content-start gap-1 rounded-2xl border-l-4 bg-surface p-4 text-sm leading-normal [overflow-wrap:anywhere] ${tones[tone]}`}><b className="leading-snug">{title}</b><p className="text-text-muted">{children}</p></div>;
 }
 // The components below use the class names in feedback.css and components.css; load both with them.
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
-  return <div className="card empty"><span className="ill"><Inbox size={24} aria-hidden /></span><h2>{title}</h2>{children}</div>;
+  return <div className="card empty"><span className="ill"><Inbox size={26} aria-hidden /></span><h2>{title}</h2>{children}</div>;
 }
 export function Skeleton() {
   // Shaped like the cards that are coming, so the page does not jump.
@@ -34,8 +34,8 @@ export function ConfirmDialog({ trigger, label, title, children, onConfirm, dang
         if (document.activeElement === (e.shiftKey ? first : last)) { e.preventDefault(); (e.shiftKey ? last : first)?.focus(); }
       }}>
       <div className="col"><h2 id={id}>{title}</h2><p className="muted">{children}</p>
-        {word && <label>Type {word} to confirm<input className="input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" /></label>}
-        <div className="row" style={{ justifyContent: "flex-end" }}><button type="button" className="btn btn-outline" autoFocus onClick={() => ref.current?.close()}>Cancel</button><button type="button" className={danger ? "btn btn-danger" : "btn btn-primary"} disabled={!!word && typed !== word} onClick={() => { onConfirm(); ref.current?.close(); }}>Confirm</button></div>
+        {word && <label className="grid content-start gap-1 text-sm font-semibold leading-snug text-text-muted">Type {word} to confirm<input className="input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" /></label>}
+        <div className="row modal-actions"><button type="button" className="btn btn-outline" autoFocus onClick={() => ref.current?.close()}>Cancel</button><button type="button" className={danger ? "btn btn-danger" : "btn btn-primary"} disabled={!!word && typed !== word} onClick={() => { onConfirm(); ref.current?.close(); }}>Confirm</button></div>
       </div>
     </dialog>
   </>;

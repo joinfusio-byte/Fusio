@@ -3,8 +3,8 @@
 .pr-table th,.pr-table td{text-align:left;vertical-align:top;padding:var(--space-2);border-bottom:1px solid var(--border)}
 .pr-table th{white-space:nowrap}
 .pr-table td>*{display:block;margin:0 0 var(--space-1)}
-.pr-table td>a{display:flex;align-items:center;min-height:48px}
-.pr-table .input{min-width:96px;min-height:48px}
+.pr-table td>a{display:flex;align-items:center;min-height:var(--control)}
+.pr-table .input{min-width:96px;min-height:var(--control)}
 .pr-totals{display:flex;flex-wrap:wrap;gap:var(--space-4);list-style:none;padding:0}
 .pr-totals b{display:block}
 .pr-budget progress{width:100%;height:14px;accent-color:var(--primary)}

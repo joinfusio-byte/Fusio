@@ -1,15 +1,20 @@
 /* Option A Glass Grid — single source for header spacing, every role.
    Mobile: 60px bar, 16px padding, 40px controls, full-width bottom nav.
-   Desktop: 72px bar, locked inner grid 1200 guest / 1280 signed-in,
-   columns 200 | 1fr | 252 | 272, 20px gaps; nav x never shifts. */
-.shell.fl{--fl-bar:60px;--fl-pad:16px;--fl-gap:8px;--fl-control:40px;--fl-icon:20px}
+   Desktop: 72px full-width bar, inner aligned to the content column
+   (1200 guest / 1280 signed-in, tokens.css), locked columns
+   200 | minmax(0,1fr) | 252 | 272 at 1280+ so nav x never shifts.
+   Dashboard: one centred frame, 256 rail + 24 gutter + 1280 content +
+   24 gutter; header inner spans rail+content, so logo aligns with rail
+   nav, actions align with content right edge, at 1440 and 1920 alike. */
+.shell.fl{--fl-bar:var(--header-h-mobile);--fl-pad:var(--gutter-mobile);--fl-gap:8px;--fl-control:40px;--fl-icon:20px} /* hardcoded-ok: Option A control/icon size */
 /* Full viewport width: legacy .shell caps at 1440px centred (packages/ui
    components.css), which inset the sticky bar left/right on wide screens.
    The bar spans edge to edge; only .fl-inner and main keep the column. */
 html body .shell.shell.fl{display:block;width:100%;max-width:none;margin:0;min-height:100dvh}
 .fl-side,.fl-find,.fl-links{display:none}
 .fl-top{position:sticky;top:0;left:0;right:0;width:100%;margin:0;border-radius:0;z-index:var(--z-sticky);border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--surface) 97%,transparent);backdrop-filter:blur(10px) saturate(1.25);-webkit-backdrop-filter:blur(10px) saturate(1.25);box-shadow:0 1px 0 var(--border);white-space:nowrap} /* hardcoded-ok: Option A glass bar */
-.fl-inner{display:flex;align-items:center;gap:var(--fl-gap);height:calc(var(--fl-bar) + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(var(--fl-pad),env(safe-area-inset-right)) 0 max(var(--fl-pad),env(safe-area-inset-left))}
+.fl-inner{display:flex;align-items:center;gap:var(--fl-gap);min-width:0;height:calc(var(--fl-bar) + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(var(--fl-pad),env(safe-area-inset-right)) 0 max(var(--fl-pad),env(safe-area-inset-left))}
+.fl-inner>*{min-width:0}
 .fl-logo-zone{display:flex;align-items:center;gap:12px;min-width:0;margin-right:auto} /* hardcoded-ok: Option A logo zone */
 .fl-top .brand{display:flex;flex:none;align-items:center;gap:10px;height:var(--fl-control);font:800 20px/1 var(--font-head);letter-spacing:-.02em;color:var(--text);text-decoration:none} /* hardcoded-ok: Option A logo */
 .fl-top .brand img{width:32px;height:32px;border-radius:10px} /* hardcoded-ok: Option A mobile mark */
@@ -35,7 +40,7 @@ html body .shell.shell.fl{display:block;width:100%;max-width:none;margin:0;min-h
 .fl-top .bell{position:relative;text-decoration:none}
 .fl-top .bell span{position:absolute;top:2px;right:2px;display:grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border:2px solid var(--surface);border-radius:var(--radius-full);background:var(--danger);color:var(--primary-foreground);font-size:11px;font-weight:800;line-height:1} /* hardcoded-ok: Option A badge */
 .fl-avatar img{width:100%;height:100%;object-fit:cover}
-.fl-search{display:flex;align-items:center;gap:9px;width:252px;height:44px;padding:0 16px;border:1px solid var(--border-strong);border-radius:var(--radius-full);background:var(--surface);color:var(--text-muted);transition:border-color .18s ease,box-shadow .18s ease} /* hardcoded-ok: Option A search */
+.fl-search{display:flex;align-items:center;gap:9px;width:100%;min-width:0;height:44px;padding:0 16px;border:1px solid var(--border-strong);border-radius:var(--radius-full);background:var(--surface);color:var(--text-muted);transition:border-color .18s ease,box-shadow .18s ease} /* hardcoded-ok: Option A search */
 .fl-search:focus-within{outline:2px solid var(--primary);outline-offset:2px;border-color:transparent}
 .fl-search input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:14px;font-weight:500}
 .fl-search input::placeholder{color:var(--text-muted)}
@@ -46,11 +51,11 @@ html body .shell.shell.fl{display:block;width:100%;max-width:none;margin:0;min-h
 .fl-icon svg{width:20px;height:20px} /* hardcoded-ok: header standard */
 html .shell.shell.fl>main{padding-bottom:calc(112px + env(safe-area-inset-bottom))} /* hardcoded-ok: room for the fixed bottom pill */
 .fl-pill{position:fixed;z-index:25;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:0;height:calc(76px + env(safe-area-inset-bottom));padding:8px 10px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)} /* hardcoded-ok: Option A bottom nav */
-.fl-pill a{display:grid;justify-items:center;align-content:start;gap:3px;min-height:52px;padding-top:4px;border-radius:var(--radius-full);color:var(--text-muted);font-size:11px;font-weight:700;line-height:1;text-decoration:none} /* hardcoded-ok: Option A bottom nav */
+.fl-pill a{display:grid;justify-items:center;align-content:start;gap:3px;min-height:var(--control);padding-top:4px;border-radius:var(--radius-full);color:var(--text-muted);font-size:11px;font-weight:700;line-height:1;text-decoration:none} /* hardcoded-ok: Option A bottom nav */
 .fl-pill a svg{box-sizing:content-box;width:20px;height:20px;padding:4px 14px;border-radius:var(--radius-full)} /* hardcoded-ok: Option A active tab pill */
 .fl-pill a[aria-current]{color:var(--primary)}
 .fl-pill a[aria-current] svg{background:var(--primary-soft)}
-.fl-pill .fl-centre{justify-self:center;width:52px;height:52px;margin-top:-20px;border:4px solid var(--background);border-radius:var(--radius-full);background:var(--primary);color:var(--primary-foreground);box-shadow:var(--shadow-2);cursor:pointer;display:grid;place-items:center} /* hardcoded-ok: Option A centre action */
+.fl-pill .fl-centre{justify-self:center;width:52px;height:var(--control);margin-top:-20px;border:4px solid var(--background);border-radius:var(--radius-full);background:var(--primary);color:var(--primary-foreground);box-shadow:var(--shadow-2);cursor:pointer;display:grid;place-items:center} /* hardcoded-ok: Option A centre action */
 .fl-pill .fl-centre svg{width:20px;height:20px} /* hardcoded-ok: header standard */
 html .fx-sheet.fl-sheet{position:fixed;inset:auto 0 0 0;z-index:var(--z-sheet);width:auto;height:auto;max-width:none;max-height:85dvh;overflow-y:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;background:var(--surface);color:var(--text)} /* hardcoded-ok: sheet standard */
 .fl-head{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:20px;font-weight:700} /* hardcoded-ok: sheet standard */
@@ -65,12 +70,12 @@ html .fx-sheet.fl-sheet{position:fixed;inset:auto 0 0 0;z-index:var(--z-sheet);w
 .fl-actions a{display:grid;gap:2px;min-height:52px;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--surface);color:var(--text);text-decoration:none} /* hardcoded-ok: + sheet standard */
 .fl-actions a:hover{background:var(--surface-2)}
 .fl-actions span{color:var(--text-muted);font-size:14px}
-.fl-skip{position:fixed;top:8px;left:8px;z-index:60;display:grid;place-items:center;min-height:48px;padding:0 20px;border-radius:var(--radius-full);background:var(--primary);color:var(--primary-foreground);font-weight:700;transform:translateY(-200%)} /* hardcoded-ok: skip link touch target */
+.fl-skip{position:fixed;top:8px;left:8px;z-index:60;display:grid;place-items:center;min-height:var(--control);padding:0 20px;border-radius:var(--radius-full);background:var(--primary);color:var(--primary-foreground);font-weight:700;transform:translateY(-200%)} /* hardcoded-ok: skip link touch target */
 .fl-skip:focus{transform:none}
 .fl>main:focus{outline:none}
 html .fx-sheet.fl-account{display:flex;flex-direction:column;gap:12px;background:var(--primary-soft)} /* hardcoded-ok: account sheet standard */
 html .fx-sheet.fl-account :is(.fl-email,h3){color:var(--text)}
-.fl-account .btn{min-height:48px;flex:none} /* hardcoded-ok: sign-out touch target */
+.fl-account .btn{min-height:var(--control);flex:none} /* hardcoded-ok: sign-out touch target */
 .fl-email{margin:0;color:var(--text);overflow-wrap:anywhere}
 .fl-account .fl-list a .fl-next{flex:none;margin-left:auto;width:20px;height:20px} /* hardcoded-ok: header standard */
 .fl-account .fl-list a b+.fl-next{margin-left:0}
@@ -96,10 +101,10 @@ html body .shell.shell.fl:not(:has(.fa,.sk-auth,.pb))::after{content:"";position
 body:has(.fl-account) .fl-pill{visibility:hidden}
 }
 @media(min-width:1024px){
-.shell.fl{--fl-bar:72px;--fl-pad:24px;--fl-gap:20px;--fl-control:40px}
-html{scroll-padding-top:calc(88px + env(safe-area-inset-top))} /* hardcoded-ok: 72px bar plus breathing room */
-.fl-inner{width:min(1280px,calc(100% - 48px));margin-inline:auto;padding-inline:0;display:grid;grid-template-columns:200px minmax(0,1fr) 252px 272px;column-gap:20px} /* hardcoded-ok: Option A locked grid */
-.fl-hat-guest .fl-inner{width:min(1200px,calc(100% - 48px))} /* hardcoded-ok: Option A guest grid */
+.shell.fl{--fl-bar:var(--header-h);--fl-pad:var(--gutter);--fl-gap:20px;--fl-control:40px} /* hardcoded-ok: Option A gap/control */
+html{scroll-padding-top:calc(var(--header-h) + var(--space-4) + env(safe-area-inset-top))}
+.fl-inner{width:min(var(--container-app),calc(100% - var(--gutter) - var(--gutter)));margin-inline:auto;padding-inline:0;display:grid;grid-template-columns:200px minmax(0,1fr) 252px 272px;column-gap:20px} /* hardcoded-ok: Option A locked grid */
+.fl-hat-guest .fl-inner{width:min(var(--container-guest),calc(100% - var(--gutter) - var(--gutter)))}
 .fl-hat-pr .fl-inner{grid-template-columns:200px minmax(0,1fr) 252px auto} /* hardcoded-ok: PR toggle widens actions, nav x fixed */
 .fl-logo-zone{margin-right:0}
 .fl-top .brand{height:44px;gap:10px;font-size:22px} /* hardcoded-ok: Option A logo */
@@ -109,49 +114,54 @@ html{scroll-padding-top:calc(88px + env(safe-area-inset-top))} /* hardcoded-ok: 
 .fl-toggle{display:inline-flex}
 .fl-toggle-row{display:none}
 .fl-login{display:inline-flex}
-.fl-links{display:flex;align-items:center;gap:4px;white-space:nowrap} /* hardcoded-ok: nav pill standard */
+.fl-links{display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap} /* hardcoded-ok: nav pill standard */
+.fl-links a{flex:none}
 .fl-links a{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 13px;border-radius:var(--radius-full);color:var(--text-muted);font-size:14.5px;font-weight:600;line-height:1;text-decoration:none;transition:background-color .15s ease,color .15s ease} /* hardcoded-ok: Option A nav */
 .fl-links a:hover{background:var(--surface-2);color:var(--text)}
 .fl-links a[aria-current]{background:var(--primary-soft);color:var(--primary);font-weight:800}
-.fl-find{display:block;flex:0 1 auto;min-width:0}
-.fl-search{width:252px} /* hardcoded-ok: Option A search */
+.fl-find{display:block;min-width:0}
+.fl-search{width:100%}
 .fl-search-btn{display:none}
 .fl .fl-pill{display:none}
-/* Main outer = inner grid + 24px padding each side, so page content edges
-   align exactly with header logo (left) and actions (right). */
-html .shell.shell.fl>main{width:100%;max-width:1328px;margin-inline:auto;padding:24px 24px 48px} /* hardcoded-ok: 1280 column + 24 padding */
-html .shell.shell.fl.fl-hat-guest>main{max-width:1248px} /* hardcoded-ok: 1200 column + 24 padding */
-html .shell.shell.fl.fl-up>main{display:flex;flex-direction:column;min-height:calc(100dvh - 72px)} /* hardcoded-ok: below the 72px bar */
+/* Main outer = content column + one gutter each side, so page content
+   edges align exactly with header logo (left) and actions (right).
+   Page top 40, bottom section rhythm 48, sibling gap 24: main carries
+   the offset once, pages add none. */
+html .shell.shell.fl>main{width:100%;min-width:0;max-width:calc(var(--container-app) + var(--gutter) + var(--gutter));margin-inline:auto;padding:var(--page-top) var(--gutter) var(--section-pad);gap:var(--space-6)}
+html .shell.shell.fl.fl-hat-guest>main{max-width:calc(var(--container-guest) + var(--gutter) + var(--gutter))}
+html .shell.shell.fl.fl-up>main{display:flex;flex-direction:column;min-height:calc(100dvh - var(--header-h))}
 html .shell.fl.fl-up>main>footer{margin-top:auto}
-/* Brand/agency/admin: header across the top, trimmed rail under it on the left. */
-html body .shell.shell.fl.fl-rail{display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:auto 1fr} /* hardcoded-ok: rail width */
+/* Brand/agency/admin dashboard: header across the top, rail under it,
+   rail + content centred as one frame (spacer tracks absorb widths
+   beyond the frame, so 1920 centres instead of stretching or pinning
+   left). Content track is minmax(0,1fr) capped by main max-width. */
+html body .shell.shell.fl.fl-rail{display:grid;grid-template-columns:max(0px,calc((100% - var(--frame-dashboard)) / 2)) var(--rail-w) minmax(0,1fr) max(0px,calc((100% - var(--frame-dashboard)) / 2));grid-template-rows:auto minmax(0,1fr)}
 .fl-rail>.fl-top{grid-column:1/-1;grid-row:1}
-.fl-rail>.fl-side{grid-column:1;grid-row:2}
-.fl-rail>.fl-side{display:block;position:sticky;top:calc(72px + env(safe-area-inset-top));height:calc(100dvh - 72px - env(safe-area-inset-top));overflow-y:auto;padding:24px 20px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);border-right:1px solid var(--border)} /* hardcoded-ok: rail under the 72px bar */
-.fl-rail>main{grid-column:2;grid-row:2;width:100%}
+.fl-rail>.fl-side{grid-column:2;grid-row:2}
+.fl-rail>.fl-side{display:block;position:sticky;top:calc(var(--header-h) + env(safe-area-inset-top));height:calc(100dvh - var(--header-h) - env(safe-area-inset-top));min-width:0;overflow-y:auto;padding:var(--space-6) var(--gutter);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);border-right:1px solid var(--border)} /* hardcoded-ok: rail glass blur */
+.fl-rail>main{grid-column:3;grid-row:2;width:100%;min-width:0}
 .fl-side section{display:grid;gap:4px} /* hardcoded-ok: rail row standard */
 .fl-side .fl-group{margin:16px 12px 8px} /* hardcoded-ok: rail group standard */
 .fl-side section:first-child .fl-group{margin-top:0}
 .fl-side a{min-height:40px;gap:12px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:500;transition:background-color .15s ease} /* hardcoded-ok: rail row standard */
 html .fx-sheet.fl-account{inset:80px 24px auto auto;width:340px;max-height:calc(100dvh - 104px);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-2)} /* hardcoded-ok: avatar panel under the 72px bar */
 }
-@media(min-width:1024px) and (max-width:1279px){
-.fl-inner{width:calc(100% - 48px);grid-template-columns:176px minmax(0,1fr) 200px 232px;column-gap:12px} /* hardcoded-ok: laptop fit, nav x fixed */
-.fl-hat-guest .fl-inner{width:calc(100% - 48px)}
-.fl-hat-pr .fl-inner{grid-template-columns:176px minmax(0,1fr) 180px auto}
-.fl-search{width:200px} /* hardcoded-ok: laptop fit */
-.fl-hat-pr .fl-search{width:180px}
-.fl-actions-zone{width:232px}
-.fl-hat-pr .fl-actions-zone{width:auto}
+@media(min-width:1024px) and (max-width:1279px){ /* hardcoded-ok: laptop breakpoint range */
+/* Laptop: actions take only what they need (a fixed 232 zone starved
+   the nav track and creator links overflowed into search at 1024). */
+.fl-inner{width:calc(100% - var(--gutter) - var(--gutter));grid-template-columns:176px minmax(0,1fr) 184px auto;column-gap:12px} /* hardcoded-ok: laptop fit */
+.fl-hat-guest .fl-inner{width:calc(100% - var(--gutter) - var(--gutter))}
+.fl-hat-pr .fl-inner{grid-template-columns:176px minmax(0,1fr) 168px auto} /* hardcoded-ok: laptop fit */
+.fl-actions-zone{width:auto}
 .fl-links a{padding:0 9px;font-size:13.5px} /* hardcoded-ok: laptop fit */
-.fl-cta{padding:0 14px}
-.fl-login{padding:0 10px}
+.fl-cta{padding:0 14px} /* hardcoded-ok: laptop fit */
+.fl-login{padding:0 10px} /* hardcoded-ok: laptop fit */
 }
 @media(pointer:coarse) and (min-width:1024px){.fl-side a{min-height:44px}} /* hardcoded-ok: coarse-pointer rail rows */
 @media(prefers-reduced-motion:reduce){.fl *,.fl-sheet{animation:none!important;transition:none!important}}
 /* One look for the shared Tabs control: a pill segment. */
 html .shell.fl .tabs{display:flex;flex-wrap:wrap;gap:var(--space-1);padding:var(--space-1);overflow:visible;border:0;border-radius:var(--radius-card);background:var(--primary-soft)}
-html .shell.fl .tabs button{flex:1 1 auto;min-height:48px;margin:0;padding:0 var(--space-4);border:0;border-radius:var(--radius-full);background:none;color:var(--text);font-weight:600} /* hardcoded-ok: tab touch target */
+html .shell.fl .tabs button{flex:1 1 auto;min-height:var(--control);margin:0;padding:0 var(--space-4);border:0;border-radius:var(--radius-full);background:none;color:var(--text);font-weight:600} /* hardcoded-ok: tab touch target */
 html .shell.fl .tabs button.on{background:var(--primary);color:var(--primary-foreground)}
 html .shell.fl .tabs.glide:has(>.glide-line) button.on{background:none}
 html .shell.fl .tabs.glide button{position:relative;z-index:1}
@@ -177,24 +187,43 @@ html .shell.fl main table{width:100%}
 html .shell.shell .gate{width:100%;max-width:440px;justify-self:center} /* hardcoded-ok: gate card width */
 @media(max-width:767px){html .shell.shell .gate{border:0;background:none;box-shadow:none}}
 
-/* Home-defects fix: one nav hierarchy on rail views, no gutter waste,
-   search text never truncates, header geometry reserved before data loads. */
+/* One nav hierarchy on rail views, search text never truncates, header
+   geometry reserved before data loads. */
 .fl-rail .fl-links{display:none!important}
 .fl-search input{text-overflow:clip}
 .fl-avatar,.fl-iconbtn,.fl-top .bell{flex:none}
-@media(min-width:1024px){
-  .fl-rail>main{max-width:1280px;margin-inline:0}
-  .fl-rail .fl-inner{width:min(1440px,calc(100% - 48px))}
-}
 
-/* Home spacing standard (2027-01-01): one vertical rhythm, every role.
-   Hero/page top 40px desktop / 24px mobile below the bar; container
-   1200 guest / 1280 signed-in with 24px inline padding (16px mobile).
-   No dead space: main carries the top offset once, pages add none. */
-@media(max-width:1023px){
-  html .shell.shell.fl>main{padding-top:var(--space-6);padding-inline:var(--space-4)}
+/* Desktop shell standard (final word in this file): containers, rail
+   frame, footer and account panel all key off the same tokens, so
+   header, rail, content and footer share edges at 1440 and 1920.
+   Mobile stays app-like: 16 gutter, 24 page top, bottom nav only
+   below desktop; tablet gets a centred floating pill, not a stretched
+   phone bar. */
+@media(max-width:1023px){ /* hardcoded-ok: below-desktop breakpoint */
+  html .shell.shell.fl>main{padding-top:var(--page-top-mobile);padding-inline:var(--gutter-mobile);gap:var(--space-4)}
 }
-@media(min-width:1024px){
-  html .shell.shell.fl>main{padding:var(--space-10) var(--space-6) var(--space-12)}
-  html .shell.shell.fl.fl-rail>main{max-width:1328px;padding:var(--space-10) var(--space-6) var(--space-12)}
+@media(min-width:768px) and (max-width:1023px){ /* hardcoded-ok: tablet breakpoint range */
+  .fl-pill{left:50%;right:auto;width:min(560px,calc(100% - var(--space-8)));transform:translateX(-50%);bottom:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-sheet);box-shadow:var(--shadow-2)} /* hardcoded-ok: tablet floating pill */
+}
+@media(min-width:1024px){ /* hardcoded-ok: desktop breakpoint */
+  html .shell.shell.fl>main{padding:var(--page-top) var(--gutter) var(--section-pad)}
+  html .shell.shell.fl.fl-rail>main{display:flex;flex-direction:column;max-width:calc(var(--container-app) + var(--gutter) + var(--gutter));margin-inline:0}
+  html .shell.shell.fl.fl-rail>main>footer{margin-top:auto}
+  /* Header inner spans rail + content: logo over rail nav (both one
+     gutter in), actions over the content right edge. */
+  .fl-rail .fl-inner{width:min(calc(var(--rail-w) + var(--container-app)),calc(100% - var(--gutter) - var(--gutter)))}
+  .fl-rail .fl-actions-zone{width:auto}
+  /* Account panel hangs from the avatar's column, not the viewport edge. */
+  /* Sheet portals to body, so key the offset off body:has(shell hat). */
+  html body .fx-sheet.fl-account{inset-inline-end:max(var(--gutter),calc((100% - var(--container-app)) / 2))}
+  html body:has(.shell.fl-hat-guest) .fx-sheet.fl-account{inset-inline-end:max(var(--gutter),calc((100% - var(--container-guest)) / 2))}
+  html body:has(.shell.fl-rail) .fx-sheet.fl-account{inset-inline-end:max(var(--gutter),calc((100% - var(--rail-w) - var(--container-app)) / 2))}
+}
+/* Site footer: one row inside the content column, links left on the
+   same edge as page content, hairline above, quiet muted text. */
+html .shell.shell.fl>main>footer.fl-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:var(--space-2) var(--space-8);width:100%;min-width:0;margin-top:auto;padding-top:var(--space-6);border-top:1px solid var(--border);font-size:var(--fs-small)}
+html .shell.shell.fl>main>footer.fl-foot a{display:inline-flex;align-items:center;min-height:var(--touch-min);color:var(--text-muted);text-decoration:none}
+html .shell.shell.fl>main>footer.fl-foot a:hover{color:var(--text);text-decoration:underline;text-underline-offset:4px} /* hardcoded-ok: link underline offset */
+@media(max-width:767px){ /* hardcoded-ok: mobile breakpoint */
+  html .shell.shell.fl>main>footer.fl-foot{gap:var(--space-1) var(--space-6);padding-top:var(--space-5)}
 }

@@ -6,9 +6,9 @@
 .pb h2{font-size:var(--fs-title);font-weight:700}
 .pb h3{font-size:var(--fs-h3);font-weight:700}
 .pb h1 b,.pb h2 b{font-weight:800}
-.pb .btn{min-height:48px;justify-content:center}
+.pb .btn{min-height:var(--control);justify-content:center}
 .pb a:focus-visible,.pb summary:focus-visible,.pb [role=radio]:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.pb-quiet{display:inline-flex;align-items:center;min-height:48px;color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.pb-quiet{display:inline-flex;align-items:center;min-height:var(--control);color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .pb-hero{display:grid;gap:var(--space-4);min-width:0}
 .pb-hero>*{display:grid;gap:var(--space-5);align-content:start;min-width:0}
 .pb-hero>:first-child{padding:var(--space-6);border-radius:var(--radius-sheet);background:var(--blush)} /* flat blush, no gradient wash */
@@ -31,9 +31,9 @@
 .pb .pb-soft p{color:var(--text)}
 .pb-faq{display:grid;gap:var(--space-2)}
 .pb-faq details{padding-block:var(--space-2)}
-.pb-faq summary{display:flex;align-items:center;min-height:48px;font-weight:700;cursor:pointer}
+.pb-faq summary{display:flex;align-items:center;min-height:var(--control);font-weight:700;cursor:pointer}
 .pb-foot{display:flex;flex-wrap:wrap;gap:0 var(--space-5);padding-top:var(--space-4);border-top:1px solid var(--border)}
-.pb-foot a{display:inline-flex;align-items:center;min-height:48px;color:var(--text)}
+.pb-foot a{display:inline-flex;align-items:center;min-height:var(--control);color:var(--text)}
 .pb-sticky{position:sticky;bottom:0;z-index:var(--z-sticky);display:grid;justify-items:stretch;text-align:center;margin-inline:-16px;padding:var(--space-3) var(--space-4) calc(var(--space-1) + env(safe-area-inset-bottom));border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;border-top:1px solid var(--border);background:var(--surface)}
 .pb-sticky .pb-quiet{justify-content:center}
 .pb .pb-hero .pb-actions{display:none}
@@ -135,7 +135,7 @@ a.pb2-hero-card:hover{box-shadow:var(--shadow-2)}
 }
 
 /* Batch 11: browse pill, footer hidden on mobile, equal desktop spacing. */
-.pb2-browse{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:0 22px;border:1.5px solid var(--border-strong);border-radius:var(--radius-full);background:var(--surface);color:var(--text);font-weight:700;text-decoration:none}
+.pb2-browse{display:flex;align-items:center;justify-content:center;gap:9px;min-height:var(--control);padding:0 22px;border:1.5px solid var(--border-strong);border-radius:var(--radius-full);background:var(--surface);color:var(--text);font-weight:700;text-decoration:none}
 .pb2-browse:hover{border-color:var(--primary)}
 @media(max-width:767px){.pb-foot{display:none}}
 @media(min-width:1024px){

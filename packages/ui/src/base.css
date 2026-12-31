@@ -2,14 +2,14 @@
 html{scrollbar-gutter:stable}
 body{overflow-x:clip}
 html .shell .grid>.card,html .shell>main>.card{animation:none}
-html .shell.shell>main{padding-top:var(--space-6)}
+html .shell.shell>main{padding-top:var(--page-top-mobile)}
 html .shell:has(.home){background:none}
 html .shell:has(.home)::before{display:none}
 @media(min-width:768px){
 html .shell:not(:has(.top-nav)){grid-template-rows:auto 1fr}
 }
-@media(max-width:767px){
-html .shell.shell>main{padding-top:var(--space-4)}
+@media(max-width:767px){ /* hardcoded-ok: mobile breakpoint */
+html .shell.shell>main{padding-top:var(--page-top-mobile)}
 }
 html .shell img{animation:none}
 @media(max-width:767px){
@@ -24,7 +24,10 @@ html .btn-primary{background:var(--primary);color:var(--primary-foreground);bord
 html .btn-primary:hover{background:var(--primary);color:var(--primary-foreground);filter:brightness(1.08)}
 html .shell :is(.card,.p4-panel,.p4-empty,.p6-card,.p6-notice,.p7-card,.p8-card,.p8-section-card,.p8-empty,.notif,.sk-card,.cd-card){background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-2xl);box-shadow:var(--shadow-1)}
 html .shell .p8{background:transparent;color:var(--text);border:0;padding-inline:0}
-html .shell.shell>main{width:100%;max-width:1040px;margin-inline:auto;padding:var(--space-4) var(--space-4) 112px;gap:var(--space-5)}
+/* Fallback container for any shell without shell.css: signed-in content
+   column plus one gutter each side, so content edges match the header
+   inner. shell.css narrows guest and frames the dashboard rail. */
+html .shell.shell>main{width:100%;min-width:0;max-width:calc(var(--container-app) + var(--gutter) + var(--gutter));margin-inline:auto;padding:var(--page-top-mobile) var(--gutter-mobile) calc(var(--space-16) + var(--space-12));gap:var(--space-4)}
 .hero-x{display:grid;gap:var(--space-4);padding:28px var(--space-6);border-radius:0 0 var(--radius-sheet) var(--radius-sheet);background:var(--primary-soft)}
 .hero-x h1{margin:0}
 .hero-x p{margin:0;max-width:36rem;font-size:var(--fs-body-lg);color:var(--text)}
@@ -38,7 +41,8 @@ html .shell.shell>main{width:100%;max-width:1040px;margin-inline:auto;padding:va
 .cc-food .cc-logo{background:var(--tan)}
 .cc-fashion .cc-logo{background:var(--sky)}
 .cc-fitness .cc-logo{background:var(--sage)}
-.cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:var(--space-4)}
+.cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--card-min)),1fr));gap:var(--space-4)}
+.cc-grid>*{min-width:0}
 html .shell .p4-search .input{border-radius:var(--radius-lg)}
 html .shell .p4-filter{border-radius:var(--radius-lg);background:var(--surface-2)}
 .fx-beam{position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--fx-angle),transparent 0 80%,var(--primary) 92%,transparent);mask:linear-gradient(var(--text) 0 0) content-box,linear-gradient(var(--text) 0 0);mask-composite:exclude;opacity:0;animation:fx-beam 2.4s cubic-bezier(.22,1,.36,1) 2}
@@ -94,4 +98,29 @@ html .shell.shell>main{padding-bottom:calc(128px + env(safe-area-inset-bottom,0p
 @media(pointer:coarse){
 .btn-sm,.link,.chip,.fx-day,.vote button,.tabs button{min-height:var(--touch-min)}
 .fx-day{min-width:var(--touch-min)}
+}
+
+/* Desktop shell standard, generic patterns only. :where() and plain class
+   specificity keep feature CSS in charge of its own screens; these rules
+   stop shared card/form grids stretching as one mobile column at
+   1440/1920 and keep every track shrinkable (minmax(0,1fr) discipline). */
+:where(.shell main)>*, :where(.shell main) :is(.grid,.row,.col,.form-grid)>*{min-width:0;max-width:100%}
+:where(.shell main) :is(p,li,dd,dt){overflow-wrap:break-word}
+:where(.shell main)>p,:where(.shell main section)>p{max-width:var(--measure)}
+:where(.shell main) :is(table,iframe,video){max-width:100%}
+:where(.shell main) section{scroll-margin-top:calc(var(--header-h) + var(--space-4))}
+@media(min-width:1024px){ /* hardcoded-ok: desktop breakpoint */
+html .shell.shell>main{padding:var(--page-top) var(--gutter) var(--section-pad);gap:var(--space-6)}
+/* Card pairs become a real grid: 2 across at laptop, 3 at the full
+   1280 column, empty tracks collapse so two cards still fill the row. */
+html .shell .grid.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--card-min) + var(--space-10))),1fr));gap:var(--grid-gap);align-items:start}
+html .shell .cc-grid{gap:var(--grid-gap)}
+/* Forms: two fields across with an 8pt rhythm, never one stretched column;
+   a lone fieldset/form column keeps the reading measure. */
+html .shell .form-grid{gap:var(--space-5) var(--grid-gap)}
+:where(.shell main) form.col{max-width:calc(var(--measure) + var(--space-16))}
+html .shell .hero-x{padding:var(--space-10);gap:var(--space-5)}
+}
+@media(max-width:1023px){ /* hardcoded-ok: below-desktop breakpoint */
+:where(.shell main) section{scroll-margin-top:calc(var(--header-h-mobile) + var(--space-4))}
 }

@@ -16,7 +16,7 @@
 html .shell :is(.ob,.pfs) .profile-form{display:grid;gap:var(--space-3);padding:0;border:0;background:none;box-shadow:none}
 html :is(.ob,.pfs) .profile-form .sec{padding:var(--space-4);border:1.5px solid var(--border);border-radius:var(--radius-xl);background:var(--surface)}
 html :is(.ob,.pfs) .profile-form .sec:is([data-next],[open]){border-color:var(--primary)}
-:is(.ob,.pfs) .sec>summary{display:grid;grid-template-columns:44px minmax(0,1fr) 28px;align-items:center;gap:14px;min-height:48px;list-style:none;font-size:var(--fs-body);font-weight:700;cursor:pointer}
+:is(.ob,.pfs) .sec>summary{display:grid;grid-template-columns:44px minmax(0,1fr) 28px;align-items:center;gap:14px;min-height:var(--control);list-style:none;font-size:var(--fs-body);font-weight:700;cursor:pointer}
 :is(.ob,.pfs) .sec>summary::-webkit-details-marker{display:none}
 :is(.ob,.pfs) .sec>summary:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:var(--radius-md)}
 :is(.ob,.pfs) .sec[data-done]>summary::before,:is(.ob,.pfs) .sec[data-done]>summary::after{content:none}
@@ -31,14 +31,14 @@ html :is(.ob,.pfs) .profile-form .sec:is([data-next],[open]){border-color:var(--
 :is(.ob,.pfs) .sec>div{padding:var(--space-4) 0 0}
 :is(.ob,.pfs) .form-grid{gap:14px}
 :is(.ob,.pfs) label{font-size:var(--fs-small);font-weight:700}
-:is(.ob,.pfs) .input{min-height:50px;border:1.5px solid var(--border);border-radius:var(--radius-lg);background:var(--surface)}
+:is(.ob,.pfs) .input{min-height:var(--control);border:1.5px solid var(--border);border-radius:var(--radius-lg);background:var(--surface)}
 :is(.ob,.pfs) .input:focus{border-color:var(--primary);box-shadow:var(--focus-ring);outline:0}
 .ob-note{padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--blush);font-size:var(--fs-label)}
 .ob-count{text-align:right;font-size:var(--fs-caption);color:var(--text-muted)}
 
 html .ob .save-bar{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom));z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);padding:var(--space-5) 0 var(--space-2);border:0;border-radius:0;background:linear-gradient(transparent,var(--background) 20px)}
 .ob-status{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:var(--space-2);font-size:var(--fs-label);color:var(--text-muted)}
-.ob .btn{min-height:48px;border-radius:var(--radius-full)}
+.ob .btn{min-height:var(--control);border-radius:var(--radius-full)}
 .ob .save-bar>.btn{flex:1;min-height:54px;background:var(--primary);color:var(--primary-foreground);font-weight:800}
 
 @media(prefers-reduced-motion:reduce){.ob-chev{transition:none}}

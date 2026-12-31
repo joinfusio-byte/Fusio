@@ -1,32 +1,36 @@
-/* Select, date picker and file button, moved from kit.css. Load after components.css. */
-.fx-trigger{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);text-align:left;cursor:pointer}
-.fx-trigger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fx-trigger svg{width:17px;height:17px;flex:none;color:var(--text-muted)}
+/* Select, date picker and file button. Load after components.css.
+   Same control standard: var(--control) height (40px, 44px touch),
+   text and icon centred on one line, long values ellipsise. */
+.fx-trigger{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);text-align:left;line-height:1.25;cursor:pointer}
+.fx-trigger span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-trigger svg{display:block;width:18px;height:18px;flex:none;color:var(--text-muted)}
 .fx-trigger:disabled{opacity:var(--disabled-opacity);cursor:not-allowed}
 .fx-placeholder{color:var(--text-muted)}
-.fx-pop{position:fixed;inset:auto;margin:0;padding:var(--space-1);overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--sh-md)}
+.fx-pop{position:fixed;inset:auto;margin:0;padding:var(--space-1);max-width:calc(100vw - 16px);overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--sh-md)}
 .fx-pop:popover-open{display:grid;gap:2px;align-content:start}
-.fx-option{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);width:100%;min-height:var(--control);padding:6px var(--space-3);border:0;border-radius:var(--radius-sm);background:none;text-align:left;font-size:var(--fs-label);cursor:pointer;overflow-wrap:anywhere}
+.fx-option{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);width:100%;min-height:var(--control);padding:var(--space-1) var(--space-3);border:0;border-radius:var(--radius-sm);background:none;text-align:left;font-size:var(--fs-label);line-height:1.25;cursor:pointer}
+.fx-option span{min-width:0;overflow-wrap:anywhere}
 .fx-option:hover,.fx-option:focus-visible{background:var(--surface-2)}
+.fx-option:focus-visible{outline-offset:-2px}
 .fx-option[aria-selected="true"]{background:var(--surface-2);color:var(--primary);font-weight:600}
-.fx-option svg{width:16px;height:16px;flex:none}
+.fx-option svg{display:block;width:16px;height:16px;flex:none}
+.fx-option:disabled{opacity:var(--disabled-opacity);cursor:not-allowed}
 .fx-cal{padding:var(--space-3)}
-.fx-cal-head{display:flex;align-items:center;justify-content:space-between}
-.fx-nav{display:grid;place-items:center;width:var(--control);height:var(--control);border:0;border-radius:var(--radius-sm);background:none;cursor:pointer}
+.fx-cal-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.fx-cal-head b{flex:1;text-align:center;line-height:1.2}
+.fx-nav{display:grid;place-items:center;width:var(--control);height:var(--control);flex:none;padding:0;border:0;border-radius:var(--radius-sm);background:none;cursor:pointer}
+.fx-nav svg{display:block;width:18px;height:18px}
 .fx-nav:hover{background:var(--surface-2)}
 .fx-nav:disabled{opacity:var(--disabled-opacity);cursor:not-allowed}
 .fx-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
-.fx-weekday{font-size:var(--fs-caption);font-weight:600;color:var(--text-muted);padding:var(--space-1) 0}
-.fx-day{min-height:36px;padding:0;border:0;border-radius:var(--radius-sm);background:none;cursor:pointer;font-size:var(--fs-small)}
+.fx-weekday{display:grid;place-items:center;min-height:28px;font-size:var(--fs-caption);font-weight:600;line-height:1;color:var(--text-muted)}
+.fx-day{display:grid;place-items:center;min-height:var(--control);min-width:0;padding:0;border:0;border-radius:var(--radius-sm);background:none;cursor:pointer;font-size:var(--fs-small);line-height:1}
 .fx-day:hover{background:var(--surface-2)}
 .fx-day.today{box-shadow:inset 0 0 0 1px var(--border-strong);font-weight:600}
 .fx-day.sel{background:var(--primary);color:var(--primary-foreground);font-weight:600}
 .fx-day:disabled{opacity:var(--disabled-opacity);cursor:not-allowed;background:none}
 .fx-proxy{position:absolute;bottom:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none}
-.fx-file{position:relative;justify-self:start}
+.fx-file{position:relative;justify-self:start;cursor:pointer}
+.fx-file.disabled{cursor:not-allowed}
 .fx-file:focus-within{outline:3px solid var(--primary);outline-offset:2px}
-.fx-error{position:fixed;inset:auto;margin:0;max-width:260px;padding:var(--space-2) var(--space-3);border:1px solid var(--danger);border-radius:var(--radius-sm);background:var(--surface);color:var(--danger);font-size:var(--fs-small);font-weight:600;box-shadow:var(--sh-md)}
-@media(pointer:coarse){
-.fx-day{min-height:var(--touch-min);min-width:var(--touch-min)}
-.fx-nav{width:var(--touch-min);height:var(--touch-min)}
-}
+.fx-error{position:fixed;inset:auto;margin:0;max-width:min(260px,calc(100vw - 16px));padding:var(--space-2) var(--space-3);border:1px solid var(--danger);border-radius:var(--radius-sm);background:var(--surface);color:var(--danger);font-size:var(--fs-small);font-weight:600;line-height:1.4;overflow-wrap:anywhere;box-shadow:var(--sh-md)}

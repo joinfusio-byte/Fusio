@@ -79,15 +79,15 @@ export function Select({ label, options, value, defaultValue, onChange, name, pl
     <div className="fx">
       {label && <span className="fx-label" id={`${id}-l`}>{label}</span>}
       <button ref={trigger} type="button" role="combobox" className="input fx-trigger" disabled={disabled} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-list`} popoverTarget={`${id}-list`}
-        aria-label={label ? undefined : rest["aria-label"]} aria-labelledby={label ? `${id}-l` : undefined}
+        aria-label={label ? undefined : rest["aria-label"]} aria-labelledby={label ? `${id}-l` : undefined} title={text}
         onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); show(); } }}>
-        <span className={text === undefined ? "fx-placeholder" : undefined}>{text ?? placeholder}</span><ChevronDown size={24} aria-hidden />
+        <span className={text === undefined ? "fx-placeholder" : undefined}>{text ?? placeholder}</span><ChevronDown size={18} aria-hidden />
       </button>
       {name && <input type="hidden" name={name} value={current} />}
       <div ref={panel} id={`${id}-list`} popover="auto" role="listbox" aria-label={label ?? rest["aria-label"]} className="fx-pop" onKeyDown={keys}>
         {list.map(([v, t], i) => (
           <button key={v} type="button" role="option" tabIndex={-1} aria-selected={v === current} data-current={v === current || (text === undefined && i === 0) ? "" : undefined} className="fx-option" onClick={() => pick(v)}>
-            <span>{t}</span>{v === current && <Check size={24} aria-hidden />}
+            <span>{t}</span>{v === current && <Check size={16} aria-hidden />}
           </button>
         ))}
       </div>
@@ -137,14 +137,14 @@ export function DateField({ label, value, onChange, min, required }: DateProps) 
       <span className="fx-label" id={`${id}-l`}>{label}</span>
       <button ref={trigger} type="button" className="input fx-trigger" aria-haspopup="dialog" aria-expanded={open} aria-labelledby={`${id}-l ${id}-v`} popoverTarget={`${id}-cal`}
         onClick={() => { if (!open) setFocus(start()); }}>
-        <span id={`${id}-v`} className={value ? undefined : "fx-placeholder"}>{value ? nice(value) : "Pick a date"}</span><CalendarDays size={24} aria-hidden />
+        <span id={`${id}-v`} className={value ? undefined : "fx-placeholder"}>{value ? nice(value) : "Pick a date"}</span><CalendarDays size={18} aria-hidden />
       </button>
       {required && <input className="fx-proxy" tabIndex={-1} aria-hidden required value={value} onChange={() => {}} />}
       <div ref={panel} id={`${id}-cal`} popover="auto" role="dialog" aria-label={`${label} calendar`} className="fx-pop fx-cal">
         <div className="fx-cal-head">
-          <button type="button" className="fx-nav" aria-label="Previous month" disabled={!!min && iso(new Date(year, month, 0)) < min} onClick={() => step(-1)}><ChevronLeft size={24} aria-hidden /></button>
+          <button type="button" className="fx-nav" aria-label="Previous month" disabled={!!min && iso(new Date(year, month, 0)) < min} onClick={() => step(-1)}><ChevronLeft size={18} aria-hidden /></button>
           <b aria-live="polite">{shown.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</b>
-          <button type="button" className="fx-nav" aria-label="Next month" onClick={() => step(1)}><ChevronRight size={24} aria-hidden /></button>
+          <button type="button" className="fx-nav" aria-label="Next month" onClick={() => step(1)}><ChevronRight size={18} aria-hidden /></button>
         </div>
         <div className="fx-days" onKeyDown={keys}>
           {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => <span key={d} className="fx-weekday" aria-hidden>{d}</span>)}
@@ -163,7 +163,7 @@ export function DateField({ label, value, onChange, min, required }: DateProps) 
 type NumberProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "defaultValue" | "onChange" | "min" | "max"> & { value?: string; defaultValue?: string | number | null; onChange?: (value: string) => void; min?: number; max?: number; decimal?: boolean };
 
 /** A text box with a number keyboard: no spinner arrows, and the mouse wheel cannot change it. */
-export function NumberField({ value, defaultValue, onChange, min, max, decimal, ...p }: NumberProps) {
+export function NumberField({ value, defaultValue, onChange, min, max, decimal, className = "", ...p }: NumberProps) {
   const ref = useRef<HTMLInputElement>(null);
   const [own, setOwn] = useState(() => String(defaultValue ?? ""));
   const current = value ?? own;
@@ -172,7 +172,7 @@ export function NumberField({ value, defaultValue, onChange, min, max, decimal, 
     const wrong = current === "" ? "" : !Number.isFinite(n) ? "Enter a number." : min !== undefined && n < min ? `Enter ${min.toLocaleString("en-IN")} or more.` : max !== undefined && n > max ? `Enter ${max.toLocaleString("en-IN")} or less.` : "";
     ref.current?.setCustomValidity(wrong);
   }, [current, min, max]);
-  return <input {...p} ref={ref} className="input" type="text" inputMode={decimal ? "decimal" : "numeric"} autoComplete="off" value={current}
+  return <input {...p} ref={ref} className={`input ${className}`} type="text" inputMode={decimal ? "decimal" : "numeric"} autoComplete="off" value={current}
     onChange={(e) => {
       const next = e.target.value.replace(/,/g, "");
       if (!(decimal ? /^\d*\.?\d*$/ : /^\d*$/).test(next)) return;
@@ -184,7 +184,7 @@ export function NumberField({ value, defaultValue, onChange, min, max, decimal, 
 /** Our own button in front of the file input. The device's file chooser still opens. */
 export function FileButton({ label, accept, disabled, onFile }: { label: string; accept: string; disabled?: boolean; onFile: (file: File) => void }) {
   return <label className={`btn btn-outline fx-file${disabled ? " disabled" : ""}`}>
-    <Upload size={24} aria-hidden />{label}
+    <Upload size={18} aria-hidden /><span>{label}</span>
     <input type="file" className="sr-only" accept={accept} disabled={disabled} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) onFile(file); }} />
   </label>;
 }

@@ -3,8 +3,8 @@
 :is(.pf,.p7,.tl) :is(h1,h2,h3,p,dl,dd){margin:0}
 :is(.pf,.p7,.tl) h1{font-size:var(--fs-display-sm);font-weight:700;line-height:1.15}
 :is(.pf,.p7,.tl) h1 b{font-weight:inherit}
-:is(.pf,.p7,.tl) .btn{min-height:48px;justify-content:center;border-radius:var(--radius-full)}
-:is(.pf,.p7,.tl) .input{min-height:48px}
+:is(.pf,.p7,.tl) .btn{min-height:var(--control);justify-content:center;border-radius:var(--radius-full)}
+:is(.pf,.p7,.tl) .input{min-height:var(--control)}
 :is(.pf,.p7,.tl) .card{min-width:0;padding:var(--space-5);border-radius:var(--radius-card)}
 
 .pf-hero,.tl-hero{display:grid;gap:var(--space-4);padding:var(--space-6);border-radius:var(--radius-sheet);background:var(--blush)}
@@ -13,12 +13,12 @@
 .pf-meter{display:grid;grid-template-columns:1fr auto;gap:var(--space-2);font-weight:600}
 .pf-meter progress{grid-column:1/-1;width:100%;height:8px;accent-color:var(--primary)}
 .pf-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
-.pf-chip{min-height:48px;padding:0 var(--space-4);border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.pf-chip{min-height:var(--control);padding:0 var(--space-4);border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
 .pf-safe{font-size:var(--fs-label)}
 .pf-grid{display:grid;gap:var(--space-4);grid-template-columns:minmax(0,1fr);align-items:start}
 
 .p7-tabs{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-1);max-width:320px;padding:var(--space-1);border-radius:var(--radius-full);background:var(--primary-soft)}
-.p7-tabs a{display:grid;place-items:center;min-height:48px;border-radius:var(--radius-full);color:var(--text);font-weight:600}
+.p7-tabs a{display:grid;place-items:center;min-height:var(--control);border-radius:var(--radius-full);color:var(--text);font-weight:600}
 .p7-tabs a[aria-current]{background:var(--primary);color:var(--primary-foreground)}
 
 .p7-photo{display:grid;flex:none;justify-items:center;gap:var(--space-1);max-width:104px;text-align:center}
@@ -27,7 +27,7 @@
 .p7-camera{position:absolute;right:-12px;bottom:-12px;display:grid;place-items:center;width:48px;height:48px;border-radius:var(--radius-full);cursor:pointer}
 .p7-camera svg{width:30px;height:30px;padding:6px;border:2px solid var(--surface);border-radius:var(--radius-full);background:var(--primary);color:var(--primary-foreground)}
 .p7-camera:focus-within{outline:3px solid var(--primary)}
-.p7-link{min-height:48px;border:0;background:none;color:var(--text);font-weight:600;text-decoration:underline;cursor:pointer}
+.p7-link{min-height:var(--control);border:0;background:none;color:var(--text);font-weight:600;text-decoration:underline;cursor:pointer}
 .p7-muted{color:var(--text-muted);font-size:var(--fs-small)}
 .p7-muted a{text-decoration:underline}
 
@@ -67,7 +67,7 @@
 }
 
 /* Work Passport, media kit and invoices */
-.tl-back{display:inline-flex;align-items:center;justify-self:start;min-height:48px;color:var(--text);font-weight:600;text-decoration:underline}
+.tl-back{display:inline-flex;align-items:center;justify-self:start;min-height:var(--control);color:var(--text);font-weight:600;text-decoration:underline}
 .tl-tools{display:grid;gap:var(--space-2);margin:0;padding:0;list-style:none}
 .tl-tools a{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:64px;padding:var(--space-3) var(--space-4);border:1px solid var(--border);border-radius:var(--radius-2xl);background:var(--surface);color:var(--text)}
 .tl-tools b,.tl-tools small{display:block}
@@ -82,7 +82,7 @@
 .tl-figures small{display:block;color:var(--text-muted);font-size:var(--fs-caption);font-weight:500}
 .tl-stamps{display:grid;gap:var(--space-3);margin:0;padding:0;list-style:none}
 .tl-stamps li{display:grid;gap:var(--space-1);padding:var(--space-5);border:2px dashed var(--border);border-radius:var(--radius-card);background:var(--surface)}
-.tl-stamps a,.tl-links a{display:inline-flex;align-items:center;min-height:48px;color:var(--text);font-weight:600;text-decoration:underline}
+.tl-stamps a,.tl-links a{display:inline-flex;align-items:center;min-height:var(--control);color:var(--text);font-weight:600;text-decoration:underline}
 .tl-person{display:flex;gap:var(--space-4);align-items:center}
 .tl-person img{flex:none;width:72px;height:72px;border-radius:var(--radius-full);object-fit:cover}
 .tl-links{display:grid;gap:var(--space-2);margin:0;padding:0;list-style:none}
@@ -240,7 +240,7 @@ html .shell .pf .pfs .profile-form .save-bar{position:static;display:flex;align-
 html .pf .pfs .pfs-account>div{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
 .pf .card.pf-data,.pf .card.pf-delete{display:grid;gap:var(--space-3);align-content:start;padding:var(--space-2) 0 var(--space-6);border:0;border-radius:0;background:none;box-shadow:none}
 .pf .card.pf-delete{padding:var(--space-6) 0 0;border-top:1px solid var(--border)}
-.pf .card:is(.pf-data,.pf-delete) .btn{min-height:48px}
+.pf .card:is(.pf-data,.pf-delete) .btn{min-height:var(--control)}
 .pf .card.pf-delete>.btn{color:var(--danger)}
 @media(min-width:768px){
 .pf .card:is(.pf-data,.pf-delete)>.btn,.pf .card.pf-delete>label{justify-self:start;width:100%;max-width:320px}
@@ -263,7 +263,7 @@ html .pf .pfs .pfs-account[open]{border-color:var(--border)}
 .p7-blank li{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-2) var(--space-2) var(--space-2) var(--space-4);border:1px dashed var(--border);border-radius:var(--radius-xl);background:var(--surface)}
 .p7-blank span{display:grid}
 .p7-blank small{color:var(--text-muted)}
-.p7-blank a{display:grid;flex:none;place-items:center;min-width:72px;min-height:48px;border-radius:var(--radius-full);background:var(--primary-soft);color:var(--text);font-weight:700}
+.p7-blank a{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:var(--space-2);min-width:72px;padding:0 var(--space-4);white-space:nowrap;min-height:var(--control);border-radius:var(--radius-full);background:var(--primary-soft);color:var(--text);font-weight:700}
 html .shell.shell .tl section.tl-sample{display:grid;gap:var(--space-3);max-width:480px;padding:var(--space-5);border:1px dashed var(--border);border-radius:var(--radius-card);background:var(--surface)}
 .tl-sample :is(p,ul){margin:0}
 .tl-sample>p{color:var(--text-muted);font-size:var(--fs-small)}
@@ -277,17 +277,17 @@ html .shell.shell .tl section.tl-sample{display:grid;gap:var(--space-3);max-widt
 .st h1,.st h2,.st p{margin:0}
 html .shell.shell .st section.card{display:grid;gap:var(--space-2);padding:var(--space-5);border:1px solid var(--border);border-radius:var(--radius-2xl);background:var(--surface)}
 .st h2{font-size:var(--fs-h3)}
-.st-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:48px}
+.st-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--control)}
 .st-row span{display:grid;min-width:0}
 .st-row small{color:var(--text-muted)}
-.st-row a,.st-links a{display:inline-flex;flex:none;align-items:center;min-height:48px;color:var(--text);font-weight:700;text-decoration:underline}
+.st-row a,.st-links a{display:inline-flex;flex:none;align-items:center;min-height:var(--control);color:var(--text);font-weight:700;text-decoration:underline}
 .st-links{display:flex;flex-wrap:wrap;gap:0 var(--space-6)}
-.st .btn{min-height:48px;justify-content:center}
+.st .btn{min-height:var(--control);justify-content:center}
 .st-danger>.btn-outline{color:var(--danger)}
 /* Audit batch C: invoices empty state, and fields that stop above the bottom bar. */
 .tl-one{display:grid;width:100%;max-width:640px;margin-inline:auto;min-width:0}
 .tl-empty{display:grid;justify-items:center;gap:var(--space-2);padding:var(--space-8) var(--space-5);text-align:center}
 .tl-empty>span{display:grid;place-items:center;width:56px;height:56px;border-radius:var(--radius-full);background:var(--primary-soft)}
 .tl-empty :is(h2,p){margin:0}
-.tl-empty .btn{min-height:48px}
+.tl-empty .btn{min-height:var(--control)}
 #new-invoice :is(input,textarea,button){scroll-margin-bottom:calc(128px + env(safe-area-inset-bottom))}
