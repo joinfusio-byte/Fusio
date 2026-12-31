@@ -1,13 +1,10 @@
-/* Lilac Peach. The only place colours are defined. Old variable names point here until their screens are rebuilt. */
+/* Dusty Lilac (locked 2026-12-31). The only place colours are defined.
+   Muted, warm, premium: colour whispers, ink does the work.
+   Light only. Old variable names point here until their screens are rebuilt. */
 html:root{color-scheme:light;
---background:#F4F0FF;--surface:#FFFFFF;--surface-2:#EDE9FE;--peach:#FFD9C7;--primary:#6D28D9;--primary-foreground:#FFFFFF;--primary-soft:#EDE9FE;--accent:#FFE9A8;--accent-foreground:#241B35;--text:#241B35;--text-muted:#6B6478;--border:#E7E0F5;--border-strong:#8B819E;
---success:#087443;--warning:#9A4708;--danger:#B42318;--on-status:#FFFFFF;--danger-text:#B42318;
---fill:#6D28D9;--on-fill:#FFFFFF;--hero:#FFD9C7;--blush:#FFD9C7;--sky:#EDE9FE;--sand:#FFE9A8;--sage:#EDE9FE;--cobalt:#6D28D9;--cobalt-dark:#5B21B6;--cobalt-soft:#A78BFA;--lime:#FFE9A8;--mist:#EDE9FE;--ink:#241B35;
---ch-bg:var(--background);--ch-surface:var(--surface);--ch-surface-2:var(--surface-2);--ch-surface-3:#E7E0F5;--ch-text:var(--text);--ch-text-2:var(--text-muted);--ch-text-3:var(--text-muted);--ch-border:var(--border);--ch-border-strong:#C9BFE0;--ch-primary:var(--primary);--ch-primary-hover:#5B21B6;--ch-primary-active:#4C1D95;--ch-on-primary:#FFFFFF;--ch-violet-50:#EDE9FE;--ch-grad:var(--fill);
+--background:#F6F3F8;--surface:#FFFFFF;--surface-2:#EFEAF3;--peach:#F0DED2;--primary:#3D3548;--primary-foreground:#FFFFFF;--primary-soft:#E3DCEC;--accent:#E3DCEC;--accent-foreground:#3D3548;--text:#2B2633;--text-muted:#6F6879;--border:#E6DFEC;--border-strong:#B9AEC6;
+--success:#2E7D4F;--warning:#9A5B13;--danger:#B42318;--on-status:#FFFFFF;--danger-text:#B42318;
+--fill:#3D3548;--on-fill:#FFFFFF;--hero:#E3DCEC;--blush:#F0DED2;--sky:#DCE4EF;--sand:#E7D9BE;--sage:#DDE3D2;--cobalt:#3D3548;--cobalt-dark:#2E2838;--cobalt-soft:#8E82A3;--lime:#E7D9BE;--mist:#EFEAF3;--ink:#2B2633;
+--ch-bg:var(--background);--ch-surface:var(--surface);--ch-surface-2:var(--surface-2);--ch-surface-3:#E6DFEC;--ch-text:var(--text);--ch-text-2:var(--text-muted);--ch-text-3:var(--text-muted);--ch-border:var(--border);--ch-border-strong:#CFC4DC;--ch-primary:var(--primary);--ch-primary-hover:#2E2838;--ch-primary-active:#241E2D;--ch-on-primary:#FFFFFF;--ch-violet-50:#EFEAF3;--ch-grad:var(--fill);
 --ch-success:var(--success);--ch-warning:var(--warning);--ch-danger:var(--danger);--ch-green-700:var(--success);--ch-red-700:var(--danger);--ch-blue-700:var(--primary);
 --font-body:"Inter Variable",system-ui,sans-serif;--font-head:"Plus Jakarta Sans Variable",system-ui,sans-serif}
-html[data-theme="dark"]:root{color-scheme:dark;
---background:#171221;--surface:#221A33;--surface-2:#2D2342;--peach:#3A2A33;--primary:#A78BFA;--primary-foreground:#241B35;--primary-soft:#2D2342;--text:#F5F1FF;--text-muted:#B8AEC9;--border:#352A4D;--border-strong:#7E7298;
---success:#6EE7A0;--warning:#FBBF6B;--danger:#FF8A8E;--on-status:#241B35;--danger-text:#FF8A8E;
---fill:#A78BFA;--on-fill:#241B35;--hero:#3A2A33;--blush:#3A2A33;--sky:#2D2342;--sand:#352A4D;--sage:#2D2342;--mist:#2D2342;--ink:#F5F1FF;
---ch-surface-3:#352A4D;--ch-border-strong:#544575;--ch-primary-hover:#B9A2FB;--ch-primary-active:#C9B8FC;--ch-on-primary:#241B35;--ch-violet-50:#2D2342}

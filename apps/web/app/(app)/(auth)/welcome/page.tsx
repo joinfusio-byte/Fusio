@@ -1,16 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect } from "react";
-import { AuthShell, Icon } from "../../../../features/auth/shell";
+import { CaretRight, MapPin, Star, Storefront, Users, VideoCamera } from "@fusio/ui";
+import { AuthShell } from "../../../../features/auth/shell";
 import { api, useLoad, type Me } from "../../../../lib/api";
 import { Pending } from "../../load";
 import { readRole } from "../../../../lib/role";
-
-const cards = [
-  ["creator", "Creator", "Set up your profile and apply to campaigns.", "/onboarding", "creator"],
-  ["brand", "Brand / local business", "Register your business and publish campaigns once it is verified.", "/agency/new?as=brand", "brand"],
-  ["agency", "Agency", "Register your agency and publish campaigns once it is verified.", "/agency/new", "agency"],
-] as const;
 
 const load = () => api<Me & { agencies: unknown[]; pr?: boolean }>("creator", "/me");
 
@@ -29,15 +24,32 @@ export default function Welcome() {
     : "";
   useEffect(() => { if (to) location.replace(to); }, [to]);
   if (!data || to) return <Pending error={error} retry={reload} />;
-  return (<AuthShell wide promises={false}>
-    <h1>How will you use Fusio?</h1>
-    <p className="fa-sub">Pick the one that fits you today. You can always add the other side later.</p>
-    <div className="fa-choices">{cards.map(([id, name, text, href, word]) => (
-      <section key={id} className="fa-choice">
-        <Icon name={id} />
-        <div><h2>{name}</h2><p className="fa-sub">{text}</p><Link href={href}>Continue as {word}</Link></div>
-      </section>
-    ))}</div>
-    <p className="fa-hint">Invited to an agency team? Open your invite link again.</p>
+  return (<AuthShell wide promises={false}><div className="fw-layout"><div className="fw-left">
+    <h1 className="fw-head">Quick connections.<br /><b>Real collaborations.</b></h1>
+    <div className="fw-map" aria-hidden>
+      <span className="fw-road fw-road-a" /><span className="fw-road fw-road-b" />
+      <span className="fw-pin fw-pin-a"><i><Storefront size={13} /></i>Cafe</span>
+      <span className="fw-pin fw-pin-b"><i><Star size={13} /></i>Salon</span>
+      <span className="fw-pin fw-pin-c"><i><VideoCamera size={13} /></i>Boutique</span>
+      <span className="fw-you"><MapPin size={24} /></span>
+    </div>
+    <p className="fw-sub">Same city. Real pay. Zero DM chase.</p>
+    </div><div className="fw-right">
+    <Link className="fw-hero" href="/onboarding">
+      <span><b>I&apos;m a creator</b><small>See paid deals near you. No follower minimum.</small></span>
+      <CaretRight size={22} aria-hidden />
+    </Link>
+    <div className="fw-duo">
+      <Link className="fw-mini" href="/agency/new?as=brand">
+        <span className="fw-tile fw-tile-blush"><Storefront size={20} aria-hidden /></span>
+        <b>Brand</b><small>Hire local creators for your business</small>
+      </Link>
+      <Link className="fw-mini" href="/agency/new">
+        <span className="fw-tile fw-tile-sky"><Users size={20} aria-hidden /></span>
+        <b>Agency</b><small>Run campaigns for many brands</small>
+      </Link>
+    </div>
+    <p className="fa-hint fw-centre">Invited to an agency team? Open your invite link again.</p>
+    </div></div>
   </AuthShell>);
 }

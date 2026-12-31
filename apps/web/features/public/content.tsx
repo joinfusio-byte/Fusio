@@ -11,7 +11,7 @@ export function HowItWorks() {
   return (
     <section id="how" className="pb-section">
       <h2>How it <b>works</b></h2>
-      <ol className="pb-grid pb-steps">{steps.map(([head, text], i) => <li key={head} className="pb-card"><i aria-hidden>{i + 1}</i><h3>{head}</h3><p>{text}</p></li>)}</ol>
+      <ol className="pb-pipe">{steps.map(([head, text], i) => <li key={head}><i aria-hidden>{i + 1}</i><div><h3>{head}</h3><p>{text}</p></div></li>)}</ol>
     </section>
   );
 }

@@ -1,9 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Skeleton, ThemeToggle } from "@fusio/ui";
-import { BlurFade, BorderBeam } from "../../components/ui/magic";
-import { RadioGroup, RadioGroupItem } from "../../components/ui/radio-group";
+import { CaretRight, Heart, MapPin, Skeleton, Star, Storefront, Users, VideoCamera } from "@fusio/ui";
 import { Logo } from "../../app/logo";
 import { apiAll, toCard, type ApiCampaign } from "../../lib/api";
 import { supabase } from "../../lib/auth";
@@ -13,15 +11,14 @@ import "./public.css";
 
 // Without Supabase (local testing) there is nothing to sign in to.
 const roles = [
-  { as: "creator", anchor: "creators", name: "Creator", text: "Find campaigns, see the terms first and follow each application.", local: "/home" },
-  { as: "brand", anchor: "brands", name: "Brand", text: "Run campaigns for your own business.", local: "/agency/new" },
-  { as: "agency", anchor: "agencies", name: "Agency", text: "Manage campaigns and choose creators.", local: "/agency/new" },
+  { as: "creator", anchor: "creators", name: "I'm a creator", text: "See paid deals near you. No follower minimum.", local: "/home" },
+  { as: "brand", anchor: "brands", name: "Brand", text: "Hire local creators for your business", local: "/agency/new" },
+  { as: "agency", anchor: "agencies", name: "Agency", text: "Run campaigns for many brands", local: "/agency/new" },
 ] as const;
 
 /** The first screen for a new visitor. Signed-in people are sent straight on. */
 export function PublicHome() {
   const [ready, setReady] = useState(!supabase);
-  const [as, setAs] = useState<string>("creator");
   const [live, setLive] = useState<ApiCampaign[]>();
   useEffect(() => {
     void supabase?.auth.getSession().then(({ data }) => {
@@ -32,50 +29,67 @@ export function PublicHome() {
     apiAll<ApiCampaign>("creator", "/campaigns").then((r) => setLive(r.items), () => setLive([]));
   }, []);
   if (!ready) return <main className="pb" aria-busy="true"><Skeleton /></main>;
-  const role = roles.find((r) => r.as === as)!;
-  const href = supabase ? `/login?as=${role.as}` : role.local;
-  const cta = <Link className="btn btn-primary" href={href}>Continue as {role.as}</Link>;
-  const browse = <Link className="pb-quiet" href="/discover">Browse campaigns without signing up</Link>;
-  const first = live?.[0];
+  const hrefFor = (r: (typeof roles)[number]) => supabase ? `/login?as=${r.as}` : r.local;
   return (
     <main className="pb">
       <header className="pb-nav">
         <Logo href="/" />
         <nav aria-label="Main"><Link href="/discover">Campaigns</Link><Link href="/brand">For brands</Link><a href="#how">How it works</a></nav>
-        <ThemeToggle />
-        <Link className="pb-quiet" href="/login">Sign in</Link>
+        <Link className="pb-signin" href="/login">Sign in</Link>
       </header>
-      <section className="pb-hero">
-        <BlurFade>
-          <h1>Creator campaigns, <b>without the DM chase.</b></h1>
-          <p>See pay, deliverables and deadline before you apply. Verified businesses, direct payment, no platform fee today.</p>
-          <div id="join" className="pb-roles">
-            <p id="join-label">I am joining as a</p>
-            <RadioGroup value={as} onValueChange={setAs} aria-labelledby="join-label">
-              {roles.map((r) => <RadioGroupItem key={r.as} id={r.anchor} value={r.as}><b>{r.name}</b><small>{r.text}</small></RadioGroupItem>)}
-            </RadioGroup>
+      <section className="pb3-hero">
+        <div className="pb3-left">
+          <span className="pb3-logo"><img src="/favicon.svg" alt="" width={36} height={36} />Fusio</span>
+          <h1>Quick connections.<br /><b>Real collaborations.</b></h1>
+          <p className="pb3-lede">Same city. Real pay. Zero DM chase.</p>
+          <div className="pb3-map" aria-hidden>
+            <span className="pb3-road pb3-road-a" /><span className="pb3-road pb3-road-b" />
+            <span className="pb3-pin pb3-pin-a"><i><Storefront size={13} /></i>Cafe</span>
+            <span className="pb3-pin pb3-pin-b"><i><Star size={13} /></i>Salon</span>
+            <span className="pb3-pin pb3-pin-c"><i><VideoCamera size={13} /></i>Boutique</span>
+            <span className="pb3-pin pb3-pin-d"><i><Heart size={13} /></i>Gym</span>
+            <span className="pb3-you"><MapPin size={26} /></span>
           </div>
-          <div className="pb-actions">{cta}{browse}</div>
-        </BlurFade>
-        <BlurFade delay={120}>
-          <div className="pb-feature">
-            {live === undefined ? <Skeleton /> : first ? <CampaignCard c={toCard(first)} heading="h2" /> : (
-              <article className="pb-card"><h2>No open campaigns right now</h2><p>New campaigns appear here once a verified business publishes one.</p><Link className="pb-quiet" href="/brand">Post a campaign</Link></article>
-            )}
-            {live !== undefined && <BorderBeam />}
+          <div className="pb3-trust">
+            <div><b>Verified brands</b>Checked before publishing</div>
+            <div><b>Pay upfront clear</b>Terms before you apply</div>
+            <div><b>No platform fee</b>Direct payment, today</div>
           </div>
-        </BlurFade>
+        </div>
+        <div className="pb3-panel">
+          <h2>Join Fusio</h2>
+          <p className="pb3-hint">Pick your side. One tap, you&apos;re in.</p>
+          <Link id="creators" className="pb3-role" href={hrefFor(roles[0])}>
+            <span className="pb3-tile pb3-tile-lilac"><VideoCamera size={22} aria-hidden /></span>
+            <span><b>I&apos;m a creator</b><small>See paid deals near you. No follower minimum.</small></span>
+            <CaretRight size={20} aria-hidden />
+          </Link>
+          <Link id="brands" className="pb3-role" href={hrefFor(roles[1])}>
+            <span className="pb3-tile pb3-tile-blush"><Storefront size={22} aria-hidden /></span>
+            <span><b>Brand</b><small>Hire local creators for your business</small></span>
+            <CaretRight size={20} aria-hidden />
+          </Link>
+          <Link id="agencies" className="pb3-role" href={hrefFor(roles[2])}>
+            <span className="pb3-tile pb3-tile-sky"><Users size={22} aria-hidden /></span>
+            <span><b>Agency</b><small>Run campaigns for many brands</small></span>
+            <CaretRight size={20} aria-hidden />
+          </Link>
+          <Link className="pb3-browse" href="/discover">
+            <span><b>Browse campaigns</b><small>No sign-up needed</small></span>
+            <i><CaretRight size={18} aria-hidden /></i>
+          </Link>
+          <p className="pb3-login">Already have an account? <Link href="/login">Log in</Link></p>
+        </div>
       </section>
-      {(live?.length ?? 0) > 1 && (
+      {(live?.length ?? 0) > 0 && (
         <section className="pb-section">
           <div className="pb-title"><h2>Open <b>now</b></h2><Link className="pb-quiet" href="/discover">View all</Link></div>
-          <div className="pb-grid pb-swipe">{live!.slice(1, 4).map((c) => <CampaignCard key={c.id} c={toCard(c)} heading="h3" />)}</div>
+          <div className="pb-grid pb-swipe">{live!.slice(0, 3).map((c) => <CampaignCard key={c.id} c={toCard(c)} heading="h3" />)}</div>
         </section>
       )}
       <HowItWorks />
       <Fees />
       <footer className="pb-foot"><SiteLinks /></footer>
-      <div className="pb-sticky">{cta}{browse}</div>
     </main>
   );
 }
