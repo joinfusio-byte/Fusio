@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { CaretRight, Plus, Search, X } from "@fusio/ui";
+import { CaretRight, MapPin, Search, X } from "@fusio/ui";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../../components/ui/sheet";
 import { Bell } from "./bell";
 import { useGuest } from "../../app/(app)/load";
@@ -96,6 +96,13 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
   ));
   const tab = ({ href, label, icon: Icon }: Item) => <Link key={href} href={href} aria-current={barOn === href ? "page" : undefined}><Icon size={20} aria-hidden /><span>{label}</span></Link>;
   const add = hat === "business" ? businessActions(kind) : actions[hat];
+  // Raised centre action in the bottom-nav notch: one word per hat, the
+  // sheet behind it already carries that role's create/next actions.
+  const centre = hat === "guest" ? { word: "Join", label: "Join Fusio, or find a campaign" }
+    : hat === "business" ? { word: "New", label: "New campaign and next steps" }
+    : hat === "pr" ? { word: "Post", label: "Post in a circle, or start a shortlist" }
+    : hat === "admin" ? { word: "Review", label: "Review queues and next steps" }
+    : { word: "Find", label: "Find a campaign and next steps" };
   const wear = (mode: "creator" | "pr") => { pr.setMode(mode); router.push(mode === "pr" ? "/pr-mode/shortlists" : "/home"); };
 
   return (
@@ -147,8 +154,13 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
       {rail && <aside className="fl-side"><nav aria-label="Main">{nav}</nav></aside>}
       <main id="content" tabIndex={-1}>{children}{footer}</main>
       <nav className="fl-pill" aria-label="Main">
+        {/* White bar whose top edge curves down into a centre notch; the
+            raised plum disc sits in the dip. Decorative: links carry meaning. */}
+        <svg className="fl-pill-bg" viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d="M0 22 H118 C150 22 158 52 200 52 C242 52 250 22 282 22 H400 V96 H0 Z" />
+        </svg>
         {bar.slice(0, 2).map(tab)}
-        <Panel open={sheet === "add"} onOpen={(v) => setSheet(v ? "add" : undefined)} triggerClass="fl-centre" label="What do you want to do?" title="What do you want to do?" trigger={<Plus size={20} aria-hidden />}>
+        <Panel open={sheet === "add"} onOpen={(v) => setSheet(v ? "add" : undefined)} triggerClass="fl-centre" label={centre.label} title="What do you want to do?" trigger={<><span className="fl-centre-disc"><MapPin size={24} aria-hidden /></span><span className="fl-centre-word" aria-hidden>{centre.word}</span></>}>
           <div className="fl-actions">{add.map(([href, label, hint]) => <Link key={href} href={href} onClick={() => setSheet(undefined)}><b>{label}</b><span>{hint}</span></Link>)}</div>
         </Panel>
         {bar.slice(2).map(tab)}
