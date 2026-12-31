@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 — Public homepage rebuild
+
+- Hero, trust strip, open campaigns (real only), role-tab steps, reviews and founder (hidden until filled), FAQ, one final button.
+- Removed dummy briefs, long text and guide blocks. Not tested.
+
 ## 2027-01-01 — Section padding and dark panel fix
 
 - A shared rule stripped padding and borders from classed sections; it now only resets unstyled ones.
