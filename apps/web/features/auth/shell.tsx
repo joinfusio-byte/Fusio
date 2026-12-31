@@ -1,5 +1,5 @@
 "use client";
-import { Check, EnvelopeSimple, Eye, EyeSlash, Lock, MapPin, Star, Storefront, Users, VideoCamera } from "@fusio/ui";
+import { Check, EnvelopeSimple, Eye, EyeSlash, Heart, Lock, MapPin, Star, Storefront, Users, VideoCamera } from "@fusio/ui";
 import Link from "next/link";
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
 import type { Role } from "../../lib/role";
@@ -26,7 +26,13 @@ export function AuthShell({ children, wide, promises = true, brand = false }: { 
           <span className="fw-pin fw-pin-a"><i><Storefront size={13} /></i>Cafe</span>
           <span className="fw-pin fw-pin-b"><i><Star size={13} /></i>Salon</span>
           <span className="fw-pin fw-pin-c"><i><VideoCamera size={13} /></i>Boutique</span>
+          <span className="fw-pin fw-pin-d"><i><Heart size={13} /></i>Gym</span>
           <span className="fw-you"><MapPin size={24} /></span>
+        </div>
+        <div className="fa-trust-strip">
+          <div><b>Verified brands</b>Checked before publishing</div>
+          <div><b>Pay upfront clear</b>Terms before you apply</div>
+          <div><b>No platform fee</b>Direct payment, today</div>
         </div>
       </section>
       <div className="fa-card">{children}</div>
