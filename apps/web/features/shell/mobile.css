@@ -21,21 +21,22 @@
 @media(max-width:1023px){ /* hardcoded-ok: below-desktop breakpoint */
   html body .shell.shell.fl:not(:has(.fa,.sk-auth,.pb))::after{display:none}
   html .shell.fl:not(:has(.fa,.sk-auth,.inv-sheet)) .fl-pill{
-    display:flex;align-items:center;gap:0;left:16px;right:16px;width:auto;max-width:448px;height:60px;margin-inline:auto;padding:6px; /* hardcoded-ok: pill size */
-    bottom:max(env(safe-area-inset-bottom),12px);transform:none;transition:transform .3s ease-out; /* hardcoded-ok: slide away */
+    display:grid;grid-template-columns:var(--cols);align-items:center;gap:0;left:16px;right:16px;width:auto;max-width:448px;height:62px;margin-inline:auto;padding:6px; /* hardcoded-ok: pill size */
+    bottom:max(env(safe-area-inset-bottom),12px);transform:none;transition:transform .3s ease-out,grid-template-columns .35s cubic-bezier(.32,.72,0,1); /* hardcoded-ok: slide away */
     border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface);
     box-shadow:0 10px 30px -10px color-mix(in srgb,var(--primary) 30%,transparent); /* hardcoded-ok: pill lift */
 
     &.fl-away:not(:focus-within){transform:translateY(calc(100% + 40px))} /* hardcoded-ok: fully off screen */
-    & >svg{position:absolute}
-    & :is(a,button){display:flex;flex:1 1 0;flex-direction:row;align-items:center;justify-content:center;gap:4px;min-width:0;height:100%;min-height:0;padding:0;border-radius:var(--radius-full);color:var(--text-muted);font-size:12px;font-weight:600} /* hardcoded-ok: tab */
-    & a[aria-current]{flex:none;padding:0 14px 0 8px;background:var(--primary-soft);color:var(--primary)} /* hardcoded-ok: named tab */
-    & :is(a:not([aria-current]),button)>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-    & button{border:0;background:none;font-family:inherit;cursor:pointer}
-    & .fl-tab-icon{position:relative;display:flex;flex:none;align-items:center;justify-content:center;width:36px;height:28px} /* hardcoded-ok: icon box */
-    & :is(a,button) svg{box-sizing:border-box;width:24px;height:24px;padding:0;background:none} /* hardcoded-ok: icon size */
-    & img{width:28px;height:28px;border-radius:var(--radius-full);object-fit:cover} /* hardcoded-ok: avatar */
-    & b{position:absolute;top:-2px;right:0;min-width:16px;padding:2px 4px;border-radius:var(--radius-full);background:var(--danger);color:var(--surface);font-size:10px;line-height:1.2;text-align:center} /* hardcoded-ok: badge */
+    & :is(a,button){display:flex;flex-direction:row;align-items:center;justify-content:center;gap:0;min-width:0;height:48px;min-height:0;padding:0;border-radius:var(--radius-full);color:var(--text-muted);font-size:12px;font-weight:700;-webkit-tap-highlight-color:transparent;transition:background-color .25s ease,color .25s ease} /* hardcoded-ok: tab */
+    & button{min-width:52px;border:0;background:none;font-family:inherit;cursor:pointer} /* hardcoded-ok: centre width */
+    & a:nth-of-type(3){min-width:52px} /* hardcoded-ok: centre width */
+    & a[aria-current]{gap:4px;padding:0 6px;background:var(--primary-soft);color:var(--primary)} /* hardcoded-ok: highlighted tab */
+    & :is(a,button)>span:last-child{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .35s cubic-bezier(.32,.72,0,1),opacity .25s ease} /* hardcoded-ok: name hidden */
+    & a[aria-current]>span:last-child{max-width:80px;opacity:1} /* hardcoded-ok: name shown */
+    & .fl-tab-icon{position:relative;display:flex;flex:none;align-items:center;justify-content:center;width:28px;height:28px;transition:transform .2s ease} /* hardcoded-ok: icon box */
+    & :is(a,button):active .fl-tab-icon{transform:scale(.88)} /* hardcoded-ok: press */
+    & :is(a,button) svg{box-sizing:border-box;width:24px;height:24px;padding:0;background:none} /* hardcoded-ok: same size for every icon */
+    & b{position:absolute;top:-2px;right:-4px;min-width:16px;padding:2px 4px;border-radius:var(--radius-full);background:var(--danger);color:var(--surface);font-size:10px;line-height:1.2;text-align:center} /* hardcoded-ok: badge */
   }
 }
 /* Account screens are app-like on phones: no footer links. */

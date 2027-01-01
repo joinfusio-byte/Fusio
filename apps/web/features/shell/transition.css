@@ -12,12 +12,18 @@
 @keyframes fl-in{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
-/* Phones: tabs slide toward their side of the bar; other screens fade and rise. */
+/* Phones and tablets: between tabs both screens travel together, like pages side by side.
+   Other screens fade and rise. */
 @media(max-width:1023px){
   ::view-transition-new(root){animation:fl-rise .4s cubic-bezier(.16,1,.3,1) .04s both}
-  html[data-slide=next]::view-transition-new(root){animation:fl-next .32s cubic-bezier(.22,1,.36,1) both}
-  html[data-slide=prev]::view-transition-new(root){animation:fl-prev .32s cubic-bezier(.22,1,.36,1) both}
+  html[data-slide=next]::view-transition-old(root){animation:fl-out-left .38s cubic-bezier(.32,.72,0,1) both}
+  html[data-slide=next]::view-transition-new(root){animation:fl-in-right .38s cubic-bezier(.32,.72,0,1) both}
+  html[data-slide=prev]::view-transition-old(root){animation:fl-out-right .38s cubic-bezier(.32,.72,0,1) both}
+  html[data-slide=prev]::view-transition-new(root){animation:fl-in-left .38s cubic-bezier(.32,.72,0,1) both}
 }
+@media(prefers-reduced-motion:reduce){html[data-slide]::view-transition-old(root),html[data-slide]::view-transition-new(root){animation:none!important}}
 @keyframes fl-rise{from{opacity:0;transform:translateY(10px)}} /* hardcoded-ok: entrance rise */
-@keyframes fl-next{from{opacity:0;transform:translateX(22%)}}
-@keyframes fl-prev{from{opacity:0;transform:translateX(-22%)}}
+@keyframes fl-out-left{to{transform:translateX(-100%)}}
+@keyframes fl-in-right{from{transform:translateX(100%)}}
+@keyframes fl-out-right{to{transform:translateX(100%)}}
+@keyframes fl-in-left{from{transform:translateX(-100%)}}

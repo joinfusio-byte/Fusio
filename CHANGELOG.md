@@ -1,5 +1,13 @@
 # Changelog
 
+## 2027-01-01 — Matching bottom bar icons
+
+- One icon style for all five tabs; only the highlighted tab shows its name; Search stays centred. Not tested.
+
+## 2027-01-01 — Bottom bar polish and tab slides
+
+- Labels always shown, sliding highlight, raised centre Search button, paired left/right page slide between tabs. Not tested.
+
 ## 2027-01-01 — Phone entry screen and Google button
 
 - Phone visitors see one entry screen; the full homepage stays on larger screens.

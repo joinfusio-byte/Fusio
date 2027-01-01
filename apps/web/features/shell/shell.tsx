@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { CaretRight, MenuIcon, Search, Skeleton, X } from "@fusio/ui";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../../components/ui/sheet";
 import { Bell } from "./bell";
@@ -140,7 +140,7 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
       </Link>
     ))}</section>
   ));
-  const tab = ({ href, label, icon: Icon }: Item, n: number) => {
+  const tab = ({ href, label, icon: Icon }: Item) => {
     const on = barOn === href;
     if (href === "#search") return (
       <button key={href} type="button" aria-haspopup="dialog" onClick={() => setSheet("search")}>
@@ -148,15 +148,18 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
         <span>{label}</span>
       </button>
     );
-    const photo = n === bar.length - 1 ? counts?.photo : undefined;
     return (
       <Link key={href} href={href} aria-label={badge(href) > 0 ? `${label}, ${badge(href)} waiting` : label} aria-current={on ? "page" : undefined}
         onClick={(e) => { if (at !== href) return; e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}>
-        <span className="fl-tab-icon">{photo ? <img src={photo} alt="" /> : <Icon size={24} weight={on ? "fill" : "regular"} style={on ? { fill: "url(#fl-nav-grad)" } : undefined} aria-hidden />}{badge(href) > 0 && <b>{badgeText(href)}</b>}</span>
+        <span className="fl-tab-icon"><Icon size={24} aria-hidden />{badge(href) > 0 && <b>{badgeText(href)}</b>}</span>
         <span>{label}</span>
       </Link>
     );
   };
+  // Search stays dead centre: both sides always add up to 3fr, and the open tab takes more of its side.
+  const openAt = bar.findIndex((x) => x.href === barOn);
+  const side2 = (i: number) => (openAt === i ? "2.2fr .8fr" : openAt === i + 1 ? ".8fr 2.2fr" : "1.5fr 1.5fr");
+  const cols = `${side2(0)} auto ${side2(3)}`;
   const mainAction = hat === "business" ? ["/agency/new", "New campaign"] : hat === "pr" ? ["/pr-mode/new-campaign", "Post in a circle"] : hat === "creator" ? ["/discover", "Find a campaign"] : undefined;
   const wear = (mode: "creator" | "pr") => { pr.setMode(mode); router.push(mode === "pr" ? "/pr-mode" : "/home"); };
 
@@ -215,8 +218,7 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
       {rail && <aside className="fl-side"><nav aria-label="Main">{nav}</nav></aside>}
       <main id="content" tabIndex={-1}>{locked ? (guest ? <PhoneGate /> : <Skeleton />) : <>{children}{footer}</>}</main>
       {bar.length > 0 && (
-      <nav className={away ? "fl-pill fl-away" : "fl-pill"} aria-label="Main">
-        <svg width="0" height="0" aria-hidden="true" focusable="false"><linearGradient id="fl-nav-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="256" y2="256"><stop offset="0" style={{ stopColor: "color-mix(in srgb,var(--primary) 55%,var(--border-strong))" }} /><stop offset="1" style={{ stopColor: "var(--primary)" }} /></linearGradient></svg>
+      <nav className={away ? "fl-pill fl-away" : "fl-pill"} aria-label="Main" style={{ "--cols": cols } as CSSProperties}>
         {bar.map(tab)}
       </nav>
       )}
