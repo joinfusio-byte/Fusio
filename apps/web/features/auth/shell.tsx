@@ -59,7 +59,7 @@ export function OneCard() {
   return (<AuthShell brand promises={false}>
     <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
     <h1 className="title">Continue to <b>Fusio.</b></h1>
-    <p className="muted">New or returning, first tell us who you are.</p>
+    <p className="muted">{role ? ROLE_COPY[role].sub : "New or returning, first tell us who you are."}</p>
     {/* The sign-in layout shows Google only when the card has .fa-pick-role. */}
     <div className={role ? "fa-pick-role" : "fa-ask-role"}>
       <p>I am a</p>

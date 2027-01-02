@@ -8,8 +8,8 @@ Status: current, 2 January 2027. Replaces every earlier UI/UX, UI kit and UI bat
 
 - **Product:** local creators find paid campaigns from verified brands and agencies in their own city, and everyone follows the same 8 steps to payment.
 - **Character:** calm, confident, warm.
-- **World:** a city notebook. Lilac paper, plum ink, a map of the neighbourhood.
-- **Moments:** the pay figure (large, tight display type), the city map on the desktop visitor home, the 8-step thread.
+- **World:** a city notebook. Lilac paper, plum ink.
+- **Moments:** the pay figure (large, tight display type), the 8-step thread.
 - **Signature:** the **thread**, eight short segments showing where a collaboration stands. It appears only where a collaboration has a status (Work, applicants, pipeline), never as decoration.
 
 ### What makes it premium
@@ -120,7 +120,7 @@ Exits: Rejected (cannot reapply), Withdrawn, Closed, Cancelled (can reapply). Ea
 
 ## 9. Visitor home
 
-Creator first: headline, one line, Browse campaigns (primary), Join Fusio, and "Hiring creators? For businesses" (to /brand). City map on desktop only. Then three compact open campaigns (business, city, pay, title, work, last date; Dummy badge; no Save), a plum block for brands and agencies, and questions and answers. Circles is reached from the desktop header and the footer. No "How it works" section.
+Headline, one line and Browse campaigns, with a "Join or log in" panel (I'm a creator, I'm a brand, I'm an agency) beside it on desktop and below it on phone. Each opens the sign-in card with that role picked, and the card's line matches the role. No map. Then three compact open campaigns (business, city, pay, title, work, last date; Dummy badge; no Save), a plum block for brands and agencies, and questions and answers. Circles is reached from the desktop header and the footer. No "How it works" section.
 
 ## Log-in
 

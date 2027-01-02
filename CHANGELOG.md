@@ -1,5 +1,10 @@
 # Changelog
 
+## 2 January 2027 - role choices replace the map
+- Visitor home: creator, brand and agency choices beside the headline; map, Join Fusio button and business link removed from the hero.
+- The sign-in card's line follows the chosen role.
+- Not built, type-checked, linted, viewed or tested.
+
 ## 2 January 2027 - role asked before Google
 - The sign-in card asks Creator, Brand or Agency first, then shows the Google button.
 - Not built, type-checked, linted, viewed or tested.

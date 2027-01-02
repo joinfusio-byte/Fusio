@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Barbell, Coffee, MapPin, Scissors, Skeleton, TShirt } from "@fusio/ui";
+import { ArrowRight, Briefcase, Buildings, Skeleton, UserRound } from "@fusio/ui";
 import { apiAll, toCard, type ApiCampaign } from "../../lib/api";
 import { supabase } from "../../lib/auth";
 import { CampaignCard } from "../campaigns/card";
@@ -12,9 +12,9 @@ const cities = ["Coimbatore", "Tirupur", "Salem", "Erode", "Chennai"] as const;
 
 // Without Supabase (local testing) each role goes straight to its screen.
 const roles = [
-  { as: "creator", local: "/home" },
-  { as: "brand", local: "/agency/new?as=brand" },
-  { as: "agency", local: "/agency" },
+  { as: "creator", local: "/home", label: "I'm a creator", hint: "Find paid campaigns in your city", icon: UserRound, tone: "" },
+  { as: "brand", local: "/agency/new?as=brand", label: "I'm a brand", hint: "Hire local creators directly", icon: Buildings, tone: "tile-blush" },
+  { as: "agency", local: "/agency", label: "I'm an agency", hint: "Run campaigns for many brands", icon: Briefcase, tone: "tile-ground" },
 ] as const;
 const hrefFor = (r: (typeof roles)[number]) => (supabase ? `/signup?as=${r.as}` : r.local);
 
@@ -24,31 +24,23 @@ const faq = [
   ["Who checks brands and agencies?", "Our team checks business proof before any brand or agency can post a campaign or contact creators."],
 ] as const;
 
-/** The city map: the places a creator might work with, around the city pin. */
-function CityMap() {
+/** Replaces the map: pick who you are, and the sign-in card opens for that role. */
+function JoinPanel() {
   return (
-    <div className="hm-map" aria-hidden>
-      <svg className="hm-roads" viewBox="0 0 600 560" preserveAspectRatio="xMidYMid slice">
-        <rect className="m-ground" width="600" height="560" />
-        <path className="m-water" d="M-10 430 C 110 390 190 480 310 440 S 520 370 610 410 L 610 480 C 500 440 420 510 310 500 S 100 460 -10 490Z" />
-        <path className="m-park" d="M380 -10 L 420 130 L 610 160 L 610 -10Z" />
-        <path className="m-park" d="M40 200 h110 v80 h-110Z" />
-        <g className="m-road">
-          <path d="M-10 130 C 150 150 250 95 400 135 S 560 190 610 180" strokeWidth="14" />
-          <path d="M80 -10 C 100 130 170 210 160 340 S 200 500 240 570" strokeWidth="14" />
-          <path d="M-10 310 C 130 300 280 340 420 300 S 560 260 610 270" strokeWidth="12" />
-          <path d="M420 -10 C 390 110 410 230 380 340 S 420 490 450 570" strokeWidth="12" />
-          <path d="M-10 225 L 610 215" strokeWidth="6" /><path d="M270 -10 L 258 570" strokeWidth="6" />
-          <path d="M-10 390 L 610 345" strokeWidth="6" /><path d="M530 -10 L 512 570" strokeWidth="6" />
-        </g>
-        <g className="m-link"><path d="M300 280 Q 220 210 150 150" /><path d="M300 280 Q 390 200 460 140" /><path d="M300 280 Q 210 360 150 420" /><path d="M300 280 Q 400 370 460 410" /></g>
-      </svg>
-      <span className="hm-pin p1"><i><Coffee weight="fill" /></i>Café</span>
-      <span className="hm-pin p2"><i className="b"><Scissors weight="fill" /></i>Salon</span>
-      <span className="hm-pin p3"><i className="b"><TShirt weight="fill" /></i>Boutique</span>
-      <span className="hm-pin p4"><i><Barbell weight="fill" /></i>Gym</span>
-      <span className="hm-hub"><i><MapPin weight="fill" /></i><b>Coimbatore</b></span>
-    </div>
+    <aside className="hm-join" aria-labelledby="hm-join-title">
+      <h2 id="hm-join-title">Join or log in</h2>
+      <ul className="hm-roles">
+        {roles.map((r) => (
+          <li key={r.as}>
+            <Link className="hm-role" href={hrefFor(r)}>
+              <span className={`tile ${r.tone}`} aria-hidden><r.icon size={22} /></span>
+              <span className="hm-role-t"><b>{r.label}</b><span>{r.hint}</span></span>
+              <ArrowRight size={20} aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </aside>
   );
 }
 
@@ -83,11 +75,9 @@ export function PublicHome() {
             <p className="hm-sub">Paid campaigns from checked businesses in Coimbatore.</p>
             <div className="hm-actions">
               <Link className="btn btn-primary btn-lg" href="/discover">Browse campaigns</Link>
-              <Link className="btn btn-secondary btn-lg" href={supabase ? "/signup" : "/home"}>Join Fusio</Link>
             </div>
-            <p className="hm-hire">Hiring creators? <Link className="link" href="/brand">For businesses</Link></p>
           </div>
-          <CityMap />
+          <JoinPanel />
         </section>
 
         {live === undefined ? <div className="hm-wrap"><Skeleton /></div> : live.length > 0 && (
