@@ -10,6 +10,7 @@
 // List shapes are normalised here so pages never guess at wrappers.
 import { useCallback, useEffect, useState } from "react";
 import { api, apiText } from "../../lib/api";
+import { inr } from "../../lib/format";
 
 export type PrRoleStatus = "none" | "pending" | "approved" | "rejected";
 export type PrStatus = { status: PrRoleStatus; reason?: string | null };
@@ -195,7 +196,7 @@ export function whatsappShare(shortlist: Shortlist): string | undefined {
   if (digits.length < 10) return undefined;
   const lines = [
     `Hi${shortlist.externalAgencyName ? ` ${shortlist.externalAgencyName}` : ""}, here is the creator shortlist "${shortlist.title}" from Fusio.`,
-    ...shortlist.rows.map((r) => `- ${r.name}${r.instagram ? ` (@${r.instagram})` : ""}${r.quotePaise != null ? `: ₹${(r.quotePaise / 100).toLocaleString("en-IN")}` : ""}`),
+    ...shortlist.rows.map((r) => `- ${r.name}${r.instagram ? ` (@${r.instagram})` : ""}${r.quotePaise != null ? `: ${inr(r.quotePaise)}` : ""}`),
     "Payment details stay hidden until each creator approves sharing them.",
   ];
   return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join("\n"))}`;

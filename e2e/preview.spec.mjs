@@ -10,7 +10,7 @@ const read = async (page, slug) => (await page.request.get(`/campaigns/${slug}`,
 test("a shared campaign link carries its title, pay and area", async ({ page }) => {
   const html = await read(page, "salon-makeover");
   expect(html).toContain('property="og:title" content="Salon Makeover Series - Fusio"');
-  expect(html).toContain("\u20b94,000-\u20b96,000 | Race Course | Kovai Social | Apply by ");
+  expect(html).toContain("\u20b94,000 to \u20b96,000 | Race Course | Kovai Social | Apply by ");
   expect(html).toMatch(/property="og:image" content="http[^"]+\/icon-512\.png"/);
 });
 

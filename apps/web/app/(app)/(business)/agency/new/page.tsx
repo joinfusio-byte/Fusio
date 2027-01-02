@@ -7,6 +7,7 @@ import { readRole } from "../../../../../lib/role";
 import { supabase } from "../../../../../lib/auth";
 import { CampaignCard } from "../../../../../features/campaigns/card";
 import { BizPending, Confirm, rupees } from "../../../../../features/business/ui";
+import { fmtDate } from "../../../../../lib/format";
 
 type Agency = { kind?: "agency" | "brand"; agencyId: string; name: string; role: string; verified?: boolean };
 const load = async () => {
@@ -18,7 +19,9 @@ const load = async () => {
 const empty = { title: "", area: "", min: "3000", max: "5000", spots: "2", deadline: "", category: "Food", work: "", followers: "0", followersMax: "", about: "", city: "", visitOn: "", submitBy: "", postBy: "", rights: "", payDays: "", payType: "paid", barter: "", pr: "no", circles: "" };
 const quick = ["1 Reel", "2 Stories", "1 Post", "1 YouTube Short"];
 const done = { publish: "Campaign published.", pause: "Campaign paused.", resume: "Campaign resumed.", close: "Campaign closed." };
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+const day = fmtDate;
+// The API names fields its own way; errors use the words on the form.
+const labels: Record<string, string> = { title: "Campaign title", area: "Area", category: "Category", description: "Description", deliverables: "Deliverables", minFollowers: "Minimum followers", maxFollowers: "Maximum followers", minPaise: "Minimum pay", maxPaise: "Maximum pay", barter: "Creator receives", spots: "Creator spots", city: "City", deadline: "Apply by", visitOn: "Visit date", submitBy: "Submit content by", postBy: "Post by", usageRights: "Usage rights", payWithinDays: "Pay within" };
 
 const loadCircles = () => api<{ items: { id: string; name: string }[] }>("agency", "/circles");
 
@@ -116,7 +119,7 @@ export default function NewCampaign() {
   const badVisit = f.visitOn !== "" && f.postBy !== "" && f.postBy < f.visitOn;
   const badSubmit = f.submitBy !== "" && ((f.visitOn !== "" && f.submitBy < f.visitOn) || (f.postBy !== "" && f.submitBy > f.postBy));
   const invalid = badRange || badFollowers || badVisit || badSubmit;
-  const failed = (e: Error & { fields?: Record<string, string> }) => setResult({ ok: false, text: e.fields ? Object.entries(e.fields).map(([field, message]) => `${field}: ${message}`).join(". ") : e.message });
+  const failed = (e: Error & { fields?: Record<string, string> }) => setResult({ ok: false, text: e.fields ? Object.entries(e.fields).map(([field, message]) => `${labels[field] ?? field}: ${message}`).join(". ") : e.message });
   const set = (key: keyof typeof f) => (value: string) => { setF((old) => ({ ...old, [key]: value })); setResult(undefined); };
   const count = (key: keyof typeof f, label: string, min: number, max?: number, required = true) => (
     <label className="field"><span className="label">{label}</span><NumberField required={required} min={min} max={max} value={f[key]} onChange={set(key)} /></label>

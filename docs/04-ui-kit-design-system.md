@@ -85,3 +85,7 @@ Screen CSS may set layout (grid, gap, order, widths) using tokens. It never defi
 - In a native dialog sheet, a `.sheet-head` placed first stays pinned while scrolling, on screens at least 360 by 700.
 - Sheet scrollbars are inset from the rounded corners.
 - Do not write `-webkit-backdrop-filter` by hand: the build adds it, and a hand-written one drops the standard property.
+
+## Dates, money and form errors (2 January 2027)
+- Use `apps/web/lib/format.ts`. Dates: "9 Jan 2027". Money: "₹3,000"; ranges "₹3,000 to ₹5,000". Relative words ("Today", "Due Sat") are allowed.
+- Form errors name the field with its on-screen label.

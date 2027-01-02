@@ -9,6 +9,7 @@ import { ImageField } from "../image-field";
 import { load } from "../../../../../features/business/data";
 import { PipelineCard, pipelineOrder } from "../../../../../features/business/pipeline";
 import { BizPending, Confirm } from "../../../../../features/business/ui";
+import { fmtDate } from "../../../../../lib/format";
 
 export default function Campaigns() {
   const { data, error, reload } = useLoad(load);
@@ -44,7 +45,7 @@ export default function Campaigns() {
                 {isDummy(a.id) && <DummyBadge />}
               </div>
               <h3>{a.title}</h3>
-              <p className="small muted">{a.brandName ? `From ${a.brandName}. ` : ""}Apply by {a.deadline}.{a.brandBudgetPaise != null ? ` Brand budget ${inr(a.brandBudgetPaise)}.` : ""}</p>
+              <p className="small muted">{a.brandName ? `From ${a.brandName}. ` : ""}Apply by {fmtDate(a.deadline)}.{a.brandBudgetPaise != null ? ` Brand budget ${inr(a.brandBudgetPaise)}.` : ""}</p>
               {a.assignmentStatus === "pending" && <div className="row">
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => act(`/campaigns/${a.id}/assignment/respond`, { accept: true })}>Accept assignment</button>
                 <button type="button" className="btn btn-secondary btn-sm" onClick={() => act(`/campaigns/${a.id}/assignment/respond`, { accept: false })}>Decline assignment</button>

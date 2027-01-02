@@ -2,16 +2,17 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Alert, Badge, Bookmark, ButtonLink, DummyBadge, EmptyState } from "@fusio/ui";
-import { inr, toCard, type ApiCampaign } from "../../../../lib/api";
+import { toCard, type ApiCampaign } from "../../../../lib/api";
 import { isDummy } from "../../../../lib/dummy";
 import { Pending } from "../../load";
 import { byClosing, closingText, daysTo, longDay } from "../../../../lib/work-status";
 import { Facts, Group, Logo, send, useHub, WorkPage, WorkSkeleton } from "../../../../features/work/ui";
+import { inrRange } from "../../../../lib/format";
 
 const ended = ["Rejected", "Withdrawn", "Closed", "Cancelled"];
 const payOf = (c: ApiCampaign) => {
   if (c.payType === "barter") return { amount: "Barter", label: c.barter || "no cash" };
-  const amount = c.minPaise === c.maxPaise ? inr(c.minPaise) : `${inr(c.minPaise)}-${inr(c.maxPaise)}`;
+  const amount = inrRange(c.minPaise, c.maxPaise);
   return { amount, label: c.payType === "mixed" ? "pay + barter" : "pay" };
 };
 

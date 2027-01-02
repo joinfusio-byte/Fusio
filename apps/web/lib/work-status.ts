@@ -1,6 +1,7 @@
 // One place decides each campaign's status, next step and date, so all four screens agree.
 import { deriveStep } from "@fusio/types/steps";
 import { inr, type Application, type ApiCampaign } from "./api";
+import { fmtDate } from "./format";
 import type { Work } from "./work";
 
 // The extra fields are optional, so the screens still work while an older API is deployed.
@@ -16,10 +17,10 @@ export type View = {
 const todayIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 export const daysTo = (day: string) => Math.round((Date.parse(day.slice(0, 10)) - Date.parse(todayIst())) / 86_400_000);
 const format = (day: string, options: Intl.DateTimeFormatOptions) => new Date(day).toLocaleDateString("en-IN", { ...options, timeZone: "UTC" });
-export const shortDay = (day: string) => format(day, { day: "numeric", month: "short" });
-export const longDay = (day: string) => format(day, { weekday: "short", day: "numeric", month: "short" });
+export const shortDay = fmtDate;
+export const longDay = fmtDate;
 
-/** "Due today", "Due tomorrow", "Due Sat" or "Due 12 Jan". */
+/** "Due today", "Due tomorrow", "Due Sat" or "Due 12 Jan 2027". */
 function pill(verb: string, day: string): Pill {
   const n = daysTo(day);
   if (n < 0) return { text: "Date passed", tone: "red" };
@@ -121,5 +122,5 @@ export function ago(at: string) {
   if (minutes < 1) return "Just now";
   if (minutes < 60) return `${minutes} min ago`;
   if (days === 0) return `${Math.floor(minutes / 60)}h ago`;
-  return days === 1 ? "Yesterday" : new Date(at).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+  return days === 1 ? "Yesterday" : fmtDate(at);
 }

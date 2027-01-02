@@ -9,6 +9,7 @@ import { PushToggle } from "../../push-toggle";
 import { AdminPrQueue } from "../../../../features/pr-role/ui";
 import { loadPrRequests } from "../../../../features/pr-role/api";
 import "../../../../features/admin/admin.css";
+import { fmtDateTime } from "../../../../lib/format";
 
 type Queue = { limits?: Partial<Record<"creator" | "agency", number>>; instagram?: { userId: string; name: string; handle: string; code: string; followers: number; verified: boolean }[]; counts?: Record<"people" | "newPeople" | "creators" | "agencies" | "verifiedAgencies" | "publishedCampaigns" | "applications" | "finishedWork", number>; agencies: { id: string; name: string; kind?: string; category?: string; approvalStatus?: string; rejectionReason?: string | null; panLast4?: string | null; panSeen?: boolean; proofUploaded?: boolean; plan?: string }[]; reports: { id: string; reason: string; kind: string; body: string; imageUrl?: string | null }[]; errors: { id: string; name: string; path: string; requestId: string; createdAt: string }[]; suspended: { id: string; name: string }[]; activity?: { id: string; action: string; actorName: string; entityId: string; createdAt: string }[] };
 const load = () => api<Queue>("admin", "/admin/queue");
@@ -162,10 +163,10 @@ function Admin() {
     {tab === "logs" && (<>
     <h2>Audit trail — recent activity</h2><p className="muted small">Who did what, and when. Every admin action is recorded here.</p>
     {!data.activity?.length && <EmptyState title="No activity yet"><p>Admin actions will be recorded here.</p></EmptyState>}
-    <div className="list">{data.activity?.map((a) => <p key={a.id} className="list-row small">{new Date(a.createdAt).toLocaleString()} - {a.actorName}: {a.action} ({a.entityId.slice(0, 8)})</p>)}</div>
+    <div className="list">{data.activity?.map((a) => <p key={a.id} className="list-row small">{fmtDateTime(a.createdAt)} - {a.actorName}: {a.action} ({a.entityId.slice(0, 8)})</p>)}</div>
     <h2>Recent server errors</h2>
     {!data.errors.length && <EmptyState title="No errors recorded"><p>Recent server errors will appear here.</p></EmptyState>}
-    <div className="list">{data.errors.map((e) => <p key={e.id} className="list-row small">{new Date(e.createdAt).toLocaleString()} - {e.name} on {e.path} (request {e.requestId})</p>)}</div>
+    <div className="list">{data.errors.map((e) => <p key={e.id} className="list-row small">{fmtDateTime(e.createdAt)} - {e.name} on {e.path} (request {e.requestId})</p>)}</div>
     </>)}
   </div>);
 }

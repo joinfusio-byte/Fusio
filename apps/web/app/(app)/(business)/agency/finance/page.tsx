@@ -4,6 +4,7 @@ import { Alert, Badge, ButtonLink, DummyBadge, EmptyState, NumberField, PageHead
 import { api, inr, useLoad } from "../../../../../lib/api";
 import { isDummy } from "../../../../../lib/dummy";
 import { BizPending, Confirm } from "../../../../../features/business/ui";
+import { fmtDate } from "../../../../../lib/format";
 
 type Invoice = { id: string; number: number; billTo: string; description: string; amountPaise: number; gstPaise: number; totalPaise: number; issuedOn: string; status: string };
 type Campaign = { id: string; title: string; brandId: string; brandName: string; brandBudgetPaise: number | null };
@@ -55,7 +56,7 @@ export default function FinancePage() {
               </div>
               <h3 className="money">{inr(invoice.totalPaise)}</h3>
               <p>{invoice.description}</p>
-              <p className="muted small">To {invoice.billTo} · {invoice.issuedOn}{invoice.gstPaise ? ` · includes ${inr(invoice.gstPaise)} GST` : ""}</p>
+              <p className="muted small">To {invoice.billTo} · {fmtDate(invoice.issuedOn)}{invoice.gstPaise ? ` · includes ${inr(invoice.gstPaise)} GST` : ""}</p>
               {invoice.status === "pending" && <div className="row">
                 <button type="button" className="btn btn-soft btn-sm" onClick={() => act(`/agency/invoices/${invoice.id}/paid`)}>Mark as paid</button>
                 <Confirm variant="ghost" danger trigger="Cancel invoice" title={`Cancel invoice #${invoice.number}?`} onConfirm={() => act(`/agency/invoices/${invoice.id}/cancel`)}>The invoice stays in the list as cancelled.</Confirm>

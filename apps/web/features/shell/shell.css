@@ -140,3 +140,8 @@ html { scroll-padding-top: calc(var(--header-h-mobile) + env(safe-area-inset-top
   .topbar-search { flex: 0 1 240px; min-width: 0; }
   .pr-chip { display: none; }
 }
+/* With the mode switch in the header there is no room for a whole search box, so it becomes the search button. */
+@media (min-width: 1024px) and (max-width: 1359px) {
+  .topbar-in:has(.mode-switch) .topbar-search { display: none; }
+  .topbar-in:has(.mode-switch) .icon-btn.phone-only { display: inline-grid !important; }
+}

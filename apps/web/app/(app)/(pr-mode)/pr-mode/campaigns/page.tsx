@@ -8,10 +8,11 @@ import { Pending } from "../../../load";
 import { loadPrCampaigns, type PrCampaign } from "../../../../../features/pr-role/api";
 import { PrGuard, words } from "../../../../../features/pr-role/ui";
 import { Confirm } from "../../../../../features/business/ui";
+import { fmtDate, inrRange } from "../../../../../lib/format";
 
-const day = (d?: string) => d ? new Date(`${d}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
+const day = (d?: string) => (d ? fmtDate(d) : "");
 const pay = (c: PrCampaign) => c.payType === "barter" ? `Barter${c.barter ? ` - ${c.barter}` : ""}`
-  : c.minPaise != null && c.maxPaise != null ? (c.minPaise === c.maxPaise ? inr(c.minPaise) : `${inr(c.minPaise)}-${inr(c.maxPaise)}`) : "";
+  : c.minPaise != null && c.maxPaise != null ? (c.minPaise === c.maxPaise ? inr(c.minPaise) : inrRange(c.minPaise, c.maxPaise)) : "";
 const label = (s: string) => s === "published" ? "Live in Circle" : words(s);
 
 /** PR campaigns are Circle-only by construction: no public/Discover option,

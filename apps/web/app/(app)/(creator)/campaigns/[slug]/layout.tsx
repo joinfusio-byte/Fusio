@@ -2,11 +2,11 @@
 import type { Metadata } from "next";
 import { slugs } from "../../../../../lib/campaign";
 import { indexing, site } from "../../../../../lib/site";
+import { fmtDate, inrRange } from "../../../../../lib/format";
 
 type Shared = { id: string; title: string; agencyName: string; area: string; minPaise: number; maxPaise: number; payType?: "paid" | "barter" | "mixed"; deadline: string };
 
 const api = (process.env.API_URL || "http://127.0.0.1:4000").replace(/\/+$/, "");
-const rupees = (paise: number) => `\u20b9${(paise / 100).toLocaleString("en-IN")}`;
 
 /** Asks as a signed-out visitor, so only what anyone may see can appear in a preview. */
 async function read<T>(path: string): Promise<T | undefined> {
@@ -28,9 +28,9 @@ async function find(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const c = await find((await params).slug);
   if (!c) return {};
-  const cash = `${rupees(c.minPaise)}-${rupees(c.maxPaise)}`;
+  const cash = inrRange(c.minPaise, c.maxPaise);
   const pay = c.payType === "barter" ? "Barter" : c.payType === "mixed" ? `${cash} plus barter` : cash;
-  const deadline = new Date(c.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+  const deadline = fmtDate(c.deadline);
   const title = `${c.title} - Fusio`;
   const description = `${pay} | ${c.area} | ${c.agencyName} | Apply by ${deadline}`;
   return { metadataBase: new URL(site), title, description, robots: { index: indexing }, openGraph: { title, description, siteName: "Fusio", type: "website", images: ["/icon-512.png"] } };

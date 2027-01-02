@@ -28,6 +28,12 @@ Names are the seed defaults. An account set up earlier keeps its own name.
 
 Seeded campaigns: Filter coffee mornings (has one waiting application from CR), Weekend tiffin review, Cafe visit for two (barter, Erode) - brand. Festive collection try-on, Salon makeover story, 30 day fitness start - agency.
 
+## Already confirmed
+
+fusio-live-fixes-3 (Muse, 2 January 2027): PASS for the campaign form "Not saved" message, no header overlap at 1058px, and "Creator added." on a shortlist add.
+
+AD-03 and BR-02 wait for the logo and proof uploads.
+
 ## Step 0: setup check (owner, before testing)
 
 1. In the Supabase SQL Editor run `sample-fill.sql` again (fixes campaign dates; safe to re-run).
@@ -141,6 +147,17 @@ Run each role on a computer (about 1440 wide) and a phone (360 to 412 wide). Wri
 | A11Y-05 | Phone: tap small controls | Targets are easy to hit; nothing sits under system bars | |
 
 An AI tester that cannot use a real phone or screen reader should mark those BLOCKED, not PASS.
+
+## 9. fusio-live-fixes-4 (not yet run)
+
+| ID | Who | Steps | Expected | Result |
+| --- | --- | --- | --- | --- |
+| UI-01 | CR with PR role | At 1058 and 1280 wide, in Creator and PR mode | No cut-off search text or overlap; the search button opens a search sheet | |
+| UI-02 | BR | New: fill all but Apply by, Save draft | Message says to pick a date for "Apply by"; that button has a red border | |
+| UI-03 | BR | New: leave Campaign title empty, Save draft | Message names "Campaign title" | |
+| UI-04 | All | Compare dates and money on Discover, campaign page, Work, Saved, Finance, Admin lists | Dates like "9 Jan 2027"; money like "₹3,000 to ₹5,000"; paise, if any, two digits | |
+| UI-05 | BR, AG | Open a published campaign that is not their own, desktop and phone | No Apply button; business account note and "Open business home" | |
+| UI-06 | CR | Open the same campaign | Apply works as before | |
 
 ## Report format
 

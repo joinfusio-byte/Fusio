@@ -55,6 +55,9 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
   const payments = record(totals?.payments);
   const paidCount = totals?.agencyPaid ?? 0;
   const profile = me?.creatorProfile;
+  // A business login has no creator profile, so it gets no way into the apply sheet.
+  const business = !!me && !profile && !!me.agencies?.length;
+  const businessNote = <><p className="cd-meta">You are signed in with a business account. Only creator accounts can apply.</p><Link className="btn btn-secondary btn-lg btn-block" href="/agency">Open business home</Link></>;
   const fitsCount = !!profile && profile.followers >= (found.minFollowers ?? 0) && (!found.maxFollowers || profile.followers <= found.maxFollowers);
   const sameNiche = !!profile && profile.niche === found.category;
   const sameArea = !!profile && profile.area.trim().toLowerCase() === found.area.trim().toLowerCase();
@@ -65,7 +68,7 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
   const logo = <span className="avatar lg" aria-hidden>{totals?.logoUrl || found.logoUrl ? <img src={(totals?.logoUrl ?? found.logoUrl)!} alt="" width={48} height={48} /> : initials(found.agencyName)}</span>;
   const share = <ShareButton id={found.id} title={found.title} icon />;
   const save = <SaveButton id={found.id} />;
-  const applyByShort = date(found.deadline, { weekday: "long", day: "numeric", month: "short" });
+  const applyByShort = date(found.deadline);
 
   return <div className="page cd">
     <div className="col cd-main">
@@ -97,7 +100,7 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
           <dd className={barterOnly ? "words" : c.range ? "range" : undefined}>{barterOnly ? barter : c.pay}</dd>
           <dd className="sub">{barterOnly ? "No cash payment" : payDays != null ? `Paid directly, within ${payDays} days` : "Timing: agree it before you start"}{found.payType === "mixed" && barter ? ` · plus ${barter}` : ""}</dd></div>
         <div><dt>Deliverables</dt><dd>{card.work}</dd></div>
-        <div><dt>Apply by</dt><dd>{applyByShort}</dd>{found.visitOn && <dd className="sub">Visit {date(found.visitOn, { weekday: "short", day: "numeric", month: "short" })}</dd>}</div>
+        <div><dt>Apply by</dt><dd>{applyByShort}</dd>{found.visitOn && <dd className="sub">Visit {date(found.visitOn)}</dd>}</div>
         <div><dt>Spots</dt><dd>{spots}</dd><dd className="sub">{full ? "All spots filled" : "Applications open"}</dd></div>
       </dl>
 
@@ -115,10 +118,10 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
       <section className="card col">
         <h2>What you will do</h2>
         <ul className="cd-ticks">
-          {found.visitOn && <li><Tick badge /><span>Visit on <b>{date(found.visitOn, { weekday: "long", day: "numeric", month: "short" })}</b>.</span></li>}
+          {found.visitOn && <li><Tick badge /><span>Visit on <b>{date(found.visitOn)}</b>.</span></li>}
           <li><Tick badge /><span>Deliver: <b>{card.work}</b>.</span></li>
-          {found.submitBy && <li><Tick badge /><span>Submit content by <b>{date(found.submitBy, { weekday: "long", day: "numeric", month: "short" })}</b>.</span></li>}
-          {found.postBy && <li><Tick badge /><span>Post by <b>{date(found.postBy, { weekday: "long", day: "numeric", month: "short" })}</b>.</span></li>}
+          {found.submitBy && <li><Tick badge /><span>Submit content by <b>{date(found.submitBy)}</b>.</span></li>}
+          {found.postBy && <li><Tick badge /><span>Post by <b>{date(found.postBy)}</b>.</span></li>}
         </ul>
       </section>
 
@@ -177,7 +180,7 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
         <div><dt>Apply by</dt><dd className="urgent">{applyByShort}</dd></div>
         <div><dt>Spots</dt><dd>{spotsText(spotsLeft) || spots}</dd></div>
         <div><dt>Deliverables</dt><dd>{card.work}</dd></div>
-        {found.visitOn && <div><dt>Visit</dt><dd>{date(found.visitOn, { weekday: "long", day: "numeric", month: "short" })} &middot; {found.area}</dd></div>}
+        {found.visitOn && <div><dt>Visit</dt><dd>{date(found.visitOn)} &middot; {found.area}</dd></div>}
       </dl>
       <ul className="cd-cardtrust">
         <li><Tick badge />Verified business</li>
@@ -186,9 +189,10 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
       </ul>
       {signedOut ? <><Link className="btn btn-primary btn-lg btn-block" href={next}>Log in to apply</Link><Link className="btn btn-secondary btn-lg btn-block" href="/signup">Create account</Link></>
         : application ? <><p className="cd-applied"><b>You applied</b> <span className="badge b-applied">Status: {application.status}</span></p>{application.status === "Applied" && <p className="cd-meta">You will be notified if you are shortlisted.</p>}<Link className="btn btn-primary btn-lg btn-block" href="/my-campaigns">Track in My campaigns</Link></>
+        : business ? businessNote
         : <button type="button" className="btn btn-primary btn-lg btn-block" disabled={full} onClick={openSheet}>{full ? "All spots filled" : "Apply now"}</button>}
       <div className="cd-cardactions">{save}{share}</div>
-      {!signedOut && !application && me && <p className="cd-as">Applying as <b>{me.name}</b>{profile && ` · ${profile.followers.toLocaleString("en-IN")} followers · ${profile.area}`}</p>}
+      {!signedOut && !application && me && !business && <p className="cd-as">Applying as <b>{me.name}</b>{profile && ` · ${profile.followers.toLocaleString("en-IN")} followers · ${profile.area}`}</p>}
     </aside>
 
     <div className="sticky-bar cd-bar">
@@ -196,7 +200,7 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
         <div role="status" className="full"><p className="cd-barpay">You applied <span className="badge b-applied">Status: {application.status}</span></p>
           <p className="cd-barsub">{totals?.applicants ? `${totals.applicants} ${totals.applicants === 1 ? "application" : "applications"} so far` : ""}{totals?.applicants && spotsLeft !== undefined ? " · " : ""}{spotsText(spotsLeft)}</p></div>
         <Link className="btn btn-primary btn-lg btn-block" href="/my-campaigns">Track in My campaigns</Link>
-      </> : <>
+      </> : business ? <div className="full col tight">{businessNote}</div> : <>
         <div><p className="cd-barpay">{barterOnly ? "Barter" : c.pay}</p><p className="cd-barsub"><b>{spotsText(spotsLeft) || `${spots} spots`}</b> &middot; apply by {applyByShort}</p></div>
         <button type="button" className="btn btn-primary btn-lg btn-block" disabled={full && !signedOut} onClick={openSheet}>{signedOut ? "Log in to apply" : full ? "All spots filled" : "Apply now"}</button>
       </>}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { slugs, type Campaign } from "./campaign";
 import { authFor, supabase } from "./auth";
+import { fmtDate, inr, inrRange } from "./format";
 
 export const users = { creator: ["priya", "arun", "meena"], agency: ["owner", "viewer"], admin: ["admin"] } as const;
 export function devUser(side: keyof typeof users): string {
@@ -67,13 +68,13 @@ export function useLoad<T>(load: () => Promise<T>, keep = false) {
   return { ...state, reload };
 }
 
-export type Me = { id?: string; photos?: boolean; name: string; phone: string | null; creatorProfile: { photoUrl?: string | null; area: string; niche: string; followers: number; avgViews?: number | null; engagementRate?: number | null; instagram: string; instagramStatus?: "none" | "waiting" | "verified"; instagramCode?: string; instagramWaiting?: boolean; followersCheckedOn?: string | null; bio: string; languages?: string; portfolio: string; reelPaise: number | null; storyPaise: number | null; postPaise: number | null } | null };
+export type Me = { id?: string; agencies?: { kind?: string }[]; photos?: boolean; name: string; phone: string | null; creatorProfile: { photoUrl?: string | null; area: string; niche: string; followers: number; avgViews?: number | null; engagementRate?: number | null; instagram: string; instagramStatus?: "none" | "waiting" | "verified"; instagramCode?: string; instagramWaiting?: boolean; followersCheckedOn?: string | null; bio: string; languages?: string; portfolio: string; reelPaise: number | null; storyPaise: number | null; postPaise: number | null } | null };
 /** Both numbers are typed in by the creator, so screens say so. */
 export const engagementText = (p: { avgViews?: number | null; engagementRate?: number | null }) =>
   [p.avgViews != null ? `${p.avgViews.toLocaleString("en-IN")} average reel views` : "", p.engagementRate != null ? `${p.engagementRate}% engagement` : ""].filter(Boolean).join(" · ");
 /** Says where a follower count comes from. */
 export const isSynced = (day?: string | null) => !!day?.startsWith("sync:");
-const sourceDay = (day: string) => new Date(day.replace("sync:", "")).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const sourceDay = (day: string) => fmtDate(day.replace("sync:", ""));
 export const followerSource = (day?: string | null) => (day ? `${isSynced(day) ? "Synced from Instagram" : "Checked by Fusio"} on ${sourceDay(day)}` : "Self-reported");
 /** The four setup steps, in the order both profile screens show them. */
 export function profileSteps(c: Me["creatorProfile"] | undefined) {
@@ -101,7 +102,7 @@ export async function apiAll<T>(side: Parameters<typeof api>[0], path: string): 
   }
   return { items };
 }
-export const inr = (paise: number) => `\u20b9${(paise / 100).toLocaleString("en-IN")}`;
+export { inr };
 /** A quote of zero means barter. */
 export const quoteText = (paise: number) => (paise ? inr(paise) : "Barter, no cash");
 
@@ -112,9 +113,9 @@ export function toCard(c: ApiCampaign): Campaign & { id: string; stars?: number 
     stars: c.agencyReviews ? c.agencyRating : null,
     city: c.city?.trim() || "",
     urgent: new Date(c.deadline).getTime() - Date.now() < 2 * 86_400_000,
-    id: c.id, slug: s?.slug ?? c.id, title: c.title, area: c.area, agency: c.agencyName, pay: c.payType === "barter" ? "Barter" : `${inr(c.minPaise)}-${inr(c.maxPaise)}`,
+    id: c.id, slug: s?.slug ?? c.id, title: c.title, area: c.area, agency: c.agencyName, pay: c.payType === "barter" ? "Barter" : inrRange(c.minPaise, c.maxPaise),
     payType: c.payType, barter: c.barter, coverUrl: c.coverUrl, logoUrl: c.logoUrl, featured: c.featured,
-    deadline: new Date(c.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }),
+    deadline: fmtDate(c.deadline),
     category: c.category && c.category !== "Other" ? c.category : "Other", work: c.deliverables || "Deliverables not listed",
     followers: c.minFollowers || c.maxFollowers ? `${(c.minFollowers ?? 0).toLocaleString("en-IN")}${c.maxFollowers ? ` to ${c.maxFollowers.toLocaleString("en-IN")}` : "+"} followers` : "Any follower count",
   };

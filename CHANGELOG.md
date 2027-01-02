@@ -1,5 +1,12 @@
 # Changelog
 
+## 2 January 2027 - search, form errors, formats, business apply
+- Header search becomes a button where the mode switch would squeeze it.
+- Form errors name the field; server field errors use the form's labels.
+- One date format and one money format (apps/web/lib/format.ts).
+- Business accounts no longer see the apply sheet.
+- Not built, type-checked, linted, viewed or tested.
+
 ## 2 January 2027 - silent save, shortlist message, header
 - Campaign form says why it did not save.
 - PR shortlist shows "Creator added."

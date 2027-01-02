@@ -59,7 +59,7 @@ export default function NewPrCampaign() {
             <label className="field"><span className="label">Area</span><input className="input" name="area" required maxLength={80} placeholder="e.g. Coimbatore" /></label>
             <label className="field"><span className="label">Niche</span><input className="input" name="niche" required maxLength={60} placeholder="e.g. Food" /></label>
             <DateField label="Deadline" required value={deadline} onChange={setDeadline} />
-            <label className="field"><span className="label">Budget ₹</span><NumberField name="budget" min={0} required /></label>
+            <label className="field"><span className="label">Budget (₹)</span><NumberField name="budget" min={0} required /></label>
             <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Posting" : "Post in Circle only"}</button>
           </form>
         )}

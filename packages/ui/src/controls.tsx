@@ -197,10 +197,25 @@ export function StarRating({ label, name }: { label: string; name: string }) {
 }
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
+/** The words on screen that name this field, or "" when there are none. */
+function fieldName(el: Field) {
+  const wrap = el.closest("[data-field]");
+  const label = wrap ? wrap.querySelector(".fx-label") : el.labels?.[0]?.querySelector(".label") ?? el.labels?.[0];
+  const own = label?.querySelector(".label") ?? label;
+  const text = [...(own?.childNodes ?? [])].find((n) => n.textContent?.trim())?.textContent;
+  return (text ?? el.getAttribute("aria-label") ?? "").trim();
+}
+
 function message(el: Field) {
   const v = el.validity;
-  if (v.customError) return el.validationMessage;
-  if (v.valueMissing) return el.type === "checkbox" ? "Tick this to continue." : el.type === "radio" || el.classList.contains("fx-proxy") ? "Choose one." : "Fill this in.";
+  const name = fieldName(el);
+  if (v.customError) return name ? `${name}: ${el.validationMessage}` : el.validationMessage;
+  if (v.valueMissing) {
+    if (el.type === "checkbox") return "Tick this to continue.";
+    if (el.classList.contains("fx-proxy")) return name ? `Pick a date for "${name}".` : "Pick a date.";
+    if (el.type === "radio") return name ? `Choose one for "${name}".` : "Choose one.";
+    return name ? `Fill in "${name}".` : "Fill this in.";
+  }
   if (v.patternMismatch) return "Start the link with https://";
   if (v.typeMismatch) return el.type === "email" ? "Enter a full email address." : "Enter a full web address.";
   if (v.tooShort) return `Use at least ${(el as HTMLInputElement).minLength} characters.`;
@@ -210,12 +225,19 @@ function message(el: Field) {
 /** Shows form errors in our style in place of the browser's bubbles. Put one in the layout. */
 export function FormGuard(): ReactNode {
   const box = useRef<HTMLDivElement>(null);
+  const boxId = useId();
   const [text, setText] = useState("");
   useEffect(() => {
     let busy = false;
     let field: Field | undefined;
+    // The control that has focus, which is the date button when the field itself is hidden.
+    let described: HTMLElement | undefined;
+    let before: string | null = null;
     const clear = () => {
       field?.removeAttribute("aria-invalid");
+      if (before === null) described?.removeAttribute("aria-describedby");
+      else described?.setAttribute("aria-describedby", before);
+      described = undefined;
       field = undefined;
       if (box.current?.matches(":popover-open")) box.current.hidePopover();
       setText("");
@@ -238,6 +260,11 @@ export function FormGuard(): ReactNode {
       field.setAttribute("aria-invalid", "true");
       const wrap = field.closest("[data-field]");
       const target = wrap ? wrap.querySelector<HTMLElement>("button, input:not(.fx-proxy)") : field;
+      if (target) {
+        described = target;
+        before = target.getAttribute("aria-describedby");
+        target.setAttribute("aria-describedby", [before, boxId].filter(Boolean).join(" "));
+      }
       target?.focus({ preventScroll: true });
       (wrap ?? field).scrollIntoView({ block: "center" });
       setText(message(field));
@@ -263,6 +290,6 @@ export function FormGuard(): ReactNode {
       document.removeEventListener("click", edited, true);
       window.removeEventListener("scroll", place, true);
     };
-  }, []);
-  return <div ref={box} popover="manual" role="alert" className="fx-error">{text}</div>;
+  }, [boxId]);
+  return <div ref={box} id={boxId} popover="manual" role="alert" className="fx-error">{text}</div>;
 }

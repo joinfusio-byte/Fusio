@@ -8,6 +8,7 @@ import { isDummy } from "../../lib/dummy";
 import { Pending, useGuest } from "../../app/(app)/load";
 import { BizPending } from "../business/ui";
 import { consentLabel, loadPrRequests, rupeesToPaise, usePrMode, type Shortlist } from "./api";
+import { fmtDate } from "../../lib/format";
 
 /** PR-mode pages need an approved PR role. Everyone else gets the request path, not a dead end. */
 export function PrGuard({ children }: { children: ReactNode }) {
@@ -103,7 +104,7 @@ export function ShortlistForm({ onDone }: { onDone?: (id?: string) => void }) {
         </div>
       </div>
       <label className="field"><span className="label">Commission % (optional)</span><NumberField name="commissionPercent" decimal min={0} max={100} placeholder="e.g. 10" /></label>
-      <label className="field"><span className="label">Or flat commission ₹ (optional)</span><NumberField name="commissionRupees" min={0} placeholder="Used only if % is blank" /></label>
+      <label className="field"><span className="label">Or flat commission in ₹ (optional)</span><NumberField name="commissionRupees" min={0} placeholder="Used only if % is blank" /></label>
       <p className="muted small">Each creator approves before their payment details are shared with the brand or agency. Until then, payment details stay hidden.</p>
       <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Creating" : "Create shortlist"}</button>
     </form>
@@ -132,7 +133,7 @@ export function RowForm({ shortlistId, onDone, primary = true }: { shortlistId: 
       {failed && <Alert tone="danger" title={failed} />}
       {added && <Alert tone="success" title={added} />}
       <label className="field"><span className="label">Creator’s Instagram username</span><input className="input" name="instagram" required maxLength={31} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="@username" /><span className="hint">Only creators with a verified Instagram can be added. The creator gets a consent request and adds their own payment details only if they approve.</span></label>
-      <label className="field"><span className="label">Quote ₹</span><NumberField min={0} required value={quote} onChange={setQuote} /></label>
+      <label className="field"><span className="label">Quote (₹)</span><NumberField min={0} required value={quote} onChange={setQuote} /></label>
       <button type="submit" className={primary ? "btn btn-primary" : "btn btn-secondary"} disabled={busy} aria-busy={busy}>{busy ? "Adding" : "Add creator"}</button>
     </form>
   );
@@ -190,7 +191,7 @@ export function AdminPrQueue({ onCount }: { onCount?: (pending: number) => void 
               {isDummy(q.id) && <DummyBadge />}
             </div>
             <h2>{q.name}</h2>
-            <p className="muted small">{[q.email, q.instagram && `@${q.instagram}`, q.whatsapp && `WhatsApp ${q.whatsapp}`, q.createdAt && new Date(q.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })].filter(Boolean).join(" · ")}</p>
+            <p className="muted small">{[q.email, q.instagram && `@${q.instagram}`, q.whatsapp && `WhatsApp ${q.whatsapp}`, q.createdAt && fmtDate(q.createdAt)].filter(Boolean).join(" · ")}</p>
             {q.justification && <p><b>Why PR:</b> {q.justification}</p>}
             {q.agenciesWorked && <p><b>Agencies worked with:</b> {q.agenciesWorked}</p>}
             {q.reason && <p className="muted small">Reason given: {q.reason}</p>}

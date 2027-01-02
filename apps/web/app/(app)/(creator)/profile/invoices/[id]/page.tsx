@@ -5,6 +5,7 @@ import { ConfirmDialog, PageHeader } from "@fusio/ui";
 import { api, inr, useLoad } from "../../../../../../lib/api";
 import { Pending } from "../../../../load";
 import "../../../../../../features/profile/profile.css";
+import { fmtDate } from "../../../../../../lib/format";
 
 type Invoice = { number: number; fromName: string; billTo: string; description: string; amountPaise: number; gstin: string | null; gstBps: number | null; gstPaise: number; totalPaise: number; issuedOn: string; cancelledAt: string | null };
 
@@ -16,7 +17,7 @@ export default function InvoicePage({ params }: { params: Promise<{ id: string }
   // "Save as PDF" takes the file name from the page title.
   useEffect(() => { if (data) document.title = `Invoice ${data.number} - Fusio`; }, [data]);
   if (!data) return <Pending error={error} retry={reload} />;
-  const issued = new Date(data.issuedOn).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const issued = fmtDate(data.issuedOn);
   const cancel = () => { setFailed(""); void api("creator", `/me/invoices/${encodeURIComponent(id)}/cancel`, "POST").then(reload, (e: Error) => setFailed(e.message)); };
   return (
     <div className="page">

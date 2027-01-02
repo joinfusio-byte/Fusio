@@ -4,6 +4,7 @@ import { inr, useLoad } from "../../../../../lib/api";
 import { Pending } from "../../../load";
 import { loadCommission } from "../../../../../features/pr-role/api";
 import { PrGuard, words } from "../../../../../features/pr-role/ui";
+import { fmtDate } from "../../../../../lib/format";
 
 export default function PrCommission() {
   const { data, error, reload } = useLoad(loadCommission);
@@ -22,7 +23,7 @@ export default function PrCommission() {
             ? <EmptyState title="No commission yet" action={<ButtonLink href="/pr-mode/shortlists">Open shortlists</ButtonLink>}>Commission appears here once a shortlist you sent is approved and creators are paid.</EmptyState>
             : <div className="list" role="list">{data.items.map((item) => (
               <div key={item.id} className="list-row" role="listitem">
-                <span className="list-main"><b>{item.label}</b><span>{[item.status && words(item.status), item.createdAt && new Date(item.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })].filter(Boolean).join(" · ")}</span></span>
+                <span className="list-main"><b>{item.label}</b><span>{[item.status && words(item.status), item.createdAt && fmtDate(item.createdAt)].filter(Boolean).join(" · ")}</span></span>
                 {item.amountPaise != null && <span className="list-end money">{inr(item.amountPaise)}</span>}
               </div>
             ))}</div>}

@@ -5,6 +5,7 @@ import { Alert, X, steps } from "@fusio/ui";
 import { deriveStep } from "@fusio/types/steps";
 import { Pending, useGuest } from "../../app/(app)/load";
 import "./biz.css";
+import { inr } from "../../lib/format";
 
 /* Local building blocks for the brand and agency screens. They only arrange the
    global primitives in packages/ui; no colours, radii or button looks live here. */
@@ -120,4 +121,4 @@ export function StepCounts({ counts, label = "Collaborations by step" }: { count
 }
 
 /** Indian rupee text for a whole-rupee amount. */
-export const rupees = (value: number) => `\u20b9${Math.round(value).toLocaleString("en-IN")}`;
+export const rupees = (value: number) => inr(Math.round(value) * 100);

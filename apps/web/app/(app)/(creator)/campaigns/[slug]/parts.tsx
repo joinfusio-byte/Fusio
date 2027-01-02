@@ -1,10 +1,9 @@
 // Small pieces shared by the campaign page and the apply sheet, so both show the same words.
 import { Check } from "@fusio/ui";
-import { inr, toCard, type ApiCampaign } from "../../../../../lib/api";
+import { toCard, type ApiCampaign } from "../../../../../lib/api";
+import { fmtDate, inrRange } from "../../../../../lib/format";
 
-/** Takes a yyyy-mm-dd day. The default is the long form, like "Saturday, 9 January 2027". */
-export const date = (d: string, options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", year: "numeric" }) =>
-  new Date(`${d.slice(0, 10)}T00:00:00`).toLocaleDateString("en-IN", options);
+export const date = (d: string) => fmtDate(d.slice(0, 10));
 
 export const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 /** City and area for one line, without saying the same name twice. */
@@ -18,7 +17,7 @@ export function summary(c: ApiCampaign) {
   return {
     card, barterOnly, range,
     barter: c.barter?.trim() || "See the campaign details",
-    pay: range ? `${inr(c.minPaise)}-${inr(c.maxPaise)}` : inr(c.maxPaise),
+    pay: inrRange(c.minPaise, c.maxPaise),
     payDays: c.payWithinDays,
     spotsLeft: card.spotsLeft,
     spots: card.spotsLeft === undefined ? String(c.spots) : `${card.spotsLeft} left`,

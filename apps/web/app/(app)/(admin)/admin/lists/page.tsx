@@ -5,6 +5,7 @@ import { ConfirmDialog, EmptyState, Tabs } from "@fusio/ui";
 import { api, apiAll, useLoad } from "../../../../../lib/api";
 import { Pending } from "../../../load";
 import "../../../../../features/admin/admin.css";
+import { fmtDate } from "../../../../../lib/format";
 
 type User = { id: string; name: string; createdAt: string; suspended: boolean; creator: boolean; agency: boolean };
 type Agency = { kind: "agency" | "brand"; id: string; name: string; verifiedAt: string | null; members: number; campaigns: number; proofUploaded?: boolean };
@@ -12,7 +13,7 @@ type Campaign = { id: string; title: string; agencyName: string; status: string;
 type Kind = "users" | "agencies" | "campaigns";
 
 const names: Record<Kind, string> = { users: "Users", agencies: "Agencies", campaigns: "Campaigns" };
-const day = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const day = fmtDate;
 const many = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 
 function describe(kind: Kind, row: User | Agency | Campaign) {

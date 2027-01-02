@@ -9,6 +9,18 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 - SQL goes in packages/db/supabase/.
 - End every delivery with the next session prompt, ready to paste.
 
+## fusio-live-fixes-4 (2 January 2027)
+fixes-3 is live. Muse confirmed all three checks: the campaign form says "Not saved. Fix the fields marked in red, then save again.", the header does not overlap at 1058px, and a shortlist add shows "Creator added."
+
+Changed, not built, type-checked, linted, viewed or tested:
+- Search: where the Creator/PR switch shows (1024 to 1359 wide) the search box becomes the search button, so the placeholder is no longer cut off.
+- Form errors name the field, e.g. Pick a date for "Apply by". The date button gets the red border and is linked to the message for screen readers.
+- Dates read "9 Jan 2027" and money "₹3,000 to ₹5,000" everywhere (apps/web/lib/format.ts).
+- A business account (business membership, no creator profile) no longer gets the apply sheet.
+- e2e/preview.spec.mjs expects the new money range.
+
+Still open: AD-03 and BR-02 (retest after the owner uploads logo and proof for brand and agency); phone width, 200% zoom and screen reader untested. The owner mentioned phone and desktop screenshots but none were attached.
+
 ## fusio-live-fixes-3 (2 January 2027)
 origin/main already holds fixes-2. PR-04 passed. Fixed, not run: silent Save (BR-07), shortlist success message, PR mode header overlap (check by eye at 1024 to 1280 wide).
 Open: BR-02 and AD-03 need logo and proof uploaded. Muse quoted some screen text that is not in the repo; check that the Vercel web deployment shows the latest commit.
@@ -147,4 +159,4 @@ Payments, store mobile app, AI matching, advanced analytics. The official Instag
 - Decided: no left sidebar for creators; the top header stays. Privacy text for Instagram needs the lawyer check.
 
 ## Next session
-"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-live-fixes-3 is applied. Results of lint, typecheck, tests and retest: [paste]. Fix the failures and the problems in my phone and desktop screenshots, including accessibility, update the handoff and test plan, and end with the next session prompt."
+"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-live-fixes-4 is applied. Results of typecheck, lint, tests and UI-01 to UI-06, AD-03, BR-02: [paste]. Fix the failures and anything in the attached phone and desktop screenshots, including accessibility, update the handoff and test plan, and end with the next session prompt."

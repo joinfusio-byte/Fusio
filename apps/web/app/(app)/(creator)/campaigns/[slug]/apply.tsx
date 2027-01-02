@@ -18,7 +18,7 @@ export function ApplySheet({ ref, campaign, me, next, status, onSent }: Props) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const [panel, setPanel] = useState<Panel>("form");
-  const { card, barterOnly, barter, payDays, spotsLeft, pay, range } = summary(campaign);
+  const { card, barterOnly, barter, payDays, spotsLeft, pay } = summary(campaign);
   const rights = campaign.usageRights;
   const hasTerms = !!rights || payDays != null;
   const today = new Date().toLocaleDateString("en-CA");
@@ -79,14 +79,14 @@ export function ApplySheet({ ref, campaign, me, next, status, onSent }: Props) {
   const invalid = (key: keyof Errors, hintId?: string) => ({ "aria-invalid": !!errors[key], "aria-describedby": [hintId, errors[key] && `${id}-${key}-error`].filter(Boolean).join(" ") || undefined });
   const problem = (key: keyof Errors) => errors[key] && <p id={`${id}-${key}-error`} role="alert" className="err">{errors[key]}</p>;
 
-  const applyBy = date(campaign.deadline, { weekday: "long", day: "numeric", month: "short" });
+  const applyBy = date(campaign.deadline);
   const closing = <p className="cd-note"><b>{spotsText(spotsLeft) || `${campaign.spots} spots`}</b> &middot; applications close {applyBy}</p>;
-  const budget = campaign.maxPaise > 0 ? `Budget ${range ? `${inr(campaign.minPaise)}-${inr(campaign.maxPaise)}` : pay}` : "";
+  const budget = campaign.maxPaise > 0 ? `Budget ${pay}` : "";
   const hint = [budget, reel ? `your reel rate ${inr(reel)}` : ""].filter(Boolean).join(" · ");
   const steps = <ol className="cd-steps">
     <li><span>1</span><p><b>Applied</b> - {campaign.agencyName} has your application.</p></li>
     <li><span>2</span><p><b>Shortlisted</b> - you will be notified.</p></li>
-    <li><span>3</span><p><b>Selected</b> - your phone and WhatsApp are shared.{campaign.visitOn ? ` Visit ${date(campaign.visitOn, { weekday: "long", day: "numeric", month: "short" })}.` : ""}{campaign.postBy ? ` Post by ${date(campaign.postBy, { weekday: "long", day: "numeric", month: "short" })}.` : ""}</p></li>
+    <li><span>3</span><p><b>Selected</b> - your phone and WhatsApp are shared.{campaign.visitOn ? ` Visit ${date(campaign.visitOn)}.` : ""}{campaign.postBy ? ` Post by ${date(campaign.postBy)}.` : ""}</p></li>
   </ol>;
 
   return (

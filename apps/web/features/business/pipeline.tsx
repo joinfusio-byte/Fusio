@@ -6,6 +6,7 @@ import { inr } from "../../lib/api";
 import { isDummy } from "../../lib/dummy";
 import type { Row } from "./data";
 import "./biz.css";
+import { fmtDate } from "../../lib/format";
 
 /** One campaign card for Brand and Agency. Agency adds the brand name and budget;
  *  a brand never sees finance or margin here. Zero counts are left out. */
@@ -22,7 +23,7 @@ export const whoseTurn = (c: Row) => c.removed ? "Closed by Fusio"
   : c.status === "published" ? "Waiting for creators"
   : c.status === "paused" ? "Paused by you" : "No action needed";
 export const needsAction = (c: Row) => !c.removed && (c.status === "draft" || c.waiting > 0 || c.toReview > 0 || c.toPay > 0);
-const day = (d?: string) => d ? new Date(`${d}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "";
+const day = (d?: string) => (d ? fmtDate(d) : "");
 export const payText = (c: Row) => c.payType === "barter" ? `Barter${c.barter ? `: ${c.barter}` : ""}`
   : c.minPaise != null && c.maxPaise != null ? (c.minPaise === c.maxPaise ? inr(c.minPaise) : `${inr(c.minPaise)} to ${inr(c.maxPaise)}`) : "";
 /** Where the campaign as a whole stands on the 8 steps: the earliest step still waiting on you. */

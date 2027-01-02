@@ -6,6 +6,7 @@ import { CaretRight, Check, CurrencyInr, InstagramLogo, NumberField, PencilSimpl
 import { api, isSynced, useLoad, type Me, type Options } from "../../../../lib/api";
 import { Pending } from "../../load";
 import "../../../../features/onboarding/onboarding.css";
+import { inr } from "../../../../lib/format";
 
 const load = async () => {
   const [me, options] = await Promise.all([api<Me>("creator", "/me"), api<Options>("creator", "/options")]);
@@ -78,7 +79,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, 
   const lowest = Math.min(...["reel", "story", "post"].map((k) => Number(v[k]) || Infinity));
 
   const short = (n?: string) => (Number(n) ? new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 }).format(Number(n)) : "0");
-  const from = Number.isFinite(lowest) ? `From ₹${lowest.toLocaleString("en-IN")}` : "";
+  const from = Number.isFinite(lowest) ? `From ${inr(lowest * 100)}` : "";
 
   const basics = (
       <details {...sec(0)} className="sec span">

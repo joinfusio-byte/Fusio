@@ -2,11 +2,12 @@
 import { Stat } from "@fusio/ui";
 // Screens that use this view still rely on these styles.
 import "../../features/profile/profile.css";
+import { fmtDate } from "../../lib/format";
 
 export type Summary = { completed: number; onTime: number; onTimeOf: number; rating: number | null; ratings: number; cities: string[] };
 export type Stamp = { applicationId: string; brand: string; city: string; deliverable: string; barter: boolean; paidOnTime: boolean | null; rating: number | null; liveUrl: string | null; finishedOn: string | null };
 
-const day = (value: string) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const day = fmtDate;
 const percent = (s: { onTime: number; onTimeOf: number }) => `${Math.round((s.onTime / s.onTimeOf) * 100)}%`;
 /** One line for tight places such as a shortlist row. */
 export const shortSummary = (s: { completed: number; onTime: number; onTimeOf: number; rating?: number | null }) =>

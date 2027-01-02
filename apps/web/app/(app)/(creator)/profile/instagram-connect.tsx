@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ConfirmDialog } from "@fusio/ui";
 import { api, useLoad } from "../../../../lib/api";
+import { fmtDateTime } from "../../../../lib/format";
 
 type Status = { available: boolean; connection: null | { username: string; followers: number; avgViews: number | null; engagementRate: number | null; syncedAt: string; needsReconnect: boolean } };
 const load = () => api<Status>("creator", "/me/instagram");
@@ -25,7 +26,7 @@ export function InstagramConnection({ hasProfile }: { hasProfile: boolean }) {
     <section className="card col" aria-label="Instagram connection">
       <h2>{link ? `Instagram: @${link.username}` : "Connect Instagram"}</h2>
       {!data ? (error ? <><p role="alert">{error}</p><button type="button" className="btn btn-secondary" onClick={() => void reload()}>Try again</button></> : <p className="muted">Loading</p>) : link ? <>
-        <p><b>Synced from Instagram.</b> Last synced {new Date(link.syncedAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}.</p>
+        <p><b>Synced from Instagram.</b> Last synced {fmtDateTime(link.syncedAt)}.</p>
         <dl className="kv">
           <div><dt>Followers</dt><dd>{count(link.followers)}</dd></div>
           <div><dt>Avg reel views</dt><dd>{count(link.avgViews)}</dd></div>

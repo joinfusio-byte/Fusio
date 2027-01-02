@@ -59,7 +59,7 @@ function AccountMenu({ menu, listed, cta, top }: Menu) {
   const creator = !agency && !admin;
   const pr = usePrMode(creator && !!email);
   useEffect(() => {
-    if (email && !admin) api<Me & { pr?: boolean; agencies?: { kind?: string }[] }>("creator", "/me").then((me) => { setKind(me.agencies?.[0]?.kind); setName(me.name); setPhoto(me.creatorProfile?.photoUrl ?? null); setInvited(!!me.pr); }, () => setName(""));
+    if (email && !admin) api<Me & { pr?: boolean }>("creator", "/me").then((me) => { setKind(me.agencies?.[0]?.kind); setName(me.name); setPhoto(me.creatorProfile?.photoUrl ?? null); setInvited(!!me.pr); }, () => setName(""));
   }, [email, admin]);
   useEffect(() => {
     const side = onAdmin();
