@@ -29,6 +29,7 @@ export function CampaignCard({ c, action = true, compact = false, heading: Headi
       </div>
       <div className="camp-pay"><span className="money">{c.pay}</span>{kind === "mixed" && <Badge tone={payTone}>{payLabel}</Badge>}</div>
       <Heading className="camp-title"><Link href={`/campaigns/${c.slug}`} className="camp-link">{c.title}</Link></Heading>
+      {c.barter && <p className="camp-receive">You receive {c.barter}</p>}
       <p className="camp-receive">{c.work}</p>
       <div className="camp-foot"><span className={c.urgent ? "camp-due urgent" : "camp-due"}><Clock aria-hidden />Apply by {c.deadline}</span></div>
     </article>

@@ -128,7 +128,7 @@ Contact details should remain hidden until selection. This reduces spam and off-
 
 ## 8. Launch strategy
 
-### Phase 1: Coimbatore creator supply
+### Phase 1: creator supply in the launch cities
 
 Recruit the first 100–200 influencers across food, fashion, travel, lifestyle and beauty.
 
@@ -142,7 +142,7 @@ Activate campaign discussion rooms, reviews, agency reputation and collaboration
 
 ### Phase 4: Geographic expansion
 
-Expand to Chennai, Bengaluru, Kochi and other Indian cities after the Coimbatore marketplace has repeat supply, demand and completed campaigns.
+Fusio is not limited to Coimbatore (owner, 2 January 2027). Add further Indian cities as each has repeat supply, demand and completed campaigns.
 
 ## 9. Revenue model to test
 

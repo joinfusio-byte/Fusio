@@ -1,6 +1,6 @@
 # Fusio — Claude Code Project Instructions
 
-Fusio is a production hyperlocal influencer-marketing marketplace plus creator community, launching first in Coimbatore, India. Strategy: marketplace first, community as retention.
+Fusio is a production hyperlocal influencer-marketing marketplace plus creator community, serving several cities in India, not only Coimbatore. Strategy: marketplace first, community as retention.
 
 ## Read before changing anything
 

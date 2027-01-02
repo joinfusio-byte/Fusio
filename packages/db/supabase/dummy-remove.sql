@@ -2,7 +2,7 @@
 -- WARNING: real interactions with dummy campaigns/posts (applications, saves, reports) are
 -- deleted too, because they point at dummy rows. Run before inviting real users, or accept that loss.
 begin;
-delete from reports where reporter_id::text like 'd0000000-%' or post_id::text like 'd0000000-%' or comment_id::text like 'd0000000-%' or review_application_id::text like 'd0000000-%' or agency_id::text like 'd0000000-%' or photo_of::text like 'd0000000-%' or cover_of::text like 'd0000000-%';
+delete from reports where reporter_id::text like 'd0000000-%' or post_id::text like 'd0000000-%' or comment_id::text like 'd0000000-%' or review_application_id in (select id from applications where id::text like 'd0000000-%' or campaign_id::text like 'd0000000-%' or creator_id::text like 'd0000000-%') or agency_id::text like 'd0000000-%' or photo_of::text like 'd0000000-%' or cover_of::text like 'd0000000-%';
 delete from user_blocks where blocker_id::text like 'd0000000-%' or blocked_id::text like 'd0000000-%';
 delete from push_subscriptions where user_id::text like 'd0000000-%';
 delete from platform_admins where user_id::text like 'd0000000-%';
@@ -17,12 +17,12 @@ delete from campaign_members where campaign_id::text like 'd0000000-%' or user_i
 delete from saved_campaigns where campaign_id::text like 'd0000000-%' or user_id::text like 'd0000000-%';
 delete from pr_rows where id::text like 'd0000000-%' or campaign_id::text like 'd0000000-%';
 delete from pr_assignments where id::text like 'd0000000-%' or campaign_id::text like 'd0000000-%';
-delete from reviews where application_id::text like 'd0000000-%' or agency_id::text like 'd0000000-%' or creator_id::text like 'd0000000-%';
+delete from reviews where application_id in (select id from applications where id::text like 'd0000000-%' or campaign_id::text like 'd0000000-%' or creator_id::text like 'd0000000-%') or agency_id::text like 'd0000000-%' or creator_id::text like 'd0000000-%';
 delete from agency_invoices where agency_id::text like 'd0000000-%' or brand_id::text like 'd0000000-%' or campaign_id::text like 'd0000000-%';
-delete from invoices where creator_id::text like 'd0000000-%' or application_id::text like 'd0000000-%';
-delete from payments where application_id::text like 'd0000000-%';
-delete from deliverables where application_id::text like 'd0000000-%';
-delete from application_status_history where application_id::text like 'd0000000-%';
+delete from invoices where creator_id::text like 'd0000000-%' or application_id in (select id from applications where id::text like 'd0000000-%' or campaign_id::text like 'd0000000-%' or creator_id::text like 'd0000000-%');
+delete from payments where application_id in (select id from applications where id::text like 'd0000000-%' or campaign_id::text like 'd0000000-%' or creator_id::text like 'd0000000-%');
+delete from deliverables where application_id in (select id from applications where id::text like 'd0000000-%' or campaign_id::text like 'd0000000-%' or creator_id::text like 'd0000000-%');
+delete from application_status_history where application_id in (select id from applications where id::text like 'd0000000-%' or campaign_id::text like 'd0000000-%' or creator_id::text like 'd0000000-%');
 delete from applications where id::text like 'd0000000-%' or campaign_id::text like 'd0000000-%' or creator_id::text like 'd0000000-%';
 delete from campaigns where id::text like 'd0000000-%' or agency_id::text like 'd0000000-%';
 delete from agency_invites where agency_id::text like 'd0000000-%';

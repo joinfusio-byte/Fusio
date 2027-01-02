@@ -58,7 +58,7 @@ Users:
 4. Internal admin/moderation users
 
 Strategy: marketplace first, community as the retention layer.
-Initial launch city: Coimbatore, India.
+Launch: several cities in India, not only Coimbatore.
 Later expansion: Chennai, Bengaluru, Kochi and other Indian cities only after repeat supply, demand and completed campaigns are proven.
 
 Core production flows:
@@ -182,7 +182,7 @@ Phase 0: Inspect the repository and handoff package. Present architecture, monor
 
 Phase 1: After approval, build monorepo foundation, web/API shells, environment validation, design tokens, complete packages/ui UI kit, responsive shells, themes, error/loading/not-found states, README, CI and documentation updates. Verify screenshots and all checks. STOP for approval.
 
-Phase 2: After approval, implement database schema/migrations, Supabase Auth, creator/agency/admin roles, agency memberships/permissions, RLS, realistic Coimbatore seed data, authorization/database tests and setup docs. STOP for approval.
+Phase 2: After approval, implement database schema/migrations, Supabase Auth, creator/agency/admin roles, agency memberships/permissions, RLS, realistic multi-city seed data, authorization/database tests and setup docs. STOP for approval.
 
 Phase 3: After approval, implement the core vertical slice: creator onboarding/profile, campaign discovery/details/apply, My Campaigns, campaign community, agency campaign creation/live preview, applicant pipeline/comparison/selection, notifications, deliverables and payment-status tracking. STOP for approval.
 

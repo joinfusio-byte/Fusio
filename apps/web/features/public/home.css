@@ -50,6 +50,10 @@
 .hm-google { display: grid; justify-items: center; margin-top: calc(var(--space-2) * -1); }
 .hm-google > div { width: 100%; display: flex; justify-content: center; min-height: 44px; }
 .hm-google > :is(div, .fa-google-wait) { grid-area: 1 / 1; }
+/* Keeps Google's own button from being squeezed or cut off. */
+.hm-google > div { position: relative; z-index: 1; }
+.hm-google > div > div { flex: none; width: 100%; min-height: 44px; }
+.hm-google iframe { min-height: 44px; }
 .hm-google .fa-google-wait { display: flex; align-items: center; justify-content: center; gap: var(--space-2); align-self: center; width: min(100%, 400px); height: 40px; border: 1px solid var(--border); border-radius: var(--radius-full); color: var(--text-muted); font-size: var(--fs-label); }
 .hm-terms { text-align: center; font-size: var(--fs-small); color: var(--text-muted); }
 
@@ -81,3 +85,12 @@
 .hm-foot-brand { grid-column: 1 / -1; display: grid; gap: var(--space-2); }
 .hm-foot-brand b { font: 800 var(--fs-h2)/1 var(--font-display); letter-spacing: -0.045em; }
 @media (min-width: 768px) { .hm-foot { max-width: calc(var(--container-app) + var(--gutter) * 2); padding-left: var(--gutter); padding-right: var(--gutter); grid-template-columns: 2fr repeat(3, 1fr); } .hm-foot-brand { grid-column: auto; } }
+
+/* Phone: a shorter top and tighter campaign cards. */
+@media (max-width: 767px) {
+  .hm-copy { padding: var(--space-6) var(--space-5); gap: var(--space-3); }
+  .hm-copy h1 { font-size: 32px; }
+  .hm-sub { font-size: var(--fs-body); }
+  .hm .camp { gap: var(--space-2); padding: var(--space-4); }
+  .hm .camp-foot { min-height: 0; padding-top: var(--space-2); }
+}

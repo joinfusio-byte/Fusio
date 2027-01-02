@@ -40,7 +40,7 @@ It connects:
 3. Brands/local businesses
 
 Positioning: marketplace first, community as the retention layer.
-Initial launch city: Coimbatore.
+Launch: several Indian cities, not only Coimbatore.
 Later expansion: Chennai, Bengaluru, Kochi and other Indian cities.
 
 Core value:
@@ -277,7 +277,7 @@ After approval:
 - Implement creator, agency and admin roles
 - Implement agency memberships and permissions
 - Add Row Level Security policies where applicable
-- Add realistic Coimbatore seed data for creators, agencies and campaigns
+- Add realistic multi-city seed data for creators, agencies and campaigns
 - Add database and authorization tests
 - Document local/hosted Supabase setup without committing secrets
 

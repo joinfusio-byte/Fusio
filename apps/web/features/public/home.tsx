@@ -87,7 +87,7 @@ export function PublicHome() {
         <section className="hm-hero" aria-labelledby="hm-title">
           <div className="hm-copy">
             <h1 id="hm-title" className="display">Quick connections. <b>Real collaborations.</b></h1>
-            <p className="hm-sub">Paid campaigns from checked businesses in Coimbatore.</p>
+            <p className="hm-sub">Paid campaigns from checked businesses near you.</p>
             <div className="hm-actions">
               <Link className="btn btn-primary btn-lg" href="/discover">Browse campaigns</Link>
             </div>
@@ -109,8 +109,7 @@ export function PublicHome() {
               <p>Post a brief with the pay up front, choose from real applicants and track every post to payment. Our team checks every business first.</p>
             </div>
             <div className="hm-biz-a">
-              <Link className="btn btn-light btn-lg" href={hrefFor(roles[1])}>I'm a brand</Link>
-              <Link className="btn btn-on-plum btn-lg" href={hrefFor(roles[2])}>I'm an agency</Link>
+              <a className="btn btn-light btn-lg" href="#join">Join as a brand or agency</a>
             </div>
           </div>
         </section>

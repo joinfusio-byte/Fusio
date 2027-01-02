@@ -59,7 +59,7 @@ Deliverables:
 - Agency memberships
 - Row Level Security policies where applicable
 - Audit-log table
-- Coimbatore seed creators, agencies and campaigns
+- Seed creators, agencies and campaigns across several cities
 - Authorization and database tests
 - Local/hosted setup documentation
 
@@ -95,7 +95,7 @@ Deliverables:
 - Audit-log views
 - Anti-spam controls
 
-## 7. Phase 5: Hardening, then private beta in Coimbatore
+## 7. Phase 5: Hardening, then private beta in several cities
 
 First: security, backups and restore test, observability, accessibility, performance, staging.
 

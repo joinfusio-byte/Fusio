@@ -9,7 +9,28 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 - SQL goes in packages/db/supabase/.
 - End every delivery with the next session prompt, ready to paste.
 
-## Latest: fusio-screens-14, expanding pill bar (2 January 2027)
+## Live testing (2 January 2027)
+The owner says screens-19 to 21 are applied, sample-fill.sql is run and sample files are uploaded; upload results were not reported.
+Next: re-run sample-fill.sql (date fix), run check-accounts.sql and get its output, then test with TEST-PLAN.md (the owner will have Muse run it) and fix reported failures.
+The shared ZIP held .env.backup (real database and R2 values) and packages/db/fusio-current.zip. Keep both out of shared ZIPs.
+
+## Data: sample-fill.sql (2 January 2027)
+Fills blank creator and business fields on the test accounts. Not run or tested. Upload by hand in the app: creator photo, business logo and proof, campaign covers (files go to R2, not SQL). Instagram verification is left for the admin.
+
+## Data: sample-seed.sql (2 January 2027)
+Run dummy-remove.sql, then sample-seed.sql, in the Supabase SQL Editor. Not run or tested. Roles: joinfusio admin, heslibk creator, kabsonkabilesh brand, kabeleshwas agency (optional). Dummy badge stays on these campaigns.
+
+## Latest: fusio-screens-19 (2 January 2027, all of screens-14 to 18 in one)
+Phone home: shorter hero, tighter cards, one business button to #join, barter item on compact cards. City wording updated in docs. Not built, viewed or tested. Check by eye: home at 320 and 412 wide; the new button scrolls to the panel; tests that look for "I'm a brand" on the lower card may fail.
+Open: dummy campaigns are still shown to visitors (database change, needs the owner's yes).
+
+## Earlier: fusio-screens-17 (2 January 2027)
+Fusio is not only Coimbatore: home hero and CLAUDE.md updated. Roadmap, vision and start prompt still describe a Coimbatore-first rollout. Not built, viewed or tested.
+
+## Earlier: fusio-screens-16 (2 January 2027)
+Visitors get no bottom bar (owner's choice); the one added in screens-15 is removed. Google button CSS fix kept: a guess, not reproduced. Not built, viewed or tested.
+
+## Earlier: fusio-screens-14, expanding pill bar (2 January 2027)
 Owner picked style 2. Not built, viewed or tested. Check by eye at 320 and 390 wide: each role, every tab open (longest: Applicants, Approvals, Discover); badges; business New; large text.
 Still open: owner said the bar was missing on phone; not reproduced. It is hidden when signed out, on pushed screens, at 1024 px and wider, and while scrolling down. Needs a screenshot if it is missing on signed-in Home.
 
@@ -111,4 +132,4 @@ Payments, store mobile app, AI matching, advanced analytics. The official Instag
 - Decided: no left sidebar for creators; the top header stays. Privacy text for Instagram needs the lawyer check.
 
 ## Next session
-"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-screens-14 is applied. Fix the problems I screenshot from pnpm web:live, on phone and desktop, including accessibility, and any build or test failures I report. Update the handoff, and end with the next session prompt."
+"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. Here are the check-accounts.sql result and the test results from docs/TEST-PLAN.md: [paste]. Check the accounts are ready, fix the failures on phone and desktop, including accessibility, update the handoff and test plan, and end with the next session prompt."

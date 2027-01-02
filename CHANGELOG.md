@@ -1,5 +1,31 @@
 # Changelog
 
+## 2 January 2027 - test plan and account check
+- New docs/TEST-PLAN.md (live test cases for every login) and check-accounts.sql (read only).
+- sample-fill.sql and sample-seed.sql: campaign visit, submit and post-by dates are now in order; re-running sample-fill.sql repairs earlier rows.
+- SQL tried on a throwaway local database only, not on Supabase. No app code changed.
+
+## 2 January 2027 - fill test profiles
+- New sample-fill.sql fills blank fields only. Not run or tested.
+
+## 2 January 2027 - realistic test data
+- New sample-seed.sql; dummy-remove.sql also removes work done on seeded campaigns.
+- Not run or tested.
+
+## 2 January 2027 - phone home page and city wording
+- Shorter hero and tighter campaign cards on phone; compact cards show the barter item when set.
+- Lower business card has one button that goes to "Join or log in".
+- Docs no longer limit Fusio to Coimbatore.
+- Not built, viewed or tested.
+
+## 2 January 2027 - not only Coimbatore
+- Home hero now says "near you"; CLAUDE.md updated.
+- Not built, viewed or tested.
+
+## 2 January 2027 - Google button
+- Home panel: a fix for the cut-off Google button (not reproduced).
+- Not built, viewed or tested.
+
 ## 2 January 2027 - phone bar: expanding pill
 - Only the open tab shows its label; other tabs are icons with the label kept for screen readers.
 - Business "New" keeps its round button. Signed-out visitors still have no bar.
