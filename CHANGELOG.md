@@ -1,5 +1,9 @@
 # Changelog
 
+## 2 January 2027 - selected rows darken on hover
+- All three selected role rows darken on hover, as the owner wants.
+- Not built, viewed or tested.
+
 ## 2 January 2027 - same hover on every selected role
 - The selected creator row no longer darkens on hover; all three rows behave alike.
 - Not built, viewed or tested.

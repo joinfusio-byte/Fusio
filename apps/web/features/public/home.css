@@ -43,6 +43,7 @@
 .hm-pick li .hm-role:not([aria-pressed="true"]):hover { background: var(--primary-soft); }
 .hm-pick li .hm-role:not([aria-pressed="true"]):hover .tile { background: var(--surface); }
 .hm-pick li .hm-role[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+.hm-pick li .hm-role[aria-pressed="true"]:hover { background: var(--primary-press); }
 .hm-pick li .hm-role[aria-pressed="true"] :is(.hm-role-t span, svg) { color: var(--on-plum-2); }
 .hm-pick li .hm-role[aria-pressed="true"] .tile { background: var(--on-plum-line); color: var(--primary-foreground); }
 .hm-pick .hm-role:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
