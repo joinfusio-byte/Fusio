@@ -13,7 +13,10 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 https://claude.ai/artifact/GX4shzpeSGwLq2dHVQ1Bwt (phone and desktop). Do not change home code until approved.
 Proposed: headline, one line, Browse campaigns and Join Fusio; no map on phone, 300px map on desktop; 3 compact campaigns (business, city, pay, title, work, last date; Dummy badge on seeded ones; no Save for visitors); brands and agencies block; questions and answers; Circles only in the desktop header and footer. Drops the trust row, the three role rows and the city and topic links.
 
-## Latest delivery: fusio-screens-2
+## Latest delivery: fusio-screens-3 (includes screens-2)
+Sign-in and sign-up: panel and card equal height and centred on desktop; payment line reworded. Check by eye: /signup and /login at desktop width, including a short window.
+
+## In fusio-screens-2
 Campaign card names on one line; visitors no longer call /api/me/saved. Not built, type-checked, linted, viewed or tested. Check by eye: a long business name on Discover at phone and desktop width; visitor home in the browser network tab shows no /api/me/saved; a signed-in creator still sees filled bookmarks.
 
 ## Redesign in progress (2 January 2027)
@@ -83,4 +86,4 @@ Payments, store mobile app, AI matching, advanced analytics. The official Instag
 - Decided: no left sidebar for creators; the top header stays. Privacy text for Instagram needs the lawyer check.
 
 ## Next session
-"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-screens-2 is applied. The visitor home mock-up is [approved / approved with these changes: ...]. Build it in apps/web/features/public/home.tsx and home.css, update docs/03 section 9, section 1 'Moments' if the phone map goes, and affected browser tests, check accessibility, update the handoff, and end with the next session prompt."
+"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-screens-3 is applied. The visitor home mock-up is [approved / approved with these changes: ...]. Build it in apps/web/features/public/home.tsx and home.css, update docs/03 section 9, section 1 'Moments' if the phone map goes, and affected browser tests, check accessibility, update the handoff, and end with the next session prompt."

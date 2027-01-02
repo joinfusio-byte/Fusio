@@ -1,5 +1,10 @@
 # Changelog
 
+## 2 January 2027 - sign-in and sign-up layout
+- Desktop: the side panel and the card are the same height and sit in the middle of the screen.
+- The side panel's payment line now reads correctly for brands and agencies too.
+- Not built, viewed or tested.
+
 ## 2 January 2027 - campaign card names and visitor saved list
 - Campaign cards: the business name and place stay on one line each and end in "..." when too long, so the verified tick stays by the name and pay figures line up. Replaces the two-line names from the entry below. The full text stays in the page for screen readers and shows on mouse hover.
 - Visitors no longer call `/api/me/saved`; the saved list is asked for only when someone is signed in.

@@ -11,7 +11,7 @@ export const ROLE_COPY = {
   agency: { label: "Agency", title: "Agency sign in", sub: "Publish campaigns and choose creators.", helper: "Next you register your business. Publishing starts once it is verified." },
 } as const;
 
-const trust = [["Verified publishers", "ID and business checked before publishing."], ["No platform fee today", "Payment is direct between you and the brand."], ["Browse before signup", "See real pay and deadlines first."]];
+const trust = [["Verified publishers", "ID and business checked before publishing."], ["No platform fee today", "Brands pay creators directly."], ["Browse before signup", "See real pay and deadlines first."]];
 
 const Framed = createContext(false);
 
