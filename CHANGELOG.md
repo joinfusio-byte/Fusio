@@ -1,5 +1,11 @@
 # Changelog
 
+## 2 January 2027 - home role panel states
+- Fixed: hovering the selected creator row made its text unreadable.
+- The selected row shows a tick instead of arrows; hovered icons stay visible; Google sits closer to the rows.
+- On the home page the header's Join Fusio highlights the panel instead of opening another page.
+- Not built, type-checked, linted, viewed or tested.
+
 ## 2 January 2027 - sign in on the home page
 - Picking creator, brand or agency shows the Google button in the same panel. /login and /signup stay for other links.
 - Not built, type-checked, linted, viewed or tested.

@@ -167,7 +167,8 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
             {action && hat !== "guest" && <Link className="btn btn-primary btn-sm desk-only" href={action[0]}>{action[1]}</Link>}
             {hat === "guest" && <>
               <Link className="btn btn-ghost btn-sm" href="/login">Log in</Link>
-              <Link className="btn btn-primary btn-sm" href="/signup">Join Fusio</Link>
+              {/* A plain anchor on the home page, so the sign-in panel can highlight itself. */}
+              {path === "/" ? <a className="btn btn-primary btn-sm" href="#join">Join Fusio</a> : <Link className="btn btn-primary btn-sm" href="/signup">Join Fusio</Link>}
             </>}
             {hat !== "guest" && guest === false && <Bell />}
             {hat !== "guest" && (

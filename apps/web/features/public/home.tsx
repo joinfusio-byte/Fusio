@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, Briefcase, Buildings, Skeleton, UserRound } from "@fusio/ui";
+import { ArrowRight, Briefcase, Buildings, CheckCircle, Skeleton, UserRound } from "@fusio/ui";
 import { apiAll, toCard, type ApiCampaign } from "../../lib/api";
 import { supabase } from "../../lib/auth";
 import { CampaignCard } from "../campaigns/card";
@@ -31,14 +31,14 @@ function JoinPanel() {
   const [role, setRole] = useRole();
   const here = !!supabase && !emailOpen;
   return (
-    <aside className="hm-join" aria-labelledby="hm-join-title">
+    <aside className="hm-join" id="join" aria-labelledby="hm-join-title">
       <h2 id="hm-join-title">Join or log in</h2>
       <ul className={here ? "hm-roles hm-pick" : "hm-roles"}>
         {roles.map((r) => {
           const inner = <>
             <span className={`tile ${r.tone}`} aria-hidden><r.icon size={22} /></span>
             <span className="hm-role-t"><b>{r.label}</b><span>{r.hint}</span></span>
-            <ArrowRight size={20} aria-hidden />
+            {!here ? <ArrowRight size={20} aria-hidden /> : role === r.as ? <CheckCircle size={20} weight="fill" aria-hidden /> : null}
           </>;
           return (
             <li key={r.as}>
