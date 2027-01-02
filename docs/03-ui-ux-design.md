@@ -124,4 +124,4 @@ Creator first: headline, one line, Browse campaigns (primary), Join Fusio, and "
 
 ## Log-in
 
-While Google is the only sign-in, /login and /signup show the same card: "Continue to Fusio" and the Google button; /welcome asks new accounts for a role. With email sign-up on, they stay separate forms.
+While Google is the only sign-in, /login and /signup show the same card: "Continue to Fusio", then Creator, Brand or Agency (none preselected unless chosen on the home page); the Google button appears after the choice. An existing account goes to its own side whatever is picked. With email sign-up on, they stay separate forms.

@@ -9,7 +9,10 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 - SQL goes in packages/db/supabase/.
 - End every delivery with the next session prompt, ready to paste.
 
-## Latest delivery: fusio-screens-5 (includes screens-2 to 4)
+## Latest delivery: fusio-screens-6 (includes screens-2 to 5)
+The sign-in card asks the role before showing Google. Not built or viewed. Check by eye: Google appears after picking a role, at full width; it is already there after "I'm a brand".
+
+## In fusio-screens-5
 Log-in and sign-up are one card while Google is the only sign-in. Not built or viewed. Check by eye: /login and /signup show the Google button; "I'm a brand" leads to business setup with a new account.
 
 ## In fusio-screens-4
@@ -89,4 +92,4 @@ Payments, store mobile app, AI matching, advanced analytics. The official Instag
 - Decided: no left sidebar for creators; the top header stays. Privacy text for Instagram needs the lawyer check.
 
 ## Next session
-"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-screens-5 is applied. Fix the problems I screenshot from pnpm web:live, on phone and desktop, including accessibility, and any build or test failures I report. Update the handoff, and end with the next session prompt."
+"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-screens-6 is applied. Fix the problems I screenshot from pnpm web:live, on phone and desktop, including accessibility, and any build or test failures I report. Update the handoff, and end with the next session prompt."

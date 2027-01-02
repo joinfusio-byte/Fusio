@@ -1,5 +1,9 @@
 # Changelog
 
+## 2 January 2027 - role asked before Google
+- The sign-in card asks Creator, Brand or Agency first, then shows the Google button.
+- Not built, type-checked, linted, viewed or tested.
+
 ## 2 January 2027 - one sign-in card
 - While Google is the only sign-in, Log in and Join Fusio open the same card. A role picked on the home page still carries through.
 - Not built, type-checked, linted, viewed or tested.

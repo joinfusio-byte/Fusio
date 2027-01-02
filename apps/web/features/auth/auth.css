@@ -9,7 +9,7 @@ html body .app.app.app:has(.fa)>main{display:block;max-width:none;margin:0;paddi
 .fa a:not(.btn,.card){color:var(--primary);font-weight:600}
 .fa-card{display:grid;gap:var(--space-4);width:100%;max-width:440px}
 .fa-wide .fa-card,.fa-wide .fa-trust{max-width:560px}
-.fa form,.fa-pick-role,.fa-google{display:grid;gap:var(--space-3);width:100%}
+.fa form,.fa-pick-role,.fa-ask-role,.fa-google{display:grid;gap:var(--space-3);width:100%}
 .fa-google{justify-items:center}
 .fa-google:empty{display:none}
 .fa-google>div{width:100%;display:flex;justify-content:center;min-height:44px;position:relative;z-index:1}

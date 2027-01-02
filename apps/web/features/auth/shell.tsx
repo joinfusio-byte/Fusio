@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import type { Role } from "../../lib/role";
 import { emailOpen } from "../../app/(app)/google";
+import { useRole } from "../../app/(app)/role-switch";
 import "./auth.css";
 
 export const ROLE_COPY = {
@@ -52,17 +53,23 @@ export function AuthShell({ children, wide, promises = true, brand = false }: { 
   );
 }
 
-/** With Google as the only way in, log-in and sign-up are the same card. /welcome asks new accounts for a role. */
+/** With Google as the only way in, log-in and sign-up are the same card. The role is asked first; the Google button shows once it is picked. */
 export function OneCard() {
+  const [role, setRole] = useRole();
   return (<AuthShell brand promises={false}>
     <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
     <h1 className="title">Continue to <b>Fusio.</b></h1>
-    <p className="muted fa-google-slot">New or returning, use your Google account.</p>
-    <p className="fa-terms muted small">By continuing, you confirm that you are 18 or over and agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
+    <p className="muted">New or returning, first tell us who you are.</p>
+    {/* The sign-in layout shows Google only when the card has .fa-pick-role. */}
+    <div className={role ? "fa-pick-role" : "fa-ask-role"}>
+      <p>I am a</p>
+      <Roles role={role} onChange={setRole} />
+    </div>
+    {role && <p className="fa-terms muted small">By continuing, you confirm that you are 18 or over and agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>}
   </AuthShell>);
 }
 
-export function Roles({ role, onChange }: { role: Role; onChange: (role: Role) => void }) {
+export function Roles({ role, onChange }: { role: Role | ""; onChange: (role: Role) => void }) {
   const all = ["creator", "brand", "agency"] as const;
   return (
     <div className="chips fa-roles" role="group" aria-label="I am joining as a">
