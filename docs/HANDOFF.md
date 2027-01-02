@@ -9,6 +9,9 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 - SQL goes in packages/db/supabase/.
 - End every delivery with the next session prompt, ready to paste.
 
+## fusio-live-fixes-5 (2 January 2027)
+The Vercel web build of fixes-4 failed type-check (settings page: account type clash). Fixed. Type-check, lint and the web build passed in Claude's container. Tests were not run and nothing was viewed. Muse tests after this deploys.
+
 ## fusio-live-fixes-4 (2 January 2027)
 fixes-3 is live. Muse confirmed all three checks: the campaign form says "Not saved. Fix the fields marked in red, then save again.", the header does not overlap at 1058px, and a shortlist add shows "Creator added."
 
@@ -159,4 +162,4 @@ Payments, store mobile app, AI matching, advanced analytics. The official Instag
 - Decided: no left sidebar for creators; the top header stays. Privacy text for Instagram needs the lawyer check.
 
 ## Next session
-"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-live-fixes-4 is applied. Results of typecheck, lint, tests and UI-01 to UI-06, AD-03, BR-02: [paste]. Fix the failures and anything in the attached phone and desktop screenshots, including accessibility, update the handoff and test plan, and end with the next session prompt."
+"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-live-fixes-5 is applied. Results of typecheck, lint, tests and UI-01 to UI-06, AD-03, BR-02: [paste]. Fix the failures and anything in the attached phone and desktop screenshots, including accessibility, update the handoff and test plan, and end with the next session prompt."

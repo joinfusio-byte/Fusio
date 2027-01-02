@@ -39,7 +39,7 @@ export default function CampaignPage({ params }: { params: Promise<{ slug: strin
     // The single campaign also carries the totals. The page still works if this fails.
     const totals = found ? await api<ApiCampaign>("creator", `/campaigns/${found.id}`).catch(() => undefined) : undefined;
     // Only used to prefill and to show the fit. Applying works without it.
-    const me = mine && found ? await api<Me>("creator", "/me").catch(() => undefined) : undefined;
+    const me = mine && found ? await api<Me & { agencies?: unknown[] }>("creator", "/me").catch(() => undefined) : undefined;
     return { found, totals, me, signedOut: !mine, application: mine?.items.find((a) => a.campaignId === found?.id && !["Withdrawn", "Closed", "Cancelled"].includes(a.status)) };
   }, [slug]);
   const { data, error, reload } = useLoad(load);

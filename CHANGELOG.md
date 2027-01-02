@@ -1,5 +1,8 @@
 # Changelog
 
+## 2 January 2027 - fix web build
+- Account type clash that failed the Vercel build. Type-check, lint and web build passed; tests not run.
+
 ## 2 January 2027 - search, form errors, formats, business apply
 - Header search becomes a button where the mode switch would squeeze it.
 - Form errors name the field; server field errors use the form's labels.
