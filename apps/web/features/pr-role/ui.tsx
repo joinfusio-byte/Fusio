@@ -115,20 +115,22 @@ export function RowForm({ shortlistId, onDone, primary = true }: { shortlistId: 
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState("");
   const [quote, setQuote] = useState("");
+  const [added, setAdded] = useState("");
   return (
     <form className="card" onSubmit={(e) => {
       e.preventDefault();
       const form = e.currentTarget;
       const f = new FormData(form);
       const text = (n: string) => String(f.get(n) ?? "").trim();
-      setBusy(true); setFailed("");
+      setBusy(true); setFailed(""); setAdded("");
       api("creator", `/pr-role/shortlists/${shortlistId}/rows`, "POST", {
         instagram: text("instagram"),
         quotePaise: rupeesToPaise(quote) ?? 0,
-      }).then(() => { form.reset(); setQuote(""); setBusy(false); onDone(); }, (x: Error) => { setFailed(x.message); setBusy(false); });
+      }).then(() => { form.reset(); setQuote(""); setBusy(false); setAdded("Creator added."); onDone(); }, (x: Error) => { setFailed(x.message); setBusy(false); });
     }}>
       <h2>Add a creator</h2>
       {failed && <Alert tone="danger" title={failed} />}
+      {added && <Alert tone="success" title={added} />}
       <label className="field"><span className="label">Creator’s Instagram username</span><input className="input" name="instagram" required maxLength={31} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="@username" /><span className="hint">Only creators with a verified Instagram can be added. The creator gets a consent request and adds their own payment details only if they approve.</span></label>
       <label className="field"><span className="label">Quote ₹</span><NumberField min={0} required value={quote} onChange={setQuote} /></label>
       <button type="submit" className={primary ? "btn btn-primary" : "btn btn-secondary"} disabled={busy} aria-busy={busy}>{busy ? "Adding" : "Add creator"}</button>

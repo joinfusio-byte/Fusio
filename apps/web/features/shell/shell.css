@@ -132,3 +132,11 @@ html { scroll-padding-top: calc(var(--header-h-mobile) + env(safe-area-inset-top
 .has-tabbar .site-foot { display: none; }
 @media (min-width: 768px) { .site-foot { max-width: calc(var(--container-app) + var(--gutter) * 2); padding: var(--space-10) var(--gutter) var(--space-12); } }
 @media (min-width: 1024px) { .has-tabbar .site-foot { display: flex; } }
+
+/* Desktop: the logo never shrinks, the search gives way, and the mode switch already says PR mode. */
+@media (min-width: 1024px) {
+  .topbar-start { flex-shrink: 0; }
+  .topbar-end { flex: 0 1 auto; min-width: 0; }
+  .topbar-search { flex: 0 1 240px; min-width: 0; }
+  .pr-chip { display: none; }
+}

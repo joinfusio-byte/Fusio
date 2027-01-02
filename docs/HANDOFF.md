@@ -9,6 +9,10 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 - SQL goes in packages/db/supabase/.
 - End every delivery with the next session prompt, ready to paste.
 
+## fusio-live-fixes-3 (2 January 2027)
+origin/main already holds fixes-2. PR-04 passed. Fixed, not run: silent Save (BR-07), shortlist success message, PR mode header overlap (check by eye at 1024 to 1280 wide).
+Open: BR-02 and AD-03 need logo and proof uploaded. Muse quoted some screen text that is not in the repo; check that the Vercel web deployment shows the latest commit.
+
 ## Retest (2 January 2027, run by Muse, fusio-live-fixes-1 live)
 17 pass, 4 fail, 4 blocked. Admin login, agency menu and brand rating passed.
 Fixed in fusio-live-fixes-2, not run: View proof after approval, assign default, stale status message, shortlist error text.
@@ -143,4 +147,4 @@ Payments, store mobile app, AI matching, advanced analytics. The official Instag
 - Decided: no left sidebar for creators; the top header stays. Privacy text for Instagram needs the lawyer check.
 
 ## Next session
-"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. Here are the check-accounts.sql result and the test results from docs/TEST-PLAN.md: [paste]. Check the accounts are ready, fix the failures on phone and desktop, including accessibility, update the handoff and test plan, and end with the next session prompt."
+"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-live-fixes-3 is applied. Results of lint, typecheck, tests and retest: [paste]. Fix the failures and the problems in my phone and desktop screenshots, including accessibility, update the handoff and test plan, and end with the next session prompt."

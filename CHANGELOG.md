@@ -1,5 +1,11 @@
 # Changelog
 
+## 2 January 2027 - silent save, shortlist message, header
+- Campaign form says why it did not save.
+- PR shortlist shows "Creator added."
+- Desktop header: logo no longer overlapped; PR mode pill hidden where the mode switch shows.
+- Not built, type-checked, linted, viewed or tested.
+
 ## 2 January 2027 - fixes from the retest
 - Admin: View proof on the Agencies list, so proof can be opened after approval.
 - Assign to agency starts empty instead of picking the first agency.

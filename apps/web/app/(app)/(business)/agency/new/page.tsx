@@ -129,7 +129,8 @@ export default function NewCampaign() {
 
   function save(event: React.FormEvent) {
     event.preventDefault();
-    if (invalid) return;
+    // Say why nothing was saved; the field in question may be off screen.
+    if (invalid) return setResult({ ok: false, text: "Not saved. Fix the fields marked in red, then save again." });
     setBusy(true);
     setResult(undefined);
     const sent = JSON.stringify(f);
