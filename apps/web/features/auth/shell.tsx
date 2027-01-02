@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import type { Role } from "../../lib/role";
+import { emailOpen } from "../../app/(app)/google";
 import "./auth.css";
 
 export const ROLE_COPY = {
@@ -19,7 +20,8 @@ const Framed = createContext(false);
 /** The side panel and card around the sign-in pages. */
 function Brand({ children, kept }: { children: ReactNode; kept?: ReactNode }) {
   // Log-in is one centred card: returning people do not need the pitch.
-  const solo = usePathname() === "/login";
+  const path = usePathname();
+  const solo = path === "/login" || (!emailOpen && path === "/signup");
   return (
     <div className={solo ? "fa fa-brand fa-solo" : "fa fa-brand"}>
       {!solo && <section className="fa-brand-side block-plum">
@@ -48,6 +50,16 @@ export function AuthShell({ children, wide, promises = true, brand = false }: { 
       {promises && <ul className="fa-trust muted small">{trust.map(([head, text]) => <li key={head}><b>{head}</b><span>{text}</span></li>)}</ul>}
     </div>
   );
+}
+
+/** With Google as the only way in, log-in and sign-up are the same card. /welcome asks new accounts for a role. */
+export function OneCard() {
+  return (<AuthShell brand promises={false}>
+    <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
+    <h1 className="title">Continue to <b>Fusio.</b></h1>
+    <p className="muted fa-google-slot">New or returning, use your Google account.</p>
+    <p className="fa-terms muted small">By continuing, you confirm that you are 18 or over and agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
+  </AuthShell>);
 }
 
 export function Roles({ role, onChange }: { role: Role; onChange: (role: Role) => void }) {

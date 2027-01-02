@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { authFor, supabase } from "../../../../lib/auth";
 import { GoogleSignIn, emailOpen, googleOn } from "../../google";
 import { useRole } from "../../role-switch";
-import { Alert, AuthShell, Field, emailError } from "../../../../features/auth/shell";
+import { Alert, AuthShell, Field, OneCard, emailError } from "../../../../features/auth/shell";
 import { afterSignIn } from "../../../../lib/role";
 
 export default function Login() {
@@ -54,6 +54,7 @@ export default function Login() {
       </form>
     </>}
   </AuthShell>);
+  if (!emailOpen) return <OneCard />;
   const submit = <><p className="muted small" id="au-empty" hidden={!empty}>Enter your email and password to log in.</p><button type="submit" form="au-form" className="btn btn-primary btn-lg btn-block" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Logging in" : "Log in"}</button></>;
   return (<AuthShell brand promises={false}>
     <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>

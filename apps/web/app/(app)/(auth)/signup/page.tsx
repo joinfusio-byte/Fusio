@@ -4,7 +4,7 @@ import { useState } from "react";
 import { supabase } from "../../../../lib/auth";
 import { emailOpen, googleOn } from "../../google";
 import { useRole } from "../../role-switch";
-import { Alert, AuthShell, Field, Roles, Sent, emailError } from "../../../../features/auth/shell";
+import { Alert, AuthShell, Field, OneCard, Roles, Sent, emailError } from "../../../../features/auth/shell";
 import { afterSignIn, readRole } from "../../../../lib/role";
 
 export default function SignUp() {
@@ -44,6 +44,7 @@ export default function SignUp() {
       : "Cannot create the account right now. Try again.");
   }
   if (!supabase) return (<><h1>Create account</h1><p className="muted">Log-in is not set up here. Pick a test user at the top of the screen.</p></>);
+  if (!emailOpen) return <OneCard />;
   // The same words for a new and an existing address, so nobody can check who has an account.
   if (sent) return <Sent text="If this address can be registered, we have sent it a link to confirm the account." email={sent} back={`/login${query}`} />;
   const side = role || "creator";
