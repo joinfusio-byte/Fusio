@@ -9,6 +9,17 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 - SQL goes in packages/db/supabase/.
 - End every delivery with the next session prompt, ready to paste.
 
+## fusio-live-fixes-6 (2 January 2027)
+Muse tested fixes-5: 7 pass, 4 fail, 5 blocked. Only 1058px could be verified.
+- Passed: UI-02, UI-03, UI-06, Settings for CR, BR and AG, A11Y-01 (tested surfaces only). UI-05 passed on desktop; phone blocked.
+- UI-01 fixed: Creator button was undone by the PR screen; account menu switch was squashed.
+- UI-04 fixed by data: run packages/db/supabase/fix-barter-rupee.sql. Paise format not seen.
+- BR-02, AD-03: no logo or proof uploaded yet (owner).
+- Blocked: 1440, 1280, phone, 320, 200% zoom, large text, screen reader, tap targets.
+- Not changed: "Loading..." waits, Google one-tap, brand and agency seeing creator-style Home (needs steps to reproduce).
+- Muse's wording for the business apply note and Settings differs from the code; confirm with a screenshot.
+Type-check and lint passed. Tests not run, nothing viewed.
+
 ## fusio-live-fixes-5 (2 January 2027)
 The Vercel web build of fixes-4 failed type-check (settings page: account type clash). Fixed. Type-check, lint and the web build passed in Claude's container. Tests were not run and nothing was viewed. Muse tests after this deploys.
 
@@ -162,4 +173,4 @@ Payments, store mobile app, AI matching, advanced analytics. The official Instag
 - Decided: no left sidebar for creators; the top header stays. Privacy text for Instagram needs the lawyer check.
 
 ## Next session
-"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-live-fixes-5 is applied. Results of typecheck, lint, tests and UI-01 to UI-06, AD-03, BR-02: [paste]. Fix the failures and anything in the attached phone and desktop screenshots, including accessibility, update the handoff and test plan, and end with the next session prompt."
+"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-live-fixes-6 is deployed and fix-barter-rupee.sql is run. Retest of UI-01, UI-04, BR-02, AD-03 and my phone, zoom and screen reader checks: [paste/attach]. Fix the failures, including accessibility, update the handoff and test plan, and end with the next session prompt."

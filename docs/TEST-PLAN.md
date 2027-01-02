@@ -28,6 +28,10 @@ Names are the seed defaults. An account set up earlier keeps its own name.
 
 Seeded campaigns: Filter coffee mornings (has one waiting application from CR), Weekend tiffin review, Cafe visit for two (barter, Erode) - brand. Festive collection try-on, Salon makeover story, 30 day fitness start - agency.
 
+## Retest after fixes-6
+
+UI-01 (both switches, header and account menu), UI-04 (barter shows the rupee sign), BR-02 and AD-03 (after uploads). Passed on fixes-5 at 1058px: UI-02, UI-03, UI-06, Settings for three roles, UI-05 desktop, A11Y-01 in part.
+
 ## Already confirmed
 
 fusio-live-fixes-3 (Muse, 2 January 2027): PASS for the campaign form "Not saved" message, no header overlap at 1058px, and "Creator added." on a shortlist add.

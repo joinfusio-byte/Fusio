@@ -46,7 +46,7 @@ begin
   from (values
     ('d0000000-0000-4000-8000-00000000c001',false,'Filter coffee mornings','RS Puram','Coimbatore','Food','Show your morning visit: the coffee being made and what you ordered.','1 Reel + 2 Stories',300000,600000,5,21,'paid',''),
     ('d0000000-0000-4000-8000-00000000c002',false,'Weekend tiffin review','Gandhipuram','Coimbatore','Food','Visit on a weekend and review the breakfast menu honestly.','1 Reel',200000,400000,3,18,'paid',''),
-    ('d0000000-0000-4000-8000-00000000c003',false,'Cafe visit for two','Perundurai Road','Erode','Lifestyle','Come with a friend and share the visit.','1 Reel + 2 Stories',0,0,4,16,'barter','a meal for two worth Rs 800'),
+    ('d0000000-0000-4000-8000-00000000c003',false,'Cafe visit for two','Perundurai Road','Erode','Lifestyle','Come with a friend and share the visit.','1 Reel + 2 Stories',0,0,4,16,'barter','a meal for two worth ₹800'),
     ('d0000000-0000-4000-8000-00000000c004',true,'Festive collection try-on','Avinashi Road','Tirupur','Fashion','Style three outfits from the new collection.','1 Reel + 3 Stories',400000,800000,4,28,'paid',''),
     ('d0000000-0000-4000-8000-00000000c005',true,'Salon makeover story','Anna Nagar','Chennai','Beauty','Before and after of a hair or skin session.','1 Reel + 2 Stories',350000,700000,3,24,'paid',''),
     ('d0000000-0000-4000-8000-00000000c006',true,'30 day fitness start','Fairlands','Salem','Fitness','Document your first week at the studio.','2 Reels',250000,500000,2,30,'paid','')

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2 January 2027 - fixes from Muse's UI test
+- Creator/PR switch works from PR screens; no longer squashed in the account menu.
+- Test barter text uses the rupee sign (seed file and fix-barter-rupee.sql).
+- Type-check and lint passed; tests not run.
+
 ## 2 January 2027 - fix web build
 - Account type clash that failed the Vercel build. Type-check, lint and web build passed; tests not run.
 

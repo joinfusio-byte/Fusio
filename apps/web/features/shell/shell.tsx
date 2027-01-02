@@ -49,7 +49,9 @@ export function Shell({ children, footer }: { children: ReactNode; footer: React
 
   useEffect(() => { if (side === "business") api<{ agencies: { kind?: string }[] }>("agency", "/me").then((me) => setKind(me.agencies[0]?.kind === "brand" ? "brand" : me.agencies[0]?.kind === "agency" ? "agency" : undefined), () => {}); }, [side]);
   useEffect(() => setSearchOpen(false), [path]);
-  useEffect(() => { if (pr.approved && isPrModePath(path) && pr.mode !== "pr") pr.setMode("pr"); }, [pr, path]);
+  // Opening a PR screen switches to PR mode, once. Running this on every change would undo the Creator button before the page has moved.
+  const { approved, setMode } = pr;
+  useEffect(() => { if (approved && isPrModePath(path)) setMode("pr"); }, [approved, setMode, path]);
   useEffect(() => {
     const take = (e: Event) => setCounts((old) => ({ ...old, ...(e as CustomEvent<object>).detail }));
     addEventListener("fusio-counts", take);
