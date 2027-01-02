@@ -23,10 +23,10 @@
 .hm-role-t { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .hm-role-t b { font: var(--fw-bold) var(--fs-body-lg)/1.25 var(--font-display); letter-spacing: -0.01em; }
 .hm-role-t span { font-size: var(--fs-small); color: var(--text-muted); }
-.hm-roles li:first-child .hm-role { background: var(--primary); color: var(--primary-foreground); }
-.hm-roles li:first-child .hm-role:hover { background: var(--primary-press); }
-.hm-roles li:first-child .hm-role-t span, .hm-roles li:first-child .hm-role > svg { color: var(--on-plum-2); }
-.hm-roles li:first-child .tile { background: var(--on-plum-line); color: var(--primary-foreground); }
+.hm-roles:not(.hm-pick) li:first-child .hm-role { background: var(--primary); color: var(--primary-foreground); }
+.hm-roles:not(.hm-pick) li:first-child .hm-role:hover { background: var(--primary-press); }
+.hm-roles:not(.hm-pick) li:first-child .hm-role-t span, .hm-roles:not(.hm-pick) li:first-child .hm-role > svg { color: var(--on-plum-2); }
+.hm-roles:not(.hm-pick) li:first-child .tile { background: var(--on-plum-line); color: var(--primary-foreground); }
 @media (min-width: 768px) {
   .hm-hero { max-width: calc(var(--container-app) + var(--gutter) * 2); padding: var(--space-4) var(--gutter) 0; }
   .hm-copy { padding: var(--space-10); }
@@ -40,11 +40,8 @@
 
 /* Sign in without leaving the page: the picked role is the plum one. */
 .hm-pick button.hm-role { width: 100%; border: 0; text-align: left; font: inherit; cursor: pointer; }
-.hm-pick li:first-child .hm-role { background: var(--background); color: var(--text); }
 .hm-pick li .hm-role:not([aria-pressed="true"]):hover { background: var(--primary-soft); }
 .hm-pick li .hm-role:not([aria-pressed="true"]):hover .tile { background: var(--surface); }
-.hm-pick li:first-child .hm-role-t span, .hm-pick li:first-child .hm-role > svg { color: var(--text-muted); }
-.hm-pick li:first-child .tile { background: var(--primary-soft); color: var(--primary); }
 .hm-pick li .hm-role[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
 .hm-pick li .hm-role[aria-pressed="true"] :is(.hm-role-t span, svg) { color: var(--on-plum-2); }
 .hm-pick li .hm-role[aria-pressed="true"] .tile { background: var(--on-plum-line); color: var(--primary-foreground); }

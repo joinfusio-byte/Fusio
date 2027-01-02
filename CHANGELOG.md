@@ -1,5 +1,9 @@
 # Changelog
 
+## 2 January 2027 - same hover on every selected role
+- The selected creator row no longer darkens on hover; all three rows behave alike.
+- Not built, viewed or tested.
+
 ## 2 January 2027 - home role panel states
 - Fixed: hovering the selected creator row made its text unreadable.
 - The selected row shows a tick instead of arrows; hovered icons stay visible; Google sits closer to the rows.

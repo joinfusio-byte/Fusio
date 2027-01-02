@@ -9,7 +9,10 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 - SQL goes in packages/db/supabase/.
 - End every delivery with the next session prompt, ready to paste.
 
-## Latest delivery: fusio-screens-9 (includes screens-2 to 8)
+## Latest delivery: fusio-screens-10 (includes screens-2 to 9)
+Selected role rows hover alike. Not built or viewed.
+
+## In fusio-screens-9
 Hover and selected states on the home role panel; header Join Fusio points to it on the home page. Not built or viewed. Check by eye: hover each row, selected and not; Join Fusio on a phone after scrolling.
 
 ## In fusio-screens-8
@@ -101,4 +104,4 @@ Payments, store mobile app, AI matching, advanced analytics. The official Instag
 - Decided: no left sidebar for creators; the top header stays. Privacy text for Instagram needs the lawyer check.
 
 ## Next session
-"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-screens-9 is applied. Fix the problems I screenshot from pnpm web:live, on phone and desktop, including accessibility, and any build or test failures I report. Update the handoff, and end with the next session prompt."
+"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-screens-10 is applied. Fix the problems I screenshot from pnpm web:live, on phone and desktop, including accessibility, and any build or test failures I report. Update the handoff, and end with the next session prompt."
