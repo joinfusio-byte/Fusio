@@ -5,6 +5,8 @@ import { ArrowRight, Briefcase, Buildings, Skeleton, UserRound } from "@fusio/ui
 import { apiAll, toCard, type ApiCampaign } from "../../lib/api";
 import { supabase } from "../../lib/auth";
 import { CampaignCard } from "../campaigns/card";
+import { GoogleSignIn, emailOpen } from "../../app/(app)/google";
+import { useRole } from "../../app/(app)/role-switch";
 import { Shell } from "../shell/shell";
 import "./home.css";
 
@@ -24,22 +26,35 @@ const faq = [
   ["Who checks brands and agencies?", "Our team checks business proof before any brand or agency can post a campaign or contact creators."],
 ] as const;
 
-/** Replaces the map: pick who you are, and the sign-in card opens for that role. */
+/** Pick who you are and sign in right here. With email sign-up on (or no Google), each choice opens its page instead. */
 function JoinPanel() {
+  const [role, setRole] = useRole();
+  const here = !!supabase && !emailOpen;
   return (
     <aside className="hm-join" aria-labelledby="hm-join-title">
       <h2 id="hm-join-title">Join or log in</h2>
-      <ul className="hm-roles">
-        {roles.map((r) => (
-          <li key={r.as}>
-            <Link className="hm-role" href={hrefFor(r)}>
-              <span className={`tile ${r.tone}`} aria-hidden><r.icon size={22} /></span>
-              <span className="hm-role-t"><b>{r.label}</b><span>{r.hint}</span></span>
-              <ArrowRight size={20} aria-hidden />
-            </Link>
-          </li>
-        ))}
+      <ul className={here ? "hm-roles hm-pick" : "hm-roles"}>
+        {roles.map((r) => {
+          const inner = <>
+            <span className={`tile ${r.tone}`} aria-hidden><r.icon size={22} /></span>
+            <span className="hm-role-t"><b>{r.label}</b><span>{r.hint}</span></span>
+            <ArrowRight size={20} aria-hidden />
+          </>;
+          return (
+            <li key={r.as}>
+              {here
+                ? <button type="button" className="hm-role" aria-pressed={role === r.as} onClick={() => setRole(r.as)}>{inner}</button>
+                : <Link className="hm-role" href={hrefFor(r)}>{inner}</Link>}
+            </li>
+          );
+        })}
       </ul>
+      {here && (role
+        ? <>
+            <div className="hm-google"><GoogleSignIn consent={false} /></div>
+            <p className="hm-terms">By continuing, you confirm that you are 18 or over and agree to our <Link className="link" href="/terms">Terms</Link> and <Link className="link" href="/privacy">Privacy Policy</Link>.</p>
+          </>
+        : <p className="hm-terms">Choose one to continue with Google.</p>)}
     </aside>
   );
 }

@@ -38,6 +38,22 @@
   .hm-join { padding: var(--space-8) var(--space-7); align-content: center; }
 }
 
+/* Sign in without leaving the page: the picked role is the plum one. */
+.hm-pick button.hm-role { width: 100%; border: 0; text-align: left; font: inherit; cursor: pointer; }
+.hm-pick li:first-child .hm-role { background: var(--background); color: var(--text); }
+.hm-pick li:first-child .hm-role:hover { background: var(--primary-soft); }
+.hm-pick li:first-child .hm-role-t span, .hm-pick li:first-child .hm-role > svg { color: var(--text-muted); }
+.hm-pick li:first-child .tile { background: var(--primary-soft); color: var(--primary); }
+.hm-pick li .hm-role[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+.hm-pick li .hm-role[aria-pressed="true"] :is(.hm-role-t span, svg) { color: var(--on-plum-2); }
+.hm-pick li .hm-role[aria-pressed="true"] .tile { background: var(--on-plum-line); color: var(--primary-foreground); }
+.hm-pick .hm-role:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hm-google { display: grid; justify-items: center; }
+.hm-google > div { width: 100%; display: flex; justify-content: center; min-height: 44px; }
+.hm-google > :is(div, .fa-google-wait) { grid-area: 1 / 1; }
+.hm-google .fa-google-wait { display: flex; align-items: center; justify-content: center; gap: var(--space-2); align-self: center; width: min(100%, 400px); height: 40px; border: 1px solid var(--border); border-radius: var(--radius-full); color: var(--text-muted); font-size: var(--fs-label); }
+.hm-terms { text-align: center; font-size: var(--fs-small); color: var(--text-muted); }
+
 /* Business block */
 .hm-biz { gap: var(--space-6); }
 .hm-biz-t { font-size: var(--fs-h1); letter-spacing: var(--tracking-title); line-height: 1.1; max-width: 18ch; }

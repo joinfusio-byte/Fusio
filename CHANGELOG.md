@@ -1,5 +1,9 @@
 # Changelog
 
+## 2 January 2027 - sign in on the home page
+- Picking creator, brand or agency shows the Google button in the same panel. /login and /signup stay for other links.
+- Not built, type-checked, linted, viewed or tested.
+
 ## 2 January 2027 - role choices replace the map
 - Visitor home: creator, brand and agency choices beside the headline; map, Join Fusio button and business link removed from the hero.
 - The sign-in card's line follows the chosen role.

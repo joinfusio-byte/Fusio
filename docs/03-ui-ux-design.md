@@ -120,7 +120,7 @@ Exits: Rejected (cannot reapply), Withdrawn, Closed, Cancelled (can reapply). Ea
 
 ## 9. Visitor home
 
-Headline, one line and Browse campaigns, with a "Join or log in" panel (I'm a creator, I'm a brand, I'm an agency) beside it on desktop and below it on phone. Each opens the sign-in card with that role picked, and the card's line matches the role. No map. Then three compact open campaigns (business, city, pay, title, work, last date; Dummy badge; no Save), a plum block for brands and agencies, and questions and answers. Circles is reached from the desktop header and the footer. No "How it works" section.
+Headline, one line and Browse campaigns, with a "Join or log in" panel (I'm a creator, I'm a brand, I'm an agency) beside it on desktop and below it on phone. While Google is the only sign-in, picking one shows the Google button in the panel itself; with email sign-up on, each opens the sign-up page. No map. Then three compact open campaigns (business, city, pay, title, work, last date; Dummy badge; no Save), a plum block for brands and agencies, and questions and answers. Circles is reached from the desktop header and the footer. No "How it works" section.
 
 ## Log-in
 
