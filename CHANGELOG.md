@@ -1,5 +1,12 @@
 # Changelog
 
+## 2 January 2027 - fixes from the retest
+- Admin: View proof on the Agencies list, so proof can be opened after approval.
+- Assign to agency starts empty instead of picking the first agency.
+- Campaign success message shows after the list has refreshed.
+- Clearer message when a PR shortlist username is not found.
+- Not built, type-checked, linted or tested.
+
 ## 2 January 2027 - fixes from the first live test
 - Signing in on /admin/login now opens Admin.
 - PR shortlists: add a creator by verified Instagram username instead of an account ID nobody could see.

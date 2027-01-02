@@ -27,7 +27,7 @@ const domain: Record<StatusError["code"], [number, string]> = {
   ALREADY_IN_AGENCY: [409, "You already belong to an agency."],
   AGENCY_UNPAID: [409, "Some approved work is not marked as paid. Record those payments before closing."],
   NOT_ELIGIBLE: [403, "Your follower count is outside the range for this campaign."],
-  NO_VERIFIED_CREATOR: [404, "No creator with that verified Instagram username."],
+  NO_VERIFIED_CREATOR: [404, "No creator with that verified Instagram username. Check the spelling. The creator must have Instagram verified on Fusio."],
   ALREADY_REVIEWED: [409, "You have already reviewed this work."],
   INVALID_PAY_RANGE: [422, "Check the pay: paid and mixed need amounts with maximum at least minimum, and barter takes none."],
   BARTER_DETAILS: [422, "Say what the creator receives."],

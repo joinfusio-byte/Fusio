@@ -7,7 +7,7 @@ import { Pending } from "../../../load";
 import "../../../../../features/admin/admin.css";
 
 type User = { id: string; name: string; createdAt: string; suspended: boolean; creator: boolean; agency: boolean };
-type Agency = { kind: "agency" | "brand"; id: string; name: string; verifiedAt: string | null; members: number; campaigns: number };
+type Agency = { kind: "agency" | "brand"; id: string; name: string; verifiedAt: string | null; members: number; campaigns: number; proofUploaded?: boolean };
 type Campaign = { id: string; title: string; agencyName: string; status: string; deadline: string; removed: boolean; featured: boolean; applications: number };
 type Kind = "users" | "agencies" | "campaigns";
 
@@ -40,10 +40,11 @@ function List({ kind }: { kind: Kind }) {
   const [failed, setFailed] = useState("");
   const takeDown = (id: string) => { setFailed(""); api("admin", `/admin/campaigns/${id}/remove`, "POST").then(reload, (e: Error) => setFailed(e.message)); };
   const feature = (id: string, featured: boolean) => { setFailed(""); api("admin", `/admin/campaigns/${id}/feature`, "POST", { featured }).then(reload, (e: Error) => setFailed(e.message)); };
+  const viewProof = (id: string) => { setFailed(""); api<{ url: string }>("admin", `/admin/agencies/${id}/proof`).then((r) => window.open(r.url, "_blank", "noopener"), (e: Error) => setFailed(e.message)); };
   if (!data) return <Pending error={error} retry={reload} />;
   const shown = data.items.map((row) => {
     const c = row as Campaign;
-    return { id: row.id, ...describe(kind, row), live: kind === "campaigns" && c.status === "published", featured: c.featured, removable: kind === "campaigns" && c.status !== "draft" && !c.removed };
+    return { id: row.id, ...describe(kind, row), live: kind === "campaigns" && c.status === "published", featured: c.featured, removable: kind === "campaigns" && c.status !== "draft" && !c.removed, proof: kind === "agencies" && !!(row as Agency).proofUploaded };
   });
   return (<>
     <form role="search" className="ad-search" onSubmit={(e) => { e.preventDefault(); setQ(typed.trim()); }}>
@@ -55,11 +56,12 @@ function List({ kind }: { kind: Kind }) {
     {!shown.length && <EmptyState title={q ? "No matches" : `No ${kind} yet`}>{q ? <><p>No {kind} match “{q}”. Check the spelling, or clear the search.</p><button type="button" className="btn btn-primary" onClick={() => { setTyped(""); setQ(""); }}>Clear search</button></> : <p>{names[kind]} will appear here as people join.</p>}</EmptyState>}
     {failed && <p role="alert" className="alert al-err">{failed}</p>}
     {shown.length > 0 && <div className="table-wrap"><table className="fl-table">
-      <thead><tr><th scope="col">{kind === "campaigns" ? "Title" : "Name"}</th><th scope="col">Details</th>{kind === "campaigns" && <th scope="col">Actions</th>}</tr></thead>
-      <tbody>{shown.map(({ id, title, detail, live, featured, removable }) => (
+      <thead><tr><th scope="col">{kind === "campaigns" ? "Title" : "Name"}</th><th scope="col">Details</th>{kind !== "users" && <th scope="col">Actions</th>}</tr></thead>
+      <tbody>{shown.map(({ id, title, detail, live, featured, removable, proof }) => (
         <tr key={id}>
           <th scope="row">{title}</th>
           <td>{detail.filter(Boolean).join(" · ")}</td>
+          {kind === "agencies" && <td>{proof ? <button type="button" className="btn btn-outline btn-sm" aria-label={`View proof for ${title}`} onClick={() => viewProof(id)}>View proof</button> : <span className="muted small">No proof</span>}</td>}
           {kind === "campaigns" && <td><div className="row">
             {live && <Link className="btn btn-outline btn-sm" href={`/campaigns/${id}`}>Open campaign</Link>}
             {(live || featured) && <button type="button" className="btn btn-outline btn-sm" aria-label={`${featured ? "Stop featuring" : "Feature"} ${title}`} onClick={() => feature(id, !featured)}>{featured ? "Stop featuring" : "Feature"}</button>}

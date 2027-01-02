@@ -9,6 +9,12 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 - SQL goes in packages/db/supabase/.
 - End every delivery with the next session prompt, ready to paste.
 
+## Retest (2 January 2027, run by Muse, fusio-live-fixes-1 live)
+17 pass, 4 fail, 4 blocked. Admin login, agency menu and brand rating passed.
+Fixed in fusio-live-fixes-2, not run: View proof after approval, assign default, stale status message, shortlist error text.
+Not bugs or unconfirmed: BR-02 (logo and proof not uploaded). PR-04 (test likely used the wrong handle). BR-07 (form and API both refuse it in code; quoted messages are not in the repo; needs a screenshot).
+Open UI notes: "Choose one." does not name the field; PR badge overlaps logo at 1058px; mixed date and money formats; apply sheet opens for a business account; phone, zoom and screen reader untested.
+
 ## First live test (2 January 2027, run by Muse)
 Desktop signed-in: 36 pass, 5 fail, 10 blocked. Phone, screen reader and zoom were not tested. Visitor results predate the latest deploy.
 Fixed, not run: admin login landing, PR shortlist add, business menu. Test data: run fix-test-businesses.sql, then sample-fill.sql.

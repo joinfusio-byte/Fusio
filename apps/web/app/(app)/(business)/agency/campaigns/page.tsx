@@ -22,7 +22,7 @@ export default function Campaigns() {
     setQ(query.get("q") ?? "");
     if (query.get("done") === "publish") { setNote("Campaign published."); history.replaceState(null, "", location.pathname); }
   }, []);
-  const act = (path: string, body?: object, message = "") => { setFailed(""); setNote(""); api("agency", path, "POST", body).then(() => { setNote(message); return reload(); }, (e: Error) => setFailed(e.message)); };
+  const act = (path: string, body?: object, message = "") => { setFailed(""); setNote(""); api("agency", path, "POST", body).then(() => reload().then(() => setNote(message)), (e: Error) => setFailed(e.message)); };
   if (!data) return <BizPending error={error} retry={reload} title="Your campaigns" />;
   const { agency, campaigns: allCampaigns, photos, assignments, assignable } = data;
   const campaigns = q ? allCampaigns.filter((c) => c.title.toLowerCase().includes(q.trim().toLowerCase())) : allCampaigns;
@@ -71,7 +71,7 @@ export default function Campaigns() {
         {agency?.kind === "brand" && c.assignmentStatus !== "accepted" && assignable.length > 0 && (
           <form className="col" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const rupees = Number(f.get("budget")); act(`/campaigns/${c.id}/assign`, { agencyId: String(f.get("agencyId")), ...(rupees > 0 ? { brandBudgetPaise: Math.round(rupees * 100) } : {}) }); }}>
             <p className="muted small">Assignment: {c.assignmentStatus ?? "none"}. The agency sees the budget; creators never do.</p>
-            <label className="field"><span className="label">Assign to agency</span><select className="input" name="agencyId" required>{assignable.map((a) => <option key={a.id} value={a.id}>{a.name}{a.category ? ` (${a.category})` : ""}</option>)}</select></label>
+            <label className="field"><span className="label">Assign to agency</span><select className="input" name="agencyId" required defaultValue=""><option value="" disabled>Choose an agency</option>{assignable.map((a) => <option key={a.id} value={a.id}>{a.name}{a.category ? ` (${a.category})` : ""}</option>)}</select></label>
             <label className="field"><span className="label">Brand budget in rupees (optional)</span><input className="input" name="budget" type="number" min={0} step={1} /></label>
             <button type="submit" className="btn btn-secondary btn-sm">Assign agency</button>
           </form>

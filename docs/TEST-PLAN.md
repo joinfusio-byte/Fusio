@@ -84,7 +84,7 @@ Run each role on a computer (about 1440 wide) and a phone (360 to 412 wide). Wri
 | --- | --- | --- | --- |
 | AD-01 | Log in at /admin/login | Admin home with numbers; desktop sidebar; phone bar Home, Approvals, Users, Reports, More | |
 | AD-02 | Approvals: heslibk's Instagram request, Verify username only | Request leaves the queue; CR shows as verified | |
-| AD-03 | Approvals: open View proof for Kovai Filter House if listed, or from Users | The uploaded file opens | |
+| AD-03 | Users, Agencies tab: View proof for Kovai Filter House (after BR uploads it) | The uploaded file opens | |
 | AD-04 | Agencies: search "Kovai". Campaigns: type "coffee", press Search campaigns. Users: search a person's name | Correct rows show | |
 | AD-05 | Options and Places: look only | Cities and categories listed; creator and agency limits shown | |
 | AD-06 | Logs | Recent actions listed, including AD-02; note any server errors | |
@@ -127,7 +127,7 @@ Run each role on a computer (about 1440 wide) and a phone (360 to 412 wide). Wri
 | PR-01 | CR | /pr-mode/request: fill in "test" answers, Send request | Shows as waiting | |
 | PR-02 | AD | Approvals, PR requests: approve heslibk | Approved | |
 | PR-03 | CR | Open PR mode | Bar shows PR in place of Circles; shortlists and circle campaigns open | |
-| PR-04 | CR | Open the "TEST" shortlist (or create it); add fusio.test.creator with quote 100; then try an invented handle | Real handle saves with payment details hidden; invented handle says no verified creator | |
+| PR-04 | CR | Open the "TEST" shortlist (or create it); add the Instagram username saved on CR's profile (it must be verified) with quote 100; then try an invented handle | Real handle saves with payment details hidden; invented handle says no verified creator | |
 | PR-05 | CR | Back to Creator mode, log out | Returns to creator screens, then signed out | |
 
 ## 8. Accessibility (repeat on Home, Discover, campaign, Apply sheet, Applicants, Admin)
