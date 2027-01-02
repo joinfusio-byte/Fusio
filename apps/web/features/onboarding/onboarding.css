@@ -1,79 +1,43 @@
-/* Onboarding: checklist. Progress card, then one card per step. */
-.ob{display:grid;gap:14px;align-content:start;width:100%;min-width:0;max-width:560px;margin:0 auto;padding:var(--space-1) 0 0}
-.ob>*,.ob-head{min-width:0}
-.ob h1,.ob p{margin:0}
-.ob-head{display:grid;gap:var(--space-4);align-content:start}
-.ob-steps{display:none}
-.ob h1.ob-title{font-size:30px;font-weight:300;line-height:1.2}
-.ob-title b{font-weight:800;color:var(--primary)}
-.ob-meter{display:grid;grid-template-columns:1fr auto;gap:var(--space-3);padding:18px var(--space-5);border-radius:var(--radius-2xl);background:var(--primary-soft);font-size:var(--fs-label);font-weight:700}
-.ob-meter progress{grid-column:1/-1;width:100%;height:10px;appearance:none;border:0;border-radius:var(--radius-full);overflow:hidden;background:var(--surface)}
-.ob-meter progress::-webkit-progress-bar{background:var(--surface)}
-.ob-meter progress::-webkit-progress-value{background:var(--primary);border-radius:var(--radius-full)}
-.ob-meter progress::-moz-progress-bar{background:var(--primary);border-radius:var(--radius-full)}
-
-/* Outweighs the shared card rule, which drew a second card around the sections. */
-html .shell :is(.ob,.pfs) .profile-form{display:grid;gap:var(--space-3);padding:0;border:0;background:none;box-shadow:none}
-html :is(.ob,.pfs) .profile-form .sec{padding:var(--space-4);border:1.5px solid var(--border);border-radius:var(--radius-xl);background:var(--surface)}
-html :is(.ob,.pfs) .profile-form .sec:is([data-next],[open]){border-color:var(--primary)}
-:is(.ob,.pfs) .sec>summary{display:grid;grid-template-columns:44px minmax(0,1fr) 28px;align-items:center;gap:14px;min-height:var(--control);list-style:none;font-size:var(--fs-body);font-weight:700;cursor:pointer}
-:is(.ob,.pfs) .sec>summary::-webkit-details-marker{display:none}
-:is(.ob,.pfs) .sec>summary:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:var(--radius-md)}
-:is(.ob,.pfs) .sec[data-done]>summary::before,:is(.ob,.pfs) .sec[data-done]>summary::after{content:none}
-.ob-tile{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--radius-lg);color:var(--primary)}
-.ob-tile-lilac{background:var(--primary-soft)}.ob-tile-blush{background:var(--blush)}
-.ob-tile-sky{background:var(--sky)}.ob-tile-sage{background:var(--sage)}.ob-tile-tan{background:var(--tan)}
-.ob-sec-text{display:grid;gap:2px;min-width:0}
-.ob-sec-text small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-muted);font-size:var(--fs-small);font-weight:500}
-.ob-tick{display:grid;place-items:center;justify-self:center;color:var(--primary)}
-.ob-chev{justify-self:center;color:var(--text-muted);transition:transform .2s}
-:is(.ob,.pfs) .sec[open] .ob-chev{transform:rotate(90deg)}
-:is(.ob,.pfs) .sec>div{padding:var(--space-4) 0 0}
-:is(.ob,.pfs) .form-grid{gap:14px}
-:is(.ob,.pfs) label{font-size:var(--fs-small);font-weight:700}
-:is(.ob,.pfs) .input{min-height:var(--control);border:1.5px solid var(--border);border-radius:var(--radius-lg);background:var(--surface)}
-:is(.ob,.pfs) .input:focus{border-color:var(--primary);box-shadow:var(--focus-ring);outline:0}
-.ob-note{padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--blush);font-size:var(--fs-label)}
-.ob-count{text-align:right;font-size:var(--fs-caption);color:var(--text-muted)}
-
-html .ob .save-bar{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom));z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);padding:var(--space-5) 0 var(--space-2);border:0;border-radius:0;background:linear-gradient(transparent,var(--background) 20px)}
-.ob-status{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:var(--space-2);font-size:var(--fs-label);color:var(--text-muted)}
-.ob .btn{min-height:var(--control);border-radius:var(--radius-full)}
-.ob .save-bar>.btn{flex:1;min-height:54px;background:var(--primary);color:var(--primary-foreground);font-weight:800}
-
-@media(prefers-reduced-motion:reduce){.ob-chev{transition:none}}
-
-/* Phones: keep the Save area short. Save messages still show. */
-@media(max-width:767px){
-.ob .ob-status:not(:has(p)){display:none}
+/* Profile checklist, used by onboarding and the profile screen. Layout and states only. */
+.ob, .ob-head { display: grid; gap: var(--space-4); align-content: start; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.ob { width: 100%; max-width: var(--container-app); margin: 0 auto; padding: var(--space-4) var(--gutter-mobile); }
+.ob-title { font-size: var(--fs-display-sm); font-weight: var(--fw-regular); }
+.ob-meter { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2); }
+.ob-meter progress { grid-column: 1 / -1; width: 100%; }
+.ob-steps { display: none; gap: var(--space-1); }
+html .ob .profile-form, html .pfs .profile-form { display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); padding: 0; background: none; box-shadow: none; }
+.ob .sec, .pfs .sec { padding: var(--space-4) var(--space-5); border: 2px solid transparent; border-radius: var(--radius-card); background: var(--surface); }
+.ob .sec:is([open], [data-next]), .pfs .sec[data-next], .pfs-main .sec[open] { border-color: var(--primary); }
+.sec > summary { display: grid; grid-template-columns: var(--touch-min) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: var(--touch-min); list-style: none; font-weight: var(--fw-semibold); cursor: pointer; }
+.sec > summary::-webkit-details-marker, html .sec > summary::before, html .sec > summary::after { display: none; content: none; }
+.sec > div { padding-top: var(--space-4); }
+.sec label { display: grid; gap: var(--space-2); align-content: start; font-size: var(--fs-label); font-weight: var(--fw-semibold); }
+.ob-tile { display: grid; place-items: center; width: var(--touch-min); height: var(--touch-min); border-radius: var(--radius-tile); background: var(--primary-soft); color: var(--primary); }
+.ob-sec-text { display: grid; gap: var(--space-1); min-width: 0; }
+.ob-sec-text small { color: var(--text-muted); font-size: var(--fs-small); font-weight: var(--fw-regular); overflow-wrap: anywhere; }
+.ob-sec-text small[data-state="next"] { color: var(--violet); font-weight: var(--fw-semibold); }
+.ob-tick { display: grid; place-items: center; color: var(--primary); }
+.ob-chev { justify-self: center; color: var(--text-muted); }
+.sec[open] .ob-chev { transform: rotate(90deg); }
+.ob-note, .ob-count, .ob-status { font-size: var(--fs-small); color: var(--text-muted); }
+.ob-count { text-align: right; }
+.ob-status { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: var(--space-2); }
+.ob .save-bar, .pfs .save-bar { position: sticky; bottom: calc(var(--tabbar-h) + var(--tabbar-inset) * 2 + env(safe-area-inset-bottom)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.ob .save-bar > .btn { flex: 1; }
+@media (max-width: 1023px) { .pfs .save-bar:not(.dirty) { display: none; } }
+@media (min-width: 1024px) {
+  .ob { grid-template-columns: 320px minmax(0, 1fr); gap: var(--space-8); align-items: start; } /* hardcoded-ok: step column */
+  .ob-head { position: sticky; top: var(--header-h); }
+  .ob-steps { display: grid; }
+  .ob-steps button { display: grid; grid-template-columns: var(--touch-min) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border: 2px solid transparent; border-radius: var(--radius-xl); background: none; color: var(--text); font: var(--fw-semibold) var(--fs-label)/1.4 var(--font-body); text-align: left; cursor: pointer; }
+  .ob-steps button[aria-current] { background: var(--surface); border-color: var(--primary); }
+  html .ob .profile-form, html .pfs .profile-form { gap: 0; padding: var(--space-8); border-radius: var(--radius-card); background: var(--surface); }
+  html .pfs[data-open="4"] .profile-form { display: none; }
+  html .pfs .sec.pfs-account { padding: var(--space-8); border-color: transparent; }
+  .ob .profile-form .sec, .pfs .profile-form .sec { padding: 0; border: 0; }
+  .ob .profile-form .sec:not([data-active]), .pfs .profile-form .sec:not([data-active]) { display: none; }
+  .sec > summary { cursor: default; font-size: var(--fs-title); }
+  .sec > summary > :is(.ob-tick, .ob-chev) { display: none; }
+  .ob .save-bar, .pfs .save-bar { position: static; margin-top: var(--space-6); padding: 0; background: none; }
+  .ob .save-bar > .btn, .pfs .save-bar > .btn { flex: 0 0 auto; }
 }
-
-/* Desktop: step list on the left, the chosen step's fields on the right. */
-@media(min-width:1024px){
-.ob{grid-template-columns:320px minmax(0,1fr);gap:var(--space-8);align-items:start;max-width:1136px;padding:var(--space-2) 0 0}
-.ob-head{position:sticky;top:88px;gap:var(--space-5)}
-.ob h1.ob-title{font-size:var(--fs-display-sm)}
-.ob-steps{display:grid;gap:var(--space-1)}
-.ob-steps button{display:grid;grid-template-columns:44px minmax(0,1fr) 24px;align-items:center;gap:var(--space-3);padding:10px var(--space-3);border:1.5px solid transparent;border-radius:var(--radius-xl);background:none;color:var(--text);font-size:var(--fs-label);font-weight:700;font-family:inherit;line-height:1.4;text-align:left;cursor:pointer}
-.ob-steps button:hover{background:var(--surface)}
-.ob-steps button[aria-current]{border-color:var(--primary);background:var(--surface)}
-.ob-steps button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-html .shell :is(.ob,.pfs) .profile-form{grid-template-columns:minmax(0,1fr);gap:0;padding:var(--space-8);border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface)}
-html :is(.ob,.pfs) .profile-form .sec{padding:0;border:0;border-radius:0;background:none}
-html :is(.ob,.pfs) .profile-form .sec:not([data-active]){display:none}
-:is(.ob,.pfs) .sec>summary{grid-template-columns:44px minmax(0,1fr);padding-bottom:var(--space-5);border-bottom:1px solid var(--border);font-size:var(--fs-title);cursor:default}
-:is(.ob,.pfs) .sec>summary>:is(.ob-tick,.ob-chev){display:none}
-:is(.ob,.pfs) .sec>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5) var(--space-4);padding-top:var(--space-6)}
-:is(.ob,.pfs) .sec>div.p7-rates{grid-template-columns:repeat(3,minmax(0,1fr))}
-:is(.ob,.pfs) .sec>div>.span{grid-column:1/-1}
-html .ob .save-bar{position:static;justify-content:flex-end;margin-top:var(--space-8);padding:var(--space-5) 0 0;border-top:1px solid var(--border);background:none}
-.ob-status{flex:1}
-.ob .save-bar>.btn{flex:0 0 auto;min-width:200px;min-height:48px}
-}
-
-/* Quiet colour: icon tiles, a sage tick, and one blush badge on the next step. */
-.ob-sec-text small[data-state="next"]{justify-self:start;padding:1px 10px;border-radius:var(--radius-full);background:var(--blush);color:var(--text);font-size:var(--fs-caption);font-weight:600}
-.ob-tick{width:26px;height:26px;border-radius:var(--radius-full);background:var(--sage)}
-.ob .ob-meter{padding:0;background:none}
-.ob .ob-meter progress{height:6px;background:var(--primary-soft)}
-.ob .ob-meter progress::-webkit-progress-bar{background:var(--primary-soft)}

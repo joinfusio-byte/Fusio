@@ -11,6 +11,8 @@ export default {
   env: { NEXT_PUBLIC_SUPABASE_URL: supabaseUrl, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: supabaseKey, NEXT_PUBLIC_GOOGLE_SIGNIN: process.env.GOOGLE_SIGNIN ?? "", NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? "", NEXT_PUBLIC_EMAIL_SIGNUP: process.env.EMAIL_SIGNUP ?? "" },
   transpilePackages: ["@fusio/ui"],
   poweredByHeader: false,
+  // The development badge sits on top of the phone tab bar.
+  devIndicators: false,
   // The Content-Security-Policy is set in proxy.ts.
   headers: async () => [{ source: "/:path*", headers: [
     { key: "X-Content-Type-Options", value: "nosniff" },

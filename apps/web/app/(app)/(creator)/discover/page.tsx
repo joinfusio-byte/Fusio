@@ -1,12 +1,11 @@
 "use client";
-import { Hero } from "../../hero";
+import { EmptyState, PageHeader } from "@fusio/ui";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FilterButton, FilterFields, FilterSheet, activeCount, matches, none, order, toItem, type Filters } from "./filters";
 import { CampaignCard, CardSkeletons } from "../../../../features/campaigns/card";
 import { api, profileDone, useLoad, type ApiCampaign, type Me, apiAll } from "../../../../lib/api";
 import { Pending, useGuest } from "../../load";
-import { Icon } from "../../glyph";
 import "../../../../features/campaigns/discover.css";
 
 const load = async () => {
@@ -53,54 +52,38 @@ export default function Discover() {
   const filterProps = { items, followers, f, setF, sort, setSort };
   // With nothing open, one next step: finish the profile, or go to Circles.
   const [href, action] = guest ? ["/signup", "Join Fusio"] : profileDone(profile) < 100 ? ["/profile", "Complete profile"] : ["/circles", "Browse Circles"];
-  return (<div className="p4">
-    <Hero title="Discover">
-      <p>Every open campaign, searchable. Pay, deliverables and deadline on every card — barter is labelled barter.</p>
-    </Hero>
-    {items.length > 0 && <div className="p4-counts" aria-label="Campaign counts">
-      <span className="p4-count-chip live">{items.length} Live</span>
-      {paidCount > 0 && <span className="p4-count-chip paid">{paidCount} Paid</span>}
-      {barterCount > 0 && <span className="p4-count-chip barter">{barterCount} Barter</span>}
-    </div>}
-    {items.length > 0 && <div className="p4-quick" role="group" aria-label="Quick filters">
+  return (<div className="page">
+    <PageHeader title="Discover" sub="Every open local campaign, with pay and deadline up front." />
+    {items.length > 0 && <div className="chips scroll" role="group" aria-label="Quick filters">
       <button type="button" className="chip" aria-pressed={!f.category} onClick={() => setF({ ...f, category: "" })}>All</button>
       {categories.map((c) => <button key={c} type="button" className="chip" aria-pressed={f.category === c} onClick={() => setF({ ...f, category: f.category === c ? "" : c })}>{c}</button>)}
       {paidCount > 0 && barterCount > 0 && <button type="button" className="chip" aria-pressed={f.pay === "paid"} onClick={() => setF({ ...f, pay: f.pay === "paid" ? "" : "paid" })}>Paid only</button>}
       <button type="button" className="chip" aria-pressed={f.days === "7"} onClick={() => setF({ ...f, days: f.days === "7" ? "" : "7" })}>Closing soon</button>
     </div>}
     <div className="p4-search">
-      <input className="input" aria-label="Keyword" placeholder="Title, area, agency or work" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
+      <input className="input" aria-label="Keyword" type="search" placeholder="Search title, area or work" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
       {phone && <FilterButton active={active} onClick={() => sheet.current?.showModal()} />}
     </div>
     {phone && <FilterSheet sheet={sheet} shown={shown.length} {...filterProps} />}
     <div className="p4-layout">
-      {!phone && <section className="p4-panel" aria-label="Filters">
-        <div className="p4-section"><h2>Filters</h2><button type="button" className="btn btn-ghost" disabled={!active} onClick={() => setF({ ...none, q: f.q })}>Clear all filters</button></div>
+      {!phone && <section className="card p4-panel" aria-label="Filters">
+        <div className="row between"><h2>Filters</h2><button type="button" className="btn btn-ghost" disabled={!active} onClick={() => setF({ ...none, q: f.q })}>Clear all filters</button></div>
         <FilterFields {...filterProps} />
       </section>}
-      <div>
+      <div className="col">
         {items.length > 0 && <p role="status" className="muted small">{shown.length} of {items.length} campaigns</p>}
         {removable.length > 0 && <div className="row" aria-label="Active filters">
           {removable.map((key) => (
-            <button key={key} type="button" className="chip sel" aria-label={`Clear ${LABELS[key]} filter`} onClick={() => setF({ ...f, [key]: none[key] })}>{LABELS[key][0]!.toUpperCase() + LABELS[key].slice(1)}: {key === "fits" ? "fits me" : String(f[key])} ×</button>
+            <button key={key} type="button" className="chip on" aria-label={`Clear ${LABELS[key]} filter`} onClick={() => setF({ ...f, [key]: none[key] })}>{LABELS[key][0]!.toUpperCase() + LABELS[key].slice(1)}: {key === "fits" ? "fits me" : String(f[key])} ×</button>
           ))}
           <button type="button" className="btn btn-ghost" onClick={() => setF({ ...none, q: f.q })}>Clear all filters</button>
         </div>}
-        <div className="cc-grid two">{shown.map((i) => <CampaignCard key={i.card.id} c={i.card} />)}</div>
-        {!items.length && <div className="p4-empty">
-          <span className="p4-ill" aria-hidden><Icon name="search" /></span>
-          <h2>No open campaigns yet</h2>
-          <p>Check back soon.</p>
-          <div><Link className="btn btn-primary" href={href}>{action}</Link></div>
-        </div>}
-        {items.length > 0 && !shown.length && <div className="p4-empty">
-          <h2>No campaigns match</h2>
-          <p>Try loosening one filter - most creators start by clearing the pay or deadline limit.</p>
-          <div>
-            {suggestions.map((s) => <button key={s.key} type="button" className="btn btn-outline" onClick={() => setF({ ...f, [s.key]: none[s.key] })}>Clear {LABELS[s.key]} ({s.count})</button>)}
-            <button type="button" className="btn btn-primary" onClick={() => { setF(none); setSort(""); }}>Clear all filters</button>
-          </div>
-        </div>}
+        <div className="camp-grid">{shown.map((i) => <CampaignCard key={i.card.id} c={i.card} />)}</div>
+        {!items.length && <EmptyState title="No open campaigns yet" action={<Link className="btn btn-primary" href={href}>{action}</Link>}>Check back soon.</EmptyState>}
+        {items.length > 0 && !shown.length && <EmptyState title="No campaigns match" action={<div className="row">
+          {suggestions.map((s) => <button key={s.key} type="button" className="btn btn-secondary" onClick={() => setF({ ...f, [s.key]: none[s.key] })}>Clear {LABELS[s.key]} ({s.count})</button>)}
+          <button type="button" className="btn btn-primary" onClick={() => { setF(none); setSort(""); }}>Clear all filters</button>
+        </div>}>Try loosening one filter - most creators start by clearing the pay or deadline limit.</EmptyState>}
       </div>
     </div>
   </div>);

@@ -1,9 +1,7 @@
 "use client";
-import Link from "next/link";
-import { EmptyState } from "@fusio/ui";
+import { ButtonLink, EmptyState, PageHeader, Stat } from "@fusio/ui";
 import { api, inr, useLoad } from "../../../../../lib/api";
-import { Pending } from "../../../load";
-import "../../../../../features/business/business.css";
+import { BizPending } from "../../../../../features/business/ui";
 
 type Growth = { investmentPaise: number; campaigns: number; posts: number; creators: number; costPerPostPaise: number | null; views: number | null; costPerViewPaise: number | null; viewsNote: string; definitions: string };
 const load = async () => {
@@ -15,8 +13,8 @@ const load = async () => {
 
 export default function GrowthPage() {
   const { data, error, reload } = useLoad(load);
-  if (!data) return <Pending error={error} retry={reload} />;
-  if (!data.brand || !data.growth) return (<div className="bz"><h1>Growth</h1><EmptyState title="Growth is for brands"><p>{data.agency ? "Your agency account sees invoices, profit and money due on the Finance page." : "Register a brand to see investment and posts here."}</p>{data.agency ? <Link className="btn btn-primary" href="/agency/finance">Open Finance</Link> : <Link className="btn btn-primary" href="/agency/new?as=brand">Register your brand</Link>}</EmptyState></div>);
+  if (!data) return <BizPending error={error} retry={reload} title="Growth" side={false} />;
+  if (!data.brand || !data.growth) return (<div className="page biz"><PageHeader title="Growth" /><EmptyState title="Growth is for brands" action={data.agency ? <ButtonLink href="/agency/finance">Open Finance</ButtonLink> : <ButtonLink href="/agency/new?as=brand">Register your brand</ButtonLink>}>{data.agency ? "Your agency account sees invoices, profit and money due on the Finance page." : "Register a brand to see investment and posts here."}</EmptyState></div>);
   const g = data.growth;
   // Zero / unknown tiles hide; only real, sourced numbers show.
   const cards: [string, string, string][] = [
@@ -27,13 +25,10 @@ export default function GrowthPage() {
     ...(g.costPerPostPaise != null ? [["Cost per post", inr(g.costPerPostPaise), "Investment divided by posts"] as [string, string, string]] : []),
     ...(g.views ? [["Views", g.views.toLocaleString("en-IN"), g.viewsNote] as [string, string, string]] : []),
   ];
-  return (<div className="bz">
-    <h1>Growth</h1>
-    <p className="muted">Brand results for {data.brand.name}. Honest numbers from your own records — no estimated reach.</p>
-    {cards.length > 0 && <div className="bz-grid">{cards.map(([label, value, hint]) => (
-      <article key={label} className="bz-card"><span className="bz-pill">{label}</span><h2>{value}</h2><p className="muted small">{hint}</p></article>
-    ))}</div>}
-    {!g.campaigns && <EmptyState title="No campaigns yet"><p>Post a campaign, or assign one to an agency, and your numbers start here.</p><Link className="btn btn-primary" href="/agency/new">Create campaign</Link></EmptyState>}
+  return (<div className="page biz">
+    <PageHeader title="Growth" sub={`Brand results for ${data.brand.name}. Honest numbers from your own records - no estimated reach.`} />
+    {cards.length > 0 && <div className="stats">{cards.map(([label, value, hint]) => <Stat key={label} label={label} value={value} note={hint} />)}</div>}
+    {!g.campaigns && <EmptyState title="No campaigns yet" action={<ButtonLink href="/agency/new">Create campaign</ButtonLink>}>Post a campaign, or assign one to an agency, and your numbers start here.</EmptyState>}
     <p className="muted small">{g.definitions}</p>
   </div>);
 }

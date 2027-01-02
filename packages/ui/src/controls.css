@@ -1,6 +1,9 @@
 /* Select, date picker and file button. Load after components.css.
    Same control standard: var(--control) height (40px, 44px touch),
    text and icon centred on one line, long values ellipsise. */
+/* Select and date fields sit like any other field. */
+.fx{position:relative;display:grid;gap:var(--space-2);min-width:0;align-content:start}
+.fx-label{font:var(--fw-semibold) var(--fs-label)/1.35 var(--font-body)}
 .fx-trigger{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);text-align:left;line-height:1.25;cursor:pointer}
 .fx-trigger span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fx-trigger svg{display:block;width:18px;height:18px;flex:none;color:var(--text-muted)}

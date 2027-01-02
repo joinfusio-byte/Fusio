@@ -1,5 +1,114 @@
 # Changelog
 
+## 2 January 2027 - creator screen fixes from the owner's screenshots
+- Header: page text no longer shows through it (the build was dropping the blur).
+- Apply sheet: the rupee sign no longer covers the quote, fields have space between them, the title stays in view where there is room, and the Windows scrollbar stays inside the rounded corners.
+- Campaign page: facts, Share and Save appear once on desktop, city is not repeated, ticks are spaced, and seeded campaigns show the Dummy badge here and on the apply sheet.
+- Progress bars use our plum, not the browser's green. Closed filter and card sections show a chevron.
+- Share sheet has a close button and shows the start of the link. The menu lists Profile once.
+- Home shortcuts stack on desktop, long business names take two lines, and the profile save row no longer sits on a grey strip.
+- Invoice printing leaves out the browser's date and web address, and the saved file is named after the invoice.
+- Accessibility: focused fields scroll clear of the header and bottom bars, quote hints are read out, icon-only status marks have roles, and small text links have larger press areas.
+- Build, type-check and lint passed. Screens viewed in a local browser with sample data. Unit and browser tests not run.
+
+## 2 January 2027 - phone admin list test
+- The test now picks the Campaigns switch exactly, not the phone search button too. No app changes. Not run.
+
+## 2 January 2027 - blocked list and phone filter tests
+- Updated the blocked-list test and the phone Discover filter test to the rebuilt screens. No app changes. Not run.
+
+## 2 January 2027 - browser test fixes
+- Publishing, pausing, resuming and closing a campaign show a confirmation again.
+- The community page announces one status message instead of two nested ones.
+- The browser imports the step rules from `@fusio/types/steps`, so zod no longer trips the Content-Security-Policy.
+- Browser tests updated to the rebuilt screens (search on Discover, button names, card focus ring). Not run.
+
+## 2 January 2027 - live run, focus ring
+- `pnpm web:live` finds the office proxy by itself and its forwarder moved to port 4100, so `pnpm e2e` can run beside it.
+- The page and the bottom sheet keep a visible focus ring (fixes the failing UI accessibility test).
+- The Next.js development badge no longer covers the phone tab bar.
+- Untested.
+
+## 2 January 2027 - sign-in restores
+- Restored the short-desktop sign-up layout and the Google loading placeholder. Not viewed.
+
+## 2 January 2027 - checks
+- Web and UI type-check and lint passed. No code changes.
+
+## 2 January 2027 - sign-in home link
+- The logo link is back on desktop sign-in pages. Untested.
+
+## 2 January 2027 - tests, offline page, privacy
+- Browser tests updated. Offline page text colour matches the tokens (cache offline-v3). Privacy no longer mentions a theme choice. Not run.
+
+## 2 January 2027 - browser tests
+- Updated stale steps in the agency, journey, community and invoice tests. Not run.
+
+## 2 January 2027 - CSS cleanup
+- Removed the old screen fallback and .msg rules; loading, error, gate and onboarding states keep gutters. Untested.
+
+## 2 January 2027 - admin, legal and brand pages
+- Rebuilt on the shared primitives. No logic or URL changes. Untested.
+
+## 2 January 2027 - sign-in screens
+- Sign-in, sign-up, password, welcome and invite screens rebuilt on the new primitives. The drawn map is gone. No logic or URL changes. Untested.
+
+## 2027-01-02 - Redesign: PR mode and invited PR sheets
+
+- Rebuilt on the shared primitives: all PR mode screens, the invited sheet list, the invited sheet (creator and agency sides) and the admin PR request queue. No API or SQL change.
+- Number and date fields, and the Circle picker, now use the themed controls. Two choices have shorter labels ("On Fusio" / "Outside (WhatsApp)", "Brand pays" / "Creator pays"). Removing an invited PR, turning it off, removing a row and closing a Circle campaign still ask first.
+- Removed three unused style files (`features/business/business.css`, `features/business/screens.css`, `features/pr-role/pr-role.css`).
+- Type-check and lint of web and UI pass. Not tested, built or viewed in a browser.
+
+## 2027-01-02 - Handoff rule
+
+- Added an owner's rule: every delivery ends with the next session prompt. Docs only.
+
+## 2027-01-02 - Redesign: creator consents and business screens
+
+- Rebuilt on the shared primitives: PR consent requests; campaign form, applicants, deliverables, finance, growth, team, profile, notifications, and the creator profile agencies see. No API or SQL change.
+- Applicants: on phone and tablet the filters open in a bottom sheet. Campaign form: the preview is now the real creator card. Finance: monthly profit is one row per month instead of upright bars, and cancelling an invoice now asks first.
+- Removed unused styles and two unused files (`app/(app)/p8/card.tsx`, `features/business/campaign.css`). Small fixes: avatar initials skip brackets; Select and date fields are styled on the new pages.
+- Two browser test selectors updated to match. Type-check and lint of web and UI pass. Not tested, built or viewed in a browser.
+
+## 2027-01-02 - Redesign: media kit, invoices, settings
+
+- Also the public media kit and Instagram return screens. No API or SQL change.
+- Not tested, built or viewed in a browser.
+
+## 2027-01-02 - Redesign: profile edit and account
+
+- Restyled the edit form, photo, top card and account section; checklist layout kept. The shared checklist styles also change onboarding. No API or SQL change.
+- Not tested, built or viewed in a browser.
+
+## 2027-01-02 - Redesign: profile preview and Work Passport
+
+- Preview, creator card, view tabs, Work Passport and the profile-needed screen use shared primitives. No API or SQL change.
+- Not tested, built or viewed in a browser.
+
+## 2027-01-02 - Redesign: circles and campaign rooms
+
+- Rebuilt on the shared page, cards, tabs and badges, including the agency rooms screen and consent status pills. No API or SQL change.
+- Not tested, built or viewed in a browser.
+
+## 2027-01-02 - Redesign: campaign detail and apply
+
+- Rebuilt on the shared cards, buttons, badges, fields and sheet. No API or SQL change.
+- Not tested, built or viewed in a browser.
+
+## 2027-01-02 - Redesign: creator Home and Discover
+
+- Home: added the missing layout CSS for its new markup. Discover: rebuilt on the shared page, header, button and empty state. No API or SQL change.
+- Not tested, built or viewed in a browser.
+
+## 2027-01-02 - Redesign: old screens restyled, Work and business pipeline rebuilt
+
+- Fixed: the new app frame dropped the `.shell` class, so styles of screens not yet rebuilt stopped applying. Their CSS now targets `.app`.
+- Gutters and message styles for screens without `.page`; Share and Discover filter sheets styled again.
+- Rebuilt on the new primitives: My campaigns, Saved, Deliverables, Notifications, business Home and Campaigns. Summary chips are now one sentence under the title; Shortlisted work shows on the 8-step thread.
+- Static accessibility test updated to the violet focus ring. No API or SQL change.
+- Type-check and lint of web and UI pass. Not tested, built or viewed in a browser.
+
 ## 2027-01-01 — Matching bottom bar icons
 
 - One icon style for all five tabs; only the highlighted tab shows its name; Search stays centred. Not tested.

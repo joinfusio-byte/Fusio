@@ -17,7 +17,7 @@ test("apply sheet: keyboard, focus trap, Escape and inline checks", async ({ pag
   await opener.click();
   await sheet.getByLabel("Your quote").fill("");
   await sheet.getByLabel("Delivery days").fill("91");
-  await sheet.getByRole("button", { name: "Submit application" }).click();
+  await sheet.getByRole("button", { name: "Send application" }).click();
   await expect(sheet.getByText("Enter your quote in rupees")).toBeVisible();
   await expect(sheet.getByText("Enter a number of days from 1 to 90.")).toBeVisible();
   await expect(sheet.getByLabel("Your quote")).toBeFocused();

@@ -17,7 +17,7 @@ export default function AdminOptions() {
   const { data, error, reload } = useLoad(load);
   const [failed, setFailed] = useState("");
   const [tab, setTab] = useState<"cities" | "categories" | "circles" | "instagram">("cities");
-  if (!data) return <div className="ad"><h1>Options</h1><Pending noTitle error={error} retry={reload} /></div>;
+  if (!data) return <div className="page ad-page"><h1>Options</h1><Pending noTitle error={error} retry={reload} /></div>;
   const change = (path: string, kind: "category" | "city", name: string, done?: () => void) => {
     setFailed("");
     api("admin", path, "POST", { kind, name }).then(() => { done?.(); return reload(); }, (e: Error & { fields?: Record<string, string> }) => setFailed(e.fields ? Object.values(e.fields).join(". ") : e.message));
@@ -29,21 +29,21 @@ export default function AdminOptions() {
   const list = (kind: "category" | "city", title: string, one: string, names: string[]) => (<>
     <h2>{title} ({names.length})</h2>
     <form className="card ad-add" onSubmit={(e) => { e.preventDefault(); const form = e.currentTarget; change("/admin/options", kind, String(new FormData(form).get("name")), () => form.reset()); }}>
-      <label>New {one}<input className="input" name="name" required maxLength={40} /></label>
+      <label className="field">New {one}<input className="input" name="name" required maxLength={40} /></label>
       <button type="submit" className="btn btn-primary">Add {one}</button>
     </form>
     {!names.length && <EmptyState title={`No ${title.toLowerCase()} yet`}><p>Add the first {one} with the form above.</p></EmptyState>}
-    <div className="ad-list">{names.map((name) => (
-      <article key={name} className="ad-item">
+    <div className="list">{names.map((name) => (
+      <article key={name} className="list-row">
         <h3>{name}</h3>
         <ConfirmDialog trigger="Remove" label={`Remove ${name}`} title={`Remove ${name}?`} onConfirm={() => change("/admin/options/remove", kind, name)}>It can no longer be chosen. Campaigns and profiles that already use it keep it.</ConfirmDialog>
       </article>
     ))}</div>
   </>);
-  return (<div className="ad">
+  return (<div className="page ad-page">
     <h1>Options</h1>
     <Tabs label="Option lists" value={tab} onChange={setTab} tabs={[{ key: "cities", label: "Cities" }, { key: "categories", label: "Categories" }, { key: "circles", label: "Circles" }, { key: "instagram", label: "Instagram" }]} />
-    {failed && <p role="alert" className="msg err">{failed}</p>}
+    {failed && <p role="alert" className="alert al-err">{failed}</p>}
     {tab === "cities" && list("city", "Cities", "city", data.cities)}
     {tab === "instagram" && <section className="card col" aria-label="Instagram setup">
       <h2>Instagram connection: {data.instagram.ready ? "Ready" : "Config needed"}</h2>
@@ -63,14 +63,14 @@ export default function AdminOptions() {
       const el = e.currentTarget, form = new FormData(el);
       circle("/admin/circles", "POST", { name: String(form.get("name")), description: String(form.get("description")) }, () => el.reset());
     }}>
-      <label>Circle name (letters and numbers)<input className="input" name="name" required maxLength={41} /></label>
-      <label>Short description<input className="input" name="description" required maxLength={200} /></label>
+      <label className="field">Circle name (letters and numbers)<input className="input" name="name" required maxLength={41} /></label>
+      <label className="field">Short description<input className="input" name="description" required maxLength={200} /></label>
       <button type="submit" className="btn btn-primary">Add circle</button>
     </form>
     {!data.circles.length && <EmptyState title="No circles yet"><p>Add the first circle with the form above.</p></EmptyState>}
-    <div className="ad-list">{data.circles.map((c) => (
-      <article key={c.id} className="ad-item">
-        <h3><Link href={`/circles/${c.name.slice(1)}`}>{c.name}</Link></h3>
+    <div className="list">{data.circles.map((c) => (
+      <article key={c.id} className="list-row">
+        <h3 className="list-main"><Link href={`/circles/${c.name.slice(1)}`}>{c.name}</Link></h3>
         <ConfirmDialog trigger="Remove" label={`Remove ${c.name}`} title={`Remove ${c.name}?`} onConfirm={() => circle(`/admin/circles/${c.id}`, "DELETE")}>The circle is hidden with its posts.</ConfirmDialog>
       </article>
     ))}</div>

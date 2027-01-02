@@ -1,244 +1,46 @@
-/* Sign in, sign up, password, welcome and invite screens. Colours come from tokens.css. */
-.shell.fl:has(.fa){display:block;max-width:none;background:var(--background)}
-.shell.fl:has(.fa)>:is(.fl-side,.fl-top,.fl-pill),.shell.fl:has(.fa)>main>footer{display:none}
-.shell.fl:has(.fa)>main{display:block;max-width:none;margin:0;padding:0}
-.fa{display:grid;gap:var(--space-5);justify-items:center;align-content:start;min-height:100dvh;padding:var(--space-8) var(--space-4) calc(var(--space-8) + env(safe-area-inset-bottom,0px));background:var(--background);color:var(--text)}
-.shell .fa :is(h1,h2,p,ul){margin:0}
-.fa .fa-logo{display:inline-flex;align-items:center;height:44px;font:800 20px/1 var(--font-head);color:var(--text);text-decoration:none} /* hardcoded-ok: header standard */
-.fa-logo span{color:var(--primary)}
-.fa-card{display:grid;gap:var(--space-4);width:100%;max-width:440px;padding:var(--space-6);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-2xl)}
-.fa-wide .fa-card{max-width:560px}
-.shell .fa h1{font-size:var(--fs-h1);line-height:1.2}
-.shell .fa h2{font-size:var(--fs-h3)}
-.fa-sub,.fa-hint,.fa-terms{color:var(--text-muted)}
-.fa-hint,.fa-terms{font-size:var(--fs-label)}
-.fa a{color:var(--primary);font-weight:600}
-.fa form{display:grid;gap:var(--space-4)}
-.shell .fa .fa-button{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:0 var(--space-6);border:0;border-radius:var(--radius-full);background:var(--primary);color:var(--primary-foreground);font:700 16px var(--font-body);text-decoration:none;cursor:pointer}
-.fa .fa-button:disabled{opacity:.6;cursor:progress}
-.fa-roles{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-1);padding:var(--space-1);border-radius:var(--radius-full);background:var(--primary-soft)}
-.shell .fa .fa-roles button{min-height:var(--control);border:0;border-radius:var(--radius-full);background:none;color:var(--text);font-weight:600;cursor:pointer}
-.shell .fa .fa-roles button[aria-pressed=true]{background:none;color:var(--primary-foreground)}
-.fa-roles{position:relative}
-.fa-roles::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 16px)/3);border-radius:var(--radius-full);background:var(--primary);transform:translateX(calc(var(--at,0)*(100% + 4px)))}
-.shell .fa .fa-roles button{position:relative;z-index:1}
-@media(prefers-reduced-motion:no-preference){
-.fa-roles-moved::before{transition:transform .38s cubic-bezier(.22,1,.36,1)}
-.shell .fa .fa-roles button{transition:color .25s ease}
-}
-.fa-field{display:grid;gap:6px}
-.fa-field label{font-weight:600}
-.fa-input{display:flex;align-items:center;border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface)}
-.fa-input:focus-within{outline:2px solid var(--primary);outline-offset:2px}
-.shell .fa .fa-input input{flex:1;min-width:0;min-height:48px;padding:0 var(--space-3);border:0;outline:0;background:none;color:var(--text);font-size:var(--fs-body-lg)}
-.shell .fa .fa-input button{min-width:56px;min-height:48px;border:0;background:none;color:var(--primary);font-weight:600;cursor:pointer}
-.fa :is(a,button):focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.fa-error{color:var(--danger);font-size:var(--fs-label)}
-.fa-alert{padding:var(--space-3) var(--space-4);border:1px solid var(--danger);border-radius:var(--radius-md);color:var(--danger)}
-.fa-strength{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-1)}
-.fa-strength i{height:4px;border-radius:var(--radius-full);background:var(--border)}
-.fa-strength i.on1{background:var(--danger)}.fa-strength i.on2{background:var(--warning)}.fa-strength i.on3{background:var(--success)}
-.fa-end{justify-self:end}
-.fa-center{text-align:center}
-.fa-divider{display:flex;align-items:center;gap:var(--space-3);color:var(--text-muted);font-size:var(--fs-label)}
-.fa-divider::before,.fa-divider::after{content:"";flex:1;height:1px;background:var(--border)}
-.fa-google{display:grid;gap:var(--space-2);justify-items:center;text-align:center}
-.fa-google>div{width:100%;display:flex;justify-content:center}
+/* Sign-in and invite screens: layout only. Looks come from @fusio/ui. */
+.app.app:has(.fa){display:block;max-width:none}
+.app.app:has(.fa)>:is(.rail,.topbar,.tabbar),.app.app:has(.fa)>main>footer{display:none}
+html body .app.app.app:has(.fa){padding-left:0}
+html body .app.app.app:has(.fa)>main{display:block;max-width:none;margin:0;padding:0}
+.fa{display:grid;gap:var(--space-5);justify-items:center;align-content:start;min-height:100dvh;padding:var(--space-8) var(--space-4) calc(var(--space-8) + env(safe-area-inset-bottom,0px))}
+.app .fa :is(h1,h2,p,ul){margin:0}
+.fa ul{padding:0;list-style:none;display:grid;gap:var(--space-3)}
+.fa a:not(.btn,.card){color:var(--primary);font-weight:600}
+.fa-card{display:grid;gap:var(--space-4);width:100%;max-width:440px}
+.fa-wide .fa-card,.fa-wide .fa-trust{max-width:560px}
+.fa form,.fa-pick-role,.fa-google{display:grid;gap:var(--space-3);width:100%}
+.fa-google{justify-items:center}
 .fa-google:empty{display:none}
-.fa-trust{display:grid;gap:var(--space-3);width:100%;max-width:440px;padding:0;list-style:none}
-.fa-trust li{display:grid;padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--blush);font-size:var(--fs-label)}
-.fa-icon{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:var(--radius-lg);background:var(--primary-soft);color:var(--primary)}
-.fa-choices{display:grid;gap:var(--space-3)}
-.fa-choice{display:flex;gap:var(--space-4);padding:var(--space-4);border:1px solid var(--border);border-radius:var(--radius-lg)}
-.fa-choice>div{display:grid;gap:var(--space-1)}
-.fa-choice a{display:inline-flex;align-items:center;min-height:var(--control)}
-
-/* Welcome: city map + tagline headline (A x C, locked 2026-12-31). */
-.shell .fa h1.fw-head{font-size:clamp(30px,8vw,40px);line-height:1.1;font-weight:300}
-.fw-head b{font-weight:800;color:var(--primary)}
-.fw-map{position:relative;height:185px;border-radius:var(--radius-card);overflow:hidden;background:var(--surface-2)}
-.fw-map::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 26px,rgba(61,53,72,.07) 26px 27px),repeating-linear-gradient(90deg,transparent 0 26px,rgba(61,53,72,.07) 26px 27px)}
-.fw-road{position:absolute;background:var(--surface);border-radius:var(--radius-full);opacity:.9}
-.fw-road-a{left:-10px;top:56px;width:120%;height:13px;transform:rotate(-9deg)}
-.fw-road-b{left:38%;top:-10px;width:13px;height:120%;transform:rotate(12deg)}
-.fw-pin{position:absolute;display:flex;align-items:center;gap:6px;padding:6px 11px 6px 7px;border-radius:var(--radius-full);background:var(--surface);box-shadow:var(--shadow-2);font-size:var(--fs-micro);font-weight:700}
-.fw-pin i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-style:normal}
-.fw-pin-a{left:14px;top:16px}.fw-pin-a i{background:var(--blush)}
-.fw-pin-b{right:12px;top:72px}.fw-pin-b i{background:var(--primary-soft)}
-.fw-pin-c{left:20px;bottom:16px}.fw-pin-c i{background:var(--sage)}
-.fw-you{position:absolute;left:43%;top:40%;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--primary);color:var(--primary-foreground);box-shadow:var(--shadow-halo)}
-.fa a.fw-hero{display:flex;align-items:center;gap:var(--space-3);padding:18px;border-radius:var(--radius-2xl);background:var(--primary);color:var(--primary-foreground);text-decoration:none}
-.fw-hero span{display:grid;gap:3px}.fw-hero b{font-size:var(--fs-h3)}.fw-hero small{opacity:.85;font-weight:400}
-.fw-hero svg{margin-left:auto;flex:none}
-.fw-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fa a.fw-mini{display:grid;gap:var(--space-1);align-content:start;padding:14px;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--surface);color:var(--text);text-decoration:none}
-.fw-mini small{color:var(--text-muted);font-weight:400;line-height:1.45}
-.fw-tile{display:grid;place-items:center;width:38px;height:38px;border-radius:var(--radius-md);margin-bottom:var(--space-1)}
-.fw-tile-lilac{background:var(--primary-soft)}.fw-tile-blush{background:var(--blush)}.fw-tile-sky{background:var(--sky)}
-.fw-centre{text-align:center}
-@media(max-width:380px){.fw-duo{grid-template-columns:1fr}}
-
-/* Welcome desktop: two columns, headline+map left, role cards right. */
-.fw-layout{display:grid;gap:var(--space-4)}
-.fw-left,.fw-right{display:grid;gap:var(--space-4);align-content:start}
-.fw-sub{display:none;color:var(--text-muted);line-height:1.55}
-@media(min-width:1024px){
-.fa:has(.fw-layout) .fa-card{max-width:1040px;padding:36px}
-.fw-layout{grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
-.fw-sub{display:block;font-size:var(--fs-body-lg);max-width:38ch}
-.fw-map{height:230px}
-.shell .fa h1.fw-head{font-size:48px}
-}
-
-/* Batch 20: login visual. Google pill, icon fields, brand desktop. */
-.fa-role-pill{justify-self:start;padding:7px 13px;border-radius:var(--radius-full);background:var(--primary-soft);color:var(--primary);font-size:var(--fs-small);font-weight:700}
-/* Auth headings are one weight; the 300/800 contrast belongs to the hero only. */
-.shell .fa h1.fa-welcome{font-size:34px;font-weight:700;line-height:1.12;color:var(--text)}
-.fa-welcome b{font-weight:inherit;color:inherit}
-.fa-google{width:100%}
-.fa-google>div{border-radius:var(--radius-full);overflow:hidden;box-shadow:var(--shadow-2)}
-.fa-field label{font-size:var(--fs-caption);margin-left:var(--space-1)}
-.fa-input{min-height:56px;padding:0 6px 0 var(--space-4);border:1.5px solid var(--border);border-radius:var(--radius-lg);gap:10px}
-.fa-input:focus-within{outline:0;border-color:var(--primary);box-shadow:var(--focus-ring)}
-.fa-field-icon{display:grid;place-items:center;color:var(--text-muted);flex:none}
-.shell .fa .fa-input input{min-height:54px;padding:0}
-.shell .fa .fa-input button{display:grid;place-items:center;min-width:44px;min-height:44px;color:var(--text-muted)}
-.fa .fa-button{min-height:56px;box-shadow:var(--shadow-2)}
-.fa-brand-side{display:none}
-@media(max-width:767px){
-.fa:has(.fa-pick-role){padding:26px 22px calc(22px + env(safe-area-inset-bottom,0px))}
-.fa:has(.fa-pick-role) .fa-card{border:0;background:transparent;padding:0;max-width:none}
-.fa:has(.fa-role-pill){align-content:start;padding:26px 22px calc(22px + env(safe-area-inset-bottom,0px))}
-.fa:has(.fa-role-pill) .fa-card{border:0;background:transparent;padding:0;max-width:none;min-height:calc(100dvh - 48px);grid-template-rows:auto auto auto auto auto 1fr auto}
-.fa:has(.fa-role-pill) .fa-center{align-self:end}
-}
-@media(min-width:1024px){
-.fa-brand{grid-template-columns:1fr 440px;gap:var(--space-12);align-items:center;max-width:1180px;margin:0 auto;width:100%}
-.fa-brand-side{display:grid;gap:var(--space-4);align-content:center}
-.fa-brand-logo{display:flex;align-items:center;gap:8px;height:44px;font:800 20px/1 var(--font-head)} /* hardcoded-ok: header standard */
-.fa-brand-logo img{width:32px;height:32px;border-radius:var(--radius-md)} /* hardcoded-ok: header standard */
-.shell .fa .fa-brand-side h2{font-size:46px;font-weight:300;line-height:1.08}
-.fa-brand-side h2 b{font-weight:800;color:var(--primary)}
-.fa-brand-side p{color:var(--text-muted);font-size:var(--fs-body-lg)}
-.fa-brand .fa-card{padding:30px;border-radius:var(--radius-card);box-shadow:var(--shadow-2)}
-}
-.fa-mobile-logo{display:flex;align-items:center;gap:8px;height:44px;font:800 20px/1 var(--font-head)} /* hardcoded-ok: header standard */
-.fa-mobile-logo img{width:32px;height:32px;border-radius:var(--radius-md)} /* hardcoded-ok: header standard */
-@media(min-width:1024px){.fa-mobile-logo{display:none}}
-
-/* Batch 21: change-role option + Google terms line. */
-.fa-role-row{display:flex;align-items:center;gap:var(--space-3)}
-.fa-role-change{color:var(--text-muted);font-size:var(--fs-small)}
-.fa-terms{text-align:center;font-size:var(--fs-caption);line-height:1.55}
-.fa-terms a{font-weight:700}
-
-/* Batch 22: login card never changes size between roles. */
-@media(min-width:1024px){
-.fa-brand{align-items:start;padding-top:56px}
-.fa-brand .fa-card{min-height:430px;align-content:start}
-}
-
-/* Batch 23: desktop login matches landing width, scale and rhythm. */
-@media(min-width:1024px){
-.fa-brand{max-width:1240px;grid-template-columns:1.08fr .92fr;gap:44px;padding:var(--space-12) 36px;align-items:stretch}
-.fa-brand-side{align-content:start;gap:var(--space-4)}
-.shell .fa .fa-brand-side h2{font-size:58px;letter-spacing:-.02em}
-.fa-brand-side .fw-map{height:100%;min-height:250px}
-.fa-brand-side{grid-template-rows:auto auto auto 1fr}
-.fa-brand .fa-card{min-height:0;height:100%;align-content:start}
-.fa-brand-logo{text-transform:lowercase}
-}
-
-/* Batch 24: login desktop pixel-matched to landing.
-   Same 1200 container, 16px sides, 1.08/.92 columns, 44 gap,
-   58 headline, 28 map radius, 30 card radius, trust strip. */
-.fw-pin-d{right:70px;bottom:20px}.fw-pin-d i{background:var(--sky)}
-.fa-trust-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.fa-trust-strip div{padding:var(--space-3);border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface);font-size:var(--fs-micro);color:var(--text-muted);line-height:1.45}
-.fa-trust-strip b{display:block;margin-bottom:2px;color:var(--text);font-size:var(--fs-small)}
-@media(min-width:1024px){
-.fa:has(.fa-brand){padding:0;justify-items:stretch}
-.fa-brand{justify-self:center;width:100%;max-width:1200px;margin:0 auto;padding:28px var(--space-4) var(--space-10);grid-template-columns:1.08fr .92fr;gap:44px;align-items:stretch}
-.fa-brand-side{grid-template-rows:auto auto auto 1fr auto;gap:var(--space-4)}
-.fa-brand-side .fw-map{border-radius:var(--radius-card);min-height:235px;height:100%}
-.fa-brand .fa-card{padding:var(--space-6);border-radius:var(--radius-card);background:rgba(255,255,255,.72);box-shadow:var(--shadow-1);height:100%}
-}
-
-/* Batch 25: no role badge; change-role neat below; Google pill fixed height. */
-.fa-google>div{height:56px;max-height:56px;align-items:center}
-.fa-google iframe{max-height:56px}
-.fa-change-role{display:grid;gap:10px;padding-top:6px}
-.fa-change-role p{text-align:center;color:var(--text-muted);font-size:var(--fs-small)}
-@media(max-width:767px){
-.fa:has(.fa-change-role) .fa-card{grid-template-rows:auto auto auto auto auto auto 1fr auto}
-}
-.fa-mobile-logo{text-transform:lowercase}
-
-/* Batch 26: role first, then Google. No redundant not-a-creator line. */
-.fa-pick-role{display:grid;gap:9px}
-.fa-pick-role p{font-size:var(--fs-caption);font-weight:700;margin-left:var(--space-1)}
-.fa-google>div{background:var(--surface);border:1.5px solid var(--border)}
-
-/* Batch 27: signup, Google + email/password, same structure as login. */
-.fa-free-pill{justify-self:start;padding:7px 13px;border-radius:var(--radius-full);background:var(--sage);color:var(--success);font-size:var(--fs-small);font-weight:700}
-
-
-/* The shared desktop rule for main is stronger than the one at the top, and left these screens off centre. */
-html body .shell.shell.fl:has(.fa)>main{max-width:none;margin:0;padding:0}
-@media(min-width:1024px){.shell .fa.fa-brand{padding-inline:var(--space-8)}}
-/* Google draws its own outline, so the box around it has none. */
-.fa .fa-google>div{border:0;background:none;box-shadow:none}
-
-/* The side panel keeps its own height instead of stretching to the form's. */
-.fa-brand-logo,.fa-mobile-logo{color:var(--text);text-decoration:none}
-@media(min-width:1024px){
-.fa-brand .fa-brand-side{align-self:start;position:sticky;top:28px;grid-template-rows:none}
-.fa-brand .fa-brand-side .fw-map{height:250px;min-height:0}
-.fa-brand .fa-brand-logo{justify-self:start}
-}
-
-/* Sign-up on short desktop screens: tighter, so Create account is in view. */
-@media(min-width:1024px) and (max-height:860px){
-html .fa.fa-brand:has(.fa-strength){padding-top:var(--space-3);padding-bottom:var(--space-3)}
-html .fa.fa-brand:has(.fa-strength) .fa-card{gap:var(--space-2);padding:18px var(--space-6)}
-html .fa.fa-brand:has(.fa-strength) :is(.fa-free-pill,.fa-sub,h1.fa-welcome br){display:none}
-html .fa.fa-brand:has(.fa-strength) h1.fa-welcome{font-size:var(--fs-heading)}
-html .fa.fa-brand:has(.fa-strength) .fa-pick-role{gap:var(--space-1)}
-html .fa.fa-brand:has(.fa-strength) form{gap:var(--space-2)}
-html .fa.fa-brand:has(.fa-strength) .fa-field{gap:var(--space-1)}
-html .fa.fa-brand:has(.fa-strength) .fa-input{min-height:44px}
-html .fa.fa-brand:has(.fa-strength) .fa-input input{min-height:42px}
-html .fa.fa-brand:has(.fa-strength) .fa-button{min-height:44px}
-html .fa.fa-brand:has(.fa-strength) .fa-google>div{height:44px;max-height:44px}
-html .fa.fa-brand:has(.fa-strength) .fa-brand-side{top:12px}
-}
-
-/* The card is only as tall as its content. */
-@media(min-width:1024px){html .fa.fa-brand .fa-card{height:auto;align-self:center}}
-
-/* A stand-in the size of Google's button, so the spot is never empty. */
-.fa-google-wait{display:none}
+.fa-google>div{width:100%;display:flex;justify-content:center;min-height:44px;position:relative;z-index:1}
 .fa-google>:is(div,.fa-google-wait){grid-area:1/1}
-.fa-google>div{position:relative;z-index:1}
-.fa .fa-google .fa-google-wait{display:flex;align-items:center;justify-content:center;align-self:center;justify-self:center;width:min(100%,400px);height:40px;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface);color:var(--text-muted);font-size:var(--fs-label);font-weight:500}
-
-/* Card contents ease in when the page changes. */
-@media(prefers-reduced-motion:no-preference){
-.fa-card>:not(.fa-google){animation:fa-in .22s ease-out}
-@keyframes fa-in{from{opacity:.35;transform:translateY(4px)}}
-}
-
-/* The Google button is kept by the sign-in layout; this puts it under the role picker. */
+.fa .fa-google .fa-google-wait{display:flex;align-items:center;justify-content:center;gap:var(--space-2);align-self:center;justify-self:center;width:min(100%,400px);height:40px;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface);color:var(--text-muted);font-size:var(--fs-label)}
 .fa-card>.fa-kept{order:1}
 .fa-card>.fa-pick-role~:not(.fa-kept){order:2}
 .fa-card:not(:has(>.fa-pick-role))>.fa-kept{display:none}
-
-.fa .fa-brand-logo{font-weight:800;color:var(--text)}
-
-/* The sidebar is hidden on these screens, so its space goes too. */
-html body .shell.shell.fl:has(.fa){padding-left:0}
-.fa-brand-head{font-size:var(--fs-display-sm);line-height:1.15;color:var(--text)}
-
-/* Never clip Google's button: its height is Google's to choose. */
-.fa .fa-google>div{height:auto;max-height:none;min-height:44px;overflow:visible;border-radius:0}
-.fa .fa-google iframe{max-height:none}
+.fa-input{display:flex;align-items:center;gap:var(--space-2)}
+.fa-input .input{flex:1;min-width:0}
+.fa-strength{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-1)}
+.fa-strength i{height:4px;border-radius:var(--radius-full);background:var(--border)}
+.fa-strength i.on1{background:var(--danger)}.fa-strength i.on2{background:var(--warning)}.fa-strength i.on3{background:var(--success)}
+.fa-divider{display:flex;align-items:center;gap:var(--space-3)}
+.fa-divider::before,.fa-divider::after{content:"";flex:1;height:1px;background:var(--border)}
+.fa-end{justify-self:end}.fa-center,.fa-terms{text-align:center}
+.fa-free-pill{justify-self:start}
+.fa .fa-choice{display:flex;align-items:center;gap:var(--space-4);text-decoration:none}
+.fa-choice>span:nth-child(2){display:grid;gap:var(--space-1);flex:1}
+.fa-brand-side{display:none}
+.fa-mobile-logo{display:flex;align-items:center;gap:var(--space-2);min-height:var(--control)}
+@media(min-width:1024px){
+.fa-brand{grid-template-columns:1fr 440px;gap:var(--space-10);align-items:start;width:100%;max-width:1100px;margin:0 auto}
+.app .fa .fa-brand-side{display:grid;align-content:start}
+}
+/* Sign-up on short desktop screens: tighter, so Create account is in view. */
+@media(min-width:1024px) and (max-height:860px){
+html .fa.fa-brand:has(.fa-strength){padding-block:var(--space-3)}
+html .fa.fa-brand:has(.fa-strength) .fa-card{gap:var(--space-2);padding-block:var(--space-4)}
+html .fa.fa-brand:has(.fa-strength) :is(.fa-free-pill,h1.title br,.fa-card>p.muted:not(.small)){display:none}
+html .fa.fa-brand:has(.fa-strength) h1.title{font-size:var(--fs-heading)}
+html .fa.fa-brand:has(.fa-strength) :is(form,.fa-pick-role,.field){gap:var(--space-1)}
+html .fa.fa-brand:has(.fa-strength) :is(.input,.btn-lg,.fa-mobile-logo){min-height:44px}
+}

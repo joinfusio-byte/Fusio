@@ -18,7 +18,7 @@ for (const theme of ["light"]) {
 
 test("keyboard reaches a campaign with a visible focus ring", async ({ page }) => {
   await page.goto("/home");
-  const link = page.getByRole("link", { name: "View details" }).first();
+  const link = page.locator(".camp-link").first();
   // The skip link comes first and jumps past the header and side menu.
   const skip = page.getByRole("link", { name: "Skip to content" });
   await page.keyboard.press("Tab");
@@ -26,7 +26,7 @@ test("keyboard reaches a campaign with a visible focus ring", async ({ page }) =
   await page.keyboard.press("Enter");
   for (let i = 0; i < 30 && !(await link.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Tab");
   await expect(link).toBeFocused();
-  expect(await link.evaluate((el) => { const s = getComputedStyle(el); return s.outlineStyle !== "none" || s.boxShadow !== "none"; })).toBeTruthy();
+  expect(await link.evaluate((el) => { const s = getComputedStyle(el.classList.contains("camp-link") ? el.closest(".camp") : el); return s.outlineStyle !== "none" || s.boxShadow !== "none"; })).toBeTruthy();
 });
 
 for (const theme of ["light"]) {
@@ -52,10 +52,10 @@ for (const theme of ["light"]) {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
     const check = async () => expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations.map((v) => v.id)).toEqual([]);
     await page.goto("/my-campaigns");
-    await expect(page.getByRole("list", { name: "Application status" }).first()).toBeVisible();
+    await expect(page.getByRole("group", { name: /^Step \d of 8/ }).first()).toBeVisible();
     await check();
-    await page.goto("/home");
-    await page.getByLabel("Search campaigns").fill("zzz");
+    await page.goto("/discover");
+    await page.getByLabel("Keyword").fill("zzz");
     await expect(page.getByRole("heading", { name: "No campaigns match" })).toBeVisible();
     await check();
   });
@@ -72,7 +72,8 @@ test("keyboard: tabbing /home never lands on a positive tabindex and focus stays
     const info = await page.evaluate(() => {
       const el = document.activeElement;
       if (!el || el === document.body) return null;
-      const s = getComputedStyle(el);
+      // A campaign link draws its ring around the whole card.
+      const s = getComputedStyle(el.classList.contains("camp-link") ? el.closest(".camp") : el);
       return {
         tag: el.tagName,
         tabindex: el.getAttribute("tabindex"),

@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { EmptyState } from "@fusio/ui";
+import { ButtonLink, DummyBadge, EmptyState, PageHeader, Select } from "@fusio/ui";
 import { inr, useLoad } from "../../../../../lib/api";
+import { isDummy } from "../../../../../lib/dummy";
 import { Pending } from "../../../load";
-import { consentLabel, loadShortlists } from "../../../../../features/pr-role/api";
-import { PrGuard, RowForm } from "../../../../../features/pr-role/ui";
+import { loadShortlists } from "../../../../../features/pr-role/api";
+import { ConsentBadge, Instagram, PrGuard, RowForm } from "../../../../../features/pr-role/ui";
 
 export default function PrCreators() {
   const { data, error, reload } = useLoad(loadShortlists);
@@ -18,40 +19,35 @@ export default function PrCreators() {
     .filter(({ row }) => !needle || `${row.name} ${row.instagram ?? ""}`.toLowerCase().includes(needle));
   return (
     <PrGuard>
-      <div className="prr">
-        <div className="prr-head">
-          <div>
-            <h1>Creators</h1>
-            <p>Creators on your shortlists. Payment details stay hidden until each creator approves sharing them.</p>
-          </div>
-          <Link className="btn btn-primary" href="/pr-mode/new-shortlist">Create shortlist</Link>
-        </div>
-        <input className="input" type="search" aria-label="Search creators on your shortlists" placeholder="Search creators, campaigns…" value={q} onChange={(e) => setQ(e.target.value)} />
-        {!data ? <Pending noTitle error={error} retry={reload} /> : <>
-          {!creators.length && <EmptyState title={needle ? "No creator matches that search" : "No creators on your shortlists yet"}>{needle ? <><p>Check the spelling, or clear the search to see every creator.</p><button type="button" className="btn btn-primary" onClick={() => setQ("")}>Clear search</button></> : <p>Add a creator to a shortlist below, with their quote and payment details.</p>}</EmptyState>}
-          {!!creators.length && (
-            <ul className="prr-rows">
+      <div className="page biz">
+        <PageHeader title="Creators" sub="Creators on your shortlists. Payment details stay hidden until each creator approves sharing them."
+          actions={data?.length ? <ButtonLink href="/pr-mode/new-shortlist" variant="secondary">Create shortlist</ButtonLink> : undefined} />
+        {!data ? <Pending noTitle error={error} retry={reload} /> : !data.length
+          ? <EmptyState title="No creators on your shortlists yet" action={<ButtonLink href="/pr-mode/new-shortlist">Create a shortlist first</ButtonLink>}>Create a shortlist, then add creators with their quotes.</EmptyState>
+          : <div className="biz-two">
+            <div className="col">
+              <input className="input" type="search" aria-label="Search creators on your shortlists" placeholder="Search creators" value={q} onChange={(e) => setQ(e.target.value)} />
+              {!creators.length && <EmptyState title={needle ? "No creator matches that search" : "No creators on your shortlists yet"}
+                action={needle ? <button type="button" className="btn btn-secondary" onClick={() => setQ("")}>Clear search</button> : undefined}>
+                {needle ? "Check the spelling, or clear the search to see every creator." : "Add a creator to a shortlist with their quote."}
+              </EmptyState>}
               {creators.map(({ row, shortlist }) => (
-                <li key={`${shortlist.id}-${row.id}`} className="prr-row">
-                  <div className="prr-row-head">
-                    <b>{row.name}{row.instagram && <> · <a href={`https://www.instagram.com/${row.instagram}/`} target="_blank" rel="noreferrer">@{row.instagram}</a></>}</b>
-                    <span className={`prr-pill${row.consent === "approved" ? " sage" : row.consent === "declined" || row.consent === "rejected" ? " blush" : ""}`}>{consentLabel(row.consent)}</span>
+                <article key={`${shortlist.id}-${row.id}`} className="card">
+                  <div className="row between"><ConsentBadge consent={row.consent} />{isDummy(row.creatorId) && <DummyBadge />}</div>
+                  <div className="col tight">
+                    <h2>{row.name}</h2>
+                    {row.instagram && <p><Instagram handle={row.instagram} /></p>}
+                    <p className="muted small">{row.quotePaise != null ? `Quote ${inr(row.quotePaise)} · ` : ""}On <Link className="link" href={`/pr-mode/shortlists/${shortlist.id}`}>{shortlist.title}</Link></p>
                   </div>
-                  <span className="prr-meta">{row.quotePaise != null ? `Quote ${inr(row.quotePaise)} · ` : ""}On <Link href={`/pr-mode/shortlists/${shortlist.id}`}>{shortlist.title}</Link></span>
-                  {row.consent !== "approved" && <span className="prr-hidden">Payment details hidden until the creator approves sharing them.</span>}
-                </li>
+                  {row.consent !== "approved" && <p className="muted small">Payment details hidden until the creator approves sharing them.</p>}
+                </article>
               ))}
-            </ul>
-          )}
-          {data.length ? <>
-            <label>Add to shortlist
-              <select className="input" value={shortlistId} onChange={(e) => setShortlistId(e.target.value)}>
-                {data.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
-              </select>
-            </label>
-            {shortlistId && <RowForm shortlistId={shortlistId} onDone={() => void reload()} />}
-          </> : <Link className="btn btn-primary" href="/pr-mode/new-shortlist">Create a shortlist first</Link>}
-        </>}
+            </div>
+            <div className="col">
+              <Select label="Add to shortlist" value={shortlistId} onChange={setShortlistId} options={data.map((s): [string, string] => [s.id, s.title])} />
+              {shortlistId && <RowForm shortlistId={shortlistId} onDone={() => void reload()} />}
+            </div>
+          </div>}
       </div>
     </PrGuard>
   );

@@ -24,7 +24,7 @@ test("the policy blocks nothing the app needs", async ({ page }) => {
     expect(await page.evaluate(() => window.blocked), path).toEqual([]);
   }
   // Typing only changes the page if the app's scripts ran.
-  await page.goto("/home");
-  await page.getByLabel("Search campaigns").fill("zzz");
+  await page.goto("/discover");
+  await page.getByLabel("Keyword").fill("zzz");
   await expect(page.getByRole("heading", { name: "No campaigns match" })).toBeVisible();
 });

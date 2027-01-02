@@ -19,8 +19,8 @@ export default function InstagramCallback() {
       .then(() => setState({ done: true }), (e: Error) => setState({ failed: e.message }));
   }, []);
   return (
-    <div className="tl">
-      <h1>Connect Instagram</h1>
+    <div className="page page-narrow">
+      <header className="page-head"><div><h1>Connect Instagram</h1></div></header>
       {state.done ? <p role="status">Connected. Your numbers are synced from Instagram.</p>
         : state.failed ? <p role="alert">{state.failed}</p>
           : <p role="status">Connecting. This can take a few seconds.</p>}

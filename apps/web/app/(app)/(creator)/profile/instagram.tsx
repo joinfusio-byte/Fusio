@@ -23,12 +23,12 @@ export function InstagramCheck() {
       {profile.instagramStatus === "verified" ? <>
         <p role="status">@{profile.instagram} is verified.</p>
         <p>Follower count {profile.followers.toLocaleString("en-IN")}: {followerSource(profile.followersCheckedOn)}</p>
-        {!profile.followersCheckedOn && (profile.instagramWaiting ? <p role="status">Waiting for a check by Fusio.</p> : <><p className="muted small">Enter the count shown on Instagram and save, then ask for a check.</p><button type="button" className="btn btn-outline" onClick={ask}>Ask to check followers</button></>)}
+        {!profile.followersCheckedOn && (profile.instagramWaiting ? <p role="status">Waiting for a check by Fusio.</p> : <><p className="muted small">Enter the count shown on Instagram and save, then ask for a check.</p><button type="button" className="btn btn-secondary" onClick={ask}>Ask to check followers</button></>)}
       </> : <>
         <p>Add <b>{profile.instagramCode}</b> to the bio of @{profile.instagram}, then ask for a check. You can remove it once verified.</p>
-        {profile.instagramStatus === "waiting" ? <p role="status">Waiting for a check by Fusio.</p> : <button type="button" className="btn btn-outline" onClick={ask}>Ask for a check</button>}
+        {profile.instagramStatus === "waiting" ? <p role="status">Waiting for a check by Fusio.</p> : <button type="button" className="btn btn-secondary" onClick={ask}>Ask for a check</button>}
       </>}
-      {failed && <p role="alert" className="msg err">{failed}</p>}
+      {failed && <p role="alert" className="err">{failed}</p>}
     </section>
   );
 }

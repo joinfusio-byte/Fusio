@@ -1,7 +1,7 @@
 /* Page transition: fade + gentle slide. Header, rail and bottom pill hold still. */
-.fl-top{view-transition-name:fl-top}
-.fl-side{view-transition-name:fl-side}
-.fl-pill{view-transition-name:fl-pill}
+.topbar{view-transition-name:fl-top}
+.rail{view-transition-name:fl-side}
+.tabbar{view-transition-name:fl-pill}
 ::view-transition-group(*){animation-duration:.32s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
 /* One screen at a time: the old one leaves before the new one appears, so headings never stack. */
 ::view-transition-old(*){animation:fl-out .1s ease-in both;mix-blend-mode:normal}

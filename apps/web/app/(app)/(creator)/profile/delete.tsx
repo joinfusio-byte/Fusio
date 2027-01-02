@@ -29,17 +29,17 @@ export function DeleteAccount({ modal }: { modal?: boolean }) {
     <section className="card col st-danger" aria-label="Delete account">
       <h2>Delete account</h2>
       <p>{warning}</p>
-      {failed && <p role="alert" className="msg err">{failed}</p>}
+      {failed && <p role="alert" className="err">{failed}</p>}
       {busy ? <p role="status">Deleting</p> : <ConfirmDialog danger word="DELETE" trigger="Delete my account" title="Delete your account?" onConfirm={() => void remove()}>{warning}</ConfirmDialog>}
     </section>
   );
   return (
-    <form className="card col pf-delete" onSubmit={remove}>
+    <form className="card card-line col" onSubmit={remove}>
       <h2>Delete account</h2>
       <p>{warning}</p>
       <label>Type DELETE to confirm<input className="input" value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off" /></label>
-      {failed && <p role="alert" className="msg err">{failed}</p>}
-      <button type="submit" className="btn btn-outline" disabled={busy || word !== "DELETE"}>{busy ? "Deleting" : "Delete my account"}</button>
+      {failed && <p role="alert" className="err">{failed}</p>}
+      <button type="submit" className="btn btn-danger-soft" disabled={busy || word !== "DELETE"}>{busy ? "Deleting" : "Delete my account"}</button>
     </form>
   );
 }

@@ -1,151 +1,165 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CurrencyInr, Heart, MapPin, ShieldCheck, Skeleton, Star, Storefront, VideoCamera } from "@fusio/ui";
+import { ArrowRight, Barbell, Briefcase, Buildings, CheckCircle, Coffee, CurrencyInr, MapPin, Scissors, ShieldCheck, Skeleton, TShirt, UserRound } from "@fusio/ui";
 import { apiAll, toCard, type ApiCampaign } from "../../lib/api";
 import { supabase } from "../../lib/auth";
 import { CampaignCard } from "../campaigns/card";
 import { Shell } from "../shell/shell";
-import "./public.css";
 import "./home.css";
 
-// Real content only. A section stays hidden until its entry here is filled in.
-const heroImage = ""; // a file in apps/web/public, e.g. "/hero.jpg"
-const reviews: { name: string; role: string; text: string }[] = [];
-const founder = { name: "", note: "", photo: "" };
-
-const trust = [
-  [CurrencyInr, "Pay shown upfront", "Deliverables and deadline are in the brief too."],
-  [Star, "No platform fee today", "Payment goes straight from brand to creator."],
-  [ShieldCheck, "Contacts stay private", "Shared only with your consent."],
-] as const;
+const cities = ["Coimbatore", "Tirupur", "Salem", "Erode", "Chennai"] as const;
+const genres = ["Food", "Beauty", "Fashion", "Lifestyle", "Travel", "Fitness", "Education", "Technology"] as const;
 
 // Without Supabase (local testing) each role goes straight to its screen.
 const roles = [
-  { key: "creators", tab: "Creator", as: "creator", local: "/home", cta: "Join as a creator", steps: [["Find a campaign", "Pay and deadline are on every brief."], ["Apply in one tap", "Your profile travels with the application."], ["Deliver and get paid", "The brand pays you directly."]] },
-  { key: "brands", tab: "Brand", as: "brand", local: "/agency/new?as=brand", cta: "Join as a brand", steps: [["Post a brief", "Set the work, pay, deadline and city."], ["Choose creators", "Review applicants and select."], ["Approve and pay", "Check the content, then pay directly."]] },
-  { key: "agencies", tab: "Agency", as: "agency", local: "/agency/new", cta: "Join as an agency", steps: [["Add your brands", "Keep every client in one place."], ["Run campaigns", "Shortlist and select creators."], ["Track delivery", "Review content and record payments."]] },
-  { key: "pr", tab: "PR", as: "creator", local: "/pr-mode/request", cta: "Start as a creator", steps: [["Request the PR role", "An extra role on your creator account, approved by Fusio."], ["Build shortlists", "Creators approve what you share."], ["Earn commission", "Terms are recorded on each shortlist."]] },
+  { as: "creator", local: "/home", label: "I'm a creator", hint: "Find paid campaigns in your city", icon: UserRound, tone: "" },
+  { as: "brand", local: "/agency/new?as=brand", label: "I'm a brand", hint: "Hire local creators directly", icon: Buildings, tone: "tile-blush" },
+  { as: "agency", local: "/agency", label: "I'm an agency", hint: "Run campaigns for many brands", icon: Briefcase, tone: "tile-ground" },
+] as const;
+const hrefFor = (r: (typeof roles)[number]) => (supabase ? `/signup?as=${r.as}` : r.local);
+
+const trust = [
+  [CheckCircle, "Verified brands"],
+  [CurrencyInr, "Pay upfront and clear"],
+  [ShieldCheck, "No platform fee"],
 ] as const;
 
 const faq = [
-  ["Who can join Fusio?", "Creators, brands, agencies and PR. The talent side is Creator-only at launch, with no editor, model or freelancer roles until they are real. PR is an extra hat on an approved creator account, not a separate login."],
-  ["Does Fusio take a platform fee?", "No platform fee today. Fusio does not hold or move money and does not guarantee payment, so agree the terms in the brief before you start work."],
-  ["When are my contact details shared?", "Only after you approve a shortlist or application. Never on a public profile, and never in a bulk export without your consent."],
-  ["Can I browse before signing up?", "On a computer, yes. On a phone, create a free account or log in first."],
+  ["Does Fusio take a fee?", "No platform fee today. Fusio does not hold or move money. Brands pay creators directly by UPI or bank, and the app records each step."],
+  ["When is my phone number shared?", "Only after you are selected for a campaign, and only with the team running it. Never on a public profile."],
+  ["Who checks brands and agencies?", "Our team checks business proof before any brand or agency can post a campaign or contact creators."],
 ] as const;
+
+/** The city map: the places a creator might work with, around the city pin. */
+function CityMap() {
+  return (
+    <div className="hm-map" aria-hidden>
+      <svg className="hm-roads" viewBox="0 0 600 560" preserveAspectRatio="xMidYMid slice">
+        <rect className="m-ground" width="600" height="560" />
+        <path className="m-water" d="M-10 430 C 110 390 190 480 310 440 S 520 370 610 410 L 610 480 C 500 440 420 510 310 500 S 100 460 -10 490Z" />
+        <path className="m-park" d="M380 -10 L 420 130 L 610 160 L 610 -10Z" />
+        <path className="m-park" d="M40 200 h110 v80 h-110Z" />
+        <g className="m-road">
+          <path d="M-10 130 C 150 150 250 95 400 135 S 560 190 610 180" strokeWidth="14" />
+          <path d="M80 -10 C 100 130 170 210 160 340 S 200 500 240 570" strokeWidth="14" />
+          <path d="M-10 310 C 130 300 280 340 420 300 S 560 260 610 270" strokeWidth="12" />
+          <path d="M420 -10 C 390 110 410 230 380 340 S 420 490 450 570" strokeWidth="12" />
+          <path d="M-10 225 L 610 215" strokeWidth="6" /><path d="M270 -10 L 258 570" strokeWidth="6" />
+          <path d="M-10 390 L 610 345" strokeWidth="6" /><path d="M530 -10 L 512 570" strokeWidth="6" />
+        </g>
+        <g className="m-link"><path d="M300 280 Q 220 210 150 150" /><path d="M300 280 Q 390 200 460 140" /><path d="M300 280 Q 210 360 150 420" /><path d="M300 280 Q 400 370 460 410" /></g>
+      </svg>
+      <span className="hm-pin p1"><i><Coffee weight="fill" /></i>Café</span>
+      <span className="hm-pin p2"><i className="b"><Scissors weight="fill" /></i>Salon</span>
+      <span className="hm-pin p3"><i className="b"><TShirt weight="fill" /></i>Boutique</span>
+      <span className="hm-pin p4"><i><Barbell weight="fill" /></i>Gym</span>
+      <span className="hm-hub"><i><MapPin weight="fill" /></i><b>Coimbatore</b></span>
+    </div>
+  );
+}
+
+function JoinPanel() {
+  return (
+    <aside className="hm-join" aria-labelledby="hm-join-title">
+      <h2 id="hm-join-title">Join Fusio</h2>
+      <p className="muted">One account, one role. Free during launch.</p>
+      <ul className="hm-roles">
+        {roles.map((r) => (
+          <li key={r.as}>
+            <Link className="hm-role" href={hrefFor(r)}>
+              <span className={`tile ${r.tone}`} aria-hidden><r.icon size={22} /></span>
+              <span className="hm-role-t"><b>{r.label}</b><span>{r.hint}</span></span>
+              <ArrowRight size={20} aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link className="btn btn-secondary btn-block" href="/discover">Browse campaigns</Link>
+      <p className="hm-login">Already have an account? <Link className="link" href="/login">Log in</Link></p>
+    </aside>
+  );
+}
 
 /** The first screen for a new visitor. Signed-in people are sent straight on. */
 export function PublicHome() {
   const [ready, setReady] = useState(!supabase);
-  const [live, setLive] = useState<ApiCampaign[]>([]);
-  const [role, setRole] = useState<(typeof roles)[number]["key"]>("creators");
+  const [live, setLive] = useState<ApiCampaign[]>();
   useEffect(() => {
     void supabase?.auth.getSession().then(({ data }) => {
       if (data.session && !location.hash) location.replace("/welcome");
       else setReady(true);
     }, () => setReady(true));
-    apiAll<ApiCampaign>("creator", "/campaigns").then((r) => setLive(r.items), () => {});
+    apiAll<ApiCampaign>("creator", "/campaigns").then((r) => setLive(r.items), () => setLive([]));
   }, []);
-  // Header and footer links such as /#agencies open that role's steps.
-  useEffect(() => {
-    if (!ready) return;
-    const pick = () => {
-      const found = roles.find((r) => `#${r.key}` === location.hash);
-      if (!found) return;
-      setRole(found.key);
-      document.getElementById("how")?.scrollIntoView();
-    };
-    pick();
-    addEventListener("hashchange", pick);
-    return () => removeEventListener("hashchange", pick);
-  }, [ready]);
-  if (!ready) return <Shell footer={null}><div className="pb" aria-busy="true"><Skeleton /></div></Shell>;
-  const picked = roles.find((r) => r.key === role)!;
-  const hrefFor = (r: (typeof roles)[number]) => supabase ? `/signup?as=${r.as}` : r.local;
+
+  const footer = (
+    <footer className="hm-foot">
+      <div className="hm-foot-brand"><b>fusio</b><span>Quick connections. Real collaborations.</span><span className="muted">{cities.join(" · ")}</span></div>
+      <nav aria-label="Marketplace"><b>Marketplace</b><Link href="/discover">Campaigns</Link><Link href="/circles">Circles</Link></nav>
+      <nav aria-label="Join"><b>Join</b><Link href={hrefFor(roles[0])}>Creators</Link><Link href={hrefFor(roles[1])}>Brands</Link><Link href={hrefFor(roles[2])}>Agencies</Link></nav>
+      <nav aria-label="Company"><b>Company</b><Link href="/#fees">Fees</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><a href="mailto:joinfusio@gmail.com">Contact</a></nav>
+    </footer>
+  );
+
+  if (!ready) return <Shell footer={null}><div className="page" aria-busy="true"><Skeleton /></div></Shell>;
   return (
-    <Shell footer={(
-      <footer className="pb-foot hp-foot">
-        <div className="hp-foot-brand"><b>fusio</b><span>Quick connections. Real collaborations.</span></div>
-        <nav aria-label="Marketplace"><b>Marketplace</b><Link href="/discover">Discover</Link><Link href="/circles">Circles</Link><Link href="/#creators">For creators</Link></nav>
-        <nav aria-label="For business"><b>For business</b><Link href="/brand">For brands</Link><Link href="/#agencies">For agencies</Link><Link href="/#pr">For PR</Link></nav>
-        <nav aria-label="Company"><b>Company</b><Link href="/#pricing">Fees</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><a href="mailto:joinfusio@gmail.com">Contact</a></nav>
-      </footer>
-    )}>
-    <div className="pb lp">
-      <section className="lp-hero" aria-labelledby="lp-title">
-        <div className="lp-copy">
-          <h1 id="lp-title">Quick connections.<br /><b>Real collaborations.</b></h1>
-          <p>Same city. Real pay. Zero DM chase.</p>
-          <div className="lp-actions">
-            <Link className="btn btn-primary" href={hrefFor(roles[0])}>Join as a creator</Link>
-            <Link className="btn btn-outline" href={hrefFor(roles[1])}>Post a campaign</Link>
+    <Shell footer={footer}>
+      <div className="hm">
+        <section className="hm-hero" aria-labelledby="hm-title">
+          <div className="hm-stage">
+            <CityMap />
+            <div className="hm-copy">
+              <span className="hm-live"><i aria-hidden />Now in Coimbatore</span>
+              <h1 id="hm-title" className="display">Quick connections. <b>Real collaborations.</b></h1>
+              <p className="hm-sub">Same city. Real pay. Zero DM chase.</p>
+              <ul className="hm-trust" aria-label="Why Fusio">
+                {trust.map(([Icon, text]) => <li key={text}><Icon weight="fill" aria-hidden />{text}</li>)}
+              </ul>
+            </div>
           </div>
-          <p className="lp-login">Already have an account? <Link href="/login">Log in</Link></p>
-          <p className="lp-about">Fusio connects local creators with brands and agencies. <Link href="/terms">Terms</Link> · <Link href="/privacy">Privacy</Link></p>
-        </div>
-        {heroImage ? <img className="lp-photo" src={heroImage} alt="" /> : (
-          <div className="pb3-map lp-map" aria-hidden>
-            <span className="pb3-road pb3-road-a" /><span className="pb3-road pb3-road-b" />
-            <span className="pb3-pin pb3-pin-a"><i><Storefront size={13} /></i>Cafe</span>
-            <span className="pb3-pin pb3-pin-b"><i><Star size={13} /></i>Salon</span>
-            <span className="pb3-pin pb3-pin-c"><i><VideoCamera size={13} /></i>Boutique</span>
-            <span className="pb3-pin pb3-pin-d"><i><Heart size={13} /></i>Gym</span>
-            <span className="pb3-you"><MapPin size={24} /></span>
-          </div>
+          <JoinPanel />
+        </section>
+
+        {live === undefined ? <div className="hm-wrap"><Skeleton /></div> : live.length > 0 && (
+          <section className="hm-wrap hm-block" aria-labelledby="hm-open">
+            <div className="section-head"><div><h2 id="hm-open">Open campaigns</h2><p>Pay, work and deadline on every card. Nothing hidden behind a DM.</p></div><Link href="/discover">See all</Link></div>
+            <div className="camp-grid">{live.slice(0, 6).map((c) => <CampaignCard key={c.id} c={toCard(c)} heading="h3" />)}</div>
+          </section>
         )}
-      </section>
 
-      <section className="lp-trust" aria-label="Why Fusio">
-        {trust.map(([Icon, head, text]) => (
-          <div key={head}><i aria-hidden><Icon size={22} /></i><b>{head}</b><span>{text}</span></div>
-        ))}
-      </section>
+        <section className="hm-wrap hm-block" aria-labelledby="hm-circles">
+          <div className="section-head"><div><h2 id="hm-circles">Circles</h2><p>City and genre communities. Browse freely, take part once you are verified.</p></div><Link href="/circles">Browse circles</Link></div>
+          <div className="hm-circles">
+            {cities.map((c, i) => (
+              <Link key={c} href="/circles" className={i === 0 ? "hm-city first" : "hm-city"}>
+                <b>{c}</b><span>{i === 0 ? "Launch city" : "City circle"}</span>
+              </Link>
+            ))}
+          </div>
+          <div className="chips" aria-label="Genres">{genres.map((g) => <Link key={g} className="chip" href="/circles">{g}</Link>)}</div>
+        </section>
 
-      {live.length > 0 && <section className="lp-block" aria-labelledby="lp-open">
-        <div className="lp-title"><h2 id="lp-open">Open campaigns</h2><Link href="/discover">View all</Link></div>
-        <div className="lp-grid">{live.slice(0, 6).map((c) => <CampaignCard key={c.id} c={toCard(c)} heading="h3" />)}</div>
-      </section>}
+        <section className="hm-wrap hm-block" aria-labelledby="hm-biz">
+          <div className="block-plum hm-biz">
+            <div>
+              <h2 id="hm-biz" className="hm-biz-t">Run campaigns with local creators</h2>
+              <p>Post a brief with the pay up front, choose from real applicants and track every post to payment. Our team checks every business first.</p>
+            </div>
+            <div className="hm-biz-a">
+              <Link className="btn btn-light btn-lg" href={hrefFor(roles[1])}>I'm a brand</Link>
+              <Link className="btn btn-on-plum btn-lg" href={hrefFor(roles[2])}>I'm an agency</Link>
+            </div>
+          </div>
+        </section>
 
-      <section className="lp-block" id="how" aria-labelledby="lp-how">
-        <h2 id="lp-how">How it works</h2>
-        <div className="lp-tabs" role="group" aria-label="Choose your role">
-          {roles.map((r) => <button key={r.key} type="button" aria-pressed={role === r.key} onClick={() => setRole(r.key)}>{r.tab}</button>)}
-        </div>
-        <ol className="lp-steps">
-          {picked.steps.map(([head, text], i) => <li key={head}><i aria-hidden>{i + 1}</i><b>{head}</b><span>{text}</span></li>)}
-        </ol>
-        <Link className="btn btn-outline lp-start" href={hrefFor(picked)}>{picked.cta}</Link>
-      </section>
-
-      {reviews.length > 0 && <section className="lp-block" aria-labelledby="lp-reviews">
-        <h2 id="lp-reviews">What people say</h2>
-        <div className="lp-grid">{reviews.map((r) => (
-          <figure key={r.name} className="lp-quote"><blockquote>{r.text}</blockquote><figcaption><b>{r.name}</b> · {r.role}</figcaption></figure>
-        ))}</div>
-      </section>}
-
-      {founder.note && <section className="lp-block lp-founder" aria-labelledby="lp-founder">
-        {founder.photo && <img src={founder.photo} alt={founder.name} loading="lazy" />}
-        <div><h2 id="lp-founder">{founder.name}</h2><p>{founder.note}</p></div>
-      </section>}
-
-      <section className="lp-block" aria-labelledby="lp-faq">
-        <h2 id="lp-faq">Straight answers</h2>
-        <div className="lp-faq">
-          {faq.map(([q, a], i) => (
-            <details key={q} id={i === 1 ? "pricing" : undefined}>
-              <summary>{q}</summary><p>{a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section className="lp-final" aria-labelledby="lp-final">
-        <h2 id="lp-final">Your next collaboration is already in your city.</h2>
-        <Link className="btn" href={hrefFor(roles[0])}>Join Fusio</Link>
-      </section>
-    </div>
+        <section className="hm-wrap hm-block" id="fees" aria-labelledby="hm-faq">
+          <div className="section-head"><h2 id="hm-faq">Straight answers</h2></div>
+          <div className="hm-faq">
+            {faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+          </div>
+        </section>
+      </div>
     </Shell>
   );
 }

@@ -19,12 +19,12 @@ async function saveDraft(page, title) {
   await page.getByLabel("Description").fill("Visit the shop and post one reel about your visit.");
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page.getByRole("status")).toContainText("Draft saved");
-  await page.locator(".p8-tabs").getByRole("button", { name: "Your campaigns" }).click();
+  await page.goto("/agency/campaigns");
   await expect(campaign(page, title)).toBeVisible();
 }
 
 async function publish(page, title) {
-  await page.locator(".p8-tabs").getByRole("button", { name: "Your campaigns" }).click();
+  await page.goto("/agency/campaigns");
   await campaign(page, title).getByRole("button", { name: "Publish" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Confirm" }).click();
 }
@@ -33,26 +33,26 @@ test("a draft can be edited until it is published", async ({ page }) => {
   await page.goto("/agency/new");
   await saveDraft(page, "E2E draft");
 
-  await campaign(page, "E2E draft").getByRole("button", { name: "Edit" }).click();
+  await campaign(page, "E2E draft").getByRole("link", { name: "Finish brief" }).click();
   await expect(page.getByLabel("Title")).toHaveValue("E2E draft");
   await page.getByLabel("Title").fill("E2E draft edited");
   await page.getByLabel("Deliverables").fill("2 Reels");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("status")).toContainText("Draft saved");
-  await page.locator(".p8-tabs").getByRole("button", { name: "Your campaigns" }).click();
+  await page.goto("/agency/campaigns");
   await expect(campaign(page, "E2E draft edited")).toBeVisible();
   await expect(campaign(page, "E2E draft")).toHaveCount(0);
 
-  // The change was saved, and cancelling empties the form.
+  // The change was saved, and cancelling goes back to the list.
   await page.reload();
-  await campaign(page, "E2E draft edited").getByRole("button", { name: "Edit" }).click();
+  await campaign(page, "E2E draft edited").getByRole("link", { name: "Finish brief" }).click();
   await expect(page.getByLabel("Deliverables")).toHaveValue("2 Reels");
   await page.getByRole("button", { name: "Cancel editing" }).click();
-  await expect(page.getByLabel("Title")).toHaveValue("");
+  await expect(page).toHaveURL(/\/agency\/campaigns$/);
 
   await publish(page, "E2E draft edited");
   await expect(page.getByRole("status")).toHaveText("Campaign published.");
-  await expect(campaign(page, "E2E draft edited").getByRole("button", { name: "Edit" })).toHaveCount(0);
+  await expect(campaign(page, "E2E draft edited").getByRole("link", { name: "Finish brief" })).toHaveCount(0);
 });
 
 test("a new agency can publish only after an admin verifies it", async ({ page }) => {
@@ -70,13 +70,13 @@ test("a new agency can publish only after an admin verifies it", async ({ page }
   await saveDraft(page, "E2E first campaign");
   await publish(page, "E2E first campaign");
   // Next.js has its own hidden alert, so this picks the message on the page.
-  await expect(page.locator("p.msg[role=alert]")).toBeVisible();
+  await expect(page.locator(".alert[role=alert]")).toBeVisible();
   await expect(campaign(page, "E2E first campaign").getByText("Draft", { exact: true })).toBeVisible();
 
   await page.goto("/admin");
-  await page.getByRole("button", { name: /^Checks/ }).click();
+  await page.getByRole("button", { name: /^Approvals/ }).click();
   const waiting = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "E2E Meena Media" }) });
-  await waiting.getByRole("button", { name: "Verify" }).click();
+  await waiting.getByRole("button", { name: "Approve", exact: true }).click();
   await expect(waiting).toHaveCount(0);
 
   await page.goto("/agency/new");
@@ -107,7 +107,7 @@ test("an admin dismisses, removes and suspends from reports, and a suspended acc
   const [dismissed, removed, suspended] = bodies.map((body) => page.getByRole("article").filter({ hasText: body }));
   await dismissed.getByRole("button", { name: "Dismiss" }).click();
   await expect(dismissed).toHaveCount(0);
-  await removed.getByRole("button", { name: "Remove post" }).click();
+  await removed.getByRole("button", { name: /^Remove / }).click();
   await expect(removed).toHaveCount(0);
   await suspended.getByRole("button", { name: "Suspend author" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Confirm" }).click();

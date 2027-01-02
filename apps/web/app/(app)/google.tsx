@@ -79,6 +79,6 @@ export function GoogleSignIn({ consent = true }: { consent?: boolean }) {
       </span>
     )}
     {consent && <p className="muted small">By continuing with Google you confirm that you are 18 or over and accept the <Link href="/terms">terms</Link> and <Link href="/privacy">privacy notice</Link>.</p>}
-    {failed && <p role="alert" className="msg err">{failed}</p>}
+    {failed && <p role="alert" className="alert al-err">{failed}</p>}
   </>);
 }

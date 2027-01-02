@@ -15,11 +15,11 @@ function Campaigns({ ids }: { ids: string[] }) {
   // PR briefs are never widened to a public surface by this page.
   const visible = data.items.filter((c) => ids.includes(c.id));
   if (!visible.length) return null;
-  return (<>
+  return (<div className="col">
     <h2>Campaigns for this circle</h2>
-    <p className="rm-circle-note">Briefs posted for this circle stay here — circle-only PR briefs never appear on Discover.</p>
-    <div className="cc-grid">{visible.map((c) => <CampaignCard key={c.id} c={toCard(c)} heading="h3" />)}</div>
-  </>);
+    <p className="muted small">Briefs posted for this circle stay here — circle-only PR briefs never appear on Discover.</p>
+    <div className="camp-grid">{visible.map((c) => <CampaignCard key={c.id} c={toCard(c)} heading="h3" />)}</div>
+  </div>);
 }
 
 export default function CirclePage({ params }: { params: Promise<{ slug: string }> }) {

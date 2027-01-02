@@ -113,10 +113,9 @@ test("blocking hides two creators from each other until unblocked", async ({ pag
   await expect(fromArun).toBeVisible();
 
   await asCreator(page, "priya", "/communities");
-  const blocked = page.getByRole("article").filter({ has: page.getByRole("button", { name: "Unblock" }) });
-  await expect(blocked).toContainText("Arun (sample)");
-  await blocked.getByRole("button", { name: "Unblock" }).click();
-  await expect(blocked).toHaveCount(0);
+  const unblock = page.getByRole("button", { name: "Unblock Arun (sample)" });
+  await unblock.click();
+  await expect(unblock).toHaveCount(0);
   await page.goto(room);
   await expect(fromArun).toBeVisible();
 });
@@ -133,7 +132,7 @@ test("a paused campaign is hidden and takes no applications until resumed", asyn
   await findAsCreator();
   await expect(mine).toBeVisible();
 
-  await page.goto("/agency/new#yours");
+  await page.goto("/agency/campaigns");
   await mine.getByRole("button", { name: "Pause" }).click();
   await expect(page.getByRole("status")).toHaveText("Campaign paused.");
   await expect(mine.getByText("Paused", { exact: true })).toBeVisible();
@@ -142,7 +141,7 @@ test("a paused campaign is hidden and takes no applications until resumed", asyn
   const refused = await page.request.post(`/api/campaigns/${id}/applications`, { headers: { "x-dev-user": "arun" }, data: { quotePaise: 150000 } });
   expect(refused.ok()).toBeFalsy();
 
-  await page.goto("/agency/new#yours");
+  await page.goto("/agency/campaigns");
   await mine.getByRole("button", { name: "Resume" }).click();
   await expect(page.getByRole("status")).toHaveText("Campaign resumed.");
   await findAsCreator();

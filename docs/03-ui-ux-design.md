@@ -1,263 +1,123 @@
-# UI/UX Design
+# UI/UX design
 
-> **Superseded in part (31 December 2026):** colours, type, shapes and navigation now follow the Lilac Peach design rules in `CLAUDE.md`, `packages/ui/src/tokens.css` and `ui-reset/PLAN.md`. Where this file differs, those win.
+Status: current, 2 January 2027. Replaces every earlier UI/UX, UI kit and UI batch document (archived in `docs/archive/`). Where any other file disagrees with this one, this one wins.
 
-## 1. Experience principles
+## 1. Direction
 
-Fusio should feel like a professional creator marketplace, not another social-media clone.
+**Fable, in lilac.** Fusio is a marketplace where money, deadlines and trust decide everything, so it should feel calm, exact and a little warm, the way a well-made paperback feels. Editorial confidence, not dashboard noise.
 
-Principles:
+- **Product:** local creators find paid campaigns from verified brands and agencies in their own city, and everyone follows the same 8 steps to payment.
+- **Character:** calm, confident, warm.
+- **World:** a city notebook. Lilac paper, plum ink, a map of the neighbourhood.
+- **Moments:** the pay figure (large, tight display type), the city map on the visitor home, the 8-step thread.
+- **Signature:** the **thread**, eight short segments showing where a collaboration stands. It appears only where a collaboration has a status (Work, applicants, pipeline), never as decoration.
 
-1. **Money and deadlines first:** compensation, location, deliverables and deadline are visible on campaign cards.
-2. **Trust is visible:** verification, completed campaigns, ratings and payment behaviour appear where decisions are made.
-3. **Fast application:** saved profiles make applying a short confirmation flow.
-4. **Status without chasing:** creators and agencies always know the next step.
-5. **Community with boundaries:** discussion is useful, controlled and connected to a campaign.
-6. **Mobile-first creators, desktop-capable agencies:** creators primarily use phones; agencies need efficient desktop management.
-7. **Consistency over novelty:** every screen reuses the UI kit.
+### What makes it premium
 
-## 2. Responsive layout strategy
+1. Generous space. Mobile page gutter 20, card padding 20 to 24, section gap 32 to 40.
+2. Big, tight display type with mixed weight: `Quick connections. **Real collaborations.**`
+3. Borderless white cards on lilac ground with 24 radius. Depth comes from the ground and card contrast, not shadows. Shadows only on things that float (tab bar, sheets, menus, pins).
+4. Colour blocks, not colour sprinkles. A full plum block or a lilac wash block carries a whole section. Chrome stays quiet.
+5. Pill buttons and chips, 16 radius inputs, 16 radius icon tiles.
+6. One primary action per screen.
 
-Build one website with separate layouts by breakpoint. Do not build a separate `m.` website.
+## 2. Standards followed
 
-### Mobile: below 768px
-
-- Single-column campaign cards
-- Bottom navigation: Home, Discover, Communities, My Campaigns, Profile
-- Filters in a bottom sheet
-- Sticky primary action on campaign/application screens
-- Large touch targets, minimum 44px
-- Short forms split into clear steps
-
-### Tablet: 768–1024px
-
-- Two-column campaign grid where space allows
-- Collapsible sidebar or compact navigation
-- Wider cards and comparison panels
-
-### Desktop: above 1024px
-
-- Top header for creators and visitors; left sidebar for business and admin
-- Main content area
-- Right rail for deadlines, saved campaigns or recommendations where useful
-- Tables, kanban and side-by-side comparison for agencies
-- Multi-column forms with live campaign preview
-
-## 3. Colour theme
-
-Replaced on 30 December 2026 by ink, cobalt and lime (see docs/10 and docs/04). The table below is history.
-
-Selected theme then: **Creator Violet + Coral Spark**.
-
-| Token | Hex | Use |
+| Area | Standard | What it means here |
 | --- | --- | --- |
-| Creator Violet | `#6C3CE9` | Primary actions, selected navigation, links, brand |
-| Coral Spark | `#FF6B4A` | Highlights, deadlines, notifications, accents |
-| Deep Ink | `#18122B` | Headings and primary text |
-| Earn Green | `#12B76A` | Paid, selected, approved, payment completed |
-| Soft Lavender | `#FAF9FF` | Light app background |
-| Surface | `#FFFFFF` | Cards and panels |
-| Muted text | `#6B7280` | Secondary text |
-| Border | `#E7E2F5` | Dividers and card borders |
-| Amber | `#F59E0B` | Barter, warning, pending attention |
+| Accessibility | WCAG 2.2 AA | 4.5:1 text, 3:1 UI edges and focus, 24px min target (we use 48), focus never hidden by sticky bars, no drag-only actions, accessible auth (paste allowed, no puzzles) |
+| Mobile patterns | Apple HIG and Material 3 | Bottom tab bar for top-level destinations, push screens with back, bottom sheets for filters and short tasks, large titles, safe areas |
+| Usability | Nielsen's 10 heuristics | Visible status (thread, inline status), user control (undo, withdraw, cancel with reason), error prevention (confirm destructive actions) |
+| Forms | Baymard and GOV.UK | One column, labels above fields, inline validation on blur, errors say how to fix, correct input types and `autocomplete`, never clear input on error |
+| Content | GOV.UK style | Sentence case, plain words, no exclamation marks, numbers as numerals, ₹ with Indian grouping (₹1,00,000) |
+| Performance | Core Web Vitals | LCP under 2.5s on 4G, CLS under 0.1, skeletons that match final layout, no layout-shifting banners |
+| Motion | Reduced motion respected | 160ms feedback, 240ms sheets, one easing curve, nothing loops |
 
-Dark mode:
+## 3. Colour
 
-| Token | Hex |
+Light theme only. Values live only in `packages/ui/src/tokens.css`.
+
+| Token | Value | Role |
+| --- | --- | --- |
+| `--text` | `#332741` plum ink | All primary text |
+| `--text-2` | `#524862` | Secondary text (7.8:1 on ground) |
+| `--text-muted` | `#6A5F76` | Meta and captions (5.4:1 ground, 4.7:1 wash) |
+| `--primary` | `#3D3548` | Primary button fill, active tab, plum blocks (white text 11.6:1) |
+| `--violet` | `#7D5EA3` | Links on white or ground, focus ring, selection. Never text on wash |
+| `--background` | `#F6F3F8` lilac ground | Page |
+| `--surface` | `#FFFFFF` | Cards, sheets, bars |
+| `--primary-soft` | `#E9E0F1` lilac wash | Selected states, tint blocks, icon tiles |
+| `--border` | `#E2D7EC` | Hairlines and dividers |
+| `--border-strong` | `#8E7FA0` | Input edges (3.3:1) |
+| `--blush` | `#F3E2D8` | Brand side only |
+| `--sage` / `--success` | `#DCE8DC` / `#3F6B4A` | Verified, paid, success only |
+| `--tan` / `--warning` | `#ECD9AC` / `#7A5A14` | Warning (fill + icon) and dummy (dashed outline + "Dummy") only |
+| `--danger` | `#B4463C` | Errors, rejected, destructive |
+
+## 4. Type
+
+- **Plus Jakarta Sans** for display and titles, **Inter** for everything else.
+- Display: 40 mobile / 64 desktop, line-height 1.02, tracking -0.035em, mixed 400 and 700.
+- Page title: 30 mobile / 36 desktop, weight 700, tracking -0.03em.
+- Section title: 20, weight 700. Card title: 17, weight 600.
+- Body 16 mobile / 15 desktop. Secondary 14. Meta 13. Nothing under 12.
+- Money always Jakarta 700 with tabular figures.
+
+## 5. Layout
+
+### Phone (below 768)
+
+- Top app bar 56: context on the left (logo on tab roots, back button on pushed screens), bell and avatar on the right.
+- Large page title in content, then content. Gutter 20.
+- **Floating tab bar** for signed-in roles: inset 12, height 68, radius 34, white, soft shadow, always labelled. The active tab is a plum pill with a white icon and label. It hides on scroll down and returns on scroll up.
+- Pushed screens (campaign, applicant, invoice) hide the tab bar and get a sticky bottom action bar.
+- Visitors get no tab bar.
+
+| Role | Tabs (centre is the main job) |
 | --- | --- |
-| Background | `#100D1A` |
-| Surface | `#1B1729` |
-| Primary | `#8B5CF6` |
-| Coral | `#FF7A5C` |
-| Main text | `#F8F7FF` |
-| Secondary text | `#B8B2CC` |
+| Creator | Home · Circles · **Discover** · Work · Me |
+| Creator in PR mode | Home · PR · **Discover** · Work · Me |
+| Brand | Home · Campaigns · **New** · Applicants · More |
+| Agency | Home · Campaigns · **New** · Applicants · More |
+| Admin | Home · Approvals · **Users** · Reports · More |
 
-Use approximately 70% neutral background, 20% violet and 10% coral/green accents.
+"More" and the avatar open the account sheet with every other destination.
 
-Use the violet-to-coral gradient only for logo, onboarding, featured campaigns and selected empty-state illustrations. Normal buttons remain solid violet.
+### Desktop (1024 and up)
 
-## 4. Typography
+- Visitors and creators: top header 72 (logo, four links, search, bell, avatar, one CTA), content max 1200.
+- Brand, agency and admin: white sidebar 272 with grouped navigation (rows 40, groups 24 apart), content max 1200.
+- Creator/PR switch: segmented control in the header (approved PR only) and at the top of Me. A "PR mode" chip shows while PR is on.
 
-- Headings: **Plus Jakarta Sans**, bold/extrabold
-- Body and UI: **Inter**
-- Prices and statistics: Inter with tabular numbers where available
-- Avoid tiny text for essential campaign terms
-- Maintain clear hierarchy between pay, campaign title, metadata and actions
+## 6. Components
 
-## 5. Campaign card
+All in `packages/ui` and the global classes in `packages/ui/src/components.css`. Screens never define their own colours, radii or buttons.
 
-A campaign card must show, without requiring a click:
+- **Button:** pill. `primary` plum, `secondary` white with border, `soft` wash, `ghost`, `danger`. Heights 52 (mobile main), 48, 40 (small).
+- **Card:** white, radius 24, padding 20 to 24, no border. `card-tint` uses wash, `card-plum` uses primary with white text.
+- **List group:** iOS-style inset list in a card. Rows 56 to 64 with icon, title, subtitle, trailing value and chevron.
+- **Icon tile:** 48 square, radius 16, tinted (wash default, blush for brand, sage for verified).
+- **Badge:** radius 8, 24 tall. Tones: paid/verified (sage), barter (wash), brand (blush), warning (tan), dummy (dashed tan), danger, neutral.
+- **Chip:** pill, 40 tall, selected = plum.
+- **Field:** label above, 52 tall, radius 16, border-strong, violet focus ring, error text below with icon.
+- **Sheet:** bottom sheet on phone (radius 28 top, grabber), centred dialog on desktop (max 520).
+- **Thread:** 8 segments: done plum, current violet, upcoming border.
+- **Stat:** label, figure, comparison ("+9 vs last week"). No sparklines.
+- **Empty state:** icon tile, title, one sentence, one action.
+- **Skeleton:** same shape as the loaded layout.
 
-```text
-₹3,000–₹5,000 · Paid
-New Restaurant Launch
-Coimbatore · Food & Lifestyle
-1 Reel + 2 Stories
-5K–30K followers
-Apply by 10 Jan · 12 applied
-Verified agency · Usually pays within 15 days
-[View campaign] [Apply]
-```
+## 7. States on every screen
 
-Required hierarchy:
+Loading (skeleton), empty (what it is and the one action), error (what happened and Try again), offline (top banner, cached data marked), permission (why and what unlocks it), pending approval (banner with next step). Dummy data always carries the dashed tan "Dummy" badge and is never deleted.
 
-1. Compensation and paid/barter status
-2. Campaign title
-3. City/category
-4. Deliverables
-5. Eligibility
-6. Deadline/applicant count
-7. Agency trust signal
-8. Primary action
+## 8. Campaign flow and status language
 
-## 6. Creator home
+The 8 steps and their labels are fixed and shared by every role:
 
-Sections:
+1 Posted · 2 Applied · 3 Selected · 4 Terms accepted · 5 Draft approved · 6 Posted live · 7 Verified · 8 Paid
 
-- Paid campaigns near you
-- Matching your niche
-- Closing soon
-- New verified agencies
-- Saved campaigns
-- Application updates
+Exits: Rejected (cannot reapply), Withdrawn, Closed, Cancelled (can reapply). Each card shows the thread and one sentence saying who acts next.
 
-The home feed should not be a generic social feed. Every item should help the creator earn, apply, respond or complete work.
+## 9. Visitor home
 
-## 7. Campaign details
-
-Include:
-
-- Hero/brand visual
-- Compensation panel
-- Deliverables checklist
-- Location and visit requirements
-- Eligibility
-- Timeline
-- Usage rights
-- Payment timeline
-- Agency verification and reputation
-- Community preview/access
-- Sticky Apply and Discussion actions on mobile
-
-Built 30 December 2026 to the approved Page 5 preview:
-
-- Order: pay, deliverables, apply-by and spots; who posted and the trust record; fit; about; what you will do; requirements; terms and payment; business; community; report.
-- Above 820px: a 360px sticky summary card (340px below 1100px) and no bottom bar. Otherwise: one column with pay and Apply fixed at the bottom.
-- Apply is a dialog (full screen on phones) with form, guest, sent and applied views.
-- Only stored data is shown. Payment record, rating, fit, visit date, post-by date and usage rights appear only when they exist. No distance, reply time or "identity checked" claim.
-- The campaign community link is a row on the page, not a sticky action.
-
-## 8. Application flow
-
-Target completion time: under 30 seconds.
-
-Steps:
-
-1. Confirm saved profile
-2. Enter/confirm quote
-3. Confirm availability and delivery time
-4. Add optional message
-5. Choose community participation where applicable
-6. Submit and see status tracker
-
-Clearly state that contact details are not shared until the selection stage.
-
-## 9. Creator profile
-
-Show:
-
-- Cover and avatar
-- Name, handle, city and verification
-- Niches and languages
-- Followers, engagement and average views
-- Portfolio
-- Rate card
-- Completed campaigns
-- Rating and reviews
-- Response time
-- Invite/apply actions according to viewer role
-
-Engagement and average views must be as prominent as follower count.
-
-## 10. Campaign community
-
-Tabs:
-
-- Discussion
-- Announcements/Updates
-- Q&A
-- Selected creators, when eligible
-
-Post design includes author, role, niche, time, content, reactions, replies and agency answer highlighting.
-
-Moderation controls must be available without making normal discussion feel policed.
-
-## 11. Agency create campaign
-
-Desktop layout:
-
-- Structured form on the left
-- Live creator-facing preview on the right
-- Estimated matching creator count
-- Draft autosave
-- Publish validation with clear missing-field guidance
-
-Mobile layout:
-
-- Step-by-step form
-- Preview before publish
-- Sticky Continue/Publish action
-
-## 12. Agency applicant management
-
-Provide:
-
-- Pipeline summary: Applied, Shortlisted, Selected, Content Submitted, Paid
-- Table and kanban views
-- Filters and sorting
-- Creator comparison
-- Portfolio preview
-- Quote and availability
-- Bulk actions with confirmation
-- Status history
-
-## 13. Status colours
-
-- Paid/selected/approved/paid: green
-- Barter/product-only: amber
-- Closing soon: coral/red
-- Verified: violet
-- Applied: blue-grey
-- Shortlisted: violet
-- Rejected/closed: neutral grey
-- Overdue/disputed: red with explanatory text
-
-Colour must never be the only indicator; include a text label.
-
-## 14. Accessibility
-
-- WCAG AA contrast
-- Visible focus states
-- Keyboard navigation
-- Semantic HTML and labels
-- Minimum 44px mobile touch targets
-- Error messages connected to fields
-- Reduced-motion support
-- Alt text for meaningful images
-- Do not rely only on colour, icons or follower count
-
-## 15. Mockups already designed
-
-Visual mockups were created for:
-
-- Desktop creator home
-- Mobile creator home
-- Mobile campaign community
-- Agency applicant pipeline
-- Creator profile
-- Campaign details
-- Application flow
-- Agency create campaign
-- Applicant comparison
-
-These mockups establish direction. The UI kit is the reusable implementation source for all future screens.
+Headline, subline, city map (Café, Salon, Boutique, Gym around the centre pin), trust row (Verified brands, Pay upfront and clear, No platform fee) and a Join Fusio panel (I'm a creator, I'm a brand, I'm an agency, Browse campaigns, Log in). Then open campaigns, circles and a plum block for brands and agencies. No "How it works" section.

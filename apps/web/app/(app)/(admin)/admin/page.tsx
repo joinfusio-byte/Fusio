@@ -44,13 +44,13 @@ function Admin() {
   useEffect(() => { if (data) dispatchEvent(new CustomEvent("fusio-counts", { detail: { adminQueue: checks + reports + prPending, adminChecks: checks, adminReports: reports } })); }, [data, checks, reports, prPending]);
   // PR queue count for the overview, before its tab is opened.
   useEffect(() => { loadPrRequests().then((items) => setPrPending(items.filter((x) => x.status === "pending").length), () => {}); }, []);
-  if (!data) return <div className="ad"><h1>Overview</h1><Pending noTitle error={error} retry={reload} /></div>;
+  if (!data) return <div className="page ad-page"><h1>Overview</h1><Pending noTitle error={error} retry={reload} /></div>;
   const act = (path: string, body?: object) => { setFailed(""); api("admin", path, "POST", body).then(reload, (e: Error) => setFailed(e.message)); };
   const viewProof = (agencyId: string) => { setFailed(""); api<{ url: string }>("admin", `/admin/agencies/${agencyId}/proof`).then((r) => window.open(r.url, "_blank", "noopener"), (e: Error) => setFailed(e.message)); };
-  return (<div className="ad">
-    <div className="ad-head"><div><h1>Admin home</h1><p className="muted">Approvals first — queues that block real people, then numbers.</p></div></div>
-    {failed && <p role="alert" className="msg err">{failed}</p>}
-    <div className="ad-alerts"><span>Phone alerts for new queues</span><PushToggle side="admin" /></div>
+  return (<div className="page ad-page">
+    <div className="page-head"><div><h1>Admin home</h1><p className="muted">Approvals first — queues that block real people, then numbers.</p></div></div>
+    {failed && <p role="alert" className="alert al-err">{failed}</p>}
+    <div className="card row ad-alerts"><span>Phone alerts for new queues</span><PushToggle side="admin" /></div>
     <Tabs label="Admin sections" value={tab} onChange={setTab} tabs={[{ key: "overview", label: "Summary" }, { key: "checks", label: "Approvals", count: checks }, { key: "pr", label: "PR requests", count: prPending }, { key: "reports", label: "Reports", count: reports }, { key: "logs", label: "Logs" }]} />
     {tab === "overview" && (<>
     {(() => {
@@ -63,7 +63,7 @@ function Admin() {
       return queues.length ? (
         <section aria-label="Queues needing action"><h2>Needs action</h2>
           <div className="ad-grid">{queues.map(([label, n, note, to]) => (
-            <article key={label} className="card col ad-queue"><span className="bz-pill blush">{label}</span><h3>{n} waiting</h3><p className="muted small">{note}</p>
+            <article key={label} className="card col"><span className="badge b-neutral">{label}</span><h3>{n} waiting</h3><p className="muted small">{note}</p>
               <button type="button" className="btn btn-primary btn-sm" onClick={() => setTab(to)}>Review queue</button></article>
           ))}</div>
         </section>
@@ -73,8 +73,8 @@ function Admin() {
     {data.counts && Object.values(data.counts).some((n) => n > 0) && (<>
       <h2>Numbers</h2>
       <p className="muted small">One live source: these totals also feed Places below. Zero-value tiles hide.</p>
-      <dl className="ad-stats">
-        {([["Accounts", data.counts.people, "All sign-ups"], ["New accounts", data.counts.newPeople, "Last 7 days"], ["Creator profiles", data.counts.creators, "Created"], ["Agencies", data.counts.agencies, "Registered"], ["Verified agencies", data.counts.verifiedAgencies, "Can publish"], ["Published campaigns", data.counts.publishedCampaigns, "Published"], ["Applications", data.counts.applications, "Received"], ["Finished work", data.counts.finishedWork, "Approved or paid"]] as const).filter(([, value]) => value > 0).map(([label, value, note]) => <div key={label}><dt>{label}</dt><dd>{value.toLocaleString("en-IN")}</dd><dd>{note}</dd></div>)}
+      <dl className="stats">
+        {([["Accounts", data.counts.people, "All sign-ups"], ["New accounts", data.counts.newPeople, "Last 7 days"], ["Creator profiles", data.counts.creators, "Created"], ["Agencies", data.counts.agencies, "Registered"], ["Verified agencies", data.counts.verifiedAgencies, "Can publish"], ["Published campaigns", data.counts.publishedCampaigns, "Published"], ["Applications", data.counts.applications, "Received"], ["Finished work", data.counts.finishedWork, "Approved or paid"]] as const).filter(([, value]) => value > 0).map(([label, value, note]) => <div key={label} className="stat"><dt className="label">{label}</dt><dd className="figure">{value.toLocaleString("en-IN")}</dd><dd className="muted small">{note}</dd></div>)}
       </dl>
     </>)}
     {data.limits && data.counts && (<>
@@ -83,7 +83,7 @@ function Admin() {
       {([["creator", "Creator", data.counts.creators], ["agency", "Agency", data.counts.agencies]] as const).map(([kind, label, used]) => (
         <form key={`${kind}-${data.limits![kind]}`} className="card col" onSubmit={(e) => { e.preventDefault(); act("/admin/limits", { kind, max: Number(new FormData(e.currentTarget).get("max")) }); }}>
           <p>{label} places taken: {used} (same live total as above){data.limits![kind] === undefined ? ". No limit set." : ` of ${data.limits![kind]} cap${used > data.limits![kind]! ? " — over cap, existing people stay" : ""}`}</p>
-          <label>{label} limit<NumberField name="max" min={0} max={1000000} required defaultValue={data.limits![kind]} /></label>
+          <label className="field">{label} limit<NumberField name="max" min={0} max={1000000} required defaultValue={data.limits![kind]} /></label>
           <button type="submit" className="btn btn-outline">Save {label.toLowerCase()} limit</button>
         </form>
       ))}
@@ -124,7 +124,7 @@ function Admin() {
           <button type="button" className="btn btn-outline btn-sm" onClick={() => act(`/admin/agencies/${a.id}/plan`, { plan: a.plan === "paid" ? "free" : "paid" })}>{a.plan === "paid" ? "Switch to free plan" : "Switch to paid plan"}</button>
         </div>
         <form className="row" onSubmit={(e) => { e.preventDefault(); act(`/admin/agencies/${a.id}/reject`, { reason: String(new FormData(e.currentTarget).get("reason") ?? "") }); }}>
-          <label>Reject reason<input className="input" name="reason" required maxLength={500} /></label>
+          <label className="field">Reject reason<input className="input" name="reason" required maxLength={500} /></label>
           <button type="submit" className="btn btn-outline btn-sm">Reject</button>
         </form>
       </article>
@@ -162,10 +162,10 @@ function Admin() {
     {tab === "logs" && (<>
     <h2>Audit trail — recent activity</h2><p className="muted small">Who did what, and when. Every admin action is recorded here.</p>
     {!data.activity?.length && <EmptyState title="No activity yet"><p>Admin actions will be recorded here.</p></EmptyState>}
-    <div className="ad-list">{data.activity?.map((a) => <p key={a.id} className="ad-log">{new Date(a.createdAt).toLocaleString()} - {a.actorName}: {a.action} ({a.entityId.slice(0, 8)})</p>)}</div>
+    <div className="list">{data.activity?.map((a) => <p key={a.id} className="list-row small">{new Date(a.createdAt).toLocaleString()} - {a.actorName}: {a.action} ({a.entityId.slice(0, 8)})</p>)}</div>
     <h2>Recent server errors</h2>
     {!data.errors.length && <EmptyState title="No errors recorded"><p>Recent server errors will appear here.</p></EmptyState>}
-    <div className="ad-list">{data.errors.map((e) => <p key={e.id} className="ad-log">{new Date(e.createdAt).toLocaleString()} - {e.name} on {e.path} (request {e.requestId})</p>)}</div>
+    <div className="list">{data.errors.map((e) => <p key={e.id} className="list-row small">{new Date(e.createdAt).toLocaleString()} - {e.name} on {e.path} (request {e.requestId})</p>)}</div>
     </>)}
   </div>);
 }

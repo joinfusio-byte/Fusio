@@ -24,15 +24,15 @@ export function InstagramConnection({ hasProfile }: { hasProfile: boolean }) {
   return (
     <section className="card col" aria-label="Instagram connection">
       <h2>{link ? `Instagram: @${link.username}` : "Connect Instagram"}</h2>
-      {!data ? (error ? <><p role="alert">{error}</p><button type="button" className="btn btn-outline" onClick={() => void reload()}>Try again</button></> : <p className="muted">Loading</p>) : link ? <>
+      {!data ? (error ? <><p role="alert">{error}</p><button type="button" className="btn btn-secondary" onClick={() => void reload()}>Try again</button></> : <p className="muted">Loading</p>) : link ? <>
         <p><b>Synced from Instagram.</b> Last synced {new Date(link.syncedAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}.</p>
-        <dl className="p7-stats">
+        <dl className="kv">
           <div><dt>Followers</dt><dd>{count(link.followers)}</dd></div>
           <div><dt>Avg reel views</dt><dd>{count(link.avgViews)}</dd></div>
           <div><dt>Engagement</dt><dd>{link.engagementRate === null ? "No data" : `${link.engagementRate}%`}</dd></div>
         </dl>
         <p className="muted small">Views: your last 12 reels or fewer. Engagement: likes and comments on recent posts, divided by followers. Your media kit uses these.</p>
-        {link.needsReconnect && <p role="alert" className="msg err">Instagram access has ended. Connect again to update these numbers.</p>}
+        {link.needsReconnect && <p role="alert" className="err">Instagram access has ended. Connect again to update these numbers.</p>}
         {data.available && (link.needsReconnect
           ? <button type="button" className="btn btn-primary" disabled={busy} onClick={connect}>Connect again</button>
           : <button type="button" className="btn btn-primary" disabled={busy} onClick={sync}>{busy ? "Please wait" : "Sync now"}</button>)}
@@ -46,7 +46,7 @@ export function InstagramConnection({ hasProfile }: { hasProfile: boolean }) {
             : <p>Save your profile first, then connect.</p>}
         </> : <p><b>Not switched on yet.</b> Your numbers are Self-reported until then.</p>}
       </>}
-      {failed && <p role="alert" className="msg err">{failed}</p>}
+      {failed && <p role="alert" className="err">{failed}</p>}
       <p className="muted small">{TRUST}</p>
     </section>
   );

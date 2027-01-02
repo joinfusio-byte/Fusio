@@ -21,9 +21,10 @@ export function TopSearch({ scope, autoFocus = false }: { scope: SearchScope; au
     return () => removeEventListener("keydown", focus);
   }, [autoFocus]);
   return (
-    <form className="fl-search" role="search" action={scope.action}>
+    <form className="search-box" role="search" action={scope.action}>
       <Search size={20} aria-hidden />
       <input ref={box} type="search" name="q" aria-label={scope.label} aria-keyshortcuts="/" placeholder={scope.placeholder} maxLength={80} enterKeyHint="search" />
+      <kbd aria-hidden>/</kbd>
     </form>
   );
 }

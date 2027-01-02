@@ -33,16 +33,16 @@ export default function Reset() {
       : "Cannot save the password. Ask for a new link and try again.");
   }
   if (!supabase) return (<><h1>Set a new password</h1><p className="muted">Log-in is not set up here. Pick a test user at the top of the screen.</p></>);
-  if (signedIn === undefined) return (<AuthShell brand promises={false}><Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link><h1 className="fa-welcome">Set a new <b>password.</b></h1><p role="status" className="fa-sub">Checking your link</p></AuthShell>);
-  if (!signedIn) return (<AuthShell brand promises={false}><Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link><h1 className="fa-welcome">Link <b>expired.</b></h1><p className="fa-sub">This link has expired or was already used.</p><Link className="fa-button" href="/forgot">Send a new link</Link></AuthShell>);
+  if (signedIn === undefined) return (<AuthShell brand promises={false}><Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link><h1 className="title">Set a new <b>password.</b></h1><p role="status" className="muted">Checking your link</p></AuthShell>);
+  if (!signedIn) return (<AuthShell brand promises={false}><Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link><h1 className="title">Link <b>expired.</b></h1><p className="muted">This link has expired or was already used.</p><Link className="btn btn-primary btn-lg btn-block" href="/forgot">Send a new link</Link></AuthShell>);
   const empty = password.length < 8;
-  const submit = <><p className="fa-hint" id="au-empty" hidden={!empty}>Use 8 characters or more.</p><button type="submit" form="au-form" className="fa-button" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Saving" : "Save password"}</button></>;
+  const submit = <><p className="muted small" id="au-empty" hidden={!empty}>Use 8 characters or more.</p><button type="submit" form="au-form" className="btn btn-primary btn-lg btn-block" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Saving" : "Save password"}</button></>;
   return (<AuthShell brand promises={false}>
     <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
-    <h1 className="fa-welcome">Set a new <b>password.</b></h1>
-    <p className="fa-sub">Choose a strong one. 8 characters or more.</p>
+    <h1 className="title">Set a new <b>password.</b></h1>
+    <p className="muted">Choose a strong one. 8 characters or more.</p>
     <form id="au-form" noValidate onSubmit={save}>
-      <Field label="New password" name="password" type="password" autoComplete="new-password" placeholder="Your password" error={invalid} onChange={(e) => setPassword(e.target.value)}><p className="fa-hint">8 characters or more</p></Field>
+      <Field label="New password" name="password" type="password" autoComplete="new-password" placeholder="Your password" error={invalid} onChange={(e) => setPassword(e.target.value)}><p className="muted small">8 characters or more</p></Field>
       {failed && <Alert><b>{failed}</b></Alert>}
       {submit}
     </form>

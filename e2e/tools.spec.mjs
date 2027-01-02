@@ -32,7 +32,7 @@ test("turn the media kit on, open it and turn it off", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Meena (sample)" })).toBeVisible();
   await accessible(page);
   await page.goto("/profile/kit");
-  await page.getByRole("button", { name: "Turn off", exact: true }).click();
+  await page.getByRole("button", { name: "Turn off media kit" }).click();
   await confirm(page);
   await expect(page.getByRole("status")).toHaveText("Media kit is off.");
   await page.goto(link);
@@ -48,7 +48,7 @@ test("make an invoice and cancel it", async ({ page }) => {
   await page.getByLabel("Bill to (brand name and address)").fill("E2E Brand");
   await page.getByLabel("What the invoice is for").fill("1 reel");
   await page.getByLabel("Amount (₹, before any GST)").fill("1000");
-  await page.getByRole("button", { name: "Make invoice" }).click();
+  await page.getByRole("button", { name: "Create invoice" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /^Invoice \d+$/ })).toBeVisible();
   await accessible(page);
   await page.getByRole("button", { name: "Cancel invoice" }).click();

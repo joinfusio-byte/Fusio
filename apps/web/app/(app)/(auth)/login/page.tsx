@@ -41,33 +41,33 @@ export default function Login() {
   // Admin has its own wording and sign-in, in the same layout as the other logins.
   if (admin) return (<AuthShell brand promises={false}>
     <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
-    <h1 className="fa-welcome">Fusio <b>Admin</b></h1>
-    <p className="fa-sub">Log in with your admin account.</p>
+    <h1 className="title">Fusio <b>Admin</b></h1>
+    <p className="muted">Log in with your admin account.</p>
     <div className="fa-google"><GoogleSignIn consent={false} /></div>
     {emailOpen && <>
-      {googleOn && <div className="fa-divider">or with email</div>}
+      {googleOn && <div className="fa-divider muted small">or with email</div>}
       <form onSubmit={signIn}>
         <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required onChange={(e) => setTyped({ ...typed, email: e.target.value })} />
         <Field label="Password" name="password" type="password" autoComplete="current-password" placeholder="Your password" required onChange={(e) => setTyped({ ...typed, password: e.target.value })} />
         {failed && <Alert><b>{failed}</b></Alert>}
-        {empty && <p className="fa-hint" id="au-empty">Enter your email and password to log in.</p>}
-        <button type="submit" className="fa-button" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Logging in" : "Log in"}</button>
+        {empty && <p className="muted small" id="au-empty">Enter your email and password to log in.</p>}
+        <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Logging in" : "Log in"}</button>
       </form>
     </>}
   </AuthShell>);
-  const submit = <><p className="fa-hint" id="au-empty" hidden={!empty}>Enter your email and password to log in.</p><button type="submit" form="au-form" className="fa-button" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Logging in" : "Log in"}</button></>;
+  const submit = <><p className="muted small" id="au-empty" hidden={!empty}>Enter your email and password to log in.</p><button type="submit" form="au-form" className="btn btn-primary btn-lg btn-block" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Logging in" : "Log in"}</button></>;
   const lede = side === "creator" ? "Your next deal is waiting." : side === "brand" ? "Your next creator is nearby." : "Your campaigns are waiting.";
   return (<AuthShell brand promises={false}>
     <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
-    <h1 className="fa-welcome">Welcome <b>back.</b></h1>
-    <p className="fa-sub">{lede}</p>
+    <h1 className="title">Welcome <b>back.</b></h1>
+    <p className="muted">{lede}</p>
     <div className="fa-pick-role">
       <p>I am a</p>
       <Roles role={side} onChange={(next) => { setRole(next); setFailed(""); setErrors({}); }} />
     </div>
-    <p className="fa-terms">You agree to our <Link href="/terms">Terms</Link> and <span className="whitespace-nowrap"><Link href="/privacy">Privacy Policy</Link>.</span></p>
+    <p className="fa-terms muted small">You agree to our <Link href="/terms">Terms</Link> and <span className="whitespace-nowrap"><Link href="/privacy">Privacy Policy</Link>.</span></p>
     {emailOpen && <>
-      {googleOn && <div className="fa-divider">or with email</div>}
+      {googleOn && <div className="fa-divider muted small">or with email</div>}
       <form id="au-form" noValidate onSubmit={signIn}>
         <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email} onChange={(e) => setTyped({ ...typed, email: e.target.value })} />
         <Field label="Password" name="password" type="password" autoComplete="current-password" placeholder="Your password" error={errors.password} onChange={(e) => setTyped({ ...typed, password: e.target.value })} />

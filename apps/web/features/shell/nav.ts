@@ -1,91 +1,92 @@
-import { House, Plus, Users, UserRound, Search, Bookmark, ClipboardList, Send, MessagesSquare, BadgeCheck, IdCard, ReceiptText, LayoutDashboard, SlidersHorizontal, UsersRound, FileCheck2, ListChecks, CurrencyInr, Megaphone, ShieldCheck } from "@fusio/ui";
+import { House, Plus, Users, UserRound, Search, Bookmark, ClipboardList, Send, MessagesSquare, BadgeCheck, IdCard, ReceiptText, LayoutDashboard, SlidersHorizontal, UsersRound, FileCheck2, ListChecks, CurrencyInr, Megaphone, ShieldCheck, DotsThree, Buildings, ChartLineUp, Flag } from "@fusio/ui";
+
+/* Navigation for every role, one source. Rules: docs/03-ui-ux-design.md section 5.
+   URLs are stable: API notifications, e2e tests and per-host routing point at them. */
 
 export type Item = { href: string; label: string; icon: typeof House };
 export type Group = { title: string; items: Item[] };
-/** Three shells only: creator top bar (PR mode and agency invites live here too),
- *  business sidebar, admin sidebar. There is no separate PR shell or PR login. */
+/** creator = top header (visitors, creators, PR mode). business and admin = sidebar. */
 export type Side = "creator" | "business" | "admin";
+export type Hat = "guest" | "creator" | "pr" | "business" | "admin";
+export type BusinessKind = "brand" | "agency" | undefined;
 const i = (href: string, label: string, icon: Item["icon"]): Item => ({ href, label, icon });
 
 export const sideOf = (path: string): Side =>
   /^\/agency(\/|$)/.test(path) ? "business" : /^\/admin(\/|$)/.test(path) ? "admin" : "creator";
 export const isPrModePath = (path: string) => /^\/pr-mode(\/|$)/.test(path);
 
-/** Option A Glass Grid header nav: exactly four items per signed-in role, in the
- *  locked centre-left column. The rail/avatar menu carries the rest. */
-export const headerNav = {
-  creator: [i("/discover", "Discover", Search), i("/circles", "Circles", Users), i("/my-campaigns", "My campaigns", ClipboardList), i("/saved", "Saved", Bookmark)],
-  pr: [i("/circles", "Circles", Users), i("/pr-mode/shortlists", "Shortlists", ListChecks), i("/pr-mode/campaigns", "Campaigns", ClipboardList), i("/saved", "Saved", Bookmark)],
-  admin: [i("/admin", "Overview", LayoutDashboard), i("/admin?tab=checks", "Approvals", ShieldCheck), i("/admin/lists", "Users", Users), i("/admin/lists?kind=campaigns", "Campaigns", ClipboardList)],
-} as const;
-export const businessHeaderNav = (kind: BusinessKind): Item[] => kind === "agency"
-  ? [i("/agency", "Overview", LayoutDashboard), i("/agency/campaigns", "Campaigns", ClipboardList), i("/agency/team", "Clients", UsersRound), i("/agency/community", "Circles", MessagesSquare)]
-  : [i("/agency", "Overview", LayoutDashboard), i("/agency/campaigns", "Campaigns", ClipboardList), i("/agency/applicants", "Applicants", ListChecks), i("/agency/community", "Circles", MessagesSquare)];
+/** "#more" opens the account sheet instead of navigating. */
+export const MORE = "#more";
 
-/** One set of header links for everyone who is not signed in. Fees lives in the footer. */
-export const visitorLinks: [href: string, label: string][] = [["/discover", "Discover"], ["/circles", "Circles"], ["/brand", "For brands"], ["/#agencies", "For agencies"]];
-
-export type BusinessKind = "brand" | "agency" | undefined;
-const who = (kind: BusinessKind) => (kind === "brand" ? "Brand" : kind === "agency" ? "Agency" : "Business");
-
-/** Rail + avatar-menu sections. Brand never sees Finance or Team; agency never sees Growth.
- *  Notifications is the bell, New campaign is the header CTA — neither is a rail row. */
-export function businessGroups(kind: BusinessKind): Group[] {
-  const money = kind === "brand" ? [i("/agency/growth", "Growth", Megaphone)]
-    : kind === "agency" ? [i("/agency/finance", "Finance", CurrencyInr)]
-    : [i("/agency/finance", "Finance", CurrencyInr), i("/agency/growth", "Growth", Megaphone)];
-  const team = kind === "brand" ? [] : [i("/agency/team", "Team", UsersRound)];
-  return [
-    { title: "Start", items: [i("/agency", "Dashboard", LayoutDashboard)] },
-    { title: "Campaigns", items: [i("/agency/campaigns", "Campaigns", ClipboardList), i("/agency/applicants", "Applicants", ListChecks), i("/agency/deliverables", "Deliverables", FileCheck2)] },
-    { title: who(kind), items: [...money, ...team, i("/agency/community", "Circles", MessagesSquare), i("/agency/me", `${who(kind)} profile`, UserRound), i("/agency/settings", "Settings", SlidersHorizontal)] },
-  ];
+/** Phone tab bar. Centre item is the main job for that hat. */
+export function tabs(hat: Hat): Item[] {
+  switch (hat) {
+    case "creator": return [i("/home", "Home", House), i("/circles", "Circles", Users), i("/discover", "Discover", Search), i("/my-campaigns", "Work", ClipboardList), i("/profile", "Me", UserRound)];
+    case "pr": return [i("/home", "Home", House), i("/pr-mode", "PR", Megaphone), i("/discover", "Discover", Search), i("/my-campaigns", "Work", ClipboardList), i("/profile", "Me", UserRound)];
+    case "business": return [i("/agency", "Home", House), i("/agency/campaigns", "Campaigns", ClipboardList), i("/agency/new", "New", Plus), i("/agency/applicants", "Applicants", ListChecks), i(MORE, "More", DotsThree)];
+    case "admin": return [i("/admin", "Home", LayoutDashboard), i("/admin?tab=checks", "Approvals", ShieldCheck), i("/admin/lists", "Users", Users), i("/admin?tab=reports", "Reports", Flag), i(MORE, "More", DotsThree)];
+    default: return [];
+  }
 }
 
-export const groups: Record<"creator" | "admin", Group[]> = {
-  creator: [
-    { title: "Start", items: [i("/home", "Home", House)] },
-    { title: "Campaigns", items: [i("/discover", "Discover", Search), i("/my-campaigns", "My campaigns", ClipboardList), i("/saved", "Saved", Bookmark), i("/deliverables", "Deliverables", Send), i("/consents", "PR consent requests", ShieldCheck)] },
-    { title: "Community", items: [i("/circles", "Circles", Users), i("/communities", "Campaign rooms", MessagesSquare)] },
-    { title: "Me", items: [i("/profile", "Profile", UserRound), i("/profile/passport", "Work Passport", BadgeCheck), i("/profile/kit", "Media kit", IdCard), i("/profile/invoices", "Invoices", ReceiptText), i("/settings", "Settings", SlidersHorizontal)] },
-  ],
-  admin: [{ title: "Admin", items: [i("/admin", "Overview", LayoutDashboard), i("/admin?tab=checks", "Approvals", ShieldCheck), i("/admin/lists", "Users", Users), i("/admin/lists?kind=campaigns", "Campaigns", ClipboardList), i("/admin?tab=reports", "Reports", ShieldCheck), i("/admin/options", "Options", SlidersHorizontal)] }],
-};
+/** Desktop header links (top-header hats only). */
+export function headerLinks(hat: Hat): Item[] {
+  switch (hat) {
+    case "guest": return [i("/discover", "Campaigns", Search), i("/circles", "Circles", Users), i("/brand", "For brands", Buildings), i("/signup?as=agency", "For agencies", Megaphone)];
+    case "creator": return [i("/home", "Home", House), i("/discover", "Discover", Search), i("/circles", "Circles", Users), i("/my-campaigns", "Work", ClipboardList)];
+    case "pr": return [i("/home", "Home", House), i("/pr-mode", "PR", Megaphone), i("/discover", "Discover", Search), i("/my-campaigns", "Work", ClipboardList)];
+    default: return [];
+  }
+}
 
-/** Avatar-menu sections while wearing the PR hat. */
-export const prGroups: Group[] = [
-  { title: "PR", items: [i("/pr-mode", "Home", House), ...headerNav.pr, i("/pr-mode/creators", "Creators", Users), i("/pr-mode/commission", "Commission", CurrencyInr)] },
-  { title: "Me", items: [i("/profile", "Profile", UserRound), i("/consents", "PR consent requests", ShieldCheck), i("/settings", "Settings", SlidersHorizontal)] },
+/** Full menu: desktop sidebar for business and admin, account sheet for everyone. */
+export function groupsFor(hat: Hat, kind?: BusinessKind): Group[] {
+  switch (hat) {
+    case "business": {
+      const label = kind === "brand" ? "Brand" : kind === "agency" ? "Agency" : "Business";
+      const money = kind === "brand" ? [i("/agency/growth", "Growth", ChartLineUp)] : kind === "agency" ? [i("/agency/finance", "Finance", CurrencyInr)] : [i("/agency/finance", "Finance", CurrencyInr), i("/agency/growth", "Growth", ChartLineUp)];
+      return [
+        { title: "", items: [i("/agency", "Home", House)] },
+        { title: "Campaigns", items: [i("/agency/campaigns", "Campaigns", ClipboardList), i("/agency/applicants", "Applicants", ListChecks), i("/agency/deliverables", "Deliverables", FileCheck2)] },
+        { title: label, items: [...money, ...(kind === "brand" ? [] : [i("/agency/team", "Team and clients", UsersRound)]), i("/agency/community", "Circles", MessagesSquare)] },
+        { title: "Account", items: [i("/agency/me", `${label} profile`, Buildings), i("/agency/settings", "Settings", SlidersHorizontal)] },
+      ];
+    }
+    case "admin": return [
+      { title: "", items: [i("/admin", "Overview", LayoutDashboard)] },
+      { title: "Queues", items: [i("/admin?tab=checks", "Approvals", ShieldCheck), i("/admin?tab=pr", "PR requests", BadgeCheck), i("/admin?tab=reports", "Reports", Flag), i("/admin/pr-requests", "PR history", ListChecks)] },
+      { title: "Records", items: [i("/admin/lists", "Users", Users), i("/admin/lists?kind=campaigns", "Campaigns", ClipboardList)] },
+      { title: "Setup", items: [i("/admin/options", "Options", SlidersHorizontal)] },
+    ];
+    case "pr": return [
+      { title: "PR", items: [i("/pr-mode", "PR home", Megaphone), i("/pr-mode/shortlists", "Shortlists", ListChecks), i("/pr-mode/campaigns", "Circle campaigns", ClipboardList), i("/pr-mode/creators", "Creators", Users), i("/pr-mode/commission", "Commission", CurrencyInr)] },
+      ...creatorGroups,
+    ];
+    case "creator": return creatorGroups;
+    default: return [];
+  }
+}
+
+const creatorGroups: Group[] = [
+  { title: "Work", items: [i("/my-campaigns", "Applications", ClipboardList), i("/deliverables", "Deliverables", Send), i("/saved", "Saved", Bookmark), i("/consents", "Sharing consent", ShieldCheck)] },
+  { title: "Community", items: [i("/circles", "Circles", Users), i("/communities", "Campaign rooms", MessagesSquare)] },
+  { title: "Profile", items: [i("/profile", "Profile", UserRound), i("/profile/passport", "Work passport", BadgeCheck), i("/profile/kit", "Media kit", IdCard), i("/profile/invoices", "Invoices", ReceiptText), i("/settings", "Settings", SlidersHorizontal)] },
 ];
 
-// Signed-in phone bar, same shape for every role: Home first, Search in the centre,
-// account last. Visitors have no bar. "#search" opens the search sheet.
-export const pill = {
-  creator: [i("/home", "Home", House), i("/circles", "Circles", Users), i("/discover", "Search", Search), i("/my-campaigns", "My work", ClipboardList), i("/profile", "Account", UserRound)],
-  pr: [i("/pr-mode", "Home", House), i("/pr-mode/shortlists", "Shortlists", ListChecks), i("#search", "Search", Search), i("/pr-mode/new-campaign", "Post", Plus), i("/profile", "Account", UserRound)],
-  business: [i("/agency", "Home", House), i("/agency/campaigns", "Campaigns", ClipboardList), i("#search", "Search", Search), i("/agency/applicants", "Applicants", ListChecks), i("/agency/me", "Account", UserRound)],
-  admin: [i("/admin", "Home", House), i("/admin?tab=checks", "Approvals", ShieldCheck), i("/admin/lists", "Search", Search), i("/admin?tab=reports", "Reports", ClipboardList), i("/admin/options", "Options", SlidersHorizontal)],
-} as const;
+/** Primary action per hat (desktop header button, centre of the phone bar for business). */
+export function primaryAction(hat: Hat): [href: string, label: string] | undefined {
+  return hat === "business" ? ["/agency/new", "New campaign"] : hat === "pr" ? ["/pr-mode/new-campaign", "Post in a circle"] : hat === "guest" ? ["/signup", "Join Fusio"] : undefined;
+}
 
-/** Centre + sheet. Exactly the create/next actions for the hat being worn. */
-export const actions: Record<"creator" | "guest" | "pr" | "admin", [href: string, label: string, hint: string][]> = {
-  creator: [["/discover", "Find a campaign", "See what is open now"], ["/my-campaigns", "Check my applications", "Status and next step"], ["/deliverables", "Send my content", "For campaigns you were picked for"], ["/circles", "Join a circle", "City and interest groups"]],
-  guest: [["/discover", "Find a campaign", "Look around without signing in"], ["/signup?as=creator", "Join as a creator", "Apply to campaigns"], ["/brand", "Post a campaign", "For brands and local businesses"]],
-  pr: [["/pr-mode/new-shortlist", "New shortlist", "Creators for a brand or agency"], ["/pr-mode/new-campaign", "Post a Circle campaign", "Circle only — not on Discover"], ["/pr-mode/creators", "Add a creator", "To one of your shortlists"], ["/pr-mode/commission", "Check commission", "Expected and earned"]],
-  admin: [["/admin?tab=checks", "Review approvals", "Verification and publish queues"], ["/admin?tab=pr", "Review PR requests", "Approve creators as PR"], ["/admin?tab=reports", "Moderate reports", "Reported content"], ["/admin/lists", "Search users", "Accounts, agencies, campaigns"]],
-};
-export const businessActions = (kind: BusinessKind): [string, string, string][] => kind === "brand"
-  ? [["/agency/new", "New campaign", "Post it yourself, or assign an agency"], ["/agency/applicants", "Review applicants", "Shortlist and select"], ["/agency/growth", "See your growth", "Investment, posts and cost per post"]]
-  : [["/agency/new", "New campaign", "Post what you need"], ["/agency/applicants", "Review applicants", "Shortlist and select"], ["/agency/deliverables", "Check content", "Review and mark paid"]];
+export function logoHref(hat: Hat) {
+  return hat === "guest" ? "/" : hat === "business" ? "/agency" : hat === "admin" ? "/admin" : "/home";
+}
 
 /** The longest matching link is the open one. A campaign page belongs to Discover. */
 export const activeHref = (path: string, items: readonly Item[]) => {
   if (items.some((x) => x.href === path)) return path;
   const plain = path.split("?")[0]!;
   const at = plain.startsWith("/campaigns/") ? "/discover" : plain;
-  // PR home is the parent of every PR screen, so it only lights up on itself.
-  const hits = items.map((x) => x.href).filter((h) => { const base = h.split("?")[0]!; return at === base || (h !== "/pr-mode" && at.startsWith(`${base}/`)); });
-  // Query-tab links (/admin?tab=reports) must not steal the plain page's
-  // active state: exact path prefers the link without a query.
+  const hits = items.map((x) => x.href).filter((h) => { const base = h.split("?")[0]!; return h !== MORE && (at === base || (!["/agency", "/admin", "/pr-mode"].includes(h) && at.startsWith(`${base}/`))); });
   return hits.sort((a, b) => (a.includes("?") ? 1 : 0) - (b.includes("?") ? 1 : 0) || b.split("?")[0]!.length - a.split("?")[0]!.length)[0];
 };

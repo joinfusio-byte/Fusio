@@ -46,8 +46,8 @@ export default function Settings() {
     : `@${profile.instagram.replace(/^@/, "")}, not connected${isSynced(profile.followersCheckedOn) ? "" : ". Numbers are self-reported"}`;
   const signOut = () => turnOff("creator").catch(() => {}).then(() => supabase!.auth.signOut()).then(() => location.assign("/login"));
   return (
-    <div className="st">
-      <h1>Settings</h1>
+    <div className="page page-narrow">
+      <header className="page-head"><div><h1>Settings</h1></div></header>
       <section className="card col">
         <h2>Account</h2>
         <Row label="Name" value={me.name} {...(profile ? { href: "/profile", action: "Edit" } : {})} />
@@ -69,9 +69,9 @@ export default function Settings() {
       {profile && <section className="card col"><h2>Instagram</h2><Row label="Connection" value={instagram} href="/profile" action="Manage connection" /></section>}
       <section className="card col">
         <h2>Help and legal</h2>
-        <nav className="st-links" aria-label="Help and legal"><a href="mailto:joinfusio@gmail.com">Email support</a><Link href="/terms">Terms</Link><Link href="/privacy">Privacy policy</Link></nav>
+        <nav className="row st-links" aria-label="Help and legal"><a href="mailto:joinfusio@gmail.com">Email support</a><Link href="/terms">Terms</Link><Link href="/privacy">Privacy policy</Link></nav>
       </section>
-      {supabase && <button type="button" className="btn btn-outline" onClick={() => void signOut()}>Log out</button>}
+      {supabase && <button type="button" className="btn btn-secondary" onClick={() => void signOut()}>Log out</button>}
       <DeleteAccount modal />
     </div>
   );

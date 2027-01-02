@@ -21,8 +21,8 @@ function walk(dir, exts, out = []) {
 
 test("shared CSS keeps a visible :focus-visible ring and reduced-motion handling", () => {
   const css = ["src/base.css", "src/components.css", "src/controls.css", "src/feedback.css"].map(read).join("\n");
-  assert.match(css, /:focus-visible\{[^}]*outline:\s*[23]px solid var\(--primary\)/, "global focus ring missing");
-  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/, "reduced-motion block missing");
+  assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*[23]px solid var\(--focus\)/, "global focus ring missing");
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/, "reduced-motion block missing");
   // A :focus rule may drop the outline only if it substitutes another indicator.
   for (const m of css.matchAll(/([^{}]*:focus(?!-visible)[^{}]*)\{([^}]*)\}/g))
     if (/outline:\s*(0|none)\b/.test(m[2]))

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ListGroup, ListRow } from "@fusio/ui";
 import { api, ratingText, useLoad, type Me } from "../../../../../lib/api";
 import { Pending, useGuest } from "../../../load";
 import { AgencyCard, type CardData } from "../card";
@@ -35,17 +36,17 @@ export default function Preview() {
   // What agencies do not see yet because it is still blank.
   const blank = ([!card.bio && "bio", !card.portfolio?.trim() && "portfolio", card.fromPaise == null && "rates", card.avgViews == null && "views", card.engagementRate == null && "engagement"] as const).filter((key) => !!key);
   return (
-    <div className="pf"><div className="pfs">
+    <div className="page"><div className="pfs">
       <div className="pfs-side">
         <ProfileHero me={me} />
         <ProfileTabs on="preview" />
       </div>
-      <div className="p7">
-        <p className="p7-muted">This is what verified agencies see. Your phone number is never shown here.</p>
+      <div className="col">
+        <p className="muted small">This is what verified agencies see. Your phone number is never shown here.</p>
         <AgencyCard data={{ ...card, reviewText: card.reviews === undefined ? undefined : ratingText(card.rating, card.reviews) }} />
-        {blank.length > 0 && <ul className="p7-blank" aria-label="Not on your card yet">{blank.map((key) => (
-          <li key={key}><span><b>{prompts[key][0]}</b><small>{prompts[key][1]}</small></span><Link href="/profile" aria-label={`Add ${prompts[key][0].toLowerCase()}`}>Add</Link></li>
-        ))}</ul>}
+        {blank.length > 0 && <ListGroup title="Not on your card yet">{blank.map((key) => (
+          <ListRow key={key} title={prompts[key][0]} sub={prompts[key][1]} end={<Link className="link" href="/profile" aria-label={`Add ${prompts[key][0].toLowerCase()}`}>Add</Link>} />
+        ))}</ListGroup>}
         <button type="button" className="btn btn-primary" onClick={() => void copy()}>Copy profile link</button>
         {note && <p role="status" className="small">{note}</p>}
       </div>

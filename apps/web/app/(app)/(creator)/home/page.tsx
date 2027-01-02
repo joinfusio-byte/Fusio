@@ -1,12 +1,11 @@
 "use client";
-import { BadgeCheck, Bookmark, ClipboardList, Plus, Search, Send, Tag, Users } from "@fusio/ui";
+import { BadgeCheck, Bookmark, EmptyState, Send } from "@fusio/ui";
 import Link from "next/link";
 import { CampaignCard, CardSkeletons } from "../../../../features/campaigns/card";
 import { api, toCard, useLoad, type ApiCampaign, type Me, apiAll, profileDone, type Application } from "../../../../lib/api";
 import { Pending, useGuest } from "../../load";
 import "../../../../features/campaigns/home.css";
 import { order, toItem } from "../discover/filters";
-import { Shortcuts, Stats, type Shortcut } from "../../../../features/shell/home-kit";
 
 // Home curates; Discover searches and filters. No search or filter state here.
 const load = async () => {
@@ -45,64 +44,53 @@ export default function Home() {
     ["Waiting on you", data.action.length, "/deliverables"],
     ["Open campaigns", items.length, "/discover"],
   ] as [string, number, string][]).filter(([, value]) => value > 0);
-  const shortcuts: Shortcut[] = guest ? [
-    ["/discover", "Discover", "Every open campaign", Search],
-    ["/circles", "Circles", "City and interest groups", Users],
-    ["/signup?as=creator", "Join Fusio", "Apply when a brief fits", Plus],
-  ] : [
-    ["/discover", "Discover", "Filter by city, pay, deadline", Search],
-    ["/my-campaigns", "My campaigns", "From applied to paid", ClipboardList],
-    ["/deliverables", "Deliverables", "Send content and links", Send],
-    ["/saved", "Saved", "Campaigns you kept", Bookmark],
-    ["/circles", "Circles", "City and interest groups", Users],
-    ["/profile/passport", "Work Passport", "Your finished work", BadgeCheck],
-  ];
-  return (<div className="hm">
-    <header className="hm-head">
-      {<p className="hm-hello">Vanakkam{data.name ? <>, <b>{data.name}</b></> : ", creator"}</p>}<h1>{guest ? <><span>Creator campaigns</span> in your city</> : <><span>Find your next</span> collab</>}</h1>
-      {guest && <><p>Paid and barter campaigns from verified local brands. Join when you are ready to apply.</p>
-        <Link className="btn btn-primary" href="/signup?as=creator">Join Fusio</Link></>}
-    </header>
-    {!guest && <Stats items={stats} />}
-    {/* Action first: work waiting on the creator sits above new deals, on
-        phone and desktop alike. */}
-    {data.action.length > 0 && <section aria-label="Needs your action">
-      <div className="hm-title"><h2>Needs your action</h2><Link href="/deliverables">Open deliverables</Link></div>
-      <div className="hm-actions">{data.action.slice(0, 3).map((a) => (
-        <article key={a.id} className="hm-action">
-          <span className="hm-pill">Needs your action</span>
-          <div className="hm-action-text">
-            <h3>{a.campaignTitle}</h3>
-            <p>{a.status === "Approved" ? "Draft approved — post it and add the live link." : `You were picked by ${a.agencyName}. Send your content.`}</p>
-          </div>
-          <Link className="btn btn-primary" href="/deliverables">{a.status === "Approved" ? "Add live link" : "Send content"}</Link>
-        </article>
-      ))}</div>
-    </section>}
-    <div className="hx-cols hx-split">
-    {next && <section className="hm-next hx-top" aria-label="Your next step">
-      <h2>{next.title}</h2>
-      <p>{next.text}</p>
-      {next.progress && <div className="hm-bar"><progress max={100} value={done} aria-label="Profile completeness" /><b>{done}%</b></div>}
-      <Link className="btn btn-primary" href={next.href}>{next.action}</Link>
-    </section>}
-    <div className="hx-main">
-    {soon.length > 0 && <section aria-label="Closing this week">
-      <div className="hm-title"><h2>Closing this week</h2><Link href="/discover?days=7">View all closing soon</Link></div>
-      <div className="hm-swipe">{soon.map((c) => <CampaignCard key={c.id} c={toCard(c)} heading="h3" />)}</div>
-    </section>}
-    {(shown.length > 0 || !items.length) && <section aria-label="Campaigns" id="campaigns">
-      <div className="hm-title"><h2>{data.profile ? "Recommended for you" : "All campaigns"}</h2>{items.length > 0 && <Link href="/discover">View all campaigns</Link>}</div>
-      <div className="hm-grid">{shown.map((c) => <CampaignCard key={c.id} c={c} heading="h3" />)}</div>
-      {!items.length && <div className="hm-empty">
-        <span className="hm-icon" aria-hidden><Tag size={24} /></span>
-        <h3>No open campaigns yet</h3>
-        <p>Check back soon.</p>
-        <Link className="btn btn-primary" href="/circles">Visit Circles</Link>
-      </div>}
-    </section>}
+  const links = [["/saved", "Saved", Bookmark], ["/deliverables", "Deliverables", Send], ["/profile/passport", "Work Passport", BadgeCheck]] as const;
+  const head = (title: string, href?: string, more?: string) => <div className="section-head"><h2>{title}</h2>{href && <Link href={href}>{more}</Link>}</div>;
+
+  return (
+    <div className="page">
+      <header className="page-head">
+        <div>
+          <h1>{guest ? "Creator campaigns in your city" : data.name ? `Vanakkam, ${data.name}` : "Vanakkam"}</h1>
+          <p>{guest ? "Paid and barter campaigns from verified local brands. Join when you are ready to apply." : data.action.length ? `${data.action.length} ${data.action.length === 1 ? "collab is" : "collabs are"} waiting on you.` : "Find your next local collab."}</p>
+        </div>
+        {guest && <Link className="btn btn-primary" href="/signup?as=creator">Join Fusio</Link>}
+      </header>
+      {!guest && stats.length > 0 && <div className="ch-stats">{stats.map(([label, value, href]) => <Link key={label} href={href}><b className="money">{value}</b><span>{label}</span></Link>)}</div>}
+      <div className="ch-cols">
+        {!guest && <aside className="ch-side">
+          {next && <section className="card" aria-label="Your next step">
+            <h2>{next.title}</h2>
+            <p className="muted">{next.text}</p>
+            {next.progress && <div className="ch-progress"><progress max={100} value={done} aria-label="Profile completeness" /><b className="num">{done}%</b></div>}
+            <Link className="btn btn-secondary" href={next.href}>{next.action}</Link>
+          </section>}
+          <nav className="chips ch-links" aria-label="Shortcuts">{links.map(([href, label, Icon]) => <Link key={href} className="chip" href={href}><Icon size={16} aria-hidden />{label}</Link>)}</nav>
+        </aside>}
+        <div className="ch-main">
+          {data.action.length > 0 && <section className="section" aria-label="Needs your action">
+            {head("Needs your action", "/deliverables", "Open deliverables")}
+            {data.action.slice(0, 3).map((a) => (
+              <article key={a.id} className="card ch-action">
+                <div>
+                  <h3>{a.campaignTitle}</h3>
+                  <p className="muted">{a.status === "Approved" ? "Draft approved. Post it and add the live link." : `You were picked by ${a.agencyName}. Send your content.`}</p>
+                </div>
+                <Link className="btn btn-primary" href="/deliverables">{a.status === "Approved" ? "Add live link" : "Send content"}</Link>
+              </article>
+            ))}
+          </section>}
+          {soon.length > 0 && <section className="section" aria-label="Closing this week">
+            {head("Closing this week", "/discover?days=7", "View all")}
+            <div className="camp-grid">{soon.map((c) => <CampaignCard key={c.id} c={toCard(c)} heading="h3" />)}</div>
+          </section>}
+          {(shown.length > 0 || !items.length) && <section className="section" aria-label="Campaigns" id="campaigns">
+            {head(data.profile ? "Recommended for you" : "All campaigns", items.length ? "/discover" : undefined, "View all")}
+            {shown.length > 0 && <div className="camp-grid">{shown.map((c) => <CampaignCard key={c.id} c={c} heading="h3" />)}</div>}
+            {!items.length && <EmptyState title="No open campaigns yet" action={<Link className="btn btn-primary" href="/circles">Visit Circles</Link>}>Check back soon.</EmptyState>}
+          </section>}
+        </div>
+      </div>
     </div>
-    <Shortcuts items={shortcuts} className="hx-bottom" />
-    </div>
-  </div>);
+  );
 }

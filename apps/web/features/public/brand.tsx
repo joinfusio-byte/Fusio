@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDown } from "@fusio/ui";
+import { DummyBadge } from "@fusio/ui";
 import "./public.css";
 
 const trust = [
@@ -16,28 +16,25 @@ const faq = [
 
 export function BrandPage() {
   return (
-    <div className="pb pb-inapp">
-      <section className="pb-hero pb-one">
-        <div>
-          <h1>Creator campaigns for your business.</h1>
-          <p>Post what you need, choose from the creators who apply, and pay them directly.</p>
-          <div className="pb-actions">
-            <Link className="btn btn-primary" href="/signup?as=brand">Continue as a brand</Link>
-            <Link className="pb-quiet" href="/discover">Browse campaigns</Link>
-          </div>
+    <div className="page pl">
+      <section className="block-plum">
+        <h1>Creator campaigns for your business.</h1>
+        <p>Post what you need, choose from the creators who apply, and pay them directly.</p>
+        <div className="row pl-wrap">
+          <Link className="btn btn-light btn-lg" href="/signup?as=brand">Continue as a brand</Link>
+          <Link className="btn btn-on-plum btn-lg" href="/discover">Browse campaigns</Link>
         </div>
-        <aside className="pb-preview" aria-label="Dummy brand dashboard preview">
-          <div className="pb-preview-head"><b>Campaign pipeline</b><span>Dummy preview</span></div>
-          {[["Cafe launch reel","12 applicants","Shortlist"],["Salon glow day","Draft approved","Review"],["Weekend stay","Posted","Verify"]].map(([t,s,a]) => (
-            <div key={t} className="pb-preview-row"><span className="hp-av" aria-hidden>D</span><div><b>{t} — dummy</b><small>{s}</small></div><span className="pb-preview-act">{a}</span></div>
-          ))}
-          <p>Applicants, content and payment status in one calm pipeline.</p>
-        </aside>
       </section>
-      <div className="pb-grid">{trust.map(([head, text]) => <div key={head} className="pb-card"><h2>{head}</h2><p>{text}</p></div>)}</div>
-      <section className="pb-section">
+      <section className="section" aria-label="Dummy brand dashboard preview">
+        <h2>Campaign pipeline <DummyBadge /></h2>
+        <div className="list">{[["Cafe launch reel","12 applicants","Shortlist"],["Salon glow day","Draft approved","Review"],["Weekend stay","Posted","Verify"]].map(([t,s,a]) => (
+          <div key={t} className="list-row"><span className="list-main"><b>{t}</b><small>{s}</small></span><span className="list-end">{a}</span></div>
+        ))}</div>
+      </section>
+      <div className="list">{trust.map(([head, text]) => <div key={head} className="list-row"><span className="list-main"><b>{head}</b><small>{text}</small></span></div>)}</div>
+      <section className="section">
         <h2>Common questions</h2>
-        <div className="pb-faq">{faq.map(([q, a]) => <details key={q} name="brand-faq" className="pb-card"><summary>{q}<span className="pb-faq-open" aria-hidden>Show answer <ChevronDown size={18} /></span></summary><p>{a}</p></details>)}</div>
+        {faq.map(([q, a]) => <details key={q} name="brand-faq" className="card"><summary>{q}</summary><p>{a}</p></details>)}
       </section>
     </div>
   );

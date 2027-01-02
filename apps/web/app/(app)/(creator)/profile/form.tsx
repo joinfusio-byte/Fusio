@@ -61,7 +61,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, 
   // On desktop the card title is a heading, not a toggle.
   const still = (e: React.MouseEvent) => { if (wide) e.preventDefault(); };
   const hint = (i: number, blank: string, filled: string) => <small data-state={done[i] ? "done" : i === next ? "next" : "todo"}>{done[i] ? (rail ? filled : "Done") : i === next ? "Next step" : blank}</small>;
-  const mark = (i: number) => (done[i] ? <span className="ob-tick"><Check size={16} aria-label="Done" /></span> : <CaretRight size={15} className="ob-chev" />);
+  const mark = (i: number) => (done[i] ? <span className="ob-tick"><Check size={16} role="img" aria-label="Done" /></span> : <CaretRight size={15} className="ob-chev" />);
 
   function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -149,15 +149,15 @@ export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, 
       {basics}{reach}{about}{rates}
       <div className={!rail && (dirty || result) ? "save-bar span dirty" : "save-bar span"}>
       {rail && <div className="ob-status">{result ? <>
-      {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? "done span" : "msg err span"}>{result.text}</p>}
-      {result?.ok && <Link className="btn btn-outline span" href="/home">Browse campaigns</Link>}
+      {result && <p role={result.ok ? "status" : "alert"} className={result.ok ? "done span" : "err span"}>{result.text}</p>}
+      {result?.ok && <Link className="btn btn-secondary span" href="/home">Browse campaigns</Link>}
       </> : "You can come back and edit this anytime."}</div>}
       {!rail && <div className="p7-status">
-        {result ? <p role={result.ok ? "status" : "alert"} className={result.ok ? "done" : "msg err"}>{result.text}</p> : <span>{dirty ? "Unsaved changes" : "No changes to save"}</span>}
+        {result ? <p role={result.ok ? "status" : "alert"} className={result.ok ? "done" : "err"}>{result.text}</p> : <span>{dirty ? "Unsaved changes" : "No changes to save"}</span>}
       </div>}
       <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Saving" : "Save profile"}</button>
       </div>
-      {!rail && result?.ok && <Link className="btn btn-outline span" href="/home">Browse campaigns</Link>}
+      {!rail && result?.ok && <Link className="btn btn-secondary span" href="/home">Browse campaigns</Link>}
     </form>
   );
   if (!rail) {
@@ -175,7 +175,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, 
           <button key={label} type="button" aria-current={i === active ? "step" : undefined} onClick={() => setStep(i)}>
             <span className={`ob-tile ob-tile-${tone}`}><Icon size={19} /></span>
             <span className="ob-sec-text">{label}{hint(i, blank, "")}</span>
-            {done[i] && <span className="ob-tick"><Check size={16} aria-label="Done" /></span>}
+            {done[i] && <span className="ob-tick"><Check size={16} role="img" aria-label="Done" /></span>}
           </button>
         ))}
         {account && <button type="button" aria-current={active === 4 ? "step" : undefined} onClick={() => setStep(4)}>
@@ -209,7 +209,7 @@ export function ProfileForm({ heading: Heading = "h1", title, rail, reachExtra, 
           <button key={label} type="button" aria-current={i === active ? "step" : undefined} onClick={() => setStep(i)}>
             <span className={`ob-tile ob-tile-${tone}`}><Icon size={19} /></span>
             <span className="ob-sec-text">{label}{text}</span>
-            {done[i] && <span className="ob-tick"><Check size={16} aria-label="Done" /></span>}
+            {done[i] && <span className="ob-tick"><Check size={16} role="img" aria-label="Done" /></span>}
           </button>
         ))}
       </nav>

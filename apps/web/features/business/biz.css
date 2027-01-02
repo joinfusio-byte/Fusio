@@ -1,0 +1,73 @@
+/* Brand and agency screens. Layout only: the looks come from packages/ui. */
+.biz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--grid-gap); align-items: start; } /* hardcoded-ok: card column */
+.biz-camp-top { flex-wrap: nowrap; align-items: start; }
+.biz-camp-pay { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+.biz-camp-pay .money { font-size: var(--fs-h2); }
+.biz-camp-actions { margin-top: var(--space-1); }
+.biz-switch { max-width: 420px; } /* hardcoded-ok: field width */
+.biz a.stat { color: inherit; }
+.biz a.stat:hover { box-shadow: var(--shadow-2); }
+.biz-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; } /* hardcoded-ok: step column */
+.biz-steps li { display: grid; gap: var(--space-1); align-content: start; font-size: var(--fs-caption); color: var(--text-muted); }
+.biz-steps i { height: var(--space-1); border-radius: var(--radius-full); background: var(--border); }
+.biz-steps li.reached i { background: var(--primary); }
+.biz-steps b { font-size: var(--fs-title); color: var(--text); }
+.biz-next .btn { justify-self: start; }
+.biz-split { display: grid; gap: var(--space-8); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.biz-split > * { min-width: 0; }
+@media (min-width: 1280px) { .biz-split { grid-template-columns: minmax(0, 1fr) 320px; } } /* hardcoded-ok: side column */
+
+/* Page with a side column: 360 beside the list on wide screens. */
+.biz-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--grid-gap); align-items: start; }
+.biz-two > * { min-width: 0; }
+@media (min-width: 1280px) { .biz-two { grid-template-columns: minmax(0, 1fr) 360px; } } /* hardcoded-ok: side column */
+
+/* Applicants: filters beside the list on desktop, in a sheet below that. */
+.biz-filtered { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--grid-gap); align-items: start; }
+.biz-filtered > * { min-width: 0; }
+@media (min-width: 1024px) { /* hardcoded-ok: desktop breakpoint */
+  .biz-filtered { grid-template-columns: 280px minmax(0, 1fr); } /* hardcoded-ok: filter column */
+  .biz-aside { position: sticky; top: calc(var(--header-h) + var(--space-4)); max-height: calc(100dvh - var(--header-h) - var(--space-8)); overflow: auto; }
+}
+.biz-person { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-width: 0; }
+.biz-person > div:not(.biz-badges) { flex: 1 1 140px; min-width: 0; } /* hardcoded-ok: name column */
+.biz-person h2 { font-size: var(--fs-h3); }
+.biz-badges { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.biz-ticks { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.biz-bulk { position: sticky; bottom: calc(var(--tabbar-h) + var(--tabbar-inset) * 2 + env(safe-area-inset-bottom)); z-index: var(--z-sticky); }
+@media (min-width: 1024px) { .biz-bulk { bottom: var(--space-4); } } /* hardcoded-ok: desktop breakpoint */
+.biz-compare td, .biz-compare th { min-width: 140px; } /* hardcoded-ok: comparison column */
+
+/* Finance: one month per line. */
+.biz-month { display: grid; grid-template-columns: var(--space-10) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }
+
+/* Campaign form with the creator preview. Columns follow the width of the form, not the window. */
+.biz-create { container-type: inline-size; min-width: 0; }
+.biz-create-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--grid-gap); align-items: start; }
+.biz-create-in > * { min-width: 0; }
+.biz-preview { order: -1; }
+.biz-preview:not(.open) .biz-preview-body { display: none; }
+.biz-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.biz-fields > * { min-width: 0; }
+.biz-fields > .full { grid-column: 1 / -1; }
+.biz-step { scroll-margin-top: var(--header-h); }
+.biz-create .card { container-type: inline-size; }
+@container (min-width: 480px) { .biz-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* hardcoded-ok: two fields */
+@container (min-width: 800px) { /* hardcoded-ok: form and preview */
+  .biz-create-in { grid-template-columns: minmax(0, 1fr) 340px; } /* hardcoded-ok: preview column */
+  .biz-preview { order: 0; position: sticky; top: calc(var(--header-h) + var(--space-4)); }
+  .biz-preview:not(.open) .biz-preview-body { display: grid; }
+  .biz-preview-toggle { display: none; }
+}
+.biz-stepper { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.biz-stepper .st { flex-direction: column; justify-content: center; gap: var(--space-1); min-height: var(--touch-min); text-align: center; }
+@container (min-width: 480px) { .biz-stepper .st { flex-direction: row; gap: var(--space-2); } } /* hardcoded-ok: stepper in a row */
+.biz-result { scroll-margin-top: var(--header-h); }
+.biz-publish { position: sticky; bottom: var(--space-4); z-index: var(--z-sticky); }
+
+/* Approval checklist above the page. */
+.biz-approval { margin: var(--space-4) var(--gutter-mobile) 0; }
+@media (min-width: 768px) { .biz-approval { width: calc(100% - var(--gutter) * 2); max-width: var(--container-app); margin: var(--space-4) auto 0; } } /* hardcoded-ok: tablet breakpoint */
+main:not(:has(.page)) .biz-approval { margin-inline: 0; width: auto; }
+.biz-checks { display: grid; gap: var(--space-1); }
+.biz-checks li { display: flex; align-items: center; gap: var(--space-2); }

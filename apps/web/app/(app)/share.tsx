@@ -1,5 +1,5 @@
 "use client";
-import { ShareNetwork } from "@fusio/ui";
+import { ShareNetwork, X } from "@fusio/ui";
 import { useRef, useState } from "react";
 import { slugs } from "../../lib/campaign";
 
@@ -21,16 +21,19 @@ export function ShareButton({ id, title, icon }: { id: string; title: string; ic
     <dialog ref={sheet} className="sheet" aria-label={`Share ${title}`} onClick={(e) => e.target === e.currentTarget && sheet.current?.close()}>
       <div className="sheet-body">
         <div className="grab" aria-hidden="true" />
-        <h2>Share campaign</h2>
+        <div className="sheet-head">
+          <h2>Share campaign</h2>
+          <button type="button" className="icon-btn" aria-label="Close share options" onClick={() => sheet.current?.close()}><X size={20} aria-hidden /></button>
+        </div>
         <p className="muted small">{title}</p>
-        <input className="input" aria-label="Campaign link" readOnly value={url} onFocus={(e) => e.target.select()} />
+        <input className="input" aria-label="Campaign link" readOnly value={url} /* Backward selection keeps the start of the link in view. */
+          onFocus={(e) => e.target.setSelectionRange(0, e.target.value.length, "backward")} />
         <div className="grid g2">
           <a className="btn btn-soft" href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`} target="_blank" rel="noreferrer">Share on WhatsApp</a>
           <a className="btn btn-soft" href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">Share on Telegram</a>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => void copy()}>Copy link</button>
         {note && <p role="status" className="muted small">{note}</p>}
-        <button type="button" className="btn btn-ghost" onClick={() => sheet.current?.close()}>Close share options</button>
       </div>
     </dialog>
   </>);

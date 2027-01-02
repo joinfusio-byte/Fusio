@@ -47,14 +47,14 @@ function List({ kind }: { kind: Kind }) {
   });
   return (<>
     <form role="search" className="ad-search" onSubmit={(e) => { e.preventDefault(); setQ(typed.trim()); }}>
-      <label>{kind === "campaigns" ? "Title or agency" : "Name"}<input className="input" type="text" inputMode="search" enterKeyHint="search" maxLength={80} value={typed} onChange={(e) => setTyped(e.target.value)} /></label>
+      <label className="field">{kind === "campaigns" ? "Title or agency" : "Name"}<input className="input" type="text" inputMode="search" enterKeyHint="search" maxLength={80} value={typed} onChange={(e) => setTyped(e.target.value)} /></label>
       <button type="submit" className="btn btn-outline">Search {kind}</button>
     </form>
-    {error && <p role="alert" className="msg err">{error}</p>}
+    {error && <p role="alert" className="alert al-err">{error}</p>}
     <p role="status" className="muted small">{q ? `${many(shown.length, "result")} for "${q}"` : `${many(shown.length, "result")} shown`}{shown.length >= 500 ? " (first 500 — search to find the rest)" : ""}</p>
     {!shown.length && <EmptyState title={q ? "No matches" : `No ${kind} yet`}>{q ? <><p>No {kind} match “{q}”. Check the spelling, or clear the search.</p><button type="button" className="btn btn-primary" onClick={() => { setTyped(""); setQ(""); }}>Clear search</button></> : <p>{names[kind]} will appear here as people join.</p>}</EmptyState>}
-    {failed && <p role="alert" className="msg err">{failed}</p>}
-    {shown.length > 0 && <table className="fl-table">
+    {failed && <p role="alert" className="alert al-err">{failed}</p>}
+    {shown.length > 0 && <div className="table-wrap"><table className="fl-table">
       <thead><tr><th scope="col">{kind === "campaigns" ? "Title" : "Name"}</th><th scope="col">Details</th>{kind === "campaigns" && <th scope="col">Actions</th>}</tr></thead>
       <tbody>{shown.map(({ id, title, detail, live, featured, removable }) => (
         <tr key={id}>
@@ -67,7 +67,7 @@ function List({ kind }: { kind: Kind }) {
           </div></td>}
         </tr>
       ))}</tbody>
-    </table>}
+    </table></div>}
   </>);
 }
 
@@ -75,7 +75,7 @@ export default function AdminLists() {
   const [kind, setKind] = useState<Kind>("users");
   // Header nav: Campaigns lands on ?kind=campaigns, Users on the plain list.
   useEffect(() => { const k = new URLSearchParams(location.search).get("kind"); if (k === "campaigns" || k === "agencies" || k === "users") setKind(k); }, []);
-  return (<div className="ad">
+  return (<div className="page ad-page">
     <h1>{names[kind]}</h1>
     <Tabs label="List" value={kind} onChange={setKind} tabs={(Object.keys(names) as Kind[]).map((k) => ({ key: k, label: names[k] }))} />
     {/* A new key drops the old rows, so one kind is never read as another. */}

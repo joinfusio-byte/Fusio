@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ConfirmDialog } from "@fusio/ui";
+import { ConfirmDialog, PageHeader } from "@fusio/ui";
 import { api, useLoad } from "../../../../../lib/api";
 import { Pending } from "../../../load";
 import { NeedsProfile } from "../tools";
@@ -29,37 +29,33 @@ export default function Kit() {
   // Phones have their own share menu. Elsewhere the link is copied.
   const share = () => (typeof navigator.share === "function" ? navigator.share({ title: "My media kit", url }).catch(() => {}) : copy());
   return (
-    <div className="tl">
-      <Link className="tl-back" href="/profile">Back to profile</Link>
-      <header className="tl-hero">
-        <h1>Media <b>kit</b></h1>
-        <p><span className={url ? "tl-state on" : "tl-state"}>{url ? "On" : "Off"}</span> {url ? "Anyone with the link can see it." : "No one can see it."}</p>
-      </header>
-      <div className="tl-split even">
-        <section className="card">
+    <div className="page">
+      <PageHeader title="Media kit" sub={url ? "On. Anyone with the link can see it." : "Off. No one can see it."}><Link className="link" href="/profile">Back to profile</Link></PageHeader>
+      <div className="g2">
+        <section className="card col">
           <h2>What it shows</h2>
           <p>Your name, photo, niche, area, followers, lowest rate, portfolio links and Work Passport summary. Your phone number is never added.</p>
-          {url && <Link className="btn btn-outline" href={`/kit/${data.code}`}>View media kit</Link>}
+          {url && <Link className="btn btn-secondary" href={`/kit/${data.code}`}>View media kit</Link>}
         </section>
-        <section className="card">
+        <section className="card col">
           <h2>Share it</h2>
           {url ? <>
             <label>Your link<input className="input" readOnly value={url} onFocus={(e) => e.target.select()} /></label>
-            <div className="tl-sticky">
+            <div className="col tight">
               <button type="button" className="btn btn-primary" onClick={() => void share()}>Share media kit</button>
-              <button type="button" className="btn btn-outline" onClick={() => void copy()}>Copy link</button>
+              <button type="button" className="btn btn-secondary" onClick={() => void copy()}>Copy link</button>
             </div>
             <ConfirmDialog trigger="Make a new link" title="Make a new link?" onConfirm={() => run("/me/kit/new", "POST", "New link made. The old one no longer works.")}>The old link stops working at once.</ConfirmDialog>
             <ConfirmDialog trigger="Turn off media kit" title="Turn your media kit off?" onConfirm={() => run("/me/kit", "DELETE", "Media kit is off.")}>The link stops working at once. Turning it on again makes a new link.</ConfirmDialog>
           </> : <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run("/me/kit", "POST", "Media kit is on.")}>Turn on media kit</button>}
         </section>
       </div>
-      {!url && <section className="tl-sample" aria-label="Sample media kit">
+      {!url && <section className="card card-line col tl-sample" aria-label="Sample media kit">
         <p>Sample of the page brands would see</p>
         <div className="tl-sample-id"><i aria-hidden /><span><b>Your name</b><small>Your niche · Your area</small></span></div>
         <ul><li>Followers</li><li>Lowest rate</li><li>Portfolio links</li><li>Work Passport</li></ul>
       </section>}
-      {note && <p role={note.ok ? "status" : "alert"} className={note.ok ? "done" : "msg err"}>{note.text}</p>}
+      {note && <p role={note.ok ? "status" : "alert"} className={note.ok ? "small" : "err"}>{note.text}</p>}
     </div>
   );
 }

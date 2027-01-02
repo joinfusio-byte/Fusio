@@ -13,6 +13,6 @@ export function PushToggle({ side }: { side: "creator" | "agency" | "admin" }) {
   const change = () => { setNote(""); (on ? turnOff(side) : turnOn(side)).then(() => setOn(!on), (e: Error) => setNote(e.message)); };
   return (<>
     <button type="button" className="btn btn-soft" onClick={change}>{on ? "Turn off phone alerts" : "Turn on phone alerts"}</button>
-    {note && <p role="alert" className="msg err">{note}</p>}
+    {note && <p role="alert" className="alert al-err">{note}</p>}
   </>);
 }

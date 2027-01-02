@@ -10,7 +10,7 @@ Nothing here has been built or tried. Only the creator app is listed; agency and
 - [ ] Hosting plan. Check that the current Vercel and Supabase plans allow a public, commercial app.
 
 ## Web app, before packaging
-- [ ] The live site has the UI reset deployed, and light and dark were checked on an Android phone.
+- [ ] The live site has the UI reset deployed, and the light theme was checked on an Android phone.
 - [ ] `https://YOUR-DOMAIN/manifest.webmanifest` opens and both icons load.
 - [ ] Offline: with flight mode on, the offline page shows.
 - [ ] Privacy and terms had the lawyer check.

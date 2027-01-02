@@ -1,7 +1,7 @@
 # Fusio Documentation
 
 **Status:** deployed for testing, not ready for real users (see HANDOFF.md)  
-**Last updated:** 31 December 2026  
+**Last updated:** 2 January 2027  
 **Product:** Hyperlocal influencer-marketing marketplace combined with a creator community  
 **Initial market:** Coimbatore, India  
 **Planned expansion:** Chennai, Bengaluru, Kochi and other Indian cities
@@ -21,13 +21,12 @@ Fusio connects influencers/content creators, PR and influencer-marketing agencie
 9. [Claude Development Prompt](09-claude-development-prompt.md)
 10. [Decisions and Open Questions](10-decisions-and-open-questions.md)
 11. [MVP Backlog and Acceptance Criteria](11-mvp-backlog-and-acceptance-criteria.md)
-12. [UIkit Reference Gap Analysis](12-uikit-reference-gap-analysis.md)
 13. [Services and accounts](13-services-and-accounts.md)
 14. [Security review](14-security-review.md)
 15. [Lawyer pack](15-lawyer-pack.md)
 - [Instagram connection](19-instagram.md)
 - [Play Store release checklist](20-play-store-twa.md)
-- [UI reset plan](ui-reset/PLAN.md)
+- Archived design history: [older UI docs and batches](archive/)
 - [Handoff](HANDOFF.md)
 - [Phase 0 Plan (approved)](PHASE-0-PLAN.md)
 - Proposals: [PR shortlist](proposals/16-pr-shortlist-proposal.md), [Circles](proposals/17-circles-proposal.md), [Passport and tools](proposals/18-passport-tools-proposal.md)
@@ -49,7 +48,7 @@ Fusio connects influencers/content creators, PR and influencer-marketing agencie
 
 ## Related design artifact
 
-A visual, interactive **Fusio UI Kit v1.1** has been created as the design-system reference (the HTML file was removed in UI reset 5c-6). These Markdown files are the written source of truth for product, design and engineering decisions. If the visual kit and these documents ever disagree, update both in the same change.
+The design system is code plus two documents: `03-ui-ux-design.md` (direction, standards, navigation, states) and `04-ui-kit-design-system.md` (the component contract), implemented in `packages/ui`. The UI is being rebuilt screen by screen since 2 January 2027 (progress in HANDOFF.md); earlier UI docs are in `archive/`.
 
 ## How to maintain these documents
 

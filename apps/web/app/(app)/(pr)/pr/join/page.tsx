@@ -17,12 +17,12 @@ export default function PrJoin() {
     api<{ campaignId: string }>("creator", "/pr/accept", "POST", { token: location.hash.slice(1) }).then((r) => { keepInvite(""); setState({ done: r.campaignId }); }, (e: Error) => setState({ failed: e.message }));
   };
   return (<AuthShell promises={false}>
-      {state.done ? <><Icon name="check" /><h1>You are in</h1><p className="fa-sub" role="status">You can now build the shortlist sheet for this campaign.</p><Link className="fa-button" href={`/pr/${state.done}`}>Open sheet</Link></> : <>
+      {state.done ? <><Icon name="check" /><h1>You are in</h1><p className="muted" role="status">You can now build the shortlist sheet for this campaign.</p><Link className="btn btn-primary btn-lg btn-block" href={`/pr/${state.done}`}>Open sheet</Link></> : <>
         <Icon name="mail" />
         <h1>Agency invite</h1>
-        <p className="fa-sub">An agency or brand invited you to build a creator shortlist for one campaign. Log in with your Fusio account first, and you will come back here to accept. This invite is separate from the approved PR role.</p>
-        {state.failed && <p role="alert" className="msg err">{state.failed}</p>}
-        <button type="button" className="fa-button" disabled={state.busy} aria-busy={state.busy} onClick={join}>{state.busy ? "Accepting" : "Accept invite"}</button>
+        <p className="muted">An agency or brand invited you to build a creator shortlist for one campaign. Log in with your Fusio account first, and you will come back here to accept. This invite is separate from the approved PR role.</p>
+        {state.failed && <p role="alert" className="alert al-err">{state.failed}</p>}
+        <button type="button" className="btn btn-primary btn-lg btn-block" disabled={state.busy} aria-busy={state.busy} onClick={join}>{state.busy ? "Accepting" : "Accept invite"}</button>
         <Link className="btn btn-ghost" href="/login">Log in first</Link>
       </>}
   </AuthShell>);

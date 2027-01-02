@@ -1,5 +1,5 @@
 // One place decides each campaign's status, next step and date, so all four screens agree.
-import { deriveStep } from "@fusio/types";
+import { deriveStep } from "@fusio/types/steps";
 import { inr, type Application, type ApiCampaign } from "./api";
 import type { Work } from "./work";
 

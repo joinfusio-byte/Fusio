@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { use, useCallback, useState } from "react";
-import { ConfirmDialog } from "@fusio/ui";
+import { use, useCallback, useEffect, useState } from "react";
+import { ConfirmDialog, PageHeader } from "@fusio/ui";
 import { api, inr, useLoad } from "../../../../../../lib/api";
 import { Pending } from "../../../../load";
 import "../../../../../../features/profile/profile.css";
@@ -13,16 +13,16 @@ export default function InvoicePage({ params }: { params: Promise<{ id: string }
   const load = useCallback(() => api<Invoice>("creator", `/me/invoices/${encodeURIComponent(id)}`), [id]);
   const { data, error, reload } = useLoad(load);
   const [failed, setFailed] = useState("");
+  // "Save as PDF" takes the file name from the page title.
+  useEffect(() => { if (data) document.title = `Invoice ${data.number} - Fusio`; }, [data]);
   if (!data) return <Pending error={error} retry={reload} />;
   const issued = new Date(data.issuedOn).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const cancel = () => { setFailed(""); void api("creator", `/me/invoices/${encodeURIComponent(id)}/cancel`, "POST").then(reload, (e: Error) => setFailed(e.message)); };
   return (
-    <div className="tl">
-      <header className="tl-hero no-print">
-        <Link className="tl-back" href="/profile/invoices">Back to invoices</Link>
-        <h1>Invoice <b>{data.number}</b></h1>
-        <p><span className="tl-state">{data.cancelledAt ? "Cancelled" : "Ready"}</span></p>
-      </header>
+    <div className="page">
+      <div className="no-print">
+        <PageHeader title={`Invoice ${data.number}`} sub={data.cancelledAt ? "Cancelled" : "Ready"}><Link className="link" href="/profile/invoices">Back to invoices</Link></PageHeader>
+      </div>
       <div className="tl-split">
       <section className="inv-sheet" aria-label={`Invoice ${data.number}`}>
         {data.cancelledAt && <p className="inv-cancelled">CANCELLED</p>}
@@ -38,12 +38,12 @@ export default function InvoicePage({ params }: { params: Promise<{ id: string }
           </tbody>
         </table>
       </section>
-      <div className="tl-sticky no-print">
+      <div className="col tight no-print">
         <button type="button" className="btn btn-primary" onClick={() => window.print()}>Print or save as PDF</button>
         {!data.cancelledAt && <ConfirmDialog trigger="Cancel invoice" title={`Cancel invoice ${data.number}?`} onConfirm={cancel}>It stays in your list marked Cancelled. This cannot be undone.</ConfirmDialog>}
       </div>
       </div>
-      {failed && <p role="alert" className="msg err no-print">{failed}</p>}
+      {failed && <p role="alert" className="err no-print">{failed}</p>}
     </div>
   );
 }

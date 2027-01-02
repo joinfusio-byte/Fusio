@@ -1,0 +1,36 @@
+/* Work cards. Layout only; colour and type come from tokens. */
+.wk-jump a { min-height: 44px; }
+.wk-grid { display: grid; gap: var(--grid-gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; }
+.wk-card { display: grid; gap: var(--space-4); align-content: start; min-width: 0; scroll-margin-top: 88px; }
+.wk-card.attention { box-shadow: inset 0 0 0 2px var(--primary); }
+.wk-top { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.wk-logo { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--blush); font: var(--fw-bold) var(--fs-label)/1 var(--font-display); }
+.wk-who { display: grid; flex: 1; min-width: 0; font-size: var(--fs-small); color: var(--text-muted); }
+.wk-who b { color: var(--text); font-size: var(--fs-label); overflow-wrap: anywhere; }
+.wk-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+.wk-title { font: var(--fw-semibold) var(--fs-h3)/1.35 var(--font-display); overflow-wrap: anywhere; }
+.wk-pay { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); color: var(--text-muted); font-size: var(--fs-small); }
+.wk-pay .money { color: var(--text); font-size: 26px; }
+.wk-facts small { display: block; color: var(--text-muted); font-weight: 400; font-size: var(--fs-small); }
+.wk-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.wk-foot > .btn-primary { margin-left: auto; }
+.wk-quiet { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.wk-card summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: var(--fw-medium); }
+@media (max-width: 767px) { .wk-foot > .btn-primary { width: 100%; } }
+.wk-list { display: grid; gap: var(--space-2); }
+.wk-notice { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 2px var(--space-3); min-height: 64px; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--surface); }
+.wk-notice.unread { background: var(--primary-soft); }
+.wk-notice > .wk-logo { grid-row: span 2; }
+.wk-when, .wk-go, .wk-sent, .wk-note figcaption { font-size: var(--fs-small); color: var(--text-muted); }
+.wk-go { grid-column: 2 / -1; color: var(--link); font-weight: var(--fw-medium); }
+.wk-sent { overflow-wrap: anywhere; }
+.wk-note { margin: 0; padding: var(--space-4); border-radius: var(--radius-lg); background: var(--primary-soft); }
+.wk-note blockquote { margin: var(--space-1) 0 0; overflow-wrap: anywhere; }
+.wk-form { display: grid; gap: var(--space-2); }
+.wk-input, .wk-field { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.wk-field { flex: 1 1 100%; }
+.wk-field .input { flex: 1 1 180px; min-width: 0; }
+.wk-input > .btn { width: 100%; }
+.wk-save { width: 44px; height: 44px; }
+.wk-toast { position: fixed; z-index: 30; left: var(--tabbar-inset); right: var(--tabbar-inset); bottom: calc(var(--tabbar-h) + var(--tabbar-inset) * 2 + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); max-width: 420px; margin: 0 auto; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--primary); color: var(--primary-foreground); }
+@media (min-width: 768px) { .wk-toast { bottom: var(--space-5); } }

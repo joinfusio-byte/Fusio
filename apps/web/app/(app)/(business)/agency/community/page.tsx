@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { EmptyState, Select } from "@fusio/ui";
+import { EmptyState, PageHeader, Select } from "@fusio/ui";
 import { api, useLoad, apiAll } from "../../../../../lib/api";
 import { Pending } from "../../../load";
 import { Room } from "../../../../../features/circles/room";
@@ -17,11 +17,10 @@ export default function AgencyCommunity() {
   const [picked, setPicked] = useState("");
   if (!data) return <Pending error={error} retry={reload} />;
   const current = data.find((c) => c.id === picked) ?? data[0];
-  if (!current) return (<><h1>Circles</h1><EmptyState title="No published campaign yet"><p>Publish a campaign and its room for selected creators appears here.</p><Link className="btn btn-primary" href="/agency/campaigns">Open campaigns</Link></EmptyState></>);
-  return (<>
-    <h1>Circles</h1>
-    <p className="muted">Campaign rooms for the creators on each campaign.</p>
+  if (!current) return (<div className="page"><PageHeader title="Circles" /><EmptyState title="No published campaign yet" action={<Link className="btn btn-primary" href="/agency/campaigns">Open campaigns</Link>}>Publish a campaign and its room for selected creators appears here.</EmptyState></div>);
+  const intro = (<>
+    <PageHeader title="Circles" sub="Campaign rooms for the creators on each campaign." />
     <Select label="Campaign" value={current.id} onChange={setPicked} options={data.map((c) => [c.id, c.title] as const)} />
-    <Room key={current.id} campaignId={current.id} side="agency" />
   </>);
+  return <Room key={current.id} campaignId={current.id} side="agency" intro={intro} />;
 }

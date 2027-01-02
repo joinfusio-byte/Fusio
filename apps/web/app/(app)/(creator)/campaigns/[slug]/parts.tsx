@@ -7,6 +7,8 @@ export const date = (d: string, options: Intl.DateTimeFormatOptions = { weekday:
   new Date(`${d.slice(0, 10)}T00:00:00`).toLocaleDateString("en-IN", options);
 
 export const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
+/** City and area for one line, without saying the same name twice. */
+export const places = (...names: (string | undefined)[]) => [...new Map(names.flatMap((n) => (n?.trim() ? [[n.trim().toLowerCase(), n.trim()] as const] : []))).values()];
 export const spotsText = (left?: number) => (left === undefined ? "" : left === 0 ? "No spots left" : `${left} ${left === 1 ? "spot" : "spots"} left`);
 
 export function summary(c: ApiCampaign) {
@@ -24,7 +26,7 @@ export function summary(c: ApiCampaign) {
 }
 
 export function Badge({ kind = "paid" }: { kind?: ApiCampaign["payType"] }) {
-  return <span className="cd-badge ink">{kind === "barter" ? "Barter" : kind === "mixed" ? "Paid + barter" : "Paid"}</span>;
+  return <span className={`badge ${kind === "paid" ? "b-paid" : "b-barter"}`}>{kind === "barter" ? "Barter" : kind === "mixed" ? "Paid + barter" : "Paid"}</span>;
 }
 
 export function Tick({ badge }: { badge?: boolean }) {
@@ -32,5 +34,5 @@ export function Tick({ badge }: { badge?: boolean }) {
 }
 
 export function Verified({ label }: { label: string }) {
-  return <span className="cd-verified"><Tick />{label}</span>;
+  return <span className="badge b-verified"><Tick />{label}</span>;
 }

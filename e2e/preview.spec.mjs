@@ -26,8 +26,8 @@ test("a signed-out visitor sees a shared campaign and is asked to sign in", asyn
   await page.goto("/campaigns/salon-makeover");
   await expect(page.getByRole("heading", { name: "Salon Makeover Series" })).toBeVisible();
   // On a phone the links are in the sheet that the bottom button opens.
-  if (info.project.name === "phone") await page.getByRole("button", { name: "Sign in and apply" }).click();
-  await expect(page.getByRole("link", { name: "Sign in to apply" })).toHaveAttribute("href", "/login?next=/campaigns/salon-makeover");
+  if (info.project.name === "phone") await page.getByRole("button", { name: "Log in to apply" }).click();
+  await expect(page.getByRole("link", { name: "Log in to apply" })).toHaveAttribute("href", "/login?next=/campaigns/salon-makeover");
   await expect(page.getByRole("link", { name: "Open community" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Report/ })).toHaveCount(0);
 });
@@ -51,7 +51,7 @@ test("the admin lists show campaigns and users", async ({ page }) => {
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Users" }).click();
   await expect(page.getByRole("heading", { name: "Users", exact: true })).toBeVisible();
   await expect(page.locator(".fl-table tbody tr").first()).toBeVisible();
-  await page.getByRole("button", { name: "Campaigns" }).click();
+  await page.getByRole("button", { name: "Campaigns", exact: true }).click();
   await expect(page.locator(".fl-table tbody th").filter({ hasText: "Salon Makeover Series" })).toBeVisible();
 });
 

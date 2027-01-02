@@ -20,7 +20,7 @@ export function Review({ side, applicationId, about, review, onSaved }: { side: 
       <p className="muted">You reviewed {about}.</p>
       {review.receivedRating ? <p className="break-all">Their review of you: {review.receivedRating} out of 5{review.receivedComment ? `. ${review.receivedComment}` : ""}</p> : <p className="muted small">Their review of you is not in yet, or was removed.</p>}
       {review.receivedRating ? (sent ? <p role="status" className="muted small">Report sent.</p> : <button type="button" className="btn btn-ghost btn-sm" onClick={report}>Report review</button>) : null}
-      {failed && <p role="alert" className="msg err">{failed}</p>}
+      {failed && <p role="alert" className="err">{failed}</p>}
     </div>
   );
   function save(event: React.FormEvent<HTMLFormElement>) {
@@ -35,10 +35,10 @@ export function Review({ side, applicationId, about, review, onSaved }: { side: 
   return (
     <form className="col" onSubmit={save}>
       <StarRating label={`Rate ${about}`} name="rating" />
-      <label>Comment (optional)<textarea className="input" name="comment" rows={2} maxLength={500} /></label>
+      <label className="field"><span className="label">Comment (optional)</span><textarea className="input" name="comment" rows={2} maxLength={500} /></label>
       <p className="muted small">A review cannot be changed. You see theirs after sending yours.</p>
-      {failed && <p role="alert" className="msg err">{failed}</p>}
-      <button type="submit" className="btn btn-outline" disabled={busy} aria-busy={busy}>{busy ? "Sending" : "Send review"}</button>
+      {failed && <p role="alert" className="err">{failed}</p>}
+      <button type="submit" className="btn btn-secondary" disabled={busy} aria-busy={busy}>{busy ? "Sending" : "Send review"}</button>
     </form>
   );
 }

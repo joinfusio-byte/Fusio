@@ -27,13 +27,16 @@ Markdown docs are the living source of truth. Every meaningful code change must 
 - Secrets server-only and never committed/logged; validate environment at startup
 - Cursor pagination, database constraints/indexes, idempotency, audit logs, rate limits and PII-redacted structured logs
 
-## Design rules (locked palette, replaces all older colour, type and shape rules)
+## Design rules (2 January 2027 redesign; replaces every older colour, type, shape and navigation rule)
 
-- Colours live only in `packages/ui/src/tokens.css`. No page-local colours or variants. Light theme only, WCAG AA.
-- Soft pastel minimalism: 16px cards with a thin border and soft shadow, pill buttons, breathing space, mixed-weight headlines, one next step per screen, inline status.
-- Phone: header of logo and menu; signed-in users get a floating five-tab pill with Home first, Search in the centre and Account last (visitors get none and sign in before browsing); bottom sheets; safe areas; 48px targets. Desktop: creators and visitors use a top header like the landing page, business and admin use a grouped sidebar; no pill.
-- Fonts Plus Jakarta Sans and Inter; Phosphor icons; shadcn/ui primitives; Magic UI on the homepage only.
-- Where `unslop` or older docs disagree, these rules win.
+Full rules: `docs/03-ui-ux-design.md` (direction and standards) and `docs/04-ui-kit-design-system.md` (component contract). Summary:
+
+- Direction "Fable, in lilac": calm, confident, warm. Dusty Lilac palette (plum ink, lilac ground, wash, blush = brand only, sage = verified/paid only, tan = warning/dummy only, violet = links/focus). Colours live only in `packages/ui/src/tokens.css`. Light theme only, WCAG 2.2 AA.
+- Borderless white cards with 24 radius on lilac ground, pill buttons, 16 radius fields and icon tiles, big tight Plus Jakarta Sans display type with mixed weight, Inter body, colour blocks instead of colour sprinkles, one primary action per screen, shadows only on floating things.
+- Phone feels like a native app: large titles, inset list groups, bottom sheets, sticky action bars on pushed screens, safe areas, 48px targets. Signed-in roles get a floating five-tab bar with labels (creator Home, Circles, Discover, Work, Me; PR mode swaps Circles for PR; brand/agency Home, Campaigns, New, Applicants, More; admin Home, Approvals, Users, Reports, More). Visitors get no tab bar and can browse campaigns and circles.
+- Desktop: visitors and creators use a top header, brand/agency/admin use a grouped sidebar.
+- The 8-step thread (`<Thread at={n} />`) is the only signature detail. Dummy data always shows `<DummyBadge />`.
+- Plus Jakarta Sans and Inter; Phosphor icons; Radix/shadcn primitives. Screens build from `@fusio/ui` primitives and the global classes; no screen-level colours, radii, shadows, buttons or fields.
 
 ## Workflow
 

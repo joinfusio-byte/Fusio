@@ -1,41 +1,27 @@
-/* Empty state, skeleton, status steps and dialog, moved from kit.css. Load after components.css. */
-.step-flow{display:flex;align-items:flex-start}
-.step-flow .st{flex:1;min-width:0;text-align:center;position:relative;font-size:var(--fs-caption);font-weight:600;line-height:1.3;overflow-wrap:anywhere;color:var(--text-muted);padding:0 2px}
-.step-flow .st:before{content:"";position:absolute;top:17px;left:-50%;width:100%;height:3px;background:var(--border);z-index:0}
-.step-flow .st:first-child:before{display:none}
-.step-flow .st.done:before{background:var(--success)}
-.step-flow .bubble{width:36px;height:36px;flex:none;border-radius:50%;margin:0 auto var(--space-2);display:grid;place-items:center;background:var(--surface);border:2.5px solid var(--border);position:relative;z-index:1;font-size:var(--fs-small);line-height:1}
-.step-flow .bubble svg{display:block;width:16px;height:16px;flex:none}
-.step-flow .st.done{color:var(--success)}
-.step-flow .st.done .bubble{background:var(--success);border-color:var(--success);color:var(--primary-foreground)}
-.step-flow .st.now{color:var(--primary)}
-.step-flow .st.now .bubble{border-color:var(--primary);color:var(--primary);box-shadow:var(--focus-ring)}
-.modal{background:var(--surface);border-radius:var(--radius-lg);max-width:min(520px,calc(100vw - 32px));width:100%;padding:var(--space-5);box-shadow:var(--sh-lg);animation:pop var(--dur) var(--ease);max-height:88dvh;overflow:auto;overflow-wrap:anywhere}
-.skel{border-radius:var(--radius-md);background:var(--surface-2);min-height:12px}
-.empty{text-align:center;padding:var(--space-6) var(--space-4);display:grid;justify-items:center;align-content:center;gap:var(--space-2);min-width:0}
-.empty .ill{width:52px;height:52px;border-radius:var(--radius-lg);background:var(--surface-2);display:grid;place-items:center;color:var(--primary)}
-.empty .ill svg{display:block;width:26px;height:26px;flex:none}
-.empty :is(h2,h4){font-size:var(--fs-body-lg);line-height:1.3;overflow-wrap:anywhere}
-.empty p{color:var(--text-muted);font-size:var(--fs-label);line-height:1.5;max-width:40ch;overflow-wrap:anywhere}
-.empty :is(.btn,.chip,.link){margin-top:var(--space-2)}
-dialog.modal{margin:auto;border:0;color:var(--text);width:min(420px,calc(100vw - 32px));max-width:calc(100vw - 32px)}
-dialog.modal::backdrop{background:rgba(43,38,51,.52)}
-ol.step-flow{list-style:none;margin:var(--space-2) 0 0;padding:0}
-@media(max-width:600px){
-ol.step-flow{display:grid;gap:var(--space-2)}
-.step-flow .st{display:flex;align-items:center;gap:var(--space-3);text-align:left;font-size:var(--fs-small)}
-.step-flow .st:before{display:none}
-.step-flow .bubble{margin:0;flex:none}
-}
-.skel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--space-3)}
-/* A closed dialog stays hidden, even inside a row that sets display on its children. */
-dialog:not([open]){display:none!important}
-/* Confirm row: both buttons one height; on a phone they share the width
-   instead of wrapping at different sizes. */
-.modal .modal-actions{justify-content:flex-end}
-.modal .modal-actions>.btn{min-width:104px}
-@media(max-width:480px){
-.modal{padding:var(--space-4)}
-.modal .modal-actions{display:grid;grid-template-columns:1fr 1fr}
-.modal .modal-actions>.btn{min-width:0;width:100%}
-}
+/* Empty state, skeleton, status steps and confirm dialog. Load after components.css. */
+.empty { display: grid; justify-items: center; align-content: center; gap: var(--space-3); padding: var(--space-10) var(--space-5); text-align: center; background: var(--surface); border-radius: var(--radius-card); min-width: 0; }
+.empty .ill { width: 56px; height: 56px; border-radius: var(--radius-xl); background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; }
+.empty .ill svg { width: 26px; height: 26px; }
+.empty :is(h2, h3, h4) { font-size: var(--fs-h3); font-weight: var(--fw-bold); }
+.empty p { color: var(--text-muted); font-size: var(--fs-label); max-width: 38ch; }
+.empty :is(.btn, .link) { margin-top: var(--space-2); }
+
+.skel { border-radius: var(--radius-md); background: linear-gradient(90deg, var(--primary-soft) 0%, var(--surface-2) 50%, var(--primary-soft) 100%); background-size: 200% 100%; animation: shimmer 1400ms var(--ease-out) infinite; min-height: 12px; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.skel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--grid-gap); }
+
+ol.step-flow { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.step-flow .st { display: flex; align-items: center; gap: var(--space-3); min-height: 40px; font-size: var(--fs-label); color: var(--text-muted); position: relative; }
+.step-flow .bubble { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--border-strong); font: var(--fw-bold) var(--fs-caption)/1 var(--font-body); }
+.step-flow .bubble svg { width: 14px; height: 14px; }
+.step-flow .st.done { color: var(--text); }
+.step-flow .st.done .bubble { background: var(--primary); color: var(--primary-foreground); box-shadow: none; }
+.step-flow .st.now { color: var(--text); font-weight: var(--fw-semibold); }
+.step-flow .st.now .bubble { box-shadow: inset 0 0 0 2px var(--violet), 0 0 0 4px var(--primary-soft); color: var(--violet); }
+
+.modal { background: var(--surface); border-radius: var(--radius-sheet); width: min(440px, calc(100vw - 32px)); max-width: calc(100vw - 32px); max-height: 88dvh; overflow: auto; padding: var(--space-6); box-shadow: var(--shadow-3); overflow-wrap: anywhere; }
+dialog.modal { margin: auto; border: 0; color: var(--text); }
+dialog.modal::backdrop { background: var(--scrim); }
+dialog:not([open]) { display: none !important; }
+.modal h2 { font-size: var(--fs-title); }
+.modal .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-2); }

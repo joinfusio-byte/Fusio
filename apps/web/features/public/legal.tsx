@@ -6,12 +6,10 @@ export type LegalSection = [title: string, ...paragraphs: string[]];
 export function LegalPage({ title, updated, sections }: { title: string; updated: string; sections: LegalSection[] }) {
   const id = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
   return (
-    <div className="pb pb-inapp pb-legal">
-      <header><h1>{title}</h1><p>Draft, not yet checked by a lawyer. Last updated {updated}.</p></header>
-      <nav aria-label="Contents">{sections.map(([head]) => <a key={head} href={`#${id(head)}`}>{head}</a>)}</nav>
-      <div className="pb-section">
-        {sections.map(([head, ...text]) => <section key={head} id={id(head)} className="pb-card"><h2>{head}</h2>{text.map((p) => <p key={p}>{p}</p>)}</section>)}
-      </div>
+    <div className="page page-narrow pl">
+      <header className="page-head"><div><h1>{title}</h1><p>Draft, not yet checked by a lawyer. Last updated {updated}.</p></div></header>
+      <nav className="chips" aria-label="Contents">{sections.map(([head]) => <a key={head} className="chip" href={`#${id(head)}`}>{head}</a>)}</nav>
+      {sections.map(([head, ...text]) => <section key={head} id={id(head)} className="card pl-text"><h2>{head}</h2>{text.map((p) => <p key={p}>{p}</p>)}</section>)}
     </div>
   );
 }

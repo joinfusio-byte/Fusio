@@ -20,6 +20,9 @@
 | 27 Dec 2026 | No real payments/escrow in MVP | Validate marketplace before legal/financial complexity |
 | 27 Dec 2026 | No Instagram scraping | Platform, reliability and compliance risk |
 | 27 Dec 2026 | Opus for architecture, Sonnet for feature development | Balances reasoning quality, speed and cost |
+| 2 Jan 2027 | Complete UI/UX rebuild, direction "Fable, in lilac" (docs/03, docs/04) | Context: earlier screens had drifted across many UI batches and no longer read as one product. Alternatives: polish the existing screens, or keep the layout and change colour only; both rejected by the owner in favour of a from-scratch rebuild. Consequences: new tokens, primitives, shell and every screen; older UI docs archived in docs/archive; URLs unchanged so API notifications, e2e tests and per-host routing keep working |
+| 2 Jan 2027 | Phone navigation per role with a labelled floating tab bar; visitors browse without signing in | Native app patterns (Apple HIG, Material 3). Replaces the single Search-centred pill and the phone sign-in gate for visitors, matching the product brief that visitors browse campaigns and circles |
+| 2 Jan 2027 | Palette additions: secondary and muted text, input border, error colour, chip text colours | The Dusty Lilac set had no secondary text, no error colour, and violet and the hairline border fail WCAG where they were used; each addition is checked for AA contrast in docs/03 |
 
 ## 2. Assumptions to validate
 
@@ -185,3 +188,6 @@ D1–D12 approved as recommended. Alternatives, context and consequences: [PHASE
 | 31 Dec 2026 | Owner said no left sidebar. Creators keep the top header on desktop. Agency and admin side menus are unchanged. |
 | 31 Dec 2026 | Removed the `/ui-kit` route and the sample campaign data. Three title-to-address pairs stay in `apps/web/lib/campaign.ts`. Alternative: keep both. Consequence: campaign URLs are unchanged; there is no in-app component showcase. |
 | 31 Dec 2026 | Icons are Phosphor (`@phosphor-icons/react`), and the `ui-kit/` folder is deleted. Alternative: Lucide, as the UI reset brief first said. Decided by the owner. |
+| 2 Jan 2027 | Owner asked for creator consents and the business screens on the new primitives. Claude chose: applicant filters in a bottom sheet below 1024px; the campaign preview is the real creator card plus a short list of terms; monthly profit as rows; a confirm step before cancelling an invoice. Alternatives: filters inline; a separate preview design; keeping the upright bars; cancel on one press. Consequence: one more press to filter on a phone and to cancel an invoice. |
+| 2 Jan 2027 | Owner asked to continue the redesign with PR mode and the invited PR sheets. Claude chose: reuse the business screens' layout pieces; keep the sheet as one table that becomes cards below 1024px, at full window width on desktop; rebuild the admin PR request queue too, as it shared the removed styles. Alternatives: a second set of PR styles; separate phone and desktop sheets; leave the queue on the old styles. Consequence: PR screens now look like the business screens. |
+| 2 Jan 2027 | Owner sent creator screenshots to be fixed. Claude chose: on desktop the campaign page shows pay, dates, Share and Save only in the side card; phones and tablets keep them in the page. Alternative: keep both copies. Consequence: one place to read and act on desktop. |

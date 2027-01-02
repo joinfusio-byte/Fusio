@@ -16,22 +16,22 @@ export default function MediaKit({ params }: { params: Promise<{ code: string }>
   }), [code]);
   const { data, error, reload } = useLoad(load);
   if (data === undefined) return error
-    ? <div className="tl"><h1>Could not load</h1><p role="alert">{error}</p><button type="button" className="btn btn-primary" onClick={() => void reload()}>Try again</button></div>
+    ? <div className="page page-narrow"><h1>Could not load</h1><p role="alert">{error}</p><button type="button" className="btn btn-primary" onClick={() => void reload()}>Try again</button></div>
     : <Pending retry={reload} />;
-  if (data === null) return <div className="tl"><h1>This media kit is not available</h1><p>The creator may have turned it off or made a new link.</p><Link className="btn btn-outline" href="/home">Browse campaigns</Link></div>;
+  if (data === null) return <div className="page page-narrow"><h1>This media kit is not available</h1><p>The creator may have turned it off or made a new link.</p><Link className="btn btn-secondary" href="/home">Browse campaigns</Link></div>;
   return (
-    <article className="tl">
-      <div className="tl-person">
-        {data.photoUrl && <img src={data.photoUrl} alt={`Photo of ${data.name}`} />}
+    <article className="page page-narrow">
+      <div className="row">
+        {data.photoUrl && <img className="avatar xl" src={data.photoUrl} alt={`Photo of ${data.name}`} />}
         <div><h1>{data.name}</h1><p>{data.niche} · {data.area}</p></div>
       </div>
-      <p><b>{data.followers.toLocaleString("en-IN")} followers</b> <span className="tl-muted">({followerSource(data.followersCheckedOn)})</span></p>
-      {typeof data.avgViews === "number" && <p><b>{data.avgViews.toLocaleString("en-IN")} average reel views</b> <span className="tl-muted">(Synced from Instagram)</span></p>}
-      {typeof data.engagementRate === "number" && <p><b>{data.engagementRate}% engagement</b> <span className="tl-muted">(Synced from Instagram)</span></p>}
-      {data.fromPaise !== null && <p><b>Rates from {inr(data.fromPaise)}</b> <span className="tl-muted">(set by the creator)</span></p>}
+      <p><b>{data.followers.toLocaleString("en-IN")} followers</b> <span className="muted small">({followerSource(data.followersCheckedOn)})</span></p>
+      {typeof data.avgViews === "number" && <p><b>{data.avgViews.toLocaleString("en-IN")} average reel views</b> <span className="muted small">(Synced from Instagram)</span></p>}
+      {typeof data.engagementRate === "number" && <p><b>{data.engagementRate}% engagement</b> <span className="muted small">(Synced from Instagram)</span></p>}
+      {data.fromPaise !== null && <p><b>Rates from {inr(data.fromPaise)}</b> <span className="muted small">(set by the creator)</span></p>}
       <h2>Work on Fusio</h2>
       <Figures summary={data.summary} />
-      {data.portfolio.length > 0 && <><h2>Portfolio</h2><p className="tl-muted">Links added by the creator.</p><ul className="tl-links">{data.portfolio.map((url) => <li key={url} className="break-all"><a href={url} target="_blank" rel="noreferrer nofollow">{url}</a></li>)}</ul></>}
+      {data.portfolio.length > 0 && <><h2>Portfolio</h2><p className="muted small">Links added by the creator.</p><ul className="col tight">{data.portfolio.map((url) => <li key={url} className="break-all"><a className="link" href={url} target="_blank" rel="noreferrer nofollow">{url}</a></li>)}</ul></>}
     </article>
   );
 }

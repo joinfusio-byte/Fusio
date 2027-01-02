@@ -68,12 +68,12 @@ export function FilterFields({ items, followers, f, setF, sort, setSort }: Props
       <label className="check"><input type="checkbox" checked={f.fits} onChange={(e) => setF({ ...f, fits: e.target.checked })} />Only campaigns my follower count fits</label>
     </>)}
     <Select label="Sort by" value={sort} onChange={setSort} options={[["", "Recommended"], ["soon", "Closing soonest"], ["late", "Closing latest"], ["pay", "Highest pay"]]} />
-    {f.min && f.max && Number(f.min) > Number(f.max) && <p role="alert" className="msg err">The lowest pay is more than the highest pay.</p>}
+    {f.min && f.max && Number(f.min) > Number(f.max) && <p role="alert" className="err">The lowest pay is more than the highest pay.</p>}
   </div>);
 }
 
 export function FilterButton({ active, onClick }: { active: number; onClick: () => void }) {
-  return <button type="button" className="p4-filter" aria-haspopup="dialog" aria-label={active ? `Filters (${active})` : "Filters"} onClick={onClick}><SlidersHorizontal size={22} aria-hidden /><span>Filters</span>{active > 0 && <b>{active}</b>}</button>;
+  return <button type="button" className="btn btn-secondary p4-filter" aria-haspopup="dialog" aria-label={active ? `Filters (${active})` : "Filters"} onClick={onClick}><SlidersHorizontal size={22} aria-hidden /><span>Filters</span>{active > 0 && <b>{active}</b>}</button>;
 }
 
 /** The filters in a sheet that slides up from the bottom. */
@@ -88,7 +88,7 @@ export function FilterSheet({ sheet, shown, ...props }: Props & { sheet: RefObje
           <h2 id="filters-title">Filters</h2>
           <FilterFields {...props} />
           <div className="sheet-actions">
-            <button type="button" className="btn btn-outline" disabled={!active} onClick={() => setF({ ...none, q: f.q })}>Clear all filters</button>
+            <button type="button" className="btn btn-secondary" disabled={!active} onClick={() => setF({ ...none, q: f.q })}>Clear all filters</button>
             <button type="button" className="btn btn-primary" onClick={() => sheet.current?.close()}>Show {shown} {shown === 1 ? "campaign" : "campaigns"}</button>
           </div>
         </div>

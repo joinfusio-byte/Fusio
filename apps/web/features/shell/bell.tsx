@@ -48,9 +48,9 @@ export function Bell() {
   const shown = count ?? 0;
   const href = side === "admin" ? "/admin" : side === "agency" ? "/agency/notifications" : "/notifications";
   return (
-    <Link className="bell" href={href} aria-label={shown ? `Notifications, ${shown} new` : "Notifications"}>
+    <Link className="icon-btn" href={href} aria-label={shown ? `Notifications, ${shown} new` : "Notifications"}>
       <BellIcon size={20} aria-hidden />
-      {shown > 0 && <span aria-hidden>{shown > 9 ? "9+" : shown}</span>}
+      {shown > 0 && <b aria-hidden>{shown > 9 ? "9+" : shown}</b>}
     </Link>
   );
 }

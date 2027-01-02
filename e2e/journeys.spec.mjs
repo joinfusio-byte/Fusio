@@ -4,13 +4,13 @@ import { pickDate } from "./pick-date.mjs";
 // Changes API data. Desktop and phone run separately, each on a fresh server.
 test("apply, shortlist, and see the new status", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("dev-creator", "meena"));
-  await page.goto("/home");
-  await page.getByLabel("Search campaigns").fill("restaurant");
-  await page.getByRole("link", { name: "View details" }).click();
+  await page.goto("/discover");
+  await page.getByLabel("Keyword").fill("restaurant");
+  await page.locator(".camp-link").first().click();
   await page.getByRole("button", { name: "Apply now" }).click();
   await page.getByLabel("Your quote").fill("4000");
   await page.getByLabel("Message").fill("Happy to visit on Saturday");
-  await page.getByRole("button", { name: "Submit application" }).click();
+  await page.getByRole("button", { name: "Send application" }).click();
   await expect(page.getByRole("dialog", { name: "Application sent" })).toBeVisible();
   await page.getByRole("button", { name: "Close apply form" }).click();
   await expect(page.getByText("You applied").filter({ visible: true })).toBeVisible();
@@ -61,14 +61,19 @@ test("agency filters and compares applicants", async ({ page }) => {
   await arun.getByLabel("Compare").check();
   const comparison = page.getByRole("region", { name: "Comparison" });
   await expect(comparison.getByRole("columnheader")).toHaveText(["Comparison", "Priya (sample)", "Arun (sample)"]);
-  // On a phone the filters are folded away behind a button.
-  const filters = page.getByRole("button", { name: "Filters and sort" });
-  if (await filters.isVisible()) await filters.click();
-  await page.getByLabel("Followers at least").fill("20000");
+  // On a phone the filters open in a sheet.
+  const filters = page.getByRole("button", { name: /^Filters and sort/ });
+  const phone = await filters.isVisible();
+  const atLeast = async (value) => {
+    if (phone) await filters.click();
+    await page.getByLabel("Followers at least").fill(value);
+    if (phone) await page.getByRole("button", { name: /^Show \d+ applicants?$/ }).click();
+  };
+  await atLeast("20000");
   await expect(arun).toBeVisible();
   await expect(priya).toBeHidden();
   await expect(comparison.getByRole("columnheader")).toHaveCount(3);
-  await page.getByLabel("Followers at least").fill("99999999");
+  await atLeast("99999999");
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(priya).toBeVisible();
   await comparison.getByRole("button", { name: "Clear comparison" }).click();
@@ -79,8 +84,10 @@ test("discover filters open as a sheet on phones", { tag: "@phone" }, async ({ p
   await page.goto("/discover");
   const open = page.getByRole("button", { name: /^Filters/ });
   const sheet = page.getByRole("dialog", { name: "Filters" });
-  await expect(page.getByLabel("Category")).toBeHidden();
+  await expect(page.getByRole("combobox", { name: "Category" })).toBeHidden();
   await open.click();
+  // Pay sits in a section that starts closed.
+  await sheet.getByText("Pay and deadline").click();
   await sheet.getByLabel("Pays at least ₹").fill("99999999");
   await sheet.getByRole("button", { name: "Show 0 campaigns" }).click();
   await expect(sheet).toBeHidden();
@@ -94,9 +101,9 @@ test("discover filters open as a sheet on phones", { tag: "@phone" }, async ({ p
 
 test("new screens: save, notifications and deliverables", async ({ page }) => {
   await page.goto("/home");
-  await page.getByRole("button", { name: "Save", exact: true }).first().click();
+  await page.getByRole("button", { name: "Save campaign" }).first().click();
   await page.goto("/profile");
-  await page.locator(".bell").click();
+  await page.getByRole("link", { name: /^Notifications/ }).first().click();
   await page.getByRole("link", { name: /You were selected/ }).click();
   await expect(page.getByRole("heading", { name: "Deliverables" })).toBeVisible();
 });
@@ -120,8 +127,8 @@ test("submit content, ask for changes, approve and mark paid", async ({ page }) 
   const submit = async (url) => {
     await page.goto("/deliverables");
     await page.getByLabel("Content link").fill(url);
-    await page.getByRole("button", { name: "Submit link" }).click();
-    await expect(page.getByText("Waiting for review")).toBeVisible();
+    await page.getByRole("button", { name: /^Send (content|updated) link$/ }).click();
+    await expect(page.getByRole("article").filter({ hasText: "Weekend Fashion Edit" }).getByText(/is checking it/)).toBeVisible();
   };
   const card = page.getByRole("article").filter({ hasText: "Arun" }).filter({ hasText: "Weekend Fashion Edit" });
   await submit("https://example.com/first");
@@ -171,14 +178,15 @@ test("agency saves a draft, publishes it, and creators see it", async ({ page })
   await page.getByLabel("Description").fill("Visit the shop and post one reel about your visit.");
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page.getByRole("status")).toContainText("Draft saved");
-  await page.locator(".p8-tabs").getByRole("button", { name: "Your campaigns" }).click();
+  await page.goto("/agency/campaigns");
   const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Bakery opening week" }) }).filter({ hasText: "Draft" });
   await card.getByRole("button", { name: "Publish" }).click();
   await page.getByRole("dialog").getByRole("button", { name: /confirm|publish/i }).click();
   await expect(page.getByRole("status")).toHaveText("Campaign published.");
-  await page.goto("/home");
+  await page.goto("/discover");
+  await page.getByLabel("Keyword").fill("Bakery opening week");
   await expect(page.getByRole("heading", { name: "Bakery opening week" })).toBeVisible();
-  await page.goto("/agency/new#yours");
+  await page.goto("/agency/campaigns");
   await page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Bakery opening week" }) }).getByRole("button", { name: "Close" }).click();
   await page.getByRole("dialog").getByRole("button", { name: /confirm|close/i }).last().click();
   await expect(page.getByRole("status")).toHaveText("Campaign closed.");

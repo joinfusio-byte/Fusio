@@ -22,7 +22,6 @@ Before planning or writing code, read all of these files completely:
 - docs/09-claude-development-prompt.md
 - docs/10-decisions-and-open-questions.md
 - docs/11-mvp-backlog-and-acceptance-criteria.md
-- docs/12-uikit-reference-gap-analysis.md
 
 Treat the Markdown documents as the living source of truth and the HTML UI kit as the visual/interactive design-system reference. If they disagree, stop, identify the conflict, recommend the correct version, and ask me before silently choosing one.
 
@@ -39,7 +38,6 @@ After every phase and every meaningful feature, update whichever documents are a
 - Phase status/next steps: docs/08-development-roadmap.md
 - Decisions, assumptions and resolved/open questions: docs/10-decisions-and-open-questions.md
 - Backlog and acceptance-criteria status: docs/11-mvp-backlog-and-acceptance-criteria.md
-- Component completeness: docs/12-uikit-reference-gap-analysis.md
 - Index/status/date: docs/README.md
 
 Also maintain:

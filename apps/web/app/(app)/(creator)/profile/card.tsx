@@ -10,24 +10,23 @@ export function AgencyCard({ data, live }: { data: CardData; live?: boolean }) {
   const stats = ([["Followers", data.followers, ""], ["Avg views", data.avgViews, ""], ["Engagement", data.engagementRate, "%"]] as const)
     .flatMap(([label, n, end]) => (n == null ? [] : [[label, new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 }).format(n) + end] as const]));
   return (
-    <article className="p7-card">
-      <div className="p7-band" />
-      <div className="p7-body">
-        <div className="p7-id">
-          <div className="p7-avatar">{data.photoUrl ? <img src={data.photoUrl} alt={`Photo of ${data.name}`} /> : <span aria-hidden>{data.name[0]?.toUpperCase() ?? "?"}</span>}</div>
+    <article className="card col">
+      <div className="col">
+        <div className="row">
+          <div className="avatar xl">{data.photoUrl ? <img src={data.photoUrl} alt={`Photo of ${data.name}`} /> : <span aria-hidden>{data.name[0]?.toUpperCase() ?? "?"}</span>}</div>
           <div>
             <h2>{data.name || "Your name"}</h2>
-            <p className="p7-muted">{[data.niche, data.area, data.languages].filter(Boolean).join(" · ")}</p>
+            <p className="muted small">{[data.niche, data.area, data.languages].filter(Boolean).join(" · ")}</p>
             {handle && <p>{live ? `@${handle}` : <a href={`https://www.instagram.com/${handle}/`} target="_blank" rel="noreferrer">@{handle} on Instagram</a>}{data.instagramVerified && <> <span className="badge b-selected">Verified</span></>}</p>}
           </div>
         </div>
         {/* Only numbers that exist get a tile. */}
-        {stats.length > 0 && <dl className="p7-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
-        <p className="p7-muted">Followers: {followerSource(data.followersCheckedOn)}.{(data.avgViews != null || data.engagementRate != null) && ` Views and engagement: ${isSynced(data.followersCheckedOn) ? "Synced from Instagram" : "Self-reported"}.`}</p>
-        {data.reviewText && <p className="p7-muted">{data.reviewText}</p>}
+        {stats.length > 0 && <dl className="kv">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+        <p className="muted small">Followers: {followerSource(data.followersCheckedOn)}.{(data.avgViews != null || data.engagementRate != null) && ` Views and engagement: ${isSynced(data.followersCheckedOn) ? "Synced from Instagram" : "Self-reported"}.`}</p>
+        {data.reviewText && <p className="muted small">{data.reviewText}</p>}
         {data.bio && <><h3>About</h3><p>{data.bio}</p></>}
         {links.length > 0 && <><h3>Portfolio</h3><ul className="col">{links.map((url, i) => <li key={i} className="break-all">{live ? url : <a href={url} target="_blank" rel="noreferrer">{url}</a>}</li>)}</ul></>}
-        {data.fromPaise !== null && <p className="p7-from"><span>Rates from</span><b>{inr(data.fromPaise)}</b></p>}
+        {data.fromPaise !== null && <p className="card card-tint row between"><span>Rates from</span><b>{inr(data.fromPaise)}</b></p>}
       </div>
     </article>
   );

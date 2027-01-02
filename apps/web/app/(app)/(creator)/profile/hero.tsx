@@ -9,12 +9,12 @@ export function ProfileHero({ me }: { me: Me | null }) {
   const steps = profileSteps(c);
   const done = profileDone(c);
   return (
-    <header className="pf-hero">
+    <header className="card col">
       <div className="pf-who">
         <PhotoAvatar name={name} />
         <div>
           <h1>{name ? <b>{name}</b> : <>Set up your <b>profile</b></>}</h1>
-          {c && <p className="p7-muted">{[c.instagram && `@${c.instagram}`, c.niche, c.area].filter(Boolean).join(" · ")}</p>}
+          {c && <p className="muted small">{[c.instagram && `@${c.instagram}`, c.niche, c.area].filter(Boolean).join(" · ")}</p>}
         </div>
       </div>
       {c ? <div className="col" aria-label="Profile summary" role="group">

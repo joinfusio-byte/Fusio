@@ -1,6 +1,6 @@
 // Only the offline page is stored. App pages and data are never cached.
-self.addEventListener("install", (e) => e.waitUntil(caches.open("offline-v2").then((c) => c.add("/offline.html")).then(() => self.skipWaiting())));
-self.addEventListener("activate", (e) => e.waitUntil(caches.delete("offline-v1").then(() => self.clients.claim())));
+self.addEventListener("install", (e) => e.waitUntil(caches.open("offline-v3").then((c) => c.add("/offline.html")).then(() => self.skipWaiting())));
+self.addEventListener("activate", (e) => e.waitUntil(caches.delete("offline-v2").then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
   if (e.request.mode === "navigate") e.respondWith(fetch(e.request).catch(() => caches.match("/offline.html")));
 });

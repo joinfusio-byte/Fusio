@@ -52,29 +52,29 @@ export default function SignUp() {
     : password.length >= 8 ? 1 : 0;
   const hint = ["Use 8 characters or more.", "Okay - 8 characters reached. Add numbers to make it stronger.", "Good password.", "Strong password."][level];
   const empty = !typed.name.trim() || !typed.email.trim() || password.length < 8;
-  const submit = <><p className="fa-hint" id="au-empty" hidden={!empty}>Add your name, email and a password of 8 characters or more.</p><button type="submit" form="au-form" className="fa-button" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Creating account" : "Create account"}</button></>;
+  const submit = <><p className="muted small" id="au-empty" hidden={!empty}>Add your name, email and a password of 8 characters or more.</p><button type="submit" form="au-form" className="btn btn-primary btn-lg btn-block" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Creating account" : "Create account"}</button></>;
   const headline = side === "creator" ? <>Your next <br /><b>brand deal.</b></> : side === "brand" ? <>Your next creator <br /><b>is nearby.</b></> : <>Run campaigns <br /><b>for many brands.</b></>;
   const lede = side === "creator" ? "Paid deals near you. No follower minimum." : side === "brand" ? "Hire local creators for your business." : "Publish campaigns and choose creators.";
   return (<AuthShell brand promises={false}>
     <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
-    <span className="fa-free-pill">Free for everyone</span>
-    <h1 className="fa-welcome">{headline}</h1>
-    <p className="fa-sub">{lede}</p>
+    <span className="fa-free-pill badge b-neutral">Free for everyone</span>
+    <h1 className="title">{headline}</h1>
+    <p className="muted">{lede}</p>
     <div className="fa-pick-role">
       <p>I am a</p>
       <Roles role={side} onChange={(next) => { setRole(next); setFailed(""); setErrors({}); }} />
     </div>
-    <p className="fa-terms">By continuing with Google, you {emailOpen ? "" : "confirm that you are 18 or over and "}agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
+    <p className="fa-terms muted small">By continuing with Google, you {emailOpen ? "" : "confirm that you are 18 or over and "}agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
     {emailOpen && <>
-      {googleOn && <div className="fa-divider">or with email</div>}
+      {googleOn && <div className="fa-divider muted small">or with email</div>}
       <form id="au-form" noValidate onSubmit={create}>
         <Field label="Your name" name="name" autoComplete="name" maxLength={80} placeholder="Full name" error={errors.name} onChange={(e) => setTyped({ ...typed, name: e.target.value })} />
         <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email} onChange={(e) => setTyped({ ...typed, email: e.target.value })} />
         <Field label="Password" name="password" type="password" autoComplete="new-password" placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password}>
           <div className="fa-strength" aria-hidden="true">{[1, 2, 3].map((i) => <i key={i} className={level >= i ? `on${level}` : ""} />)}</div>
-          <p className="fa-hint">{hint}</p>
+          <p className="muted small">{hint}</p>
         </Field>
-        <p className="fa-terms">By creating an account you confirm that you are 18 or over and accept the <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
+        <p className="fa-terms muted small">By creating an account you confirm that you are 18 or over and accept the <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
         {failed && <Alert><b>{failed}</b></Alert>}
         {submit}
       </form>

@@ -1,8 +1,10 @@
 "use client";
 import { useCallback, useState } from "react";
-import { api, engagementText, inr, ratingText, useLoad, followerSource, isSynced } from "../../lib/api";
+import { Alert, Avatar, Badge, PageHeader, Stat } from "@fusio/ui";
+import { api, inr, ratingText, useLoad, followerSource, isSynced } from "../../lib/api";
 import { Pending } from "./load";
 import { Figures, PassportSource, Stamps, type Stamp, type Summary } from "./passport-view";
+import "../../features/business/biz.css";
 
 type Profile = { avgViews?: number | null; engagementRate?: number | null; name: string; area: string; niche: string; followers: number; instagram: string; instagramVerified?: boolean; followersCheckedOn?: string | null; bio: string; languages?: string; portfolio: string; fromPaise: number | null; photoUrl: string | null; rating?: number | null; reviews?: number; passport?: { summary: Summary; stamps: Stamp[] } };
 
@@ -17,36 +19,32 @@ export function CreatorView({ id }: { id: string }) {
   const report = () => { setFailed(""); api(side, `/creators/${id}/photo/report`, "POST", { reason: "Reported from a creator profile" }).then(() => setReported(true), (e: Error) => setFailed(e.message)); };
   const source = isSynced(data.followersCheckedOn) ? "synced from Instagram" : "self-reported";
   return (
-    <article className="cv">
-      <header className="bz-hero">
-        <div className="cv-head">
-          {data.photoUrl && <img src={data.photoUrl} alt={`Photo of ${data.name}`} />}
-          <div>
-            <h1>{data.name}</h1>
-            <p>{data.niche} · {data.area}</p>
-            {data.instagram && <p><a href={`https://www.instagram.com/${data.instagram}/`} target="_blank" rel="noreferrer">@{data.instagram} on Instagram</a>{data.instagramVerified && <> <span className="badge b-selected">Verified</span></>}</p>}
-          </div>
+    <div className="page biz">
+      <PageHeader title={data.name} sub={`${data.niche} · ${data.area}`}>
+        <div className="biz-person">
+          {data.photoUrl ? <span className="avatar xl"><img src={data.photoUrl} alt={`Photo of ${data.name}`} /></span> : <Avatar name={data.name} size="xl" />}
+          {data.instagram && <a className="link" href={`https://www.instagram.com/${data.instagram}/`} target="_blank" rel="noreferrer">@{data.instagram} on Instagram</a>}
+          {data.instagram && data.instagramVerified && <Badge tone="verified">Verified</Badge>}
         </div>
-      </header>
-      <dl className="cv-stats">
-        <div><dt>Followers ({followerSource(data.followersCheckedOn)})</dt><dd>{data.followers.toLocaleString("en-IN")}</dd></div>
-        {engagementText(data) && <div><dt>Reach ({source})</dt><dd>{engagementText(data)}</dd></div>}
-        {data.fromPaise !== null && <div><dt>Rates from</dt><dd>{inr(data.fromPaise)}</dd></div>}
-        {data.reviews !== undefined && <div><dt>Rating</dt><dd>{ratingText(data.rating, data.reviews)}</dd></div>}
-      </dl>
-      <div className="cv-layout">
-        <div>
-          {data.passport && <section className="tl" aria-label="Work Passport"><h2>Work Passport</h2><Figures summary={data.passport.summary} /><PassportSource /><Stamps stamps={data.passport.stamps} /></section>}
-        </div>
-        <div className="card">
+      </PageHeader>
+      <div className="stats">
+        <Stat label={`Followers (${followerSource(data.followersCheckedOn)})`} value={data.followers.toLocaleString("en-IN")} />
+        {data.avgViews != null && <Stat label={`Average reel views (${source})`} value={data.avgViews.toLocaleString("en-IN")} />}
+        {data.engagementRate != null && <Stat label={`Engagement (${source})`} value={`${data.engagementRate}%`} />}
+        {data.fromPaise !== null && <Stat label="Rates from" value={inr(data.fromPaise)} />}
+        {data.reviews !== undefined && <Stat label="Rating" value={data.reviews ? data.rating : "None"} note={ratingText(data.rating, data.reviews)} />}
+      </div>
+      <div className="biz-two">
+        {data.passport ? <section className="col" aria-label="Work Passport"><h2>Work Passport</h2><Figures summary={data.passport.summary} /><PassportSource /><Stamps stamps={data.passport.stamps} /></section> : <div />}
+        <section className="card" aria-label="About">
           <h2>About</h2>
           <p>{data.bio || "No description yet."}</p>
           {data.languages && <p>Languages: {data.languages}</p>}
-          {data.portfolio && <><h2>Portfolio</h2><ul className="col">{data.portfolio.split("\n").map((url) => <li key={url} className="break-all"><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ul></>}
+          {data.portfolio && <><h2>Portfolio</h2><ul className="col tight">{data.portfolio.split("\n").map((url) => <li key={url}><a className="link" href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ul></>}
           {side === "agency" && data.photoUrl && (reported ? <p role="status" className="muted small">Photo reported.</p> : <button type="button" className="btn btn-ghost btn-sm" onClick={report}>Report photo</button>)}
-          {failed && <p role="alert" className="msg err">{failed}</p>}
-        </div>
+          {failed && <Alert tone="danger" title={failed} />}
+        </section>
       </div>
-    </article>
+    </div>
   );
 }

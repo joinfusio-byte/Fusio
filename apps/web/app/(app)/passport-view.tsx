@@ -1,4 +1,6 @@
 "use client";
+import { Stat } from "@fusio/ui";
+// Screens that use this view still rely on these styles.
 import "../../features/profile/profile.css";
 
 export type Summary = { completed: number; onTime: number; onTimeOf: number; rating: number | null; ratings: number; cities: string[] };
@@ -17,20 +19,20 @@ export function Figures({ summary: s }: { summary: Summary }) {
     ["Rating", s.rating === null ? null : `${s.rating} out of 5`, s.ratings ? `from ${s.ratings}` : undefined],
     ["Cities", s.cities.length ? s.cities.join(", ") : null],
   ];
-  return <dl className="tl-figures">{figures.map(([label, value, note]) => <div key={label}><dt>{label}</dt><dd className={value === null ? "none" : undefined}>{value ?? "No data yet"}{note && <small>{note}</small>}</dd></div>)}</dl>;
+  return <div className="stats">{figures.map(([label, value, note]) => <Stat key={label} label={label} value={value ?? "No data yet"} note={note} />)}</div>;
 }
 
 export function Stamps({ stamps }: { stamps: Stamp[] }) {
-  if (!stamps.length) return <p className="tl-muted">No stamps yet. A stamp appears when paid work is marked paid, or barter work is approved.</p>;
-  return <ul className="tl-stamps" aria-label="Stamps">{stamps.map((t) => (
-    <li key={t.applicationId}>
+  if (!stamps.length) return <p className="muted small">No stamps yet. A stamp appears when paid work is marked paid, or barter work is approved.</p>;
+  return <ul className="grid" aria-label="Stamps">{stamps.map((t) => (
+    <li key={t.applicationId} className="card col tight">
       <b>{t.brand}</b>
       <span>{[t.city || "City not given", t.finishedOn && day(t.finishedOn)].filter(Boolean).join(" · ")}</span>
       {t.deliverable && <span>{t.deliverable}</span>}
       <span>{[t.barter ? "Barter" : t.paidOnTime === null ? "No payment date set" : t.paidOnTime ? "Paid on time" : "Paid late", t.rating === null ? "" : `Rated ${t.rating} out of 5`].filter(Boolean).join(" · ")}</span>
-      {t.liveUrl && <a href={t.liveUrl} target="_blank" rel="noreferrer">See the live post</a>}
+      {t.liveUrl && <a className="link" href={t.liveUrl} target="_blank" rel="noreferrer">See the live post</a>}
     </li>))}</ul>;
 }
 
 /** Says where the figures come from. */
-export const PassportSource = () => <p className="tl-muted">Built from work done through Fusio. It cannot be typed in or edited. Payment dates are as marked by the brand.</p>;
+export const PassportSource = () => <p className="muted small">Built from work done through Fusio. It cannot be typed in or edited. Payment dates are as marked by the brand.</p>;

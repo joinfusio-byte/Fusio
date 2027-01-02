@@ -42,14 +42,14 @@ export function PhotoAvatar({ name }: { name: string }) {
   });
   return (
     <div className="p7-photo">
-      <div className="p7-avatar">
+      <div className="avatar xl">
         {photoUrl ? <img src={photoUrl} alt="Your profile photo" /> : <span aria-hidden>{name[0]?.toUpperCase() ?? "?"}</span>}
         {canEdit && <label className="p7-camera" title={photoUrl ? "Change photo" : "Add a photo"}>
           <Camera aria-hidden />
           <input type="file" className="sr-only" aria-label={photoUrl ? "Change photo" : "Add a photo"} accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void upload(file); }} />
         </label>}
       </div>
-      {canEdit && photoUrl && <button type="button" className="p7-link" disabled={busy} onClick={() => void run(async () => { await api("creator", "/me/photo", "DELETE"); return "Photo removed."; })}>Remove photo</button>}
+      {canEdit && photoUrl && <button type="button" className="btn btn-ghost btn-xs" disabled={busy} onClick={() => void run(async () => { await api("creator", "/me/photo", "DELETE"); return "Photo removed."; })}>Remove photo</button>}
       {(busy || note) && <p role="status" className="small">{busy ? "Working" : note}</p>}
     </div>
   );

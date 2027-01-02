@@ -15,6 +15,6 @@ export function ReportButton({ path, label }: { path: string; label: string }) {
   if (state === "sent") return <p role="status" className="muted small">Report sent.</p>;
   return (<>
     <button type="button" className="btn btn-ghost btn-sm" disabled={state === "busy"} onClick={send}>{label}</button>
-    {failed && <p role="alert" className="msg err">{failed}</p>}
+    {failed && <p role="alert" className="err">{failed}</p>}
   </>);
 }

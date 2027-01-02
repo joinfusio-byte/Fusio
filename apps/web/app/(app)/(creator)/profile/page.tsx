@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { api, useLoad, type Me } from "../../../../lib/api";
+import { PageHeader } from "@fusio/ui";
 import { Pending } from "../../load";
 import { AccountData } from "./account";
 import { ProfileHero } from "./hero";
@@ -23,20 +24,20 @@ export default function Profile() {
   }, [reload]);
   if (!data) return <Pending error={error} retry={reload} />;
   // Agency accounts have no creator profile, only their account settings.
-  if (data.me && data.me.agencies.length && !data.me.creatorProfile) return (<div className="pf">
-    <h1>Profile</h1>
+  if (data.me && data.me.agencies.length && !data.me.creatorProfile) return (<div className="page page-narrow">
+    <PageHeader title="Profile" />
     <Link className="btn btn-primary" href="/agency">Open agency dashboard</Link>
-    <Link className="btn btn-outline" href="/settings">Open settings</Link>
+    <Link className="btn btn-secondary" href="/settings">Open settings</Link>
     <AccountData />
     <DeleteAccount />
   </div>);
   const c = data.me?.creatorProfile;
   return (
-    <div className="pf">
+    <div className="page">
       <ProfileForm
         side={<><ProfileHero me={data.me} /><ProfileTabs on="edit" /></>}
         reachExtra={<><InstagramConnection hasProfile={!!c} /><InstagramCheck /></>}
-        account={<><Link className="btn btn-outline" href="/settings">Open settings</Link><AccountData /><DeleteAccount /></>}
+        account={<><Link className="btn btn-secondary" href="/settings">Open settings</Link><AccountData /><DeleteAccount /></>}
       />
     </div>
   );
