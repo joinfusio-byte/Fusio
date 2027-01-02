@@ -5,13 +5,13 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { authFor, supabase } from "../../../../lib/auth";
 import { GoogleSignIn, emailOpen, googleOn } from "../../google";
 import { useRole } from "../../role-switch";
-import { Alert, AuthShell, Field, Roles, emailError } from "../../../../features/auth/shell";
+import { Alert, AuthShell, Field, emailError } from "../../../../features/auth/shell";
 import { afterSignIn } from "../../../../lib/role";
 
 export default function Login() {
   const [failed, setFailed] = useState("");
   const [busy, setBusy] = useState(false);
-  const [role, setRole] = useRole();
+  const [role] = useRole();
   // Read from the address on the server too, so there is no blank frame.
   const path = usePathname();
   const next = useSearchParams().get("next");
@@ -19,7 +19,6 @@ export default function Login() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [typed, setTyped] = useState({ email: "", password: "" });
   const empty = !typed.email.trim() || !typed.password;
-  const side = role || "creator";
   const query = role ? `?as=${role}` : "";
   async function signIn(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,15 +55,10 @@ export default function Login() {
     </>}
   </AuthShell>);
   const submit = <><p className="muted small" id="au-empty" hidden={!empty}>Enter your email and password to log in.</p><button type="submit" form="au-form" className="btn btn-primary btn-lg btn-block" disabled={busy || empty} aria-busy={busy} aria-describedby={empty ? "au-empty" : undefined}>{busy ? "Logging in" : "Log in"}</button></>;
-  const lede = side === "creator" ? "Your next deal is waiting." : side === "brand" ? "Your next creator is nearby." : "Your campaigns are waiting.";
   return (<AuthShell brand promises={false}>
     <Link className="fa-mobile-logo" href="/"><img src="/favicon.svg" alt="" width={34} height={34} />Fusio</Link>
     <h1 className="title">Welcome <b>back.</b></h1>
-    <p className="muted">{lede}</p>
-    <div className="fa-pick-role">
-      <p>I am a</p>
-      <Roles role={side} onChange={(next) => { setRole(next); setFailed(""); setErrors({}); }} />
-    </div>
+    <p className="muted fa-google-slot">Log in to continue.</p>
     <p className="fa-terms muted small">You agree to our <Link href="/terms">Terms</Link> and <span className="whitespace-nowrap"><Link href="/privacy">Privacy Policy</Link>.</span></p>
     {emailOpen && <>
       {googleOn && <div className="fa-divider muted small">or with email</div>}

@@ -14,12 +14,25 @@ export function CardSkeletons() {
 type CardCampaign = Campaign & { id?: string; stars?: number | null; city?: string; urgent?: boolean; payType?: "paid" | "barter" | "mixed"; barter?: string; coverUrl?: string | null; logoUrl?: string | null; featured?: boolean; spotsLeft?: number };
 
 /** The campaign card. Pay first, then what, who, where and when. Docs/03 section 6. */
-export function CampaignCard({ c, action = true, heading: Heading = "h2" }: { c: CardCampaign; action?: boolean; heading?: "h1" | "h2" | "h3" }) {
+export function CampaignCard({ c, action = true, compact = false, heading: Heading = "h2" }: { c: CardCampaign; action?: boolean; compact?: boolean; heading?: "h1" | "h2" | "h3" }) {
   const kind = c.payType ?? "paid";
   const payTone = kind === "barter" ? "barter" : "paid";
   const payLabel = kind === "barter" ? "Barter" : kind === "mixed" ? "Paid + barter" : "Paid";
   const place = [...new Set([c.area, c.city].filter(Boolean))].join(", ");
   const full = c.spotsLeft === 0;
+  // Visitor home: business, city, pay, title, work and last date only.
+  if (compact) return (
+    <article className="camp">
+      <div className="camp-top">
+        <p className="camp-who"><span className="camp-name"><b title={c.agency}>{c.agency}</b></span>{c.city && <span className="camp-place">{c.city}</span>}</p>
+        {isDummy(c.id) && <DummyBadge />}
+      </div>
+      <div className="camp-pay"><span className="money">{c.pay}</span>{kind === "mixed" && <Badge tone={payTone}>{payLabel}</Badge>}</div>
+      <Heading className="camp-title"><Link href={`/campaigns/${c.slug}`} className="camp-link">{c.title}</Link></Heading>
+      <p className="camp-receive">{c.work}</p>
+      <div className="camp-foot"><span className={c.urgent ? "camp-due urgent" : "camp-due"}><Clock aria-hidden />Apply by {c.deadline}</span></div>
+    </article>
+  );
   return (
     <article className="camp">
       {c.coverUrl && <img className="camp-cover" src={c.coverUrl} alt="" loading="lazy" decoding="async" />}

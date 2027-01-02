@@ -191,3 +191,10 @@ D1–D12 approved as recommended. Alternatives, context and consequences: [PHASE
 | 2 Jan 2027 | Owner asked for creator consents and the business screens on the new primitives. Claude chose: applicant filters in a bottom sheet below 1024px; the campaign preview is the real creator card plus a short list of terms; monthly profit as rows; a confirm step before cancelling an invoice. Alternatives: filters inline; a separate preview design; keeping the upright bars; cancel on one press. Consequence: one more press to filter on a phone and to cancel an invoice. |
 | 2 Jan 2027 | Owner asked to continue the redesign with PR mode and the invited PR sheets. Claude chose: reuse the business screens' layout pieces; keep the sheet as one table that becomes cards below 1024px, at full window width on desktop; rebuild the admin PR request queue too, as it shared the removed styles. Alternatives: a second set of PR styles; separate phone and desktop sheets; leave the queue on the old styles. Consequence: PR screens now look like the business screens. |
 | 2 Jan 2027 | Owner sent creator screenshots to be fixed. Claude chose: on desktop the campaign page shows pay, dates, Share and Save only in the side card; phones and tablets keep them in the page. Alternative: keep both copies. Consequence: one place to read and act on desktop. |
+
+## 2 January 2027 - creator-first visitor home, single-card log-in
+
+- Context: owner screenshots; the home page was crowded on phone and log-in sold to people who had already joined.
+- Alternatives: a creator/business switch, a campaign list as home, a role question first, tidying the old layout.
+- Decision: creator-first home with businesses on /brand; log-in is one card with no role question.
+- Consequence: older accounts with both roles land on the business side unless the address has ?as=creator.

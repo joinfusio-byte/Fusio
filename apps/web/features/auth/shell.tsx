@@ -1,6 +1,7 @@
 "use client";
 import { Check, EnvelopeSimple, Eye, EyeSlash, Storefront, Users, VideoCamera } from "@fusio/ui";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { createContext, useContext, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import type { Role } from "../../lib/role";
 import "./auth.css";
@@ -17,13 +18,15 @@ const Framed = createContext(false);
 
 /** The side panel and card around the sign-in pages. */
 function Brand({ children, kept }: { children: ReactNode; kept?: ReactNode }) {
+  // Log-in is one centred card: returning people do not need the pitch.
+  const solo = usePathname() === "/login";
   return (
-    <div className="fa fa-brand">
-      <section className="fa-brand-side block-plum">
+    <div className={solo ? "fa fa-brand fa-solo" : "fa fa-brand"}>
+      {!solo && <section className="fa-brand-side block-plum">
         <h2>Quick connections.<br />Real collaborations.</h2>
         <p>Same city. Real pay. Zero DM chase.</p>
         <ul>{trust.map(([head, text]) => <li key={head}><b>{head}</b><p>{text}</p></li>)}</ul>
-      </section>
+      </section>}
       <div className="fa-card card">{kept}{children}</div>
     </div>
   );

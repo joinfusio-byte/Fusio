@@ -1,5 +1,10 @@
 # Changelog
 
+## 2 January 2027 - new visitor home and log-in
+- Visitor home: headline, Browse campaigns, Join Fusio and a business link; map on desktop only; three compact campaigns with no Save; role rows, trust rows and city and topic links removed.
+- Log-in: one centred card without the side panel or role question. New accounts choose a role on /welcome.
+- Not built, type-checked, linted, viewed or tested.
+
 ## 2 January 2027 - sign-in and sign-up layout
 - Desktop: the side panel and the card are the same height and sit in the middle of the screen.
 - The side panel's payment line now reads correctly for brands and agencies too.

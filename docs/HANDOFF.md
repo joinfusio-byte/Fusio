@@ -9,11 +9,11 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 - SQL goes in packages/db/supabase/.
 - End every delivery with the next session prompt, ready to paste.
 
-## Waiting for the owner: visitor home mock-up
-https://claude.ai/artifact/GX4shzpeSGwLq2dHVQ1Bwt (phone and desktop). Do not change home code until approved.
-Proposed: headline, one line, Browse campaigns and Join Fusio; no map on phone, 300px map on desktop; 3 compact campaigns (business, city, pay, title, work, last date; Dummy badge on seeded ones; no Save for visitors); brands and agencies block; questions and answers; Circles only in the desktop header and footer. Drops the trust row, the three role rows and the city and topic links.
+## Latest delivery: fusio-screens-4 (includes screens-2 and 3)
+Visitor home and log-in rebuilt as the owner approved (docs/03 section 9). Not built or viewed. Check by eye: home on phone and desktop; log-in shows the Google button; moving between log-in and sign-up.
+Known: an older account with both creator and business profiles now lands on the business side from log-in unless the address has ?as=creator.
 
-## Latest delivery: fusio-screens-3 (includes screens-2)
+## In fusio-screens-3
 Sign-in and sign-up: panel and card equal height and centred on desktop; payment line reworded. Check by eye: /signup and /login at desktop width, including a short window.
 
 ## In fusio-screens-2
@@ -86,4 +86,4 @@ Payments, store mobile app, AI matching, advanced analytics. The official Instag
 - Decided: no left sidebar for creators; the top header stays. Privacy text for Instagram needs the lawyer check.
 
 ## Next session
-"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-screens-3 is applied. The visitor home mock-up is [approved / approved with these changes: ...]. Build it in apps/web/features/public/home.tsx and home.css, update docs/03 section 9, section 1 'Moments' if the phone map goes, and affected browser tests, check accessibility, update the handoff, and end with the next session prompt."
+"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-screens-4 is applied. Fix the problems I screenshot from pnpm web:live, on phone and desktop, including accessibility, and any build or test failures I report. Update the handoff, and end with the next session prompt."

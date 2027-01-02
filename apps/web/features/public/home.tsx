@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, Barbell, Briefcase, Buildings, CheckCircle, Coffee, CurrencyInr, MapPin, Scissors, ShieldCheck, Skeleton, TShirt, UserRound } from "@fusio/ui";
+import { Barbell, Coffee, MapPin, Scissors, Skeleton, TShirt } from "@fusio/ui";
 import { apiAll, toCard, type ApiCampaign } from "../../lib/api";
 import { supabase } from "../../lib/auth";
 import { CampaignCard } from "../campaigns/card";
@@ -9,21 +9,14 @@ import { Shell } from "../shell/shell";
 import "./home.css";
 
 const cities = ["Coimbatore", "Tirupur", "Salem", "Erode", "Chennai"] as const;
-const genres = ["Food", "Beauty", "Fashion", "Lifestyle", "Travel", "Fitness", "Education", "Technology"] as const;
 
 // Without Supabase (local testing) each role goes straight to its screen.
 const roles = [
-  { as: "creator", local: "/home", label: "I'm a creator", hint: "Find paid campaigns in your city", icon: UserRound, tone: "" },
-  { as: "brand", local: "/agency/new?as=brand", label: "I'm a brand", hint: "Hire local creators directly", icon: Buildings, tone: "tile-blush" },
-  { as: "agency", local: "/agency", label: "I'm an agency", hint: "Run campaigns for many brands", icon: Briefcase, tone: "tile-ground" },
+  { as: "creator", local: "/home" },
+  { as: "brand", local: "/agency/new?as=brand" },
+  { as: "agency", local: "/agency" },
 ] as const;
 const hrefFor = (r: (typeof roles)[number]) => (supabase ? `/signup?as=${r.as}` : r.local);
-
-const trust = [
-  [CheckCircle, "Verified brands"],
-  [CurrencyInr, "Pay upfront and clear"],
-  [ShieldCheck, "No platform fee"],
-] as const;
 
 const faq = [
   ["Does Fusio take a fee?", "No platform fee today. Fusio does not hold or move money. Brands pay creators directly by UPI or bank, and the app records each step."],
@@ -59,28 +52,6 @@ function CityMap() {
   );
 }
 
-function JoinPanel() {
-  return (
-    <aside className="hm-join" aria-labelledby="hm-join-title">
-      <h2 id="hm-join-title">Join Fusio</h2>
-      <p className="muted">One account, one role. Free during launch.</p>
-      <ul className="hm-roles">
-        {roles.map((r) => (
-          <li key={r.as}>
-            <Link className="hm-role" href={hrefFor(r)}>
-              <span className={`tile ${r.tone}`} aria-hidden><r.icon size={22} /></span>
-              <span className="hm-role-t"><b>{r.label}</b><span>{r.hint}</span></span>
-              <ArrowRight size={20} aria-hidden />
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <Link className="btn btn-secondary btn-block" href="/discover">Browse campaigns</Link>
-      <p className="hm-login">Already have an account? <Link className="link" href="/login">Log in</Link></p>
-    </aside>
-  );
-}
-
 /** The first screen for a new visitor. Signed-in people are sent straight on. */
 export function PublicHome() {
   const [ready, setReady] = useState(!supabase);
@@ -107,38 +78,24 @@ export function PublicHome() {
     <Shell footer={footer}>
       <div className="hm">
         <section className="hm-hero" aria-labelledby="hm-title">
-          <div className="hm-stage">
-            <CityMap />
-            <div className="hm-copy">
-              <span className="hm-live"><i aria-hidden />Now in Coimbatore</span>
-              <h1 id="hm-title" className="display">Quick connections. <b>Real collaborations.</b></h1>
-              <p className="hm-sub">Same city. Real pay. Zero DM chase.</p>
-              <ul className="hm-trust" aria-label="Why Fusio">
-                {trust.map(([Icon, text]) => <li key={text}><Icon weight="fill" aria-hidden />{text}</li>)}
-              </ul>
+          <div className="hm-copy">
+            <h1 id="hm-title" className="display">Quick connections. <b>Real collaborations.</b></h1>
+            <p className="hm-sub">Paid campaigns from checked businesses in Coimbatore.</p>
+            <div className="hm-actions">
+              <Link className="btn btn-primary btn-lg" href="/discover">Browse campaigns</Link>
+              <Link className="btn btn-secondary btn-lg" href={supabase ? "/signup" : "/home"}>Join Fusio</Link>
             </div>
+            <p className="hm-hire">Hiring creators? <Link className="link" href="/brand">For businesses</Link></p>
           </div>
-          <JoinPanel />
+          <CityMap />
         </section>
 
         {live === undefined ? <div className="hm-wrap"><Skeleton /></div> : live.length > 0 && (
           <section className="hm-wrap hm-block" aria-labelledby="hm-open">
-            <div className="section-head"><div><h2 id="hm-open">Open campaigns</h2><p>Pay, work and deadline on every card. Nothing hidden behind a DM.</p></div><Link href="/discover">See all</Link></div>
-            <div className="camp-grid">{live.slice(0, 6).map((c) => <CampaignCard key={c.id} c={toCard(c)} heading="h3" />)}</div>
+            <div className="section-head"><h2 id="hm-open">Open campaigns</h2><Link href="/discover">See all</Link></div>
+            <div className="camp-grid">{live.slice(0, 3).map((c) => <CampaignCard key={c.id} c={toCard(c)} compact heading="h3" />)}</div>
           </section>
         )}
-
-        <section className="hm-wrap hm-block" aria-labelledby="hm-circles">
-          <div className="section-head"><div><h2 id="hm-circles">Circles</h2><p>City and genre communities. Browse freely, take part once you are verified.</p></div><Link href="/circles">Browse circles</Link></div>
-          <div className="hm-circles">
-            {cities.map((c, i) => (
-              <Link key={c} href="/circles" className={i === 0 ? "hm-city first" : "hm-city"}>
-                <b>{c}</b><span>{i === 0 ? "Launch city" : "City circle"}</span>
-              </Link>
-            ))}
-          </div>
-          <div className="chips" aria-label="Genres">{genres.map((g) => <Link key={g} className="chip" href="/circles">{g}</Link>)}</div>
-        </section>
 
         <section className="hm-wrap hm-block" aria-labelledby="hm-biz">
           <div className="block-plum hm-biz">
