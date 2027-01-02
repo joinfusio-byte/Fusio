@@ -25,7 +25,7 @@ export function CampaignCard({ c, action = true, heading: Heading = "h2" }: { c:
       {c.coverUrl && <img className="camp-cover" src={c.coverUrl} alt="" loading="lazy" decoding="async" />}
       <div className="camp-top">
         <span className="camp-logo" aria-hidden>{c.logoUrl ? <img src={c.logoUrl} alt="" loading="lazy" decoding="async" /> : c.agency[0]?.toUpperCase()}</span>
-        <p className="camp-who"><span className="camp-name"><b>{c.agency}</b>{c.id && <CheckCircle weight="fill" className="camp-ok" role="img" aria-label="Verified publisher" />}</span>{place && <span>{place}</span>}</p>
+        <p className="camp-who"><span className="camp-name"><b title={c.agency}>{c.agency}</b>{c.id && <CheckCircle weight="fill" className="camp-ok" role="img" aria-label="Verified publisher" />}</span>{place && <span className="camp-place" title={place}>{place}</span>}</p>
         {isDummy(c.id) && <DummyBadge />}
       </div>
       <div className="camp-pay">

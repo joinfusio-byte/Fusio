@@ -1,5 +1,11 @@
 # Changelog
 
+## 2 January 2027 - campaign card names and visitor saved list
+- Campaign cards: the business name and place stay on one line each and end in "..." when too long, so the verified tick stays by the name and pay figures line up. Replaces the two-line names from the entry below. The full text stays in the page for screen readers and shows on mouse hover.
+- Visitors no longer call `/api/me/saved`; the saved list is asked for only when someone is signed in.
+- Visitor home redesign: mock-up only, waiting for the owner's OK. No home page code changed.
+- Not built, type-checked, linted, viewed or tested.
+
 ## 2 January 2027 - creator screen fixes from the owner's screenshots
 - Header: page text no longer shows through it (the build was dropping the blur).
 - Apply sheet: the rupee sign no longer covers the quote, fields have space between them, the title stays in view where there is room, and the Windows scrollbar stays inside the rounded corners.

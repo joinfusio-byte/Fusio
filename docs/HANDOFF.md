@@ -9,6 +9,13 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 - SQL goes in packages/db/supabase/.
 - End every delivery with the next session prompt, ready to paste.
 
+## Waiting for the owner: visitor home mock-up
+https://claude.ai/artifact/GX4shzpeSGwLq2dHVQ1Bwt (phone and desktop). Do not change home code until approved.
+Proposed: headline, one line, Browse campaigns and Join Fusio; no map on phone, 300px map on desktop; 3 compact campaigns (business, city, pay, title, work, last date; Dummy badge on seeded ones; no Save for visitors); brands and agencies block; questions and answers; Circles only in the desktop header and footer. Drops the trust row, the three role rows and the city and topic links.
+
+## Latest delivery: fusio-screens-2
+Campaign card names on one line; visitors no longer call /api/me/saved. Not built, type-checked, linted, viewed or tested. Check by eye: a long business name on Discover at phone and desktop width; visitor home in the browser network tab shows no /api/me/saved; a signed-in creator still sees filled bookmarks.
+
 ## Redesign in progress (2 January 2027)
 Design rules: 03-ui-ux-design.md and 04-ui-kit-design-system.md.
 
@@ -21,7 +28,7 @@ Sign-in, sign-up, password, welcome and invite screens are rebuilt (2 January 20
 
 How to rebuild a screen: use `.page`, the primitives in @fusio/ui and layout-only CSS (see features/work and features/business). Old screen CSS targets `.app` (the frame); delete a screen's old CSS once nothing else imports it.
 
-Latest delivery (2 January 2027, fusio-screens-1): fixes from the owner's creator screenshots (see CHANGELOG). Before it, the owner reported unit and browser tests passing.
+Earlier delivery (2 January 2027, fusio-screens-1): fixes from the owner's creator screenshots (see CHANGELOG). Before it, the owner reported unit and browser tests passing.
 
 Done for it: build, type-check and lint passed. Home, Discover, campaign page, Share and Apply sheets, menu, profile edit and invoice were viewed at 1536, 412 and (some) 320 wide with local sample data, not live data. An automated accessibility check (axe) of those screens found no violations. Unit and browser tests were not run.
 
@@ -76,4 +83,4 @@ Payments, store mobile app, AI matching, advanced analytics. The official Instag
 - Decided: no left sidebar for creators; the top header stays. Privacy text for Instagram needs the lawyer check.
 
 ## Next session
-"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. Unit and browser tests passed before fusio-screens-1. Fix any test failures and screen problems I report from that delivery, on phone and desktop, including accessibility. Then fix the other screens I screenshot from pnpm web:live. Update the handoff, and end with the next session prompt."
+"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-screens-2 is applied. The visitor home mock-up is [approved / approved with these changes: ...]. Build it in apps/web/features/public/home.tsx and home.css, update docs/03 section 9, section 1 'Moments' if the phone map goes, and affected browser tests, check accessibility, update the handoff, and end with the next session prompt."

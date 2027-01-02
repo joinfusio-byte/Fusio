@@ -13,14 +13,15 @@ export function SaveButton({ id }: { id: string }) {
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  useEffect(() => { let live = true; savedIds().then((ids) => { if (live) setOn(ids.has(id)); }, () => {}); return () => { live = false; }; }, [id]);
+  const guest = useGuest();
+  // Only ask for the saved list once we know someone is signed in.
+  useEffect(() => { if (guest !== false) return; let live = true; savedIds().then((ids) => { if (live) setOn(ids.has(id)); }, () => {}); return () => { live = false; }; }, [id, guest]);
   // The same campaign can be on screen twice, so every button follows each change.
   useEffect(() => {
     const sync = (e: Event) => { const d = (e as CustomEvent<{ id: string; on: boolean }>).detail; if (d.id === id) setOn(d.on); };
     addEventListener("fusio-saved", sync);
     return () => removeEventListener("fusio-saved", sync);
   }, [id]);
-  const guest = useGuest();
   const toggle = () => {
     if (guest) return setFailed(true);
     setBusy(true); setFailed(false);
