@@ -89,21 +89,30 @@ html { scroll-padding-top: calc(var(--header-h-mobile) + env(safe-area-inset-top
 .tabbar { display: none; }
 @media (max-width: 1023px) {
   .has-tabbar main { padding-bottom: calc(var(--tabbar-h) + var(--tabbar-inset) * 2 + env(safe-area-inset-bottom)); }
-  .tabbar { position: fixed; z-index: var(--z-nav); left: var(--tabbar-inset); right: var(--tabbar-inset); bottom: calc(var(--tabbar-inset) + env(safe-area-inset-bottom)); height: var(--tabbar-h); max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; gap: 2px; padding: 6px; border-radius: 34px; background: var(--surface); box-shadow: var(--shadow-2); transition: transform var(--dur-page) var(--ease-out), opacity var(--dur-page) var(--ease-out); }
+  .tabbar { position: fixed; z-index: var(--z-nav); left: var(--tabbar-inset); right: var(--tabbar-inset); bottom: calc(var(--tabbar-inset) + env(safe-area-inset-bottom)); height: var(--tabbar-h); max-width: 520px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 6px; border-radius: 34px; background: var(--surface); box-shadow: var(--shadow-2); transition: transform var(--dur-page) var(--ease-out), opacity var(--dur-page) var(--ease-out); }
   .tabbar.away { transform: translateY(calc(100% + var(--tabbar-inset) * 2)); opacity: 0; }
-  .tab { height: 56px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; background: none; border-radius: 28px; color: var(--text-muted); font: var(--fw-semibold) 11px/14px var(--font-body); cursor: pointer; transition: background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out); }
+  .tab { height: 56px; flex: 1 1 48px; min-width: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; background: none; border-radius: 28px; color: var(--text-muted); font: var(--fw-semibold) 13px/16px var(--font-body); cursor: pointer; transition: background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out); }
   .tab:active { transform: scale(0.96); }
   .tab-icon { position: relative; display: grid; place-items: center; }
   .tab-icon svg { width: 24px; height: 24px; }
   .tab-icon b { position: absolute; top: -4px; left: 14px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--radius-full); border: 2px solid var(--surface); background: var(--violet); color: var(--primary-foreground); font: var(--fw-bold) 10px/14px var(--font-body); text-align: center; }
-  .tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tab[aria-current="page"] { background: var(--primary); color: var(--primary-foreground); }
+  /* Only the open tab shows its label; the others keep it for screen readers. */
+  .tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tab[aria-current="page"] { flex: 0 1 auto; gap: var(--space-2); padding: 0 var(--space-4); background: var(--primary); color: var(--primary-foreground); }
+  .tab[aria-current="page"] .tab-label { position: static; width: auto; height: auto; min-width: 0; clip-path: none; text-overflow: ellipsis; animation: tab-label var(--dur-page) var(--ease-out); }
   .tab[aria-current="page"] .tab-icon b { border-color: var(--primary); }
-  .tab-make .tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tab.tab-make .tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .tab-make .tab-icon { width: 52px; height: 52px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); }
-  .tab-make[aria-current="page"] { background: none; }
+  .tab.tab-make[aria-current="page"] { flex: 1 1 48px; padding: 0; background: none; }
   .tab-make[aria-current="page"] .tab-icon { background: var(--primary); color: var(--primary-foreground); }
 }
+
+@media (max-width: 359px) {
+  .tab { min-width: 40px; }
+  .tab[aria-current="page"] { gap: var(--space-1); padding: 0 10px; font-size: 12px; }
+}
+@keyframes tab-label { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tab[aria-current="page"] .tab-label { animation: none; } }
 
 /* ---------- Install banner ---------- */
 .install { position: fixed; z-index: var(--z-sheet); left: var(--tabbar-inset); right: var(--tabbar-inset); bottom: calc(var(--tabbar-inset) + env(safe-area-inset-bottom)); max-width: 440px; margin: 0 auto; display: flex; gap: var(--space-4); align-items: flex-start; padding: var(--space-4); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-3); }

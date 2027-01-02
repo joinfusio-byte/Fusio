@@ -1,5 +1,10 @@
 # Changelog
 
+## 2 January 2027 - phone bar: expanding pill
+- Only the open tab shows its label; other tabs are icons with the label kept for screen readers.
+- Business "New" keeps its round button. Signed-out visitors still have no bar.
+- Not built, viewed or tested.
+
 ## 2 January 2027 - selected rows darken on hover
 - All three selected role rows darken on hover, as the owner wants.
 - Not built, viewed or tested.

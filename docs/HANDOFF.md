@@ -9,7 +9,11 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 - SQL goes in packages/db/supabase/.
 - End every delivery with the next session prompt, ready to paste.
 
-## Latest delivery: fusio-screens-11 (includes screens-2 to 10)
+## Latest: fusio-screens-14, expanding pill bar (2 January 2027)
+Owner picked style 2. Not built, viewed or tested. Check by eye at 320 and 390 wide: each role, every tab open (longest: Applicants, Approvals, Discover); badges; business New; large text.
+Still open: owner said the bar was missing on phone; not reproduced. It is hidden when signed out, on pushed screens, at 1024 px and wider, and while scrolling down. Needs a screenshot if it is missing on signed-in Home.
+
+## Earlier delivery: fusio-screens-11 (includes screens-2 to 10)
 Selected role rows all darken on hover. Not built or viewed.
 
 ## In fusio-screens-10
@@ -107,4 +111,4 @@ Payments, store mobile app, AI matching, advanced analytics. The official Instag
 - Decided: no left sidebar for creators; the top header stays. Privacy text for Instagram needs the lawyer check.
 
 ## Next session
-"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-screens-11 is applied. Fix the problems I screenshot from pnpm web:live, on phone and desktop, including accessibility, and any build or test failures I report. Update the handoff, and end with the next session prompt."
+"Continue Fusio from the attached ZIP. Read CLAUDE.md and docs/HANDOFF.md, and follow the owner's rules at the top of the handoff. fusio-screens-14 is applied. Fix the problems I screenshot from pnpm web:live, on phone and desktop, including accessibility, and any build or test failures I report. Update the handoff, and end with the next session prompt."

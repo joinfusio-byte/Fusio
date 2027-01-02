@@ -69,7 +69,7 @@ Light theme only. Values live only in `packages/ui/src/tokens.css`.
 
 - Top app bar 56: context on the left (logo on tab roots, back button on pushed screens), bell and avatar on the right.
 - Large page title in content, then content. Gutter 20.
-- **Floating tab bar** for signed-in roles: inset 12, height 68, radius 34, white, soft shadow, always labelled. The active tab is a plum pill with a white icon and label. It hides on scroll down and returns on scroll up.
+- **Floating tab bar** for signed-in roles: inset 12, height 68, radius 34, white, soft shadow. The active tab widens into a plum pill with a white icon and label; other tabs show the icon only and keep their label for screen readers (owner's choice, 2 January 2027). It hides on scroll down and returns on scroll up.
 - Pushed screens (campaign, applicant, invoice) hide the tab bar and get a sticky bottom action bar.
 - Visitors get no tab bar.
 
