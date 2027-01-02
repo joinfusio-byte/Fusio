@@ -49,7 +49,7 @@ Run each role on a computer (about 1440 wide) and a phone (360 to 412 wide). Wri
 | VI-03 | Phone: press the lower business button | Scrolls to the "Join or log in" panel | |
 | VI-04 | Open Campaigns (/discover) and one campaign | Opens without login; Dummy badge shows; Apply asks you to log in | |
 | VI-05 | Open /circles, /brand, /terms, /privacy | Each loads, no broken layout | |
-| VI-06 | Open /agency, /admin, /home directly | No private data shows; asked to sign in | |
+| VI-06 | Open /agency, /admin, /home directly | /agency and /admin ask to sign in; /home shows public campaigns with Join Fusio and no personal data | |
 | VI-07 | Open /login and /signup | Google button only, centred | |
 
 ## 2. Creator, part 1 (heslibk@gmail.com)
@@ -76,7 +76,7 @@ Run each role on a computer (about 1440 wide) and a phone (360 to 412 wide). Wri
 | BR-02 | Brand profile: check name, logo, proof, approval | Shows approved; logo loads | |
 | BR-03 | Applicants: Filter coffee mornings | CR's application (quote 4,500) is there; phone number hidden | |
 | BR-04 | View profile, then Shortlist | Status becomes Shortlisted; CR gets a notification | |
-| BR-05 | Try to Select the creator | Refused because Instagram is not verified | |
+| BR-05 | Only if CR is not yet verified: try to Select | Refused because Instagram is not verified | |
 
 ## 4. Admin (joinfusio@gmail.com)
 
@@ -85,7 +85,7 @@ Run each role on a computer (about 1440 wide) and a phone (360 to 412 wide). Wri
 | AD-01 | Log in at /admin/login | Admin home with numbers; desktop sidebar; phone bar Home, Approvals, Users, Reports, More | |
 | AD-02 | Approvals: heslibk's Instagram request, Verify username only | Request leaves the queue; CR shows as verified | |
 | AD-03 | Approvals: open View proof for Kovai Filter House if listed, or from Users | The uploaded file opens | |
-| AD-04 | Users and Campaigns lists: search "Kovai" and "coffee" | Correct rows show | |
+| AD-04 | Agencies: search "Kovai". Campaigns: type "coffee", press Search campaigns. Users: search a person's name | Correct rows show | |
 | AD-05 | Options and Places: look only | Cities and categories listed; creator and agency limits shown | |
 | AD-06 | Logs | Recent actions listed, including AD-02; note any server errors | |
 
@@ -101,7 +101,7 @@ Run each role on a computer (about 1440 wide) and a phone (360 to 412 wide). Wri
 | FL-06 | BR | Approve draft | Approved | |
 | FL-07 | CR | Save live post link https://example.com/live | BR sees it | |
 | FL-08 | BR | Mark as verified, then Mark as paid | Each asks or updates clearly; CR sees paid | |
-| FL-09 | BR, CR | Rate each other if offered | Rating saved once | |
+| FL-09 | BR, CR | CR rates the business; BR rates CR from Applicants, after Paid | Rating saved once | |
 | FL-10 | CR | Passport and invoices: create an invoice, open Print or save as PDF | Completed work counted; invoice prints without date or web address | |
 | FL-11 | BR | Growth | Figures include this campaign | |
 
@@ -113,7 +113,7 @@ Run each role on a computer (about 1440 wide) and a phone (360 to 412 wide). Wri
 | BR-07 | BR | Set submit-by before the visit date | Clear date error | |
 | BR-08 | BR | Fix dates and description, Publish, Pause, Resume | Status follows each action; visible in Discover only while published | |
 | BR-09 | BR | Assign it to Western Ghats Social | Waiting for the agency | |
-| AG-01 | AG | Log in | /agency; menu has Finance and Team, no Growth | |
+| AG-01 | AG | Log in | /agency shows Western Ghats Social; menu has Finance and Team, no Growth | |
 | AG-02 | AG | Campaigns: Accept assignment | Moves into AG's campaigns | |
 | AG-03 | AG | Finance: create an invoice to the brand, Mark as paid | Saved and marked paid | |
 | AG-04 | AG | Team: create a viewer invite link (do not send or record it) | Link is created; note only that it worked | |
@@ -127,7 +127,7 @@ Run each role on a computer (about 1440 wide) and a phone (360 to 412 wide). Wri
 | PR-01 | CR | /pr-mode/request: fill in "test" answers, Send request | Shows as waiting | |
 | PR-02 | AD | Approvals, PR requests: approve heslibk | Approved | |
 | PR-03 | CR | Open PR mode | Bar shows PR in place of Circles; shortlists and circle campaigns open | |
-| PR-04 | CR | Create a shortlist "TEST" with an invented handle | Row saves; no payment details shared without consent | |
+| PR-04 | CR | Open the "TEST" shortlist (or create it); add fusio.test.creator with quote 100; then try an invented handle | Real handle saves with payment details hidden; invented handle says no verified creator | |
 | PR-05 | CR | Back to Creator mode, log out | Returns to creator screens, then signed out | |
 
 ## 8. Accessibility (repeat on Home, Discover, campaign, Apply sheet, Applicants, Admin)

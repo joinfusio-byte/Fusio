@@ -21,7 +21,7 @@ export const afterSignIn = () => {
   if (/^\/campaigns\/[a-z0-9-]+$/i.test(next)) return next;
   // In the admin and agency apps, signing in stays in that app.
   const app = appFor(location.host);
-  if (next === "/admin" || app === "admin") return "/admin";
+  if (next === "/admin" || app === "admin" || /^\/admin(\/|$)/.test(location.pathname)) return "/admin";
   // Used once, so a later sign-in is not sent back to an old invite.
   const invite = sessionStorage.getItem(INVITE);
   if (invite) {

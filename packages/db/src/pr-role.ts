@@ -4,7 +4,7 @@
 // details leave Fusio only with that creator's consent for that shortlist.
 // The legacy agency-invited PR sheet (pr.ts, pr_assignments/pr_rows) is separate
 // and keeps working unchanged. actorId always comes from the verified login.
-import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { changeStatus, FILLED, record, StatusError, todayIn } from "./applications.ts";
 import { cell, commission } from "./pr.ts";
@@ -386,17 +386,25 @@ export function deleteShortlist(db: Db, userId: string, shortlistId: string) {
   });
 }
 
-export function addShortlistRow(db: Db, userId: string, shortlistId: string, input: { creatorId: string; quotePaise?: number | null }) {
+export function addShortlistRow(db: Db, userId: string, shortlistId: string, input: { creatorId?: string; instagram?: string; quotePaise?: number | null }) {
   return db.transaction(async (tx) => {
     await requireApprovedPr(tx, userId);
     const list = await ownShortlist(tx, userId, shortlistId, true);
     if (list.status !== "draft") throw new StatusError("INVALID_TRANSITION");
-    await requireCreator(tx, input.creatorId).catch(() => { throw new StatusError("NOT_FOUND"); });
+    // By username, only a creator whose Instagram an admin has verified can be found.
+    let creatorId = input.creatorId;
+    if (!creatorId) {
+      const found = await tx.select({ id: s.creatorProfiles.userId }).from(s.creatorProfiles)
+        .where(sql`lower(${s.creatorProfiles.instagram}) = lower(${input.instagram ?? ""}) and ${s.creatorProfiles.igVerified} = ${s.creatorProfiles.instagram} and ${s.creatorProfiles.instagram} <> ''`).limit(2);
+      if (found.length !== 1) throw new StatusError("NO_VERIFIED_CREATOR");
+      creatorId = found[0]!.id;
+    }
+    await requireCreator(tx, creatorId).catch(() => { throw new StatusError("NOT_FOUND"); });
     const [existing] = await tx.select({ id: s.prShortlistRows.id }).from(s.prShortlistRows)
-      .where(and(eq(s.prShortlistRows.shortlistId, shortlistId), eq(s.prShortlistRows.creatorId, input.creatorId)));
+      .where(and(eq(s.prShortlistRows.shortlistId, shortlistId), eq(s.prShortlistRows.creatorId, creatorId)));
     if (existing) throw new StatusError("DUPLICATE_ROW");
     const [row] = await tx.insert(s.prShortlistRows)
-      .values({ shortlistId, creatorId: input.creatorId, quotePaise: input.quotePaise ?? null }).returning();
+      .values({ shortlistId, creatorId, quotePaise: input.quotePaise ?? null }).returning();
     await audit(tx, userId, "pr_shortlist.row_added", row!.id);
     return { id: row!.id, creatorId: row!.creatorId, quotePaise: row!.quotePaise, consentStatus: row!.consentStatus };
   });

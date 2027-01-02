@@ -203,7 +203,11 @@ export const prShortlistPatch = z.strictObject(shortlistFields)
   .refine((v) => Object.keys(v).length > 0, { message: "Send at least one field" })
   .refine((v) => !(v.agencyId && v.externalAgencyName), { path: ["externalAgencyName"], message: "Choose an agency on Fusio or an outside agency, not both" });
 // No paymentDetails here: only the creator supplies those, when approving consent.
-export const prShortlistRowInput = z.strictObject({ creatorId: z.uuid(), quotePaise: cash.nullable().optional() });
+export const prShortlistRowInput = z.strictObject({
+  creatorId: z.uuid().optional(),
+  instagram: z.string().trim().transform((v) => v.replace(/^@/, "")).pipe(z.string().regex(/^[A-Za-z0-9._]{1,30}$/, "Enter the Instagram username")).optional(),
+  quotePaise: cash.nullable().optional(),
+}).refine((v) => !v.creatorId !== !v.instagram, { path: ["instagram"], message: "Enter the Instagram username" });
 export const prShortlistRowPatch = z.strictObject({ quotePaise: cash.nullable() });
 export const prConsentDecisionInput = z.strictObject({
   decision: z.enum(["approved", "declined"]),

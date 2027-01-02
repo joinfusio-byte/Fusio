@@ -1,5 +1,12 @@
 # Changelog
 
+## 2 January 2027 - fixes from the first live test
+- Signing in on /admin/login now opens Admin.
+- PR shortlists: add a creator by verified Instagram username instead of an account ID nobody could see.
+- Business menu shows Finance, Growth and Team only once the business type is known.
+- New fix-test-businesses.sql for the test accounts; test plan expectations corrected.
+- The app changes are not built, type-checked, linted or tested.
+
 ## 2 January 2027 - test plan and account check
 - New docs/TEST-PLAN.md (live test cases for every login) and check-accounts.sql (read only).
 - sample-fill.sql and sample-seed.sql: campaign visit, submit and post-by dates are now in order; re-running sample-fill.sql repairs earlier rows.

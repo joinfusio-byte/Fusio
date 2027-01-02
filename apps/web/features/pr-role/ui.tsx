@@ -123,13 +123,13 @@ export function RowForm({ shortlistId, onDone, primary = true }: { shortlistId: 
       const text = (n: string) => String(f.get(n) ?? "").trim();
       setBusy(true); setFailed("");
       api("creator", `/pr-role/shortlists/${shortlistId}/rows`, "POST", {
-        creatorId: text("creatorId"),
+        instagram: text("instagram"),
         quotePaise: rupeesToPaise(quote) ?? 0,
       }).then(() => { form.reset(); setQuote(""); setBusy(false); onDone(); }, (x: Error) => { setFailed(x.message); setBusy(false); });
     }}>
       <h2>Add a creator</h2>
       {failed && <Alert tone="danger" title={failed} />}
-      <label className="field"><span className="label">Fusio creator ID</span><input className="input" name="creatorId" required maxLength={80} placeholder="Creator account ID from Creators search" /><span className="hint">The creator gets a consent request and adds their own payment details only if they approve.</span></label>
+      <label className="field"><span className="label">Creator’s Instagram username</span><input className="input" name="instagram" required maxLength={31} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="@username" /><span className="hint">Only creators with a verified Instagram can be added. The creator gets a consent request and adds their own payment details only if they approve.</span></label>
       <label className="field"><span className="label">Quote ₹</span><NumberField min={0} required value={quote} onChange={setQuote} /></label>
       <button type="submit" className={primary ? "btn btn-primary" : "btn btn-secondary"} disabled={busy} aria-busy={busy}>{busy ? "Adding" : "Add creator"}</button>
     </form>

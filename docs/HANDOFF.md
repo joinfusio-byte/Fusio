@@ -9,6 +9,11 @@ Current state only. Older notes: archive/HANDOFF-history.md.
 - SQL goes in packages/db/supabase/.
 - End every delivery with the next session prompt, ready to paste.
 
+## First live test (2 January 2027, run by Muse)
+Desktop signed-in: 36 pass, 5 fail, 10 blocked. Phone, screen reader and zoom were not tested. Visitor results predate the latest deploy.
+Fixed, not run: admin login landing, PR shortlist add, business menu. Test data: run fix-test-businesses.sql, then sample-fill.sql.
+Open: PR mode header overlap (needs a screenshot); old 31 December server errors in admin logs (need the log lines); admin campaign search for "Kovai" returned everything (not reproduced in code); TEST campaign assigned to "Fuse" (brand to close it); retest VI-01 to VI-07 and AG-01 to AG-06.
+
 ## Live testing (2 January 2027)
 The owner says screens-19 to 21 are applied, sample-fill.sql is run and sample files are uploaded; upload results were not reported.
 Next: re-run sample-fill.sql (date fix), run check-accounts.sql and get its output, then test with TEST-PLAN.md (the owner will have Muse run it) and fix reported failures.

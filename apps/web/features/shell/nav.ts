@@ -44,11 +44,11 @@ export function groupsFor(hat: Hat, kind?: BusinessKind): Group[] {
   switch (hat) {
     case "business": {
       const label = kind === "brand" ? "Brand" : kind === "agency" ? "Agency" : "Business";
-      const money = kind === "brand" ? [i("/agency/growth", "Growth", ChartLineUp)] : kind === "agency" ? [i("/agency/finance", "Finance", CurrencyInr)] : [i("/agency/finance", "Finance", CurrencyInr), i("/agency/growth", "Growth", ChartLineUp)];
+      const money = kind === "brand" ? [i("/agency/growth", "Growth", ChartLineUp)] : kind === "agency" ? [i("/agency/finance", "Finance", CurrencyInr)] : [];
       return [
         { title: "", items: [i("/agency", "Home", House)] },
         { title: "Campaigns", items: [i("/agency/campaigns", "Campaigns", ClipboardList), i("/agency/applicants", "Applicants", ListChecks), i("/agency/deliverables", "Deliverables", FileCheck2)] },
-        { title: label, items: [...money, ...(kind === "brand" ? [] : [i("/agency/team", "Team and clients", UsersRound)]), i("/agency/community", "Circles", MessagesSquare)] },
+        { title: label, items: [...money, ...(kind !== "agency" ? [] : [i("/agency/team", "Team and clients", UsersRound)]), i("/agency/community", "Circles", MessagesSquare)] },
         { title: "Account", items: [i("/agency/me", `${label} profile`, Buildings), i("/agency/settings", "Settings", SlidersHorizontal)] },
       ];
     }
